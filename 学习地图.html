@@ -260,6 +260,27 @@ dd button:hover,.path button:hover{box-shadow:inset 0 0 0 1px currentColor}
    </article>
   </div>
  </section>
+ <section class="tracks" id="cuda-memory" aria-labelledby="cuda-memory-title">
+  <div class="routeheader"><h2 id="cuda-memory-title">从一条CUDA指令读到HBM</h2><a href="硬件课程.html#unit-16">从第4行第34列开始 ↗</a><a href="05-面试题收集/从指令到显存的追问.md">十道面试追问 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#006957">
+    <h3><a href="硬件课程.html#unit-16">找到真正执行的指令 ↗</a></h3>
+    <p>从源码找到PTX和SASS。乘加还没开始，为什么<a href="硬件课程.html#unit-17">等待样本</a>就记在了它的头上？</p>
+   </article>
+   <article class="route" style="--tone:#654697">
+    <h3><a href="硬件课程.html#unit-18">多用一个寄存器 ↗</a></h3>
+    <p>每个线程多留一个值，能同时驻留的块少了多少？换用<a href="硬件课程.html#unit-19">矩阵指令</a>后，谁保存2706？</p>
+   </article>
+   <article class="route" style="--tone:#8c4d16">
+    <h3><a href="硬件课程.html#unit-20">追踪权重38 ↗</a></h3>
+    <p>查一条加载指令。对照<a href="硬件课程.html#unit-21">共享内存冲突</a>、<a href="硬件课程.html#unit-22">异步搬运</a>和<a href="硬件课程.html#unit-23">HBM的行列访问</a>。</p>
+   </article>
+   <article class="route" style="--tone:#2b5d8f">
+    <h3><a href="硬件课程.html#unit-24">两台八卡服务器对照 ↗</a></h3>
+    <p>只改权重间距，读扇区从81个变成420个。先<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/trace_memory.py">离线复算</a>，再查性能报告。</p>
+   </article>
+  </div>
+ </section>
  <section class="tracks" id="cards" aria-labelledby="cards-title">
   <div class="routeheader"><h2 id="cards-title">K03 · 从硬件实物到选型</h2><a href="智算卡结构图.html">实物图册与器件特写 ↗</a><a href="智算卡对照.html">对照40种型号和配置 ↗</a></div>
   <div class="routes">

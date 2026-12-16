@@ -109,16 +109,16 @@ dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
 <body>
 <header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
 <a href="#unit-0" class="brand"><span>AI Infra</span> 智算硬件与系统架构</a>
-<a href="06-智算硬件与系统架构/README.md">课程总纲</a><a href="05-面试题收集/半导体与芯片封装追问.md">面试题</a></div><div id="progress"></div></header>
+<a href="06-智算硬件与系统架构/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/半导体与芯片封装追问.md">面试题</a></div><div id="progress"></div></header>
 <div class="layout">
 <aside id="library">
-<label for="query">课程目录</label><span id="count" aria-live="polite">16节</span>
+<label for="query">课程目录</label><span id="count" aria-live="polite">25节</span>
 <input id="query" type="search" placeholder="搜索标题、正文或器件" aria-label="全文搜索" autocomplete="off">
-<nav aria-label="课程目录"><a href="#unit-0"><b>01</b><span>从硅到晶体管和逻辑门</span></a><a href="#unit-1"><b>02</b><span>晶圆怎样变成可用的GPU</span></a><a href="#unit-2"><b>03</b><span>为什么GA100图上有128个SM，A100却只启用108个</span></a><a href="#unit-3"><b>04</b><span>一条乘加指令占用哪些资源</span></a><a href="#unit-4"><b>05</b><span>同一份权重为什么要搬好几次</span></a><a href="#unit-5"><b>06</b><span>从裸晶到CoWoS封装</span></a><a href="#unit-6"><b>07</b><span>HBM叠了几层，为什么算不出一张卡有多快</span></a><a href="#unit-7"><b>08</b><span>从一颗封装到八卡服务器，一份权重放在哪里</span></a><a href="#unit-8"><b>09</b><span>从晶体管翻转到机柜用电，八张卡的功率该怎样算</span></a><a href="#unit-9"><b>10</b><span>拿到一块板先核对什么</span></a><a href="#unit-10"><b>11</b><span>为什么CPU和网卡也会拖慢GPU</span></a><a href="#unit-11"><b>12</b><span>同是八张H200，哪四张卡应该放在一组</span></a><a href="#unit-12"><b>13</b><span>跨机多出来的那段路</span></a><a href="#unit-13"><b>14</b><span>八卡服务器怎样放进机柜</span></a><a href="#unit-14"><b>15</b><span>多大的显存才够交付，先固定要服务多少人</span></a><a href="#unit-15"><b>16</b><span>两台八卡服务器实验室，从离线算例到可验证的硬件判断</span></a></nav>
+<nav aria-label="课程目录"><a href="#unit-0"><b>01</b><span>从硅到晶体管和逻辑门</span></a><a href="#unit-1"><b>02</b><span>晶圆怎样变成可用的GPU</span></a><a href="#unit-2"><b>03</b><span>为什么GA100图上有128个SM，A100却只启用108个</span></a><a href="#unit-3"><b>04</b><span>一条乘加指令占用哪些资源</span></a><a href="#unit-16"><b>05</b><span>从一行CUDA源码找到真正执行的指令</span></a><a href="#unit-17"><b>06</b><span>线程束怎样等到发射机会</span></a><a href="#unit-18"><b>07</b><span>寄存器怎样限制并发</span></a><a href="#unit-19"><b>08</b><span>从FFMA到Tensor Core矩阵指令</span></a><a href="#unit-4"><b>09</b><span>同一份权重为什么要搬好几次</span></a><a href="#unit-20"><b>10</b><span>一次全局加载怎样穿过缓存</span></a><a href="#unit-21"><b>11</b><span>共享内存为什么会排队</span></a><a href="#unit-22"><b>12</b><span>异步搬运怎样和计算重叠</span></a><a href="#unit-23"><b>13</b><span>从L2未命中到HBM取数</span></a><a href="#unit-5"><b>14</b><span>从裸晶到CoWoS封装</span></a><a href="#unit-6"><b>15</b><span>HBM叠了几层，为什么算不出一张卡有多快</span></a><a href="#unit-7"><b>16</b><span>从一颗封装到八卡服务器，一份权重放在哪里</span></a><a href="#unit-8"><b>17</b><span>从晶体管翻转到机柜用电，八张卡的功率该怎样算</span></a><a href="#unit-9"><b>18</b><span>拿到一块板先核对什么</span></a><a href="#unit-10"><b>19</b><span>为什么CPU和网卡也会拖慢GPU</span></a><a href="#unit-11"><b>20</b><span>同是八张H200，哪四张卡应该放在一组</span></a><a href="#unit-12"><b>21</b><span>跨机多出来的那段路</span></a><a href="#unit-13"><b>22</b><span>八卡服务器怎样放进机柜</span></a><a href="#unit-14"><b>23</b><span>多大的显存才够交付，先固定要服务多少人</span></a><a href="#unit-15"><b>24</b><span>两台八卡服务器实验室，从离线算例到可验证的硬件判断</span></a><a href="#unit-24"><b>25</b><span>顺着一条指令核对两台八卡服务器</span></a></nav>
 <p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
 </aside>
-<main><article id="unit-0">
-<div class="meta"><span>01  半导体与芯片制造</span><span>第1节 / 共16节</span></div>
+<main><article id="unit-0" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>01  半导体与芯片制造</span><span>第1节 / 共25节</span></div>
 <h1 tabindex="-1">从硅到晶体管和逻辑门</h1>
 <p>查件助手给一条消息打了35个分，每个分数对应一种可能的异常原因。把结果排成一行，列号从0数到34。<a href="02-知识点/K03-线程怎样在SM上执行.md">K03线程课</a>算过最后一个分数，结果是2706。现在只管把算好的分数写出去。</p>
 <p>在八卡A100和八卡H200服务器上各选一张卡，给它们同一份数据。为了单独观察写入，这里每行安排64个线程，分成两组，每组32个。线程号就是它负责的列号。如果整行有效，第一组都能写，第二组只有32、33、34号能写。如果这一行只是为了凑齐一批数据而补的空行，64个线程都得跳过写入。</p>
@@ -303,8 +303,8 @@ dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
 <p><strong>同样有四行有效、四行无效，换个排列能省电吗？</strong></p>
 <p>设第34列的输出初值为0。先处理四行有效、再处理四行无效，只需要一次充电。如果从有效行开始交替处理，就要充四次电。这一个输出点消耗的充电能量相差四倍。整卡还要搬运数据，重排本身也有成本。要决定是否值得改程序，还得比较相同工作量下的运行时间和总能量。</p>
 <footer><span></span><a href="#unit-1">下一节<br><strong>晶圆怎样变成可用的GPU</strong></a></footer></article>
-<article id="unit-1">
-<div class="meta"><span>01  半导体与芯片制造</span><span>第2节 / 共16节</span></div>
+<article id="unit-1" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>01  半导体与芯片制造</span><span>第2节 / 共25节</span></div>
 <h1 tabindex="-1">晶圆怎样变成可用的GPU</h1>
 <p>一片晶圆上排了60颗完整的芯片。有人看着照片说，挑出56颗，正好能装七台八卡服务器。要是你负责接收这批设备，能按这个数安排上线吗？</p>
 <figure><button class="zoom" aria-label="放大图片，加工后晶圆表面重复排列的电路图案"><img src="https://edge.sitecorecloud.io/asmlnetherlaaea-asmlcom-prd-5369/media/project/asmlcom/asmlcom/asml/images/technology/lithography-elements/47137-wafer-close-up.jpg" alt="加工后晶圆表面重复排列的电路图案" width="1920" height="1282" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ASML晶圆实拍 · 加工后晶圆表面重复排列的电路图案　<a href="https://edge.sitecorecloud.io/asmlnetherlaaea-asmlcom-prd-5369/media/project/asmlcom/asmlcom/asml/images/technology/lithography-elements/47137-wafer-close-up.jpg">看原图</a> · <a href="https://www.asml.com/en/technology/all-about-microchips/how-microchips-are-made">出处</a></figcaption></figure>
@@ -385,8 +385,8 @@ dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
 <p>不能。85只是在不留间隔、只按面积算时的上限。矩形裸片铺到圆周附近会留下放不下整颗的空白，还要预留边缘和切割道。<a href="https://www.intel.com/content/www/us/en/newsroom/tech101/explaining-common-chip-terms.html">英特尔对裸片面积与良率的说明</a>还指出，同样的缺陷密度下，面积更大的裸片遇到缺陷的机会通常更高。上题的80%来自虚构记录，和A100没有对应关系。</p>
 <p><a href="#unit-2">下节读两代芯片的规格</a>时，先给每个数字标明它描述的对象。晶圆上能排多少颗、单颗芯片设计了多少计算资源、交付产品实际启用了多少，这三个问题各自需要不同的证据。即使两台服务器都报告八张卡，也推不出晶圆厂当时的良率。</p>
 <footer><a href="#unit-0">上一节<br><strong>从硅到晶体管和逻辑门</strong></a><a href="#unit-2">下一节<br><strong>为什么GA100图上有128个SM，A100却只启用108个</strong></a></footer></article>
-<article id="unit-2">
-<div class="meta"><span>01  半导体与芯片制造</span><span>第3节 / 共16节</span></div>
+<article id="unit-2" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>01  半导体与芯片制造</span><span>第3节 / 共25节</span></div>
 <h1 tabindex="-1">为什么GA100图上有128个SM，A100却只启用108个</h1>
 <p>打开一台八卡A100服务器的产品介绍，里面有一幅密密麻麻的芯片图。按格子一算，八颗芯片共有1024个流式多处理器。换到英伟达实际公布的A100规格，八张完整卡合计只有864个。差了160个，难道这批机器少装了东西？</p>
 <p>先别找故障。这里把四个不同问题混在一起了。芯片能设计成多大，厂家决定开放多少，当前进程看见多少，这个任务实际用上多少。每个问题都要用不同的证据回答。</p>
@@ -427,8 +427,8 @@ for i in range(torch.cuda.device_count()):
 <p><strong>纸笔检查二</strong>　H200机器的一次作业只打印出两行，两行显示相同数量。能否把这个数量乘以8写入资产记录？还不能。先确认两行各自对应整卡还是实例，核实作业分配和设备可见范围。还需要其余六张卡的证据。把这两个问题分别记成“整机有哪些设备”和“作业拿到了哪些设备”，下次就不会把少分卡误判成硅片损坏。</p>
 <p><strong>自测</strong>　有人说新机器有更多SM，所以一个小请求必然更快。请他再给出三项信息。这个请求提供了多少线程块，实际读了多少字节，计时是否包含跨卡等待。三项都会改变结论。下一步可以把视线缩到<a href="02-知识点/K03-线程怎样在SM上执行.md">一块SM里的线程束</a>。</p>
 <footer><a href="#unit-1">上一节<br><strong>晶圆怎样变成可用的GPU</strong></a><a href="#unit-3">下一节<br><strong>一条乘加指令占用哪些资源</strong></a></footer></article>
-<article id="unit-3">
-<div class="meta"><span>02  GPU微架构</span><span>第4节 / 共16节</span></div>
+<article id="unit-3" data-quiz="05-面试题收集/从指令到显存的追问.md">
+<div class="meta"><span>02  GPU微架构</span><span>第4节 / 共25节</span></div>
 <h1 tabindex="-1">一条乘加指令占用哪些资源</h1>
 <p>查件助手的最后一个分数是2706。<a href="#unit-0">晶体管课</a>追过决定它能否写入的那个条件。这次把时间往前拨一点。负责第4行第34列的线程已经算出1946，手里还有输入20和权重38。它只差最后一次乘加。</p>
 <p><code>20 × 38 + 1946 = 2706</code></p>
@@ -487,9 +487,446 @@ for i in range(torch.cuda.device_count()):
 <p>假设编译结果让这三个位置执行最后一条FFMA，其他位置都不参与。有多少有效浮点运算？每个位置做一次乘法、一次加法，总共只有6次。换成32个位置全部参与，同一条warp指令就对应64次。两者都只发射了一条乘加。</p>
 <p>在两台八卡服务器上各取一张卡，对照同一份程序的反汇编和<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">Nsight Compute调度统计</a>。先找实际指令，再看每条指令参与的线程数、准备好发射的warp数和寄存器用量。整道题只有六个线程块，远不足以让整卡忙起来。两台机器还没有实测，不能把方块数量的变化当成加速比。</p>
 <p>如果等得最久的是R3，下一步就得去找<a href="#unit-4">权重38究竟从哪里来</a>。</p>
-<footer><a href="#unit-2">上一节<br><strong>为什么GA100图上有128个SM，A100却只启用108个</strong></a><a href="#unit-4">下一节<br><strong>同一份权重为什么要搬好几次</strong></a></footer></article>
-<article id="unit-4">
-<div class="meta"><span>03  存储与显存体系</span><span>第5节 / 共16节</span></div>
+<footer><a href="#unit-2">上一节<br><strong>为什么GA100图上有128个SM，A100却只启用108个</strong></a><a href="#unit-16">下一节<br><strong>从一行CUDA源码找到真正执行的指令</strong></a></footer></article>
+<article id="unit-16" data-quiz="05-面试题收集/从指令到显存的追问.md">
+<div class="meta"><span>02  GPU微架构</span><span>第5节 / 共25节</span></div>
+<h1 tabindex="-1">从一行CUDA源码找到真正执行的指令</h1>
+<p>先猜一道题。你在A100和H200上各运行一次同样的函数。源码只有一行乘法加法，两张卡的最后一个结果都是2706。能据此断定它们各执行了一条FFMA指令吗？</p>
+<p>把“同样”拆开看。两张卡可以计算同一个数学表达式，却加载不同的机器码。即使机器码里只找到一处乘加，循环也可能让它执行多次。我们从上节的<a href="#unit-3">乘加指令</a>往前走，亲手找一次代码在哪里变了样。</p>
+<h2>先给正在找的线程一个地址</h2>
+<p>用<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/trace_tile.cu">教学内核</a>算五条消息各自的35个分数。左边是5行4列输入A，右边是4行35列的权重B。行列都从0数。这一轮先让权重紧密相邻，把<code>step</code>设为1。输出C每行预留48格，前35格放结果，余下13格填上−1，方便事后检查谁写过界。</p>
+<pre tabindex="0"><code>const int row = blockIdx.y * blockDim.y + threadIdx.y;
+const int col = blockIdx.x * blockDim.x + threadIdx.x;
+if (row &gt;= 5 || col &gt;= 35) return;
+float acc = 0.0f;
+#pragma unroll 1
+for (int k = 0; k &lt; 4; ++k) {
+    acc += A[row * 4 + k] * B[(k * 35 + col) * step];
+}
+C[row * 48 + col] = acc;
+</code></pre>
+<p>这里把文件里的常量展开了。启动时每块横向16个线程、纵向4个线程，网格有3列2行线程块。块号<code>(2,1)</code>内的<code>(2,0)</code>号线程得到行号4、列号34。沿x方向先编号，它在块内第一个线程束的2号位置。这个位置称为lane。编号描述它在这组线程里的位置，并不指定是哪一个物理计算单元。</p>
+<p>物理地址怎样来？一个FP32数占4字节。最后一轮的A下标是4乘4再加3，得到19。B下标是3乘35再加34，得到139。因此读数位置离A起点76字节，离B起点556字节。输出下标是4乘48加34，得到226，写到C起点后904字节。前两次是读，第三次是写。最后这个地址若误用35作行距，得到的数仍有可能是2706，落点却错了。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">循环轮次k</th>
+<th scope="col">读入的A和B</th>
+<th scope="col">这次乘积</th>
+<th scope="col">新累加值</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>17和35</td>
+<td>595</td>
+<td>595</td>
+</tr>
+<tr>
+<td>1</td>
+<td>18和36</td>
+<td>648</td>
+<td>1243</td>
+</tr>
+<tr>
+<td>2</td>
+<td>19和37</td>
+<td>703</td>
+<td>1946</td>
+</tr>
+<tr>
+<td>3</td>
+<td>20和38</td>
+<td>760</td>
+<td>2706</td>
+</tr>
+</tbody></table></div>
+<p>现在再看代码里的加等号。最后一次计算之前，1946必须已经可用。乘加完成时2706通常还在寄存器里，后面的存储指令才负责把它写到C。只检查算术正确，抓不到行距写错的问题。</p>
+<h2>编译器给CPU和GPU各准备了什么</h2>
+<figure><button class="zoom" aria-label="放大图片，一个CUDA源文件如何生成主机代码和设备代码"><img src="https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/_images/cuda-compilation-from-cu-to-executable.png" alt="一个CUDA源文件如何生成主机代码和设备代码" width="992" height="992" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达编译器手册原图 · 一个CUDA源文件如何生成主机代码和设备代码　<a href="https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/_images/cuda-compilation-from-cu-to-executable.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/index.html">出处</a></figcaption></figure>
+<p>从图顶端的CUDA源文件开始。CPU负责准备输入、提交启动参数和安排后续操作。带<code>__global__</code>的函数是交给GPU的内核。编译驱动程序nvcc把两边需要的代码分开处理。图中与设备有关的部分会打包回主机程序，所以一个可执行文件里可以同时装着普通的CPU代码和几种GPU代码。图里的nvlink是设备链接工具，与服务器上连接GPU的NVLink互连是两件事。</p>
+<p>想找GPU执行的那条指令，沿设备分支继续看。</p>
+<ul>
+<li><strong>PTX</strong>是虚拟指令集。它可以写出“把两个单精度数相乘，再加上第三个数”的含义。PTX使用的寄存器名字是虚拟的，数一数这些名字，得不到每个线程最终占多少硬件寄存器。</li>
+<li><strong>cubin</strong>是为具体GPU架构生成的设备二进制文件。汇编工具ptxas要给值分配寄存器，选择具体指令并安排执行顺序。从这个文件反汇编读到的机器指令通常称为SASS。</li>
+<li><strong>fatbinary</strong>能装多份设备代码。启动时，运行时和驱动要找能在当前GPU执行的版本。只有合适的PTX而没有兼容的机器码时，驱动可以即时编译。目标能力或驱动不兼容仍可能加载失败。第一次运行多出的时间也可能包含初始化和编译。</li>
+</ul>
+<p>A100的计算能力为8.0，H200为9.0，依据是<a href="https://developer.nvidia.com/cuda-gpus">英伟达GPU计算能力表</a>。这里要观察通用单精度指令，分别选<code>sm_80</code>和<code>sm_90</code>。后面Hopper专有的矩阵指令有额外的目标要求。用这份小程序看不到那些指令，很正常。</p>
+<h2>在没有GPU的编译机上能查到哪一步</h2>
+<p>下面的命令需要已有的CUDA工具链，且该版本支持两个目标。先切到实验目录。每次建一个独立临时目录保存输出。第一条编译命令只留PTX，第二条确实把同一份PTX汇编成cubin，最后再取出机器指令。这条路线便于对照，尚未启动内核。</p>
+<pre tabindex="0"><code>cd 06-智算硬件与系统架构/12-A100与H200实战实验室
+nvcc --version
+nvcc --list-gpu-code
+out=$(mktemp -d)
+for arch in 80 90; do
+    nvcc -O3 -lineinfo -arch=compute_$arch --ptx trace_tile.cu -o "$out/$arch.ptx" || break
+    ptxas -v -arch=sm_$arch "$out/$arch.ptx" -o "$out/$arch.cubin" || break
+    cuobjdump --dump-sass "$out/$arch.cubin" &gt; "$out/$arch.sass" || break
+    grep -E 'ld.global|st.global|fma|mul.f32|add.f32' "$out/$arch.ptx"
+    grep -E 'LDG|STG|FFMA|FMUL|FADD|BRA' "$out/$arch.sass"
+done
+</code></pre>
+<p>先看有没有报错，再看完整文件。筛选只是帮助定位，地址计算、循环分支和谓词也会影响执行。<code>-lineinfo</code>留下源码位置，方便稍后在分析工具里定位。命令含义见<a href="https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/index.html">编译流程</a>和<a href="https://docs.nvidia.com/cuda/cuda-binary-utilities/index.html">反汇编工具说明</a>。目录里这份cubin只用来读代码。要判断实际跑的程序，仍要看那一份可执行文件或采样报告。</p>
+<h2>把一行源码对到一组机器指令</h2>
+<figure><button class="zoom" aria-label="放大图片，源码行、汇编指令与采样结果如何并排显示"><img src="https://docs.nvidia.com/nsight-compute/_images/profiler-report-pages-source.png" alt="源码行、汇编指令与采样结果如何并排显示" width="1840" height="975" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Compute原图 · 源码行、汇编指令与采样结果如何并排显示　<a href="https://docs.nvidia.com/nsight-compute/_images/profiler-report-pages-source.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/NsightCompute/index.html">出处</a></figcaption></figure>
+<p>先把图放大。左上角的视图选择器写着Source and SASS。左边第75行是一次函数调用，右边密密麻麻的机器指令里可以找到整数乘加IMAD、比较ISETP等操作。源码行号、右侧列表行号和指令地址分别用来回答三个问题。程序员写在哪儿，工具把它列在哪儿，GPU在哪里取指。不要拿两边的行号硬凑成一对。</p>
+<p>留意图顶端标出的NVIDIA A10G和左边的Python文件。这是英伟达用另一段程序展示的界面，用于练习读报告。把它换成我们的C++内核，选中累加那一行，先检查右侧有哪些关联指令，再按操作数反查在它之前做了什么。</p>
+<ol>
+<li>先找全局加载LDG。方括号里的寄存器用于寻址。若看到形如<code>LDG.E R3, [R4]</code>的指令，接下来要追的是取回的新值R3。回头查一查它的地址是否来自B以及下标怎样乘上了步长。</li>
+<li>找到同时使用两个乘数和旧累加值的那条指令。三个来源中有一个沿循环从上一轮传来，另两个来自本轮的读数。编译器可能把某次读取提前，别只看紧邻的上一行。</li>
+<li>往后追到写回的STG。例如<code>STG.E [R6], R8</code>消耗的是R8中的值，目的地址则沿R6回查。用刚才算过的904字节检查它相对C起点的位置。</li>
+<li>最后再读中间的采样框。图中Short Scoreboard占46.32%，是这个窗口里相关样本的比例。把这个百分数直接当成整个程序可以缩短的时间，会漏掉别的线程束同一时刻正在做的工作。</li>
+</ol>
+<p>下面两种写法仅用来认乘加的操作数，寄存器编号是教学占位。对照自己的编译输出时要顺着读写关系找，不必搜索完全一样的编号。</p>
+<pre tabindex="0"><code>fma.rn.f32 %f8, %f2, %f3, %f8;
+FFMA R8, R2, R3, R8
+</code></pre>
+<p>第一行用PTX表示，第二行用机器指令的写法表示。对于最后一轮的2号位置，左右两个R8分别是新结果2706和旧累加值1946。硬件对参与的各个lane使用各自的操作数。在这个尾部warp里，只有列32、33、34落在合法范围内。一次有效的warp乘加可以只更新三个结果。</p>
+<h2>两个版本都算出2706，怎样证明发生了融合</h2>
+<figure><button class="zoom" aria-label="放大图片，四次融合乘加怎样传递同一个累加值"><img src="https://docs.nvidia.com/cuda/floating-point/_images/fma-method.png" alt="四次融合乘加怎样传递同一个累加值" width="274" height="148" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达浮点计算指南原图 · 四次融合乘加怎样传递同一个累加值　<a href="https://docs.nvidia.com/cuda/floating-point/_images/fma-method.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/floating-point/index.html">出处</a></figcaption></figure>
+<p>沿蓝色圆圈从左下走到右上。每次只有一对新输入，另一个输入由前一个圆圈产生。图上四个圆圈表示四次数学更新。循环没有展开时，机器码里同一处乘加可以被走过四次。第一轮加零也可能被编译器单独处理。统计文本里的FFMA行数，不能直接知道执行了多少次。</p>
+<p><code>fma.rn.f32</code>的关键是乘积和加数合在一起只舍入一次。2706这道题里的小整数用FP32都能精确表示，刚好掩盖了融合和分步计算的差异。换一组数试试。</p>
+<p>让a等于1加2的负13次方，b等于1减2的负13次方，最后再减1。精确乘积为1减2的负26次方。FP32在1的正下方，相邻可表示数相差2的负24次方。乘积离1只有这段距离的四分之一。如果先把乘积舍入到最近的FP32，就变回1，再减1得到0。融合时先减去1，留下负的2的负26次方，这个值能被精确表示。</p>
+<p>在第一条nvcc编译命令中增加<code>--fmad=false</code>并改用另一组输出文件名，再看普通表达式的乘法与加法是否拆开。这个选项控制编译器对普通运算做融合的机会。显式要求融合的函数与自动融合要分开讨论。舍入规则见<a href="https://docs.nvidia.com/cuda/floating-point/index.html">英伟达浮点运算说明</a>。</p>
+<h2>对两台八卡机器做一个可以复查的判断</h2>
+<p>在A100和H200各取一个已分配的测试设备。分别保留工具版本、目标架构、内核名称、乘加附近的操作数、编译器报告的寄存器用量。再找一条真正使用这次结果的存储。只有目标和代码路径都对得上，才开始比较两份报告。八张卡可以各自跑一次独立检查。一条warp指令不会横跨八颗GPU执行。</p>
+<p><strong>合上正文再答。</strong> 如果报告把等待标在乘加那一行，是浮点单元慢吗？发射乘加的前提是输入值都准备好，等待可能来自更早的一条加载。先找迟到的那个输入，再沿着它的生产指令查。</p>
+<footer><a href="#unit-3">上一节<br><strong>一条乘加指令占用哪些资源</strong></a><a href="#unit-17">下一节<br><strong>线程束怎样等到发射机会</strong></a></footer></article>
+<article id="unit-17" data-quiz="05-面试题收集/从指令到显存的追问.md">
+<div class="meta"><span>02  GPU微架构</span><span>第6节 / 共25节</span></div>
+<h1 tabindex="-1">线程束怎样等到发射机会</h1>
+<p>假设你在性能报告里点中了这条乘加指令。</p>
+<p><code>FFMA R8, R2, R3, R8</code></p>
+<p>旁边有一大串等待样本。是不是GPU算乘法太慢了？沿用<a href="#unit-3">第一课的寄存器编号</a>，R2应该提供20，R3应该提供38，旧R8应该提供1946。只要有一个数还没来，这条指令就可能被记上一笔等待。此时乘法甚至还没开始。</p>
+<p>这节沿着<a href="#unit-16">从CUDA源码到机器指令</a>找到的线索往下查。先看一个线程束在等谁，再看它等的时候，其他线程束能不能继续工作。两个问题合在一起，才能判断这段等待是否值得优化。</p>
+<h2>调度器能从哪些线程束里挑</h2>
+<figure><button class="zoom" aria-label="放大图片，一个SM内的四个调度分区与共享资源"><img src="https://docs.nvidia.com/nsight-compute/_images/hw-model-sm.png" alt="一个SM内的四个调度分区与共享资源" width="1819" height="866" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Compute硬件模型图 · 一个SM内的四个调度分区与共享资源　<a href="https://docs.nvidia.com/nsight-compute/_images/hw-model-sm.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#hardware-model">出处</a></figcaption></figure>
+<p>先找左上角写着Warp Scheduler 0的绿色区域。右上方标着<code>I$</code>的小框是指令缓存，下面的Issue Stage是发射阶段。沿黑色箭头往下看，做普通算术、矩阵运算的执行管线分开画，寄存器组也画在这个区域里。右边还有三组相似的结构。这就是把一个流式多处理器SM分成四个调度分区的意思。</p>
+<p>再看图底部。多条路径在这里汇合，访问一级数据缓存和共享内存时要用到公共资源。四个分区能各自挑选指令，却可能同时争用下面的资源。这是分析工具用来解释调度关系的简图。里面列出了部分GPU才有的光线追踪单元RTCore，不能照图给A100或H200列硬件清单。</p>
+<p>一个线程束也叫warp。按英伟达在图下给出的调度模型，warp分配到一个分区后，会留在那里直到完成。0号调度器手里的warp都在等数据时，隔壁分区即使有好几组就绪的warp，也不能把它们借来发射。</p>
+<p>把分区想成后端服务里各有自己任务队列的工作线程，有助于理解这种局部空闲。这个类比到此为止。GPU已经为驻留的warp保留了寄存器等状态。轮到另一个warp发指令时，无需先把上一组线程的临时变量打包存进显存。</p>
+<h2>从知道要算什么，到真正开始计算</h2>
+<p>回到最后一次乘加。先只看它所在的一个分区。</p>
+<p><strong>取指和译码。</strong> 程序计数器记录接下来要执行的指令地址。取指逻辑按地址取得机器指令，译码逻辑识别出这是浮点融合乘加，哪些位置提供输入，结果写到哪里。如果等的是指令本身，提前把权重38搬到片上也解决不了问题。</p>
+<p><strong>检查依赖。</strong> 假设一条加载指令已发出，要给R3填入38。它可能很快从缓存取回，也可能等得久些。硬件需要记住这笔尚未完成的工作。可以把记分牌（Scoreboard）理解成跟踪这类未完成依赖的记录。后续指令需要这份结果，就要等到相关依赖解除。</p>
+<p>对于延迟已知的算术指令，编译器和硬件还可以利用预先安排好的等待间隔。因此，同一条乘加等R3里的权重和等R8里的前次累加值，在报告里可能落进不同的类别。这里讲的是如何判断数据能否使用，图中没有公开每一位依赖记录的物理布局。</p>
+<p><strong>争取发射机会。</strong> 指令已译码、依赖已满足、需要的执行单元能接收新指令，这个warp就有资格发射。若同一分区还有其他符合条件的warp，调度器仍要从中选择。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">在调度统计中看到的词</th>
+<th scope="col">这一拍发生了什么</th>
+</tr></thead><tbody>
+<tr>
+<td>Active</td>
+<td>warp已经驻留，可能正在等</td>
+</tr>
+<tr>
+<td>Eligible</td>
+<td>下一条指令具备发射条件</td>
+</tr>
+<tr>
+<td>Issued</td>
+<td>调度器选中了它并发出指令</td>
+</tr>
+</tbody></table></div>
+<p><strong>执行和写回。</strong> 对于负责最后一列的那个线程，执行管线接到的是20、38和1946。计算完成后，新结果2706成为R8的值，后续指令才可以按依赖关系使用它。写回寄存器和把分数写进输出数组是两件事。后者还得执行存储指令，提供目标地址，并且满足写入条件。</p>
+<h2>发射一条只占一拍，为什么下一条还在等</h2>
+<p>做一道单独的时钟练习。假设一条流水线每拍最多接收一条新指令，一条指令在第0拍发出，依赖它的下一条到第4拍才可以发出。这里的四拍是题设，不能据此推算某款GPU的实测延迟。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">发射时刻</th>
+<th scope="col">只有甲，后一步都用前一步的结果</th>
+<th scope="col">甲乙丙丁各有一串独立于其他组的计算</th>
+</tr></thead><tbody>
+<tr>
+<td>第0拍</td>
+<td>甲的第一步</td>
+<td>甲的第一步</td>
+</tr>
+<tr>
+<td>第1拍</td>
+<td>空</td>
+<td>乙的第一步</td>
+</tr>
+<tr>
+<td>第2拍</td>
+<td>空</td>
+<td>丙的第一步</td>
+</tr>
+<tr>
+<td>第3拍</td>
+<td>空</td>
+<td>丁的第一步</td>
+</tr>
+<tr>
+<td>第4拍</td>
+<td>甲的第二步</td>
+<td>甲的第二步</td>
+</tr>
+<tr>
+<td>第5到7拍</td>
+<td>空</td>
+<td>乙、丙、丁依次发出第二步</td>
+</tr>
+</tbody></table></div>
+<p>两列里甲都等了四拍。这是从发出到结果可供下一步使用的<strong>延迟</strong>。但前八拍内，左边只发出两条，右边发出了八条。平均每拍接收多少条，描述的是这条管线的入口吞吐量。后面的结果还会陆续出来，所以八条已发出也不意味着第7拍结束时八条都完成了。</p>
+<p>同一个warp也能提供独立工作。假如机器指令序列里紧接着的是另一列的累加，输入也已备齐，就有机会先做另一列。如果下一条已经卡在对旧结果的依赖上，不能指望调度器自动跳过它，去后面找一条更合适的。要看编译器实际排出了什么顺序。</p>
+<h2>这一次发射，32个位置都参与吗</h2>
+<p>回到<a href="02-知识点/K03-线程怎样在SM上执行.md">五条消息、35列输出</a>。每块有16列、4行线程。块<code>(2,1)</code>的第一个warp里，前16个位置负责第4行，后16个位置已经落到第5行。列号从32开始，因此只有位置0、1、2对应有效输出。位置2负责的就是<code>C[4,34]</code>。</p>
+<p>用一个32位整数记录哪些位置满足条件，最低位代表位置0。把最低三位都设为1，得到<code>1 + 2 + 4 = 7</code>，写成十六进制就是<code>0x00000007</code>。这一步算出来的是<strong>条件成立的成员集合</strong>。要知道某条指令真正做了多少工作，还要看编译器怎样处理这个条件。</p>
+<ul>
+<li>如果生成分支，只有走到某条路径的线程才参与这条路径的执行。描述当前有哪些线程一起执行的位集合叫活动掩码。两边都有工作时，同一warp可能需要分开执行各自的指令。</li>
+<li>如果编译器给指令加了谓词，执行到这里的线程还要逐个判断谓词。即使32个位置都到达了这条指令，实际更新结果的也可能只有三个。</li>
+</ul>
+<p>在Nsight Compute的源码页里，对照每条指令执行时的活跃线程数和谓词为真的线程数。前者接近32，后者只有3，就要看指令前面的谓词。若两项都只有3，先回头查分支。只看2706写对了，区分不出这两种情况。</p>
+<h3>三个位置想互相读数据，能靠大家走得一样快吗</h3>
+<p>A100和H200都支持<a href="https://docs.nvidia.com/cuda/archive/12.6.3/cuda-c-programming-guide/index.html#simt-architecture">独立线程调度</a>。同一个warp里的线程可以各自保留执行位置，进度也可能不同。即使源代码里看不见分支，也不能依靠旧式的隐含同步让一个线程刚写完，邻居就一定能读到新值。</p>
+<p>给原题加一步。假设位置0、1、2各把分数写到共享内存中自己的一格，位置0再把三格相加。先让这个完整warp的32个线程在分支前共同执行<code>__ballot_sync(0xffffffff, valid)</code>。它把各自的判断合成前面的成员集合。随后三个成员各写一格，三者都用同一个集合调用<code>__syncwarp(mask)</code>，等它返回后，位置0再去读三格。</p>
+<p>若等到分支里面才调用<code>__activemask()</code>，拿到的只是那一刻一起执行的线程，可能漏掉稍后才走到这里的成员。若还要读另一个warp写的值，当前warp的同步也管不到它。可对照<a href="https://developer.nvidia.com/blog/using-cuda-warp-level-primitives/">英伟达的线程束通信示例</a>和<a href="02-知识点/K03-从显存到寄存器.md">K03的块内同步练习</a>。</p>
+<h2>在两台服务器上查同一处等待</h2>
+<figure><button class="zoom" aria-label="放大图片，两条全局加载指令与后续浮点加法的寄存器依赖"><img src="https://docs.nvidia.com/nsight-compute/_images/profiler-report-pages-source-register-dependencies.png" alt="两条全局加载指令与后续浮点加法的寄存器依赖" width="1304" height="611" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Compute官方截图 · 两条全局加载指令与后续浮点加法的寄存器依赖　<a href="https://docs.nvidia.com/nsight-compute/_images/profiler-report-pages-source-register-dependencies.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/NsightCompute/index.html#register-dependencies">出处</a></figcaption></figure>
+<p>这是英伟达演示寄存器依赖的另一段程序。读第14和15行，两条加载分别写入R6和R5。第16行的浮点加法要读这两个数，结果写到R9。第17行再把R9存出去。右侧紫色连线帮助你从一处读取追到之前的写入。线画得长只说明隔了几行代码，不能拿它量耗时。</p>
+<p>若等待样本集中在第16行，应该回看哪两行？先查14、15行。Nsight Compute会把依赖等待归到等结果的指令上。对照<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#warp-stall-reasons">停顿原因说明</a>，再决定下一步查什么。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">采样状态</th>
+<th scope="col">先查哪件事</th>
+</tr></thead><tbody>
+<tr>
+<td>Long Scoreboard</td>
+<td>往前找经L1TEX路径的操作，例如全局或线程本地内存读取。仅凭这一项无法确认是否读到了显存</td>
+</tr>
+<tr>
+<td>Short Scoreboard</td>
+<td>先查共享内存等操作，也可能是特殊数学指令等依赖</td>
+</tr>
+<tr>
+<td>Wait</td>
+<td>查固定延迟的执行依赖，例如连续使用同一累加值</td>
+</tr>
+<tr>
+<td>Barrier</td>
+<td>查哪些warp还没有到块内屏障，比较屏障前的工作量</td>
+</tr>
+<tr>
+<td>Not Selected</td>
+<td>这个warp已经就绪，本次选中了其他warp</td>
+</tr>
+</tbody></table></div>
+<p><strong>自测。</strong> A100报告里很多warp处在Not Selected，H200报告里许多样本落在Long Scoreboard。能直接断定第二台更慢吗？</p>
+<p>不能。先看报告的统计范围。普通的停顿采样会记录某个warp在等，即使同一拍调度器已经选中另一个warp。名称带<code>_not_issued</code>的对应指标才专看调度器没有发出指令的那些时刻。样本也不能直接换算成这条指令拖慢了多少毫秒。</p>
+<p>在两台八卡机器上各取一张卡，固定问题规模和精度，分别核对编译结果，再从Scheduler Statistics看有多少发射机会空着。如果经常没有指令发出，就绪warp又少，再沿依赖回查加载、缓存和地址。最后用同一工作量的耗时检验判断。</p>
+<p>原题总共只有六个线程块，很适合校验条件和答案。研究持续吞吐时要另用有足够多线程块的输入。上面的等待分布都是练习条件，两台机器尚未实测。</p>
+<footer><a href="#unit-16">上一节<br><strong>从一行CUDA源码找到真正执行的指令</strong></a><a href="#unit-18">下一节<br><strong>寄存器怎样限制并发</strong></a></footer></article>
+<article id="unit-18" data-quiz="05-面试题收集/从指令到显存的追问.md">
+<div class="meta"><span>02  GPU微架构</span><span>第7节 / 共25节</span></div>
+<h1 tabindex="-1">寄存器怎样限制并发</h1>
+<p>有两版内核，第一版编译后每个线程用32个寄存器，第二版用了33个。每个线程只多用一个，同一个SM能同时容纳的线程块却可能从8个掉到6个。再把用量从33个提高到40个，能容纳的块数反倒可能不变。</p>
+<p>要解释这两个现象，先回去看看2706算出来之前，有哪些数字必须同时留在手边。稍后再把工作量放大，用A100和H200的硬件表算一次。</p>
+<h2>用完的1946去了哪里</h2>
+<p>在<a href="#unit-3">最后一条乘加</a>里，负责<code>C[4,34]</code>的线程把三个数合在一起。20乘38，再加1946，得到2706。我们让新旧累加值都用R8。如果后面还要单独输出中间结果1946，会发生什么？</p>
+<p>旧值就得活得更久。可以给它另找一个位置，也可以改写后面的计算，等需要时再把它算出来。只要将来还得用到这个值，编译器就不能简单地用2706把唯一一份1946覆盖掉。</p>
+<p>从一个值定义出来，到最后一次需要它，这段范围叫<strong>活跃范围</strong>。把一小段计算摊开看，先只数浮点数据，略去地址、循环变量和条件判断。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">后面还要用的值</th>
+<th scope="col">要同时保留几个</th>
+</tr></thead><tbody>
+<tr>
+<td>刚算完前三项</td>
+<td>1946</td>
+<td>1</td>
+</tr>
+<tr>
+<td>取回最后一个输入</td>
+<td>1946、20</td>
+<td>2</td>
+</tr>
+<tr>
+<td>权重也到齐了</td>
+<td>1946、20、38</td>
+<td>3</td>
+</tr>
+<tr>
+<td>乘加结束，只等输出</td>
+<td>2706</td>
+<td>1</td>
+</tr>
+</tbody></table></div>
+<p>如果最后还要把旧值写到调试数组，最后一行就成了1946和2706两个值。在真实代码里，一次不起眼的调试改动也可能改变寄存器分配。</p>
+<p>前面看到三个数同时有效，能不能断定这个内核每个线程只要三个寄存器？先想想输出地址。程序得知道把2706放在哪儿。单独保留一个64位地址，通常就要占两个32位位置。控制循环、比较边界也需要状态，部分状态由专用寄存器保存。</p>
+<p>用Nsight Compute看<a href="https://docs.nvidia.com/nsight-compute/NsightCompute/index.html#source-page">源码与机器指令</a>时，Live Registers关注某个位置有多少寄存器里的值仍需保留。启动统计里的Registers Per Thread关注编译器给整个内核安排了多少个。分支、指令对寄存器编号的要求、函数调用约定都可能让分配中留下空位。即使找到了活跃数量的最高点，它也不一定等于启动时的数字。</p>
+<h2>为什么只有三个位置工作，仍要给整块分配</h2>
+<p>保持原课每块16列、4行线程的安排。最后一个块有两个线程束，每个线程束也叫warp。运行到写回分数时，第一个warp有三个位置写，第二个没有位置写。要是每个线程用32个寄存器，能只按<code>3 × 32 = 96</code>个位置给这个块留空间吗？</p>
+<p>先看顺序。SM接纳这个线程块，之后各线程才去算行列号、判断边界。在普通的静态分配下，接纳时要为两个warp准备好资源。此例每个warp有32个线程，每个线程用32个位置，两组合计2048个。有效输出只有三个，也不能把刚算出的96当作启动时的需求。</p>
+<p>再回到<a href="#unit-17">调度课</a>。当某个warp在等权重，同一分区的另一个warp可以用自己的寄存器继续算。能随时换一组工作，代价就是把还在场的各组状态都放在片上。一个线程同时保留更多值，留给其他线程的位置就可能变少。</p>
+<h2>先读表，再算33个寄存器为什么这么贵</h2>
+<figure><button class="zoom" aria-label="放大图片，占用率计算器中的SM80和SM90资源与寄存器分配单位"><img src="https://docs.nvidia.com/nsight-compute/_images/occupancy-calculator-gpu-data.png" alt="占用率计算器中的SM80和SM90资源与寄存器分配单位" width="1710" height="1077" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Compute官方截图 · 占用率计算器中的SM80和SM90资源与寄存器分配单位　<a href="https://docs.nvidia.com/nsight-compute/_images/occupancy-calculator-gpu-data.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/NsightCompute/index.html#occupancy-calculator">出处</a></figcaption></figure>
+<p>点开原图，找左边的<code>sm_80</code>和<code>sm_90</code>两行。它们分别对应这里的A100和H200。往右读，两个型号每个SM都最多容纳64个warp、2048个线程和32个线程块，寄存器组都有65536个32位位置。按4字节一个计算，总容量是256KiB。</p>
+<p>看最右边的两列。分配单位大小是256，按warp分配。<strong>一个warp需要的寄存器数，要向上取到256的整数倍。</strong> 256的单位是寄存器个数。每个线程只多要一个，整个warp就多要32个，跨过边界时却得多留一整组256个位置。</p>
+<p>为了让这个限制真正起作用，另设一道题。改用有足够多线程块的普通内核，每块256个线程，正好8个warp。先让共享内存和屏障都足够用。这里算单个SM的理论上限，原来那六个小块填不满整卡。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每线程用量</th>
+<th scope="col">每warp原始需求</th>
+<th scope="col">每warp实际预留</th>
+<th scope="col">每块预留</th>
+<th scope="col">按寄存器最多几块</th>
+<th scope="col">理论占用率</th>
+</tr></thead><tbody>
+<tr>
+<td>32</td>
+<td>1024</td>
+<td>1024</td>
+<td>8192</td>
+<td>8</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>33</td>
+<td>1056</td>
+<td>1280</td>
+<td>10240</td>
+<td>6</td>
+<td>75%</td>
+</tr>
+<tr>
+<td>40</td>
+<td>1280</td>
+<td>1280</td>
+<td>10240</td>
+<td>6</td>
+<td>75%</td>
+</tr>
+<tr>
+<td>41</td>
+<td>1312</td>
+<td>1536</td>
+<td>12288</td>
+<td>5</td>
+<td>62.5%</td>
+</tr>
+</tbody></table></div>
+<p>跟着第二行算。四组256个位置只能装1024个，还差32个，必须再留一组。每个warp一共预留1280个，乘8得到每块10240个。六块用掉61440个，剩下4096个，放不进第七块。</p>
+<p>为什么表中写75%？这六块一共有48个warp，除以SM能容纳的64个，得到75%。<strong>占用率的分子数驻留的warp。</strong> 要看它们有多少准备好发下一条指令，仍要去看调度统计。还要注意这里每块正好8个warp。换成其他大小，SM内部的分区和分配粒度也可能限制结果，不能把整张表按线程数等比缩放。</p>
+<h3>用旧实验查一次，为什么它会说有七块</h3>
+<p>在项目根目录运行<a href="02-知识点/实验/sm_lab.py">原来的线程练习</a>。这一步只做整数计算，不会访问GPU。</p>
+<pre tabindex="0"><code>python3 -B 02-知识点/实验/sm_lab.py --threads 256 --registers 33 --shared-kib 0
+</code></pre>
+<p>先看前面的矩阵检查，最后一个位置仍由块<code>(2,1)</code>的线程<code>(2,0)</code>负责，结果仍是2706。再看最后两行，SM80和SM90都报7块、56个warp、87.5%。这两行才使用命令里的256和33。</p>
+<p><a href="02-知识点/K03-线程怎样在SM上执行.md">K03的简化估算</a>直接用<code>256 × 33 = 8448</code>算每块用量。65536除以8448，取整是7。现在给它加上每个warp的取整条件，上限就降到6块。还可以按分区再验一次。每个分区有16384个位置，除以1280，取整后能容纳12个warp。四个分区一共48个，每块8个warp，仍然是六块。这个差别可以在没有GPU的机器上复算。</p>
+<h2>哪一项资源先用完</h2>
+<figure><button class="zoom" aria-label="放大图片，每线程128个寄存器时计算器怎样判定占用率上限"><img src="https://docs.nvidia.com/nsight-compute/_images/occupancy-calculator-tables.png" alt="每线程128个寄存器时计算器怎样判定占用率上限" width="1711" height="1074" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Compute官方截图 · 每线程128个寄存器时计算器怎样判定占用率上限　<a href="https://docs.nvidia.com/nsight-compute/_images/occupancy-calculator-tables.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/NsightCompute/index.html#occupancy-calculator">出处</a></figcaption></figure>
+<p>这次看英伟达占用率计算器的另一页。左上角选的是计算能力9.0。右边输入框里，每块256个线程，每线程128个寄存器，用户申请的共享内存为24000字节。</p>
+<p>先遮住左下角的结果。按寄存器算，每块需要32768个，恰好只能放两块。按warp算，本来能放八块。再看左下角Occupancy Limiters，寄存器那一行有黄色提示，给出的正是两块。左侧上方显示16个warp，理论占用率为25%。</p>
+<p>同一张图还藏着一个细节。左侧中间的共享内存用量写着25088字节。用户申请的24000字节之外，每块还要给运行时留1024字节，合计25024，再按右侧列出的128字节分配单位向上取整，得到25088。</p>
+<p>回到33个寄存器的例子。现在假设每块额外申请30KiB共享内存，加上运行时预留，按31KiB算。取<a href="https://docs.nvidia.com/cuda/ampere-tuning-guide/index.html#occupancy">英伟达Ampere指南</a>和<a href="https://docs.nvidia.com/cuda/hopper-tuning-guide/index.html#occupancy">Hopper指南</a>列出的每SM最大共享内存容量，假设允许使用这份预算。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">单个SM</th>
+<th scope="col">共享内存最多放几块</th>
+<th scope="col">寄存器最多放几块</th>
+<th scope="col">两项都满足时的上限</th>
+</tr></thead><tbody>
+<tr>
+<td>A100</td>
+<td>164除以31，取5块</td>
+<td>6块</td>
+<td>5块，40个warp，62.5%</td>
+</tr>
+<tr>
+<td>H200</td>
+<td>228除以31，取7块</td>
+<td>6块</td>
+<td>6块，48个warp，75%</td>
+</tr>
+</tbody></table></div>
+<p>这时把33压回32，对A100的块数上限没有帮助，仍然只有五块。H200则有机会多放一块。实际共享内存的划分、屏障资源和编译结果都要再核实，不能拿这两个百分数预测延迟。</p>
+<h2>为了多留一个warp，要不要把寄存器压下去</h2>
+<p>沿用五条消息的任务，换一种分工。一个线程若同时算两列，就可以交错安排两串互不依赖的乘加。在等待第一列的累加结果时，第二列可能正好能算。这叫指令级并行。它能让同一个warp多做点工作，代价是两份累加值的活跃范围重叠，寄存器压力更大。</p>
+<p>若必须保留的值太多，编译器可能先把一部分写出去，用到时再读回来，这叫寄存器溢出。常见的去处是线程本地内存，英文是local memory。“本地”说明每个线程有自己的那一份。它背后用的是设备内存，访问可能命中缓存，也可能增加显存流量。具体的访问路径见<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#local-memory">CUDA的线程本地内存说明</a>。省下几个寄存器，却让本来连着的两条算术指令之间多了一次读取，未必划算。</p>
+<p>给两台八卡机器各选一张卡，分别编译单列和双列版本。固定输出数量、精度和输入，检查结果，再把下面三组证据放到一起看。</p>
+<ol>
+<li>编译时加<code>--ptxas-options=-v</code>，分别记下每线程寄存器数、<code>spill stores</code>和<code>spill loads</code>。动态下标访问的私有数组也可能放进本地内存，单看本地内存非零不能认定溢出。</li>
+<li>看运行时是否真的增加了本地读写，相关指令有没有等待。编译报告无法告诉你循环实际执行了多少次。若显式启用了<a href="https://developer.nvidia.com/blog/how-to-improve-cuda-kernel-performance-with-shared-memory-register-spilling/">CUDA 13引入的共享内存溢出选项</a>，还要重查每块共享内存用量。</li>
+<li>对照实际占用率、可发射warp数和同一批输出的耗时。若占用率下降，独立指令却填上了空闲的发射机会，双列版本仍可能更快。</li>
+</ol>
+<p><strong>自测。</strong> 每线程从41个降到40个，在30KiB这道题里，哪张卡的驻留上限会变？</p>
+<p>41个时两张卡都至多放五块。降到40个，寄存器允许六块，A100仍受共享内存限制，H200可以从五块提高到六块。假如代价是新出现了溢出，仍要看实际耗时再决定是否保留改动。这里复算了离线练习和官方截图，两台机器没有实测。</p>
+<footer><a href="#unit-17">上一节<br><strong>线程束怎样等到发射机会</strong></a><a href="#unit-19">下一节<br><strong>从FFMA到Tensor Core矩阵指令</strong></a></footer></article>
+<article id="unit-19" data-quiz="05-面试题收集/从指令到显存的追问.md">
+<div class="meta"><span>02  GPU微架构</span><span>第8节 / 共25节</span></div>
+<h1 tabindex="-1">从FFMA到Tensor Core矩阵指令</h1>
+<p>还是第4行第34列的2706。沿着<a href="#unit-3">第一节的乘加指令</a>，最后一步是把20、38和1946交给同一个线程。换成矩阵指令后，负责保管2706的线程，手里竟然没有38。这个数在哪里？它能不能自己从寄存器里把四个乘积算出来？</p>
+<p><a href="02-知识点/K03-TensorCore怎样算矩阵.md">K03的矩阵课</a>已经算过结果归17号线程。这次把装入矩阵指令前的寄存器也查一遍。最后留一道故障题，看看只错放一个数，会让多少个答案跟着错。</p>
+<h2>先选一条有明确分工的指令</h2>
+<p>A有5行4列，B有4行35列。沿用从0开始的编号，A的第4行是17、18、19、20，B的第34列是35、36、37、38。原来用四次标量乘加得到一个输出。现在让一个由32个线程构成的线程束共同执行下面这条PTX矩阵乘加指令。PTX是编译过程中使用的虚拟指令集。</p>
+<p><code>mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32</code></p>
+<p>算式写成<code>D = A × B + C</code>。这里的C专指已有的累加值，先全部清零。D是新的累加结果，对应原来程序里要交给输出矩阵的数。末尾四个类型按D、A、B、C排列。输入用BF16，两个累加矩阵都用FP32。</p>
+<p><code>m16n8k16</code>规定一次处理16行、8列结果，每个位置沿着长度为16的维度做乘加。取从全局第0行、第32列开始的这一块。只有5行、3列输出有效，每个点积也只有前4项有用。先把缺少的输入补零，所有线程都执行同一条指令，最后只写回有效结果。</p>
+<p>这次总计安排了16×8×16＝2048次标量乘加，真正需要的只有5×3×4＝60次，比例约2.93%。这个比例描述本例补零后的工作量，和分析器里的硬件利用率是两回事。单独为了这15个数搬运、补齐整块，代价可能很高。换成一大片形状合适的稠密矩阵，许多行同时使用相同的权重，许多列同时使用相同的输入，矩阵单元才有充分的工作可接。</p>
+<h2>把20和38分别交给谁</h2>
+<p>每个线程在同一线程束里的位置叫lane，编号从0到31。图上T17就是17号位置。每个位置手里的几项叫矩阵片段。图里有些连续行列用箭头省略，先找出编号变化的规律，再把缺失的位置填回来。</p>
+<figure><button class="zoom" aria-label="放大图片，16×8×16矩阵乘加中A的BF16输入片段"><img src="https://docs.nvidia.com/cuda/archive/12.6.3/parallel-thread-execution/_images/mma-16816-A-f16.png" alt="16×8×16矩阵乘加中A的BF16输入片段" width="960" height="749" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达PTX ISA 8.5原图55 · 16×8×16矩阵乘加中A的BF16输入片段　<a href="https://docs.nvidia.com/cuda/archive/12.6.3/parallel-thread-execution/_images/mma-16816-A-f16.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.6.3/parallel-thread-execution/index.html#matrix-fragments-for-mma-m16n8k16-with-floating-point-type">出处</a></figcaption></figure>
+<p>先读左上角八列。第0行的头两个数属于T0，后两个属于T1。第1行从T4开始，每往下一行起点就增加4。到了第4行，从T16开始。于是17和18放在T16的a0、a1，19和20放在T17的a0、a1。<strong>20在T17的a1。</strong></p>
+<p>现在看右半张图。第4行第8列和第9列也归T16，但它们要放在a4、a5。下移八行还能找到同一线程的a2、a3和a6、a7。每个线程总共持有8个BF16数，两两装进4个32位寄存器。全束共持有32×8＝256个数，正好覆盖A的16×16个位置。本例中许多位置装的是零。</p>
+<figure><button class="zoom" aria-label="放大图片，16×8×16矩阵乘加中B的BF16输入片段"><img src="https://docs.nvidia.com/cuda/archive/12.6.3/parallel-thread-execution/_images/mma-16816-B-f16.png" alt="16×8×16矩阵乘加中B的BF16输入片段" width="960" height="624" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达PTX ISA 8.5原图57 · 16×8×16矩阵乘加中B的BF16输入片段　<a href="https://docs.nvidia.com/cuda/archive/12.6.3/parallel-thread-execution/_images/mma-16816-B-f16.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.6.3/parallel-thread-execution/index.html#matrix-fragments-for-mma-m16n8k16-with-floating-point-type">出处</a></figcaption></figure>
+<p>B换了方向。看第0列的顶部，T0拿上下相邻的两个元素。第1列从T4开始。要找的全局第34列，减去这块的起始列32，落在局部第2列。依次推下来，顶部从T8开始，前两行的35、36归T8，再向下两行的37、38归T9。<strong>38在T9的b1。</strong></p>
+<p>这一束里，每个线程只拿4个B元素。32×4＝128，正好是16行8列。图里的b0、b1表示该线程片段里的元素位置，具体落到哪一个物理寄存器，由编译器决定。</p>
+<h3>先分清两个“按列”</h3>
+<p>如果源数组B在显存里是行优先，<code>B[0,34]</code>和<code>B[1,34]</code>的下标差35个元素。改用BF16输入后，源地址相距70字节。可T8的b0、b1偏偏要把这两个数放在一起。<code>.row.col</code>约定A按行、B按列组织片段，矩阵指令拿到的是已经排好的寄存器。它既看不到源数组行长，也不会替你从相隔70字节的地方取数。</p>
+<p>可以让相邻线程先把同一行上连续的元素搬到共享内存，再依照矩阵指令所需的分工读进寄存器。这样既能照顾显存访问的连续性，也能让T8拿到正确的一对数。若直接取源数组中两个相邻元素充当b0和b1，就有可能把下一行错读成下一列。</p>
+<h2>把三张图对在一起</h2>
+<figure><button class="zoom" aria-label="放大图片，16×8×16矩阵乘加的累加器C和D片段"><img src="https://docs.nvidia.com/cuda/archive/12.6.3/parallel-thread-execution/_images/mma-16816-C-f16.png" alt="16×8×16矩阵乘加的累加器C和D片段" width="960" height="672" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达PTX ISA 8.5原图59 · 16×8×16矩阵乘加的累加器C和D片段　<a href="https://docs.nvidia.com/cuda/archive/12.6.3/parallel-thread-execution/_images/mma-16816-C-f16.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.6.3/parallel-thread-execution/index.html#matrix-fragments-for-mma-m16n8k16-with-floating-point-type">出处</a></figcaption></figure>
+<p>查第4行、第2列。输出的左上八行里，每行由四个线程分管，每人管相邻两列。第4行从T16开始，第2列落在T17的第一项。图里用c0表示这个位置，更新后的第一项就保管着2706。把同一行用到的输入列出来，能看出T17单靠自己的寄存器少了什么。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">点积中的项</th>
+<th scope="col">A的持有者</th>
+<th scope="col">B的持有者</th>
+<th scope="col">乘积</th>
+</tr></thead><tbody>
+<tr>
+<td>17×35</td>
+<td>T16的a0</td>
+<td>T8的b0</td>
+<td class="right">595</td>
+</tr>
+<tr>
+<td>18×36</td>
+<td>T16的a1</td>
+<td>T8的b1</td>
+<td class="right">648</td>
+</tr>
+<tr>
+<td>19×37</td>
+<td>T17的a0</td>
+<td>T9的b0</td>
+<td class="right">703</td>
+</tr>
+<tr>
+<td>20×38</td>
+<td>T17的a1</td>
+<td>T9的b1</td>
+<td class="right">760</td>
+</tr>
+</tbody></table></div>
+<p>四项合计2706。矩阵指令规定整个线程束共同提供片段，再共同接收结果。无需让T17在源代码里逐项找T8、T9和T16索取数据。表中列出的顺序便于手算，不能据此认定硬件先算出1946再加760，也不能据此推断内部导线怎样连接。</p>
+<p>这里的映射只适用于选定的指令形状和类型。若使用CUDA的WMMA接口，片段内部的元素顺序可能随架构改变。要按指定行列读取结果，可以先按接口约定把完整片段写到已知布局的内存，再按坐标取值。</p>
+<p>本题的输入小整数都能用BF16精确表示，累加位置用FP32可以保留2706。若最后一步转换成BF16，这一段相邻可表示值相差16，按最近值舍入会得到2704。检查误差时，先留一份转换前的输出。真实权重还可能在进入乘法前就因转成BF16而损失精度，FP32累加无法恢复已经舍掉的输入位。</p>
+<h2>H200上还有一件事要等</h2>
+<p>A100可以执行上面的线程束级MMA。H200也能执行这种指令。Hopper还提供<a href="https://docs.nvidia.com/cuda/archive/12.6.3/parallel-thread-execution/index.html#asynchronous-warpgroup-level-matrix-multiply-accumulate-instructions">线程束组异步矩阵乘加WGMMA</a>，由同一线程块里连续四个线程束、共128个线程协作，第一个线程束的编号必须是4的倍数。例如0到3可以组成一组，1到4就不行。换成这种分工，不能再拿刚才的T17映射去找输出。</p>
+<p>以BF16稠密乘加为例，B可以从共享内存读取，A可以来自寄存器或共享内存。指令拿到的共享内存描述符说明数据从哪里开始、怎样排布。一次异步操作发出后，后面的指令还有机会继续执行。于是程序得区分三个时刻。</p>
+<ol>
+<li><strong>输入可以读了。</strong> 若用TMA异步搬运，要等对应屏障确认这批数据已经到达。若由普通线程写共享内存，要完成生产者与消费者的同步，并按PTX规定用异步代理栅栏保证写入对异步读可见。</li>
+<li><strong>可以提交矩阵计算了。</strong> 第一次发出<code>wgmma.mma_async</code>前，组内线程共同执行<code>wgmma.fence.sync.aligned</code>，保证先前对相关寄存器的访问有序。发出一批计算后用<code>wgmma.commit_group.sync.aligned</code>归组。提交只划定了这批操作的范围。</li>
+<li><strong>可以取走结果了。</strong> 一种简单做法是用<code>wgmma.wait_group.sync.aligned 0</code>等所有已提交组完成。若填1，则允许最近的一组仍在运行。读取累加器或通知生产者复用输入缓冲区之前，要确认引用它们的组都已完成。</li>
+</ol>
+<p>假设两组连续更新同一块累加器，已经等到只剩最近一组可能没完成。此时第一组的工作可以确定完成，却仍不能把这块累加器当最终结果读走。这个例子也说明为什么“输入已经到达”无法替代“乘加已经完成”。</p>
+<h2>两台八卡机器上怎样查证</h2>
+<p>在8卡A100和8卡H200上各选一张已分配的卡，先检查输出，再用同样的稠密矩阵和数据类型对照。保留上面的小题验证边界，另用能整齐分块的大矩阵测时间。两台机器均未实测。</p>
+<ul>
+<li><strong>查编译目标。</strong> 对照A100的<code>sm_80</code>和Hopper专用WGMMA路径的<code>sm_90a</code>。若编译时保留了PTX，可以查有没有对应的<code>mma.sync</code>或<code>wgmma.mma_async</code>。中间代码里没有保留PTX时，直接看实际加载的设备代码。</li>
+<li><strong>查实际内核。</strong> 用<a href="https://docs.nvidia.com/cuda/cuda-binary-utilities/index.html">英伟达二进制工具</a>的<code>cuobjdump --dump-sass</code>检查目标二进制。针对这道BF16题找HMMA或HGMMA。库函数可能选择别的内核，别拿程序里另一个函数出现的指令当证据。</li>
+<li><strong>查执行次数。</strong> 在<a href="https://docs.nvidia.com/nsight-compute/ComputeTriage/">Nsight Compute指令统计</a>中锁定这次启动，核对<code>sass__inst_executed_per_opcode</code>里相应操作码的计数，再看张量管线活动和内核用时。只看到FFMA也可能是在做末尾的缩放，先找主循环。不同形状、不同协作范围的一条指令完成的工作量不同，不能直接比条数。</li>
+</ul>
+<h2>自测，删掉一项再找错</h2>
+<p><strong>如果T9的b1误填了零，其他位置全对，这个结果是多少？同一块里还有几处有效输出受影响？</strong></p>
+<p>第4行少了20×38，结果降到1946。B的这一项还要供第0到第3行复用，所以另有四处受影响。对应四行的末项分别是4、8、12、16，少掉的分数依次为152、304、456、608。若看到同一列的五个误差恰好排成这个规律，先查权重38从显存到T9片段的过程，比盯着最后保管2706的T17更有用。</p>
+<footer><a href="#unit-18">上一节<br><strong>寄存器怎样限制并发</strong></a><a href="#unit-4">下一节<br><strong>同一份权重为什么要搬好几次</strong></a></footer></article>
+<article id="unit-4" data-quiz="05-面试题收集/从指令到显存的追问.md">
+<div class="meta"><span>03  存储与显存体系</span><span>第9节 / 共25节</span></div>
 <h1 tabindex="-1">同一份权重为什么要搬好几次</h1>
 <p>在上一节《一条乘加指令占用哪些资源》里，最后一条乘加等着权重38进入寄存器。现在把视线从一个线程移到五条消息。每条消息都要算第34列的分数，最后一步都用到了这个38。它在显存里只有一个地址，为什么有五个线程要取它？显存真的读了五遍吗？</p>
 <p>先固定题目。输入有5行，每行4个数。权重矩阵B有4行35列，按行连续存放，每个数都是4字节的FP32。A100和H200上都只讨论本卡已经装好权重的情况。想先复算最后一个分数，可以回到<a href="02-知识点/K03-线程怎样在SM上执行.md">五条消息的原题</a>。</p>
@@ -603,9 +1040,388 @@ for i in range(torch.cuda.device_count()):
 <p>如果两边覆盖的扇区数接近，设备显存读量却相差很大，先沿第一张图往右找，看看差别从L1还是L2开始出现。要是到L1时扇区数就不同，先对照两边实际发出的加载指令和数据地址。只比较显存的标称带宽，解释不了这两种差异。</p>
 <p><strong>自测。</strong> 连续运行第二次，为什么报告里的读量没有下降？</p>
 <p>先查采集方式。<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#cache-control">Nsight Compute默认会在每轮重放前清理缓存</a>。如果要研究前一次运行留下的数据，得保留相同的预热过程，并确认分析工具没有替你清掉缓存。排除这个因素后，再看两次访问之间插入了多少其他数据。仅凭两轮读量相近，还不能确定权重没有被复用。</p>
-<footer><a href="#unit-3">上一节<br><strong>一条乘加指令占用哪些资源</strong></a><a href="#unit-5">下一节<br><strong>从裸晶到CoWoS封装</strong></a></footer></article>
-<article id="unit-5">
-<div class="meta"><span>04  芯片封装技术</span><span>第6节 / 共16节</span></div>
+<footer><a href="#unit-19">上一节<br><strong>从FFMA到Tensor Core矩阵指令</strong></a><a href="#unit-20">下一节<br><strong>一次全局加载怎样穿过缓存</strong></a></footer></article>
+<article id="unit-20" data-quiz="05-面试题收集/从指令到显存的追问.md">
+<div class="meta"><span>03  存储与显存体系</span><span>第10节 / 共25节</span></div>
+<h1 tabindex="-1">一次全局加载怎样穿过缓存</h1>
+<p>假如看到一份性能报告，一级缓存命中率87.50%，每次请求却要访问32个扇区。一个同事建议保留现在的写法，因为大多数访问都命中了。另一位坚持要改数据布局，因为每次摸到的地址太分散。两个人看到的是同一行数据。怎么判断谁的建议值得试？</p>
+<p>我们先用纸笔算一条指令需要哪些地址，再看一份真实的英伟达示例报告。最后回到<a href="#unit-4">权重38</a>，把它放回整个内核，看为什么分析工具未必会显示你算出来的数字。</p>
+<h2>一条指令有多少个地址</h2>
+<p>先只看一个线程束。32个位置都工作，每个位置各读一个4字节浮点数。为方便心算，起点按128字节对齐。把起点标作0，接下来的相对字节地址依次为0、4、8，直到124。</p>
+<figure><button class="zoom" aria-label="放大图片，连续32个单精度读数覆盖四个对齐的扇区"><img src="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/_images/coalesced-access.png" alt="连续32个单精度读数覆盖四个对齐的扇区" width="341" height="80" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达CUDA最佳实践指南原图 · 连续32个单精度读数覆盖四个对齐的扇区　<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/_images/coalesced-access.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html">出处</a></figcaption></figure>
+<p>原图的绿色和红色格子每格32字节。图里红色从96开始，取到223为止。图下方标的是字节地址。它和我们从0开始的例子都跨过四个32字节扇区。注意图里96能被32整除，却不能被128整除。这两种对齐要求不能混用。</p>
+<p>看一个格子，里面能放8个单精度数。线程0到7用同一格，8到15用下一格。硬件拿到这条指令所有参与位置给出的地址后，把能一同服务的访问合并。要计算触及多少扇区，只需把每个相对字节地址除以32、向下取整，再数不同的商。这个算法假定基址本身已经对齐到32字节，且每个4字节数自然对齐。</p>
+<p>把线程0和31需要的数交换一下，覆盖的格子有变化吗？地址集合没变，依旧是四个。合并效果看它们这一次共同访问的范围。按线程号连续只是容易实现的好布局之一。</p>
+<h3>指针只移动一个数</h3>
+<figure><button class="zoom" aria-label="放大图片，相邻地址整体错开以后首尾两个扇区都只用到一部分"><img src="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/_images/misaligned-sequential-addresses.png" alt="相邻地址整体错开以后首尾两个扇区都只用到一部分" width="341" height="69" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达CUDA最佳实践指南原图 · 相邻地址整体错开以后首尾两个扇区都只用到一部分　<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/_images/misaligned-sequential-addresses.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html">出处</a></figcaption></figure>
+<p>把第一个地址从0移到4，最后一个数从124移到128。前面少用4字节，最后一个数却单独落进第五格，首尾用量分别是28字节和4字节。图里的红色带也多出一格。虽然各个数仍然相邻，32个线程取回的有效数据只有128字节，所覆盖的扇区却代表160字节。</p>
+<p>连续的下一组线程如果从132开始，第一格与刚才的最后一格有重叠。若上一次拿到的副本还在，第二组可以受益。按指令逐条累加得到十次扇区访问，按两组地址的并集却只有九个不同扇区。这正是为什么多碰一格，运行时间未必恰好多四分之一。</p>
+<h3>相邻线程隔一个数再读</h3>
+<figure><button class="zoom" aria-label="放大图片，相邻线程隔一个单精度数取数时留下的空位"><img src="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/_images/adjacent-threads-accessing-memory-with-stride-of-2.png" alt="相邻线程隔一个单精度数取数时留下的空位" width="360" height="203" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达CUDA最佳实践指南原图 · 相邻线程隔一个单精度数取数时留下的空位　<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/_images/adjacent-threads-accessing-memory-with-stride-of-2.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html">出处</a></figcaption></figure>
+<p>沿图底部的箭头找落点。黄色区域里相邻落点之间隔了一个数。换成我们的地址就是0、8、16，直到248。每个32字节扇区只用四个数，整组要碰八个扇区。把以元素计的间距从2改成8，每个线程就落在自己的扇区里。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">32个位置的读法</th>
+<th scope="col">实际需要的不同字节</th>
+<th scope="col">触及扇区</th>
+<th scope="col">覆盖字节</th>
+<th scope="col">不同字节所占比例</th>
+</tr></thead><tbody>
+<tr>
+<td>对齐、连续</td>
+<td>128</td>
+<td>4</td>
+<td>128</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>连续，起点偏4字节</td>
+<td>128</td>
+<td>5</td>
+<td>160</td>
+<td>80%</td>
+</tr>
+<tr>
+<td>每隔2个元素取一个</td>
+<td>128</td>
+<td>8</td>
+<td>256</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>每隔8个元素取一个</td>
+<td>128</td>
+<td>32</td>
+<td>1024</td>
+<td>12.5%</td>
+</tr>
+</tbody></table></div>
+<p>还有个反例。32个位置都读同一地址，只涉及一个扇区，里面只有4个不同字节被用到。可这一个数正好被32个位置共享。若只凭表格最后一列给它打低分，会漏掉程序本来就需要的复用。先说明不同地址有几个、哪些位置需要同一份数据，再谈效率。</p>
+<h2>一次请求为什么要分几批处理</h2>
+<p>想象有一条加载指令，刚才的32个地址都已经算好。加载存储单元把参与线程的地址和读取要求交给SM旁的一级缓存与纹理单元，分析工具叫它L1/TEX。对这里讨论的普通全局加载，工具在这一级区分三种计数。</p>
+<ul>
+<li><strong>Request</strong>是这一条线程束访存指令交给这一级处理的请求。一条请求可以带来很多地址。</li>
+<li><strong>Sector</strong>按32字节计。缓存还会按更大的行组织数据，在这里一条128字节缓存行里有四个扇区。同一行里一部分扇区已经可用，另一部分仍可能缺失。</li>
+<li><strong>Wavefront</strong>是流水线某一级一次能并行处理的一批工作。如果当前请求涉及的缓存行等资源超出了这一级一次能处理的范围，就要拆开排队。只知道扇区数还不能断言需要几批，更不能把批数当成整次加载的延迟。</li>
+</ul>
+<figure><button class="zoom" aria-label="放大图片，L1与纹理缓存统计表中的全局加载请求、分批处理与扇区数"><img src="https://docs.nvidia.com/nsight-compute/_images/memory-tables-l1.png" alt="L1与纹理缓存统计表中的全局加载请求、分批处理与扇区数" width="1736" height="567" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Compute分析指南原图 · L1与纹理缓存统计表中的全局加载请求、分批处理与扇区数　<a href="https://docs.nvidia.com/nsight-compute/_images/memory-tables-l1.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">出处</a></figcaption></figure>
+<p>先用纸挡住下半张表，只读Global Load一行。放大原图，定位这五个列名。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">读哪一列</th>
+<th scope="col">图中数字</th>
+<th scope="col">自己算一步</th>
+</tr></thead><tbody>
+<tr>
+<td>Requests</td>
+<td>65,536</td>
+<td>作为本行的请求总数</td>
+</tr>
+<tr>
+<td>Sectors</td>
+<td>2,097,152</td>
+<td>除以请求数，平均32个扇区</td>
+</tr>
+<tr>
+<td>Wavefronts</td>
+<td>524,288</td>
+<td>除以请求数，平均分8批</td>
+</tr>
+<tr>
+<td>Bytes</td>
+<td>67,108,864</td>
+<td>扇区数乘32，得到64MiB</td>
+</tr>
+<tr>
+<td>Sector Misses to L2</td>
+<td>262,144</td>
+<td>占全部扇区的八分之一，对应8MiB</td>
+</tr>
+</tbody></table></div>
+<p>图里的命中率87.50%和每请求32个扇区同时成立。一次访问可以碰到很多扇区，同时其中大多数已经有副本。即使没有继续到显存，前面的地址处理和缓存工作也已发生。这里的8MiB只是这行缺失扇区按大小折算的量，还没到显存控制器。</p>
+<p>再看Global Store。图里写入也有命中率，向下的写流量却很大。一次写命中仍可能要把更新送到下一级。将读请求的计算方法原样套到写入上，会低估下层流量。工具对每一列的定义见<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">英伟达分析指南</a>。</p>
+<h2>L2命中以后，原来的线程在干什么</h2>
+<p>假设这次读的是当前设备常驻的普通显存。L1缺数据时，请求继续向同一颗GPU上多个SM共享的L2缓存移动。L2可能已经有别的线程块读进来的副本。若在那里命中，就能从片上返回。连L2也缺少需要的部分，才要进一步向设备内存请求。这里先排除统一内存迁移、主机映射和对端显存访问等情况。</p>
+<p>数据返回后，加载的目标寄存器才能提供正确值。依赖它的乘加有机会继续争取发射。等待期间，当前分区若有其他就绪线程束，执行管线仍可能做了很多工作。所以从“这条读指令等了很久”到“整个内核被它拖慢”，还要看等待有没有被别的工作覆盖。</p>
+<figure><button class="zoom" aria-label="放大图片，二级缓存中分别流向本卡显存、系统内存和对端设备的缺失扇区"><img src="https://docs.nvidia.com/nsight-compute/_images/memory-tables-l2.png" alt="二级缓存中分别流向本卡显存、系统内存和对端设备的缺失扇区" width="1757" height="335" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Compute分析指南原图 · 二级缓存中分别流向本卡显存、系统内存和对端设备的缺失扇区　<a href="https://docs.nvidia.com/nsight-compute/_images/memory-tables-l2.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">出处</a></figcaption></figure>
+<p>把图放到最右侧。Device、System、Peer分别指向本设备、系统和对端。再看第一行L1/TEX Load，这张表里是0。上一张表却明明有262,144个读缺失。两个示例不具备同一次运行的证据，不能把上一张表最后的读数接到这一张里。查自己的报告时先核对设备、内核启动序号、读写方向和采样范围。</p>
+<figure><button class="zoom" aria-label="放大图片，设备内存的加载、写入与合计流量"><img src="https://docs.nvidia.com/nsight-compute/_images/memory-tables-dram.png" alt="设备内存的加载、写入与合计流量" width="1532" height="105" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Compute分析指南原图 · 设备内存的加载、写入与合计流量　<a href="https://docs.nvidia.com/nsight-compute/_images/memory-tables-dram.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">出处</a></figcaption></figure>
+<p>这张独立示例的Load行有262,736个扇区。乘32得到8,407,552字节。加上写的4,523,872字节，合计12,931,424字节。直接用第一张图里的64MiB除以这里的读字节数来估算缓存收益，连被比较的是不是同一个内核都无法确认。</p>
+<h2>把三条很容易漏算的访问放回原题</h2>
+<p>看<a href="#unit-16">上一章的教学内核</a>。这里只追块<code>(2,1)</code>第一个warp中三个有效位置读B的四轮。B紧密排列，行宽35。第三轮，也就是k等于2，三个下标是102、103、104，对应字节地址408、412、416。前两个在第12号扇区，第三个已经到了第13号。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">k</th>
+<th scope="col">三个B下标</th>
+<th scope="col">本次触及的扇区编号</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>32、33、34</td>
+<td>4</td>
+</tr>
+<tr>
+<td>1</td>
+<td>67、68、69</td>
+<td>8</td>
+</tr>
+<tr>
+<td>2</td>
+<td>102、103、104</td>
+<td>12、13</td>
+</tr>
+<tr>
+<td>3</td>
+<td>137、138、139</td>
+<td>17</td>
+</tr>
+</tbody></table></div>
+<p>合计五次。这里没有一个线程改变自己的读取步长。每一行开头相对32字节边界的位置却在移动，因为一行140字节除以32还余12。只检查第一行的对齐情况，会漏掉后面三行。</p>
+<p>在两台八卡服务器上，先各选一张已分配的卡，核对同一内核、同一输入、相同分析选项。先比每个全局加载请求触及多少扇区，再看L1和L2的读缺失、设备读字节以及调度器还有没有工作可发。如果从第一层起地址访问就变了，先查代码生成和布局。如果地址没变，才继续比较缓存复用。要研究第二次调用的热缓存，先核对分析工具的重放与缓存清理模式，不能默认上一次的数据还留着。</p>
+<p><strong>回到开头。</strong> 先保留相同的逻辑输入，把散开的数据按访问次序排紧。若扇区数和分批数都下降，但是独立计时没有改善，先去查下一处等待。若布局转换本身也花时间，记得把它算进端到端成本。</p>
+<footer><a href="#unit-4">上一节<br><strong>同一份权重为什么要搬好几次</strong></a><a href="#unit-21">下一节<br><strong>共享内存为什么会排队</strong></a></footer></article>
+<article id="unit-21" data-quiz="05-面试题收集/从指令到显存的追问.md">
+<div class="meta"><span>03  存储与显存体系</span><span>第11节 / 共25节</span></div>
+<h1 tabindex="-1">共享内存为什么会排队</h1>
+<p>把一个矩阵转置，输入第2行第4列的数要去输出第4行第2列。每个数只搬一次，明明没有复杂计算，内核却可能把大量时间花在等共享内存上。奇怪的是，把每行末尾空出一个位置，等待反而少了。要是空出八个位置呢？</p>
+<p>先做一个预测。32个线程从共享内存里读32个不同的浮点数，另一次只有8个线程读8个不同的数。哪次需要分更多批？还缺一项信息。要把它们的地址列出来，才能判断这些数能否同时取到。</p>
+<h2>一条读取指令要从哪些地方取数</h2>
+<p>这里固定A100和H200都适用的一种情形。一个线程束有32个线程，每个线程在束内的位置叫lane，编号从0到31。只观察它们执行的<strong>同一条共享内存读取指令</strong>。每个参与线程读一个对齐的32位浮点数，也就是4字节，刚好占一个32位字。</p>
+<p>共享内存分成32个可以并行服务的存储体，英文叫bank。连续的字轮流落在这些存储体里。假设数组的第0个字落在0号，字1落在1号，字31落在31号，字32又回到0号。手里若是字节地址，先除以4得到字地址，再对32取余。若起点在别处，所有编号一起平移，下面的分组关系不变。</p>
+<figure><button class="zoom" aria-label="放大图片，一个线程束按步长1、2和3访问共享内存"><img src="https://docs.nvidia.com/cuda/cuda-programming-guide/_images/examples-of-strided-shared-memory-accesses.png" alt="一个线程束按步长1、2和3访问共享内存" width="487" height="724" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达CUDA编程指南原图 · 一个线程束按步长1、2和3访问共享内存　<a href="https://docs.nvidia.com/cuda/cuda-programming-guide/_images/examples-of-strided-shared-memory-accesses.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#shared-memory-access-patterns">出处</a></figcaption></figure>
+<p>左边一组里，线程0到31各取一个字，32个存储体各出一份，一批就够。中间一组，先跟着线程0的箭头找到0号存储体，再沿线程16的箭头往上走。两条箭头到了同一个黄色方块，却落在两个不同的红色小格上。线程0要字0，线程16要字32。这个存储体得分两次给出数据，叫两路冲突。</p>
+<p>再看右边，线交叉得更多。线程10读字30，线程11读字33，后者落在1号存储体。继续每次加3，回到起点前会把32个编号都走一遍。线条再乱，只要每个存储体只需要取一个字，就没有冲突。</p>
+<h3>32个线程都去同一个地方呢</h3>
+<figure><button class="zoom" aria-label="放大图片，同一条读取指令里的不规则访问与广播"><img src="https://docs.nvidia.com/cuda/cuda-programming-guide/_images/examples-of-irregular-shared-memory-accesses.png" alt="同一条读取指令里的不规则访问与广播" width="483" height="731" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达CUDA编程指南原图 · 同一条读取指令里的不规则访问与广播　<a href="https://docs.nvidia.com/cuda/cuda-programming-guide/_images/examples-of-irregular-shared-memory-accesses.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#shared-memory-access-patterns">出处</a></figcaption></figure>
+<p>看中间一组的5号存储体。几条线都指向同一个红色小格，硬件只需取出这个字，把值分给请求它的线程，这叫广播。右图更明显，只有12号和20号两个存储体收到请求，每个只需提供一个字。</p>
+<p>拿一份只有六个活跃线程的记录练习。按线程顺序，它们要读的字是0、32、32、5、37、64。先按存储体分组，再在组内去掉重复字地址。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">存储体</th>
+<th scope="col">收到的字地址</th>
+<th scope="col">必须取出的不同字</th>
+<th scope="col">至少分几批</th>
+</tr></thead><tbody>
+<tr>
+<td>0号</td>
+<td>0、32、32、64</td>
+<td>0、32、64</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5号</td>
+<td>5、37</td>
+<td>5、37</td>
+<td>2</td>
+</tr>
+</tbody></table></div>
+<p>两组可以并行，最忙的0号需要三批，所以整条指令按这个模型分三批。两个线程读字32可以共享一次读取。即使字0和字64恰巧都存着数值38，它们仍然要分别取。若把读取改成多个线程同时普通写入同一地址，也不能套用广播的结论来决定谁的值会留下。</p>
+<h2>换成任意步长，怎样不用列完32个地址</h2>
+<p>设32个线程全部参与，第i个线程取的字地址是起点加上<code>i × 步长</code>。步长是正整数，因此每个人取的地址都不同。每跨一步，存储体编号也向前走相同的距离，遇到32就绕回来。</p>
+<p>用步长40试一次。存储体每次实际往前走8格，从0号出发只经过0、8、16、24，第四步又回到0号。字地址却从0变成了160。32个线程走完八圈，每个被访问的存储体要提供八个字。</p>
+<p>要知道多少步能回到起点，就找最小的正整数，使它乘上步长后成为32的倍数。设步长和32的最大公约数为d，同时约掉d，剩下的步长和<code>32 ÷ d</code>互质，所以恰好走<code>32 ÷ d</code>步回到起点。一个完整线程束走了d圈，冲突路数就是d。</p>
+<p>在项目根目录用<a href="02-知识点/实验/memory_path.py">地址推演脚本</a>复算。只读输出里“自选列读”这一行和后面的逐线程明细。</p>
+<pre tabindex="0"><code>python3 -B 02-知识点/实验/memory_path.py --pitch 40 --trace
+python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
+</code></pre>
+<p>第一轮得到4和8，第二轮应得到32和1。第二轮相邻两行差35个字，存储体编号每次只前进3格，正好可以对照第一张图的右半边。</p>
+<p>回到开头。32个线程连续读取一行，可以一批取完。若只有前8个线程参与，步长却是32，八个地址全落在0号，反而需要八批。活跃线程不满、读到了重复地址，或者每个线程读的是一个向量，都要回到实际访问重新分组。不能见到步长32就填32路。</p>
+<h2>把矩阵转置从头走完</h2>
+<figure><button class="zoom" aria-label="放大图片，转置内核先按行装入共享内存再按列取出"><img src="https://developer.nvidia.com/blog/wp-content/uploads/2012/11/sharedTranspose-1024x409.jpg" alt="转置内核先按行装入共享内存再按列取出" width="1024" height="409" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达开发者博客原图 · 转置内核先按行装入共享内存再按列取出　<a href="https://developer.nvidia.com/blog/wp-content/uploads/2012/11/sharedTranspose-1024x409.jpg">看原图</a> · <a href="https://developer.nvidia.com/blog/efficient-matrix-transpose-cuda-cc/">出处</a></figcaption></figure>
+<p>左边橙色的一行来自输入矩阵，中间的小方块是线程块共同处理的一块数据。绿色竖条在共享内存里是一列，出来以后变成右侧输出矩阵的一行。这种安排让全局内存的输入和输出都可以沿连续地址访问。代价就藏在中间那次列读里。</p>
+<p>按原文用32×8个线程处理32×32个元素。线程坐标为<code>(x,y)</code>，x先从0变到31，所以一个线程束内的y相同。每个线程分四次处理局部行号<code>r = y + j</code>，其中j依次取0、8、16、24。设输入块左上角是第R行、第C列，所有编号从0开始。</p>
+<ol>
+<li>各线程把输入的<code>[R+r,C+x]</code>放到共享数组<code>tile[r][x]</code>。固定r，连续的x对应同一行里的连续位置。</li>
+<li>全块执行一次<code>__syncthreads()</code>。每个线程都要等这一块所需的写入完成，才能读其他线程交来的数。</li>
+<li>各线程从<code>tile[x][r]</code>取数，写到输出的<code>[C+r,R+x]</code>。这里既交换了块在大矩阵里的位置，也交换了块内部的行和列。只交换其中一处，大矩阵的结果就会错。</li>
+</ol>
+<p>若每行正好32个字，第三步的字下标为<code>32 × x + r</code>。固定r，32个线程全去同一存储体。把声明改成<code>float tile[32][33]</code>，每行末尾留一个不用的字，这叫填充。第三步的下标变成<code>33 × x + r</code>，相邻线程落在相邻的存储体。整块多用128字节。多空八列会得到行距40，刚才已经算过，会留下八路冲突。</p>
+<h3>最后一块不完整，谁还得参加同步</h3>
+<p>让输入有35行37列。右下角块从第32行第32列开始，只有3行5列有效。线程<code>(4,2)</code>读入输入的<code>[34,36]</code>，放到<code>tile[2][4]</code>。写出这格的是线程<code>(2,4)</code>，目标是输出的<code>[36,34]</code>。</p>
+<p>问题来了。线程<code>(2,4)</code>自己负责读入的第36行越界，它却有一个合法输出。若一看输入越界就退出，谁来写出这个值？正确的做法是读入和写出分别检查坐标，中间的全块同步放在条件之外。这个转置只读与有效输出对应的格子，无须把其余格子全填零。若循环复用同一块共享数组，还要等上一轮所有读取结束，才能覆盖。</p>
+<h2>拿已有内核做反例</h2>
+<p><a href="02-知识点/实验/projection.cu">projection.cu</a>的<code>tiled_mm</code>用16×16线程块。读<code>right[j][x]</code>时，前后16个线程取同一组16个字。加一列并不会消除冲突，因为这里本来就能广播。再检查写入<code>right[y][x]</code>。原来头两个半行恰好填满32个存储体。若把行距改为17，第一行用字0到15，第二行用字17到32，字0和32反而撞在一起。这个推断以一次标量写入为前提。</p>
+<p><strong>自测。</strong> 如果只看到转置的列读少了31批，能说内核快了32倍吗？</p>
+<p>不能。全局内存读写、地址计算和同步都还在。用8卡A100和8卡H200各自安排独立单卡对照，在获分配的卡上分别记录结果。先用35×37逐格核对转置，再用4096×4096固定线程块，只换共享行距32、33、40。预测列读的冲突程度依次为32路、无冲突、8路。</p>
+<p>用<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/">Nsight Compute共享内存统计</a>区分读和写，核对目标指令及其服务批次Wavefronts。若没有出现预期差异，先查编译器是否合并了访问、每条指令有几个线程参与。若批次确实减少而耗时没变，就转查全局内存流量和等待。这里给出的是实验设计，两台机器均未实测。</p>
+<footer><a href="#unit-20">上一节<br><strong>一次全局加载怎样穿过缓存</strong></a><a href="#unit-22">下一节<br><strong>异步搬运怎样和计算重叠</strong></a></footer></article>
+<article id="unit-22" data-quiz="05-面试题收集/从指令到显存的追问.md">
+<div class="meta"><span>03  存储与显存体系</span><span>第12节 / 共25节</span></div>
+<h1 tabindex="-1">异步搬运怎样和计算重叠</h1>
+<p>把一轮矩阵乘法需要的两块数据搬进共享内存，启动复制以后，线程可以先往下跑。假如下一行马上就要读这两块数据，线程有什么别的活可做？</p>
+<p>看<a href="#unit-4">本章第一课</a>里的复制路径。省掉中转用的寄存器是一项收益，利用等待时间做计算是另一项。要得到第二项收益，得找到一段<strong>不依赖这次复制结果的计算</strong>。矩阵乘法里，最方便的选择就是上一轮还没算完的部分。</p>
+<h2>先把同一块共享内存交给两轮工作</h2>
+<p>沿用<a href="02-知识点/实验/projection.cu">课程里的投影内核</a>。它把输入矩阵A乘以权重矩阵B，线程块负责16×16个输出。每轮沿着求和方向前进16项，读入A的16列和B的16行。线程先把这两块数据放进共享数组<code>left</code>和<code>right</code>，再把16个乘积加到自己的部分和里。</p>
+<p>原代码每轮都会覆盖同一对数组。假设负责搬数据的线程提前完成了自己的乘法，它能马上去搬下一轮吗？别的线程可能还要读它刚用过的那个数。原代码在计算后放了一次全块同步，让走得快的线程等一等。只把装载换成异步指令，并没有替下一轮腾出位置。</p>
+<p>现在备两套数组，叫甲和乙。甲有自己的<code>left</code>和<code>right</code>，乙也有一对。第1轮放甲，第2轮放乙，第3轮再回甲。<strong>一套数组能放一轮输入，这种交替使用两套空间的方式叫双缓冲。</strong> 部分和仍由各线程保存在寄存器里，不能每换一次缓冲区就把累加值清零。</p>
+<figure><button class="zoom" aria-label="放大图片，两组共享内存交替接收数据和供给计算"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2020/09/sequence-asynchronous-copy-batches-1.png" alt="两组共享内存交替接收数据和供给计算" width="624" height="211" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达开发者博客原图 · 两组共享内存交替接收数据和供给计算　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2020/09/sequence-asynchronous-copy-batches-1.png">看原图</a> · <a href="https://developer.nvidia.com/blog/controlling-data-movement-to-boost-performance-on-ampere-architecture/">出处</a></figcaption></figure>
+<p>从左往右看。蓝色箭头代表复制，黄色箭头代表计算。第一段只有蓝色箭头，得先把第一份数据搬进来。第二段上方写着Fetch Stage 1，下方是Compute Stage 0，说明这时算的是甲，搬的是乙。最右边一段只剩黄色箭头，因为再没有下一批数据可搬。图里的0和1标记反复使用的两组空间，不能把第二次出现的0当成又算了一遍第一份数据。</p>
+<h2>一次搬运变慢，后面几轮要等多久</h2>
+<p>给出一份只用于推演的时间记录。每轮计算花8个时间单位，搬运通常花5个，只有第3轮因为等待数据花了12个。搬运和计算各自一次只能做一轮，但两者可以并行。为便于复算，每轮到计算结束才归还缓冲区，暂不计提交和同步开销。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">轮次</th>
+<th scope="col">使用位置</th>
+<th scope="col">搬运起止</th>
+<th scope="col">计算起止</th>
+<th scope="col">决定计算何时开始的条件</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>甲</td>
+<td>0～5</td>
+<td>5～13</td>
+<td>首批输入到齐</td>
+</tr>
+<tr>
+<td>2</td>
+<td>乙</td>
+<td>5～10</td>
+<td>13～21</td>
+<td>第1轮计算完成</td>
+</tr>
+<tr>
+<td>3</td>
+<td>甲</td>
+<td>13～25</td>
+<td>25～33</td>
+<td>第3轮数据到齐</td>
+</tr>
+<tr>
+<td>4</td>
+<td>乙</td>
+<td>25～30</td>
+<td>33～41</td>
+<td>第3轮计算完成</td>
+</tr>
+<tr>
+<td>5</td>
+<td>甲</td>
+<td>33～38</td>
+<td>41～49</td>
+<td>第4轮计算完成</td>
+</tr>
+</tbody></table></div>
+<p>先遮住第3轮以后的答案。时刻10搬运设备已经空了，为什么不去搬第3轮？甲还在给第1轮供数，要等到13。接下来第3轮的搬运花12个单位，其中8个能和第2轮的计算重叠，剩下4个就成了时刻21到25的空等。</p>
+<p>自己续表只要记两条规则。搬运开始时，要同时满足搬运设备空闲、目标缓冲区已经归还。计算开始时，要同时满足本轮输入已经到齐、上一轮的部分和已算好。每次都取两个时刻中较晚的那个。</p>
+<p>全部串行共需<code>4 × 5 + 12 + 5 × 8 = 72</code>个单位。双缓冲用了49个。若第3轮也只搬5个单位，时间会缩到45。单次搬运少花7个单位，整段程序只省4个。另3个原本就能藏在计算里。</p>
+<h2>A100上，等完自己的复制就能读整块吗</h2>
+<figure><button class="zoom" aria-label="放大图片，A100的LDGSTS与H100的TMA如何生成搬运地址"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2022/03/Asynchronous-Memory-Copy-with-TMA-on-H100-vs-LDGSTS-Instruction-on-A100-625x277.jpg" alt="A100的LDGSTS与H100的TMA如何生成搬运地址" width="625" height="277" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Hopper架构原图 · A100的LDGSTS与H100的TMA如何生成搬运地址　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2022/03/Asynchronous-Memory-Copy-with-TMA-on-H100-vs-LDGSTS-Instruction-on-A100-625x277.jpg">看原图</a> · <a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">出处</a></figcaption></figure>
+<p>先看左半幅。线程算出要从全局内存的哪个地址取数据，送到共享内存的哪个位置。英伟达机器指令里可以看到LDGSTS，意为从全局内存加载并存进共享内存。写底层程序时还会遇到<code>cp.async</code>，它是PTX虚拟指令集里的异步复制指令。最后采用哪条机器指令，要检查编译后的代码。</p>
+<p><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/async-copies.html#using-ldgsts">普通LDGSTS复制</a>每次可处理4、8或16字节，源和目的地址都得满足对应的对齐要求。这里一轮有两块16×16的FP32，合计2048字节。若256个线程各搬一个A和一个B，每个线程发两次4字节复制即可。这只是为了说明分工，原文件里的<code>tiled_mm</code>没有显式提交这些指令。</p>
+<h3>五轮怎样提交和等待</h3>
+<p>下面只讨论<a href="https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#data-movement-and-conversion-instructions-cp-async-wait-group">PTX的普通异步复制组</a>。约定所有线程按相同顺序提交，每个线程把一轮中自己的两次复制用一次<code>cp.async.commit_group</code>归为一组。提交表示这一组的范围已经确定，数据还可能在路上。</p>
+<ol>
+<li>每个线程先提交第1组到甲，再提交第2组到乙。执行<code>cp.async.wait_group 1</code>时，允许最近的一组仍在进行，之前的组都要完成。此时本线程负责的第1组有了保证。</li>
+<li>一个线程算乘法时还需要同伴搬来的A和B。各线程等完自己的组，再一起通过全块屏障<code>__syncthreads()</code>，才开始读甲。只有全块屏障，缺少复制完成检查，仍可能读早。</li>
+<li>算完第1轮，再用全块屏障确认大家都已读完甲。现在才把第3组提交到甲。再次执行<code>wait_group 1</code>，这回允许第3组还在搬，必须等第2组完成。仍需全块同步，再从乙取数。</li>
+<li>照此交替，直到算完第4轮。第5组已经提交，却没有第6组。此时若继续用<code>wait_group 1</code>，最后一组仍可处于未完成状态。收尾改用<code>cp.async.wait_group 0</code>，再做全块同步，算完最后一轮才写回。</li>
+</ol>
+<p>这个1表示最多可留几组最近的复制未完成，和甲、乙的编号无关。如果每轮只提交一组就立刻等到零，之后才开始计算，复制虽是异步发出的，留给两项工作重叠的机会却没了。</p>
+<h2>H200上，谁负责通知一整块搬完了</h2>
+<p>再看前图右半幅。图中用H100介绍Hopper架构，<a href="https://www.nvidia.com/en-us/data-center/technologies/hopper-architecture/">H200同属Hopper</a>。红色方块TMA是张量内存加速器。它能根据一份事先准备好的描述信息生成一整块数据的地址。H200也能执行普通异步复制，程序需要明确选择搬运方式。</p>
+<figure><button class="zoom" aria-label="放大图片，二维张量的有效宽度、行距与待搬运区域"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2022/03/TMA-Address-Generation-via-Copy-Descriptor-625x238.jpg" alt="二维张量的有效宽度、行距与待搬运区域" width="625" height="238" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Hopper架构原图 · 二维张量的有效宽度、行距与待搬运区域　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2022/03/TMA-Address-Generation-via-Copy-Descriptor-625x238.jpg">看原图</a> · <a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">出处</a></figcaption></figure>
+<p>粉色区域是要取的一块。绿色区域的宽度表示每行有用的元素，右边的黄色区域是填充。要找到下一行相同位置，地址得跨过绿色和黄色的总宽度。把起点、形状、行距和分块尺寸写入张量描述符后，可以由一个线程指定本轮起点，发起整块复制。它省去许多线程重复计算地址的工作。</p>
+<p>把负责安排复制的线程称为生产者，把取数计算的线程称为消费者。要让两组线程各自往前跑，每套缓冲区都需要两类通知。生产者说“这一轮已经装满”，消费者说“这一轮已经用完”。少了后者，快一步的生产者仍可能覆盖旧数据。</p>
+<figure><button class="zoom" aria-label="放大图片，Hopper事务屏障同时跟踪线程到达和数据传输"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2022/03/Asynchronous-Barrier-in-Ampere-vs-Asynchronous-Transaction-Barrier-in-Hopper-625x214.jpg" alt="Hopper事务屏障同时跟踪线程到达和数据传输" width="625" height="214" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Hopper架构原图 · Hopper事务屏障同时跟踪线程到达和数据传输　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2022/03/Asynchronous-Barrier-in-Ampere-vs-Asynchronous-Transaction-Barrier-in-Hopper-625x214.jpg">看原图</a> · <a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">出处</a></figcaption></figure>
+<p>看右图上方的两组箭头。蓝色来自线程，紫色来自共享内存的数据传输。以<a href="https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/async-copies.html#using-the-tensor-memory-accelerator-tma">从全局内存搬入共享内存的TMA操作</a>为例，可以用共享内存里的屏障对象<code>mbarrier</code>跟踪本轮进度。每完成一轮，屏障进入下一阶段。等待方要认准当前阶段，防止把上一次的完成当成本次的通知。</p>
+<p>假设一名生产者负责给本轮的“已装满”屏障登记到达，其他线程只等待这个屏障。两块输入各1024字节，合计要登记2048字节。即使生产者已到达，先回来的A也只完成了一半的传输。要等约定的线程全部到达、预期字节也全部到齐，屏障才进入下一阶段。</p>
+<p>假如A和B各复制一次，却把2048字节登记了两遍，等完这两份数据还会差多少？屏障在等4096字节，实际只会收到2048字节，等待就可能一直持续。使用自动登记事务字节的TMA复制接口时，不要再手工登记一遍。换到显式记账的底层接口，才由程序为相应的屏障阶段登记预期字节数。</p>
+<p>消费者确认这一阶段完成后读取数据。等最后一个依赖该缓冲区的读取真正结束，再通知生产者可以复用。若用异步矩阵指令直接取共享内存里的数，发出指令和读完数据仍有时间差。实现时还要按接口要求初始化屏障，并保证初始化结果对异步搬运引擎可见。</p>
+<h2>用一个不满16项的尾块验收</h2>
+<p>让求和长度为70，五轮依次用16、16、16、16、6项。最后一轮还有10个位置不能带着旧值参加乘法。先用最容易查错的输入，所有有效值都填1，正确输出每格都是70。如果最后10项沿用了甲里旧的两组1，就会算成80。</p>
+<p>原内核按边界给无效位置填零。做异步对照时，可先把两份输入沿求和方向补到80项，尾部全置零，三种实现都按同一布局读取。另做一组逻辑长度70、没有尾部存储空间的测试，用有边界判断的安全路径处理最后一轮。直接多读10项，即使随后把乘积丢掉，也已经越界。</p>
+<p>这时再看粉色区域旁边的黄色填充。若A的每行只有70个紧密排列的FP32，相邻行起点相差280字节。即使第一行已经按16字节对齐，第二行也会偏8字节，不符合这里二维TMA复制的行距要求。把行距留到72项，行间隔288字节，就解决了行起点对齐问题。可是最后一轮要覆盖到第80项，仍然不能把72项填成80项。若采用TMA支持的越界补零，可以在描述符中如实填写70项的逻辑宽度与288字节的物理行距。对齐和边界要分别验算。</p>
+<p><strong>自测。</strong> 增加到三套缓冲区，为什么可能更慢？</p>
+<p>这道题每套输入占2KiB，两套4KiB，三套6KiB，还要留出对齐和同步对象的空间。若资源分配跨过上限，同一SM上能同时驻留的线程块可能变少。还要算寄存器压力和额外同步。多一套空间能提前发起工作，却不能提高持续搬运带宽。</p>
+<p><strong>双机验证。</strong> 在8卡A100和8卡H200上各自做独立单卡对照。先固定块形状和累加顺序，比较同步版、异步单缓冲版和双缓冲版。H200再单独增加符合对齐要求的TMA版本。先验70这一例，再固定大矩阵分别测一轮和多轮，记录正确性、实际指令、每块共享内存、驻留块数和预热后耗时中位数。</p>
+<p>若只有一轮，根本没有下一轮可提前搬。即便更快，也不能归功于轮间重叠。若多轮仍不快，检查复制是否刚提交就被等待、资源占用是否挤掉了其他线程块，再查<a href="#unit-21">共享内存读取有没有冲突</a>。这是待验证的改写方案，两台机器均未实测。</p>
+<footer><a href="#unit-21">上一节<br><strong>共享内存为什么会排队</strong></a><a href="#unit-23">下一节<br><strong>从L2未命中到HBM取数</strong></a></footer></article>
+<article id="unit-23" data-quiz="05-面试题收集/从指令到显存的追问.md">
+<div class="meta"><span>03  存储与显存体系</span><span>第13节 / 共25节</span></div>
+<h1 tabindex="-1">从L2未命中到HBM取数</h1>
+<p>在<a href="#unit-4">第一节的权重读取</a>里，权重38位于<code>B[3,34]</code>。这节仍用每个数占4字节的版本，B的起点对齐到32字节。38从偏移556字节开始，落在从B起点数的第17号扇区。</p>
+<p>现在补两个条件。这个地址已经映射到本卡的HBM，二级缓存L2也没找到有效数据。能不能拿17除以显存通道数，用余数确定去哪个通道找38？还缺哪些信息，才知道这次要等多久？</p>
+<h2>先认清17是谁给的编号</h2>
+<p>17从数组起点算起。同一批数据前面多放32字节填充，按新缓冲区起点数就变成了18。GPU实际访问的是地址，控制器用来选位置的信息远比一个数组下标多。即使知道程序里的完整虚拟地址，仍要经过地址转换和设备内部的地址分配。</p>
+<p><a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/">英伟达的性能分析指南</a>把L2中分担请求的部分叫作切片。可以先把整张卡的显存访问想成许多能够同时处理请求的分区。片上互连把请求送到负责相应地址的缓存位置。命中时，从缓存取数就能返回。未命中时，后面去哪儿还取决于这块地址实际由谁提供数据。</p>
+<p>看报告里的三个去向。<code>Sector Misses to Device</code>对应继续到本机设备显存的请求，另外两类是System和Peer，涉及主机内存或对端。本文限定本地HBM，才可以沿第一条路继续。即使两条加载指令恰好都缺38，若它们在等同一份已经发出的读取，后端也有机会合并处理。前端的未命中次数和存储芯片接到的命令数需要分别计量。</p>
+<p>负责这部分地址的显存控制器要把请求排进队列，选择能执行的命令，再通过物理接口发给HBM。缓存切片、控制器、通道分别描述缓存内部怎样分工、谁安排命令、信号从哪一组接口走。拿到其中一个数量，不能直接当成另外两个数量。</p>
+<h2>为什么通道变窄，一次仍能取32字节</h2>
+<p>一叠HBM有多组能分别处理访问的接口，每组叫通道。一个通道还可以把数据线分成两组，每组服务自己的一部分存储阵列，这就是伪通道。两组可以分别处理数据，但仍有共用的命令资源，安排操作时要考虑彼此的时间限制。</p>
+<p>沿用<a href="https://www.synopsys.com/articles/hbm3-ip-dwtb.html">Synopsys对HBM2E和HBM3接口的说明</a>，跟着一次读取盯住其中一个伪通道。收到一次读命令后，器件会连续送出几份数据。这串传输叫突发传输，连续送了几次叫突发长度。下表只算有效数据位。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">接口示例</th>
+<th scope="col">一个通道的数据宽度</th>
+<th scope="col">一个伪通道每次送出</th>
+<th scope="col">一串连续传输</th>
+<th scope="col">一串合计</th>
+</tr></thead><tbody>
+<tr>
+<td>HBM2E</td>
+<td>128位</td>
+<td>64位，即8字节</td>
+<td>4次</td>
+<td>8×4＝32字节</td>
+</tr>
+<tr>
+<td>HBM3</td>
+<td>64位</td>
+<td>32位，即4字节</td>
+<td>8次</td>
+<td>4×8＝32字节</td>
+</tr>
+</tbody></table></div>
+<p>一次传输指数据线上完成一次传送，不能直接把8次换算成8个GPU时钟周期。这里两种接口一串都送32字节，恰好与前面的扇区大小相同。扇区用来描述缓存中的请求范围，突发长度约束显存接口怎样送数据。只知道大小相同，仍无法断言第17号扇区一定单独触发一次读命令。</p>
+<p>上表用两种接口标准练习计数。<a href="#unit-6">封装和HBM课</a>区分了A100的不同容量版本和H200的HBM3e。不能把表里任一行当作手边某台机器实测的控制器配置。</p>
+<h2>到了存储芯片里，为什么还要先开一行</h2>
+<figure><button class="zoom" aria-label="放大图片，两个DRAM存储体与共用的数据缓冲区"><img src="https://www.allaboutcircuits.com/uploads/articles/dram_commands_SSM_AAC_image3.jpg" alt="两个DRAM存储体与共用的数据缓冲区" width="702" height="499" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Alliance Memory原理图，All About Circuits图3 · 两个DRAM存储体与共用的数据缓冲区　<a href="https://www.allaboutcircuits.com/uploads/articles/dram_commands_SSM_AAC_image3.jpg">看原图</a> · <a href="https://www.allaboutcircuits.com/technical-articles/executing-commands-memory-dram-commands/">出处</a></figcaption></figure>
+<p>先找右边的BANK #0和BANK #1。一个bank叫存储体，里面有按行列排列的存储单元。两个存储体分别带着行、列选择电路，又通过右侧中间的Data Buffer对外交换数据。它们可以各自准备数据，但到了共用出口，还得安排谁先送。图中画两个只是为了说明连接方式，不代表一颗HBM只有两个存储体。</p>
+<p>看左下方，地址进入Address Buffer后，选中的存储体还要接收行号和列号。这里的行列属于芯片内部，和矩阵B的第3行第34列没有直接对应关系。也不要把这里的bank和SM共享内存里的bank混用。共享内存里几个线程同时访问哪个存储体，与HBM里下一次是否得换行，是两套问题。</p>
+<figure><button class="zoom" aria-label="放大图片，DRAM行激活与列选择经过感应放大器的路径"><img src="https://www.allaboutcircuits.com/uploads/articles/dram_commands_SSM_AAC_image4.jpg" alt="DRAM行激活与列选择经过感应放大器的路径" width="349" height="352" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>All About Circuits原理图4 · DRAM行激活与列选择经过感应放大器的路径　<a href="https://www.allaboutcircuits.com/uploads/articles/dram_commands_SSM_AAC_image4.jpg">看原图</a> · <a href="https://www.allaboutcircuits.com/technical-articles/executing-commands-memory-dram-commands/">出处</a></figcaption></figure>
+<p>看黄色横线。行译码器选中一条字线，让这一行存储单元里的小电容接到各自的位线上。电容里存的电荷很少，只能让位线电压产生微小变化。上方标着Sense Amplifiers的感应放大器把变化放大，分辨出每一位是0还是1，并把电荷恢复到存储单元。这一步叫激活，命令记作ACT。</p>
+<p>激活后，这一行的值留在感应放大器中，形成行缓冲。沿蓝色竖线看，列译码器从已经打开的行里选出所需的一段，读命令RD让它进入输出路径。因此，芯片内部可以为取一小段数据激活一整行，却只把选中的部分送回控制器。<strong>打开一行不意味着整行都穿过了HBM接口。</strong></p>
+<p>若下一次仍取同一行的其他列，就能继续使用已经感应出来的结果。若要在同一个存储体打开另一行，得先结束当前行的访问，让位线回到适合下一次感应的初始状态。这个过程叫预充电，命令记作PRE。下文采用一个存储体同时保持一行打开的简化模型。</p>
+<h2>两次都没命中L2，为什么一次要多等24纳秒</h2>
+<p>先约定四个练习数字。激活到可以发读命令至少要14纳秒，记作<code>tRCD</code>。预充电到可以再激活至少要10纳秒，记作<code>tRP</code>。一行激活后最少保持开放32纳秒，记作<code>tRAS</code>。发出读命令到首份数据返回假设为12纳秒。<a href="https://docs.amd.com/r/en-US/pg397-lpddrmc-ultrascale-mc/Timing-Parameters">控制器时序参数说明</a>可以对照前三个约束的含义。数字为本题假设，不取自A100或H200。</p>
+<p>假设控制器现在就能发第一条命令，原先打开的行已满足关闭条件。暂时忽略排队、总线冲突、刷新以及数据返回GPU的时间。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">请求到达时，该存储体的状态</th>
+<th scope="col">要依次做什么</th>
+<th scope="col">到首份数据的最短时间</th>
+</tr></thead><tbody>
+<tr>
+<td>需要的行已经打开</td>
+<td>直接读所需列</td>
+<td class="right">12纳秒</td>
+</tr>
+<tr>
+<td>没有打开的行</td>
+<td>激活，再读列</td>
+<td class="right">14＋12＝26纳秒</td>
+</tr>
+<tr>
+<td>打开的是另一行</td>
+<td>先预充电，再激活和读列</td>
+<td class="right">10＋14＋12＝36纳秒</td>
+</tr>
+</tbody></table></div>
+<p>第一种叫行命中，第三种叫行冲突。它们都是L2未命中，差的24纳秒来自存储体里额外的两步。若控制器预先关掉了旧行，下一次恰好要读另一行，就从第二种状态开始。若下一次仍读旧行，反倒丢掉了本来可以利用的行命中。</p>
+<p>再改一个条件。旧行才打开20纳秒，下一条请求就要同一存储体的另一行。最早什么时候能预充电？由<code>tRAS</code>可知还得等12纳秒，再加第三行的36纳秒，合计至少48纳秒。若旧行刚执行过读取或写入，还要满足相应的关行约束。时序表中的几个最小值不能无条件相加。</p>
+<h2>控制器为什么不总按到达顺序读</h2>
+<p>假设队列里先到的请求要等上面那12纳秒，后到的请求恰好命中另一个存储体已经打开的行。若命令和返回数据的时段都允许，控制器可以先让后者读，前一个存储体仍按自己的时序等待。这就是为什么一次访问的延迟没变，一批请求的完成时间却可能缩短。</p>
+<p>过分偏爱行命中也有代价。持续有新请求命中当前行时，早就在等换行的请求可能一直得不到服务。实际控制器还要处理读写方向切换、共享资源竞争和等待时间。仅凭程序中的先后顺序，无法还原这两款GPU的调度策略。</p>
+<p>做一次数量级检查。假设某处每次处理32字节，从发出到完成平均要200纳秒，希望长期维持每秒3200亿字节。每秒要完成100亿次，乘以200纳秒，也就是平均约2000次请求同时在途。若同一个统计范围内平均只有100次在途，且延迟保持不变，吞吐只有每秒160亿字节。这里用了稳态下的平均数量关系。2000个在途请求可以分布在多个通道和存储体上，不能据此要求某个单独队列有2000个位置。</p>
+<h2>刷新和纠错分别影响什么</h2>
+<p>电容存的电荷会慢慢流失，即便程序一直不读，DRAM也得定期恢复数据。刷新占用了相关存储资源，碰上它的请求可能多等一会儿。能否利用别的存储体继续工作，取决于刷新方式和当时的排队情况。一次延迟偶尔升高，证据还不足以归因于刷新。</p>
+<p>纠错码ECC则用冗余信息检查数据。芯片内部的纠错和GPU报告的显存错误属于不同观察位置。<a href="https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/latest/overview.html">英伟达显存错误管理文档</a>还区分了可纠正错误、不可纠正错误和行重映射等处理。不能给每次读取一律加一个固定延迟，也不能从一次带宽下降推断出现了硬件错误。</p>
+<h2>在两台八卡机器上怎样验证</h2>
+<p>在8卡A100和8卡H200上各选一张分配给自己的卡。先用<a href="02-知识点/K03-测一次显存带宽和矩阵计算.md">单卡测量课</a>确认可用容量、数据类型和计时边界。下面是实验设计，两台机器都没有这组实测数据。</p>
+<ol>
+<li>固定同一批对齐的32字节数据块，工作集明显大于各自L2。让每个块记录下一个块的位置，把所有块串成一条随机链。读取下一个地址必须等上一个返回，结果要保留供核对。</li>
+<li>在同一批数据上改成多条互不依赖的链，让不同线程束分别追踪。保持总访问次数和每次实际读取的字节数相同。核对遍历结果，确保没有跳过任何块。</li>
+<li>分开记录总时间、L2到本地显存的未命中扇区数、设备显存读字节及分析工具的缓存重放设置。若读量相近而多链更快，结果支持“可同时进行的请求变多”这个解释。若读量也变了，先排查地址排列和缓存复用的变化。</li>
+</ol>
+<p><strong>自测。</strong> 每隔固定距离读一次，某个步长突然变慢，能公布这台H200的存储体地址公式了吗？</p>
+<p>还不能。步长同时改变线程束合并访问、缓存里的位置分布、地址转换和下游并行度。先把这些条件逐项对齐。即使最后仍有稳定的周期差异，也只能记录在哪种输入下复现。没有额外的映射证据，不能把第17号扇区指定给某个物理通道或存储体。</p>
+<footer><a href="#unit-22">上一节<br><strong>异步搬运怎样和计算重叠</strong></a><a href="#unit-5">下一节<br><strong>从裸晶到CoWoS封装</strong></a></footer></article>
+<article id="unit-5" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>04  芯片封装技术</span><span>第14节 / 共25节</span></div>
 <h1 tabindex="-1">从裸晶到CoWoS封装</h1>
 <p>把模型装进一张A100后，GPU每生成一个词元，都可能要重新读一遍大量权重。假设权重已经在这张卡的显存里，片上缓存里还没有。读到它们之前，数据要经过服务器主板吗？要经过SXM模组底下的连接器吗？</p>
 <p>先在照片里圈出你认为数据会经过的范围。等读完截面图，再回来看看自己圈大了没有。</p>
@@ -686,9 +1502,9 @@ for i in range(torch.cuda.device_count()):
 <p>还缺证据。大面积硅中介层也能同时具有两者。需要找到嵌入再布线中介层的局部硅互连，还要核对厂商对这款产品的说明。</p>
 <p><strong>第三题。</strong> 八卡任务把一个矩阵平均分开，每卡只读自己的八分之一。哪一步会碰到模组底下的连接器？</p>
 <p>若分片已经常驻各卡显存，读本地分片这一步无需经过模组连接器。若后面要让各卡互换计算结果，数据才需要出卡。在SXM系统中会经过模组与底板的连接。至于用哪条链路、是否经过交换芯片，还得读实际拓扑。</p>
-<footer><a href="#unit-4">上一节<br><strong>同一份权重为什么要搬好几次</strong></a><a href="#unit-6">下一节<br><strong>HBM叠了几层，为什么算不出一张卡有多快</strong></a></footer></article>
-<article id="unit-6">
-<div class="meta"><span>04  芯片封装技术</span><span>第7节 / 共16节</span></div>
+<footer><a href="#unit-23">上一节<br><strong>从L2未命中到HBM取数</strong></a><a href="#unit-6">下一节<br><strong>HBM叠了几层，为什么算不出一张卡有多快</strong></a></footer></article>
+<article id="unit-6" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>04  芯片封装技术</span><span>第15节 / 共25节</span></div>
 <h1 tabindex="-1">HBM叠了几层，为什么算不出一张卡有多快</h1>
 <p>先做一道看起来很简单的题。一张A100有80GB显存，一张H200有141GB。假设要读一遍已经在本卡显存里的16GB权重，后者能少等多少时间？</p>
 <p>如果把141除以80，得到1.7625。这个数能帮助判断还放不放得下另一份数据。要算时间，缺少的量是每秒能从显存取出多少字节。下面先钻到一颗显存里看，再把单卡和整机的数字逐层分开。</p>
@@ -761,8 +1577,8 @@ for i in range(torch.cuda.device_count()):
 <p>按用户有效载荷计算是1600GB/s。按<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#effective-bandwidth-calculation">CUDA有效带宽定义</a>，完整读16GB又写16GB，合计32GB除以0.01秒，得到3200GB/s。两种分子回答不同的问题。缓存和额外访存会让真实HBM流量与逻辑字节数不同。如果对一张标称2039GB/s的卡算出了后面这个值，先查计时、异步同步点、源和目标的大小、缓存命中和实际设备，不能拿一次算式宣布突破硬件上限。</p>
 <p>下一课再看另一道问题。一份96GB的权重放进<a href="#unit-7">八张卡所在的机器</a>，究竟是哪一张卡要为它分配空间？</p>
 <footer><a href="#unit-5">上一节<br><strong>从裸晶到CoWoS封装</strong></a><a href="#unit-7">下一节<br><strong>从一颗封装到八卡服务器，一份权重放在哪里</strong></a></footer></article>
-<article id="unit-7">
-<div class="meta"><span>04  芯片封装技术</span><span>第8节 / 共16节</span></div>
+<article id="unit-7" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>04  芯片封装技术</span><span>第16节 / 共25节</span></div>
 <h1 tabindex="-1">从一颗封装到八卡服务器，一份权重放在哪里</h1>
 <p>有一份已经打包好的参数，文件里恰好有960亿字节的权重。它能装进一台8卡A100服务器吗？有人把8乘以80，有人说80小于96，还有人提议直接换成H200。先给每个答案补上一个条件。</p>
 <p>假设权重以现在的精度进入显存，不压缩、不卸载，不考虑文件头。这里的96GB按十进制计算。若把它看成一份BF16参数，用每个参数2字节倒推，正好是480亿个参数。我们暂时把其他显存占用单独记账。</p>
@@ -817,8 +1633,8 @@ for i in range(torch.cuda.device_count()):
 <p>有人建议把所有机器都开成八路张量并行，因为每卡分到的权重最少。给出一个反例。假设一张H200的实测预算足以独立承载这个模型和目标批量，八张卡都可用。现在既可以部署八个独立副本，也可以做一个八卡实例。前者可以并行处理不同请求，后者在同一次前向中需要协调八张卡。究竟谁更快，要分别比较单请求延迟、固定流量下的达标吞吐和高峰显存。只凭12GB小于96GB无法选出结果。</p>
 <p><strong>交给下一课的记录</strong>　A100和H200分别留一行，写单卡实际可分配空间、每卡复制量、可切分量、最重分片和同组设备。五项中有一项未核实，就在对应位置写待查。可以用<a href="03-经典框架与实战/两台八卡的推理实验.md">两台八卡的推理实验</a>继续检验这份计划。</p>
 <footer><a href="#unit-6">上一节<br><strong>HBM叠了几层，为什么算不出一张卡有多快</strong></a><a href="#unit-8">下一节<br><strong>从晶体管翻转到机柜用电，八张卡的功率该怎样算</strong></a></footer></article>
-<article id="unit-8">
-<div class="meta"><span>05  供电与散热系统</span><span>第9节 / 共16节</span></div>
+<article id="unit-8" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>05  供电与散热系统</span><span>第17节 / 共25节</span></div>
 <h1 tabindex="-1">从晶体管翻转到机柜用电，八张卡的功率该怎样算</h1>
 <p>假设两台机器各跑一份推理任务。A100机器每秒交付600个有效输出词元，墙上电表读到4.2kW。H200机器每秒交付1000个，读到6.0kW。哪台更费电？先保留两个答案。机房值班员关心此刻要供多少电，服务负责人关心交付同样多的结果要用多少电。</p>
 <h2>先把电从机箱背面追到GPU</h2>
@@ -838,8 +1654,8 @@ for i in range(torch.cuda.device_count()):
 <p>换成真实服务，要保证同一模型、精度、分词方式、输入长度分布和达标条件。把统计窗口内消耗的电能除以按约定验收的输出总量，超时重试消耗的电也算进去。若两个窗口内空闲时间相差很大，另报空闲占比，别只报最终商数。</p>
 <p><strong>课后判断</strong>　只有GPU的功率读数，能否核准上面的整机能耗？还少整机输入功率、采样区间、其他负载和通过验收的输出量。先明确这一点，再读<a href="03-经典框架与实战/从单卡读数到八卡服务.md">从单卡到八卡服务</a>。</p>
 <footer><a href="#unit-7">上一节<br><strong>从一颗封装到八卡服务器，一份权重放在哪里</strong></a><a href="#unit-9">下一节<br><strong>拿到一块板先核对什么</strong></a></footer></article>
-<article id="unit-9">
-<div class="meta"><span>06  智算卡拆解与对比</span><span>第10节 / 共16节</span></div>
+<article id="unit-9" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>06  智算卡拆解与对比</span><span>第18节 / 共25节</span></div>
 <h1 tabindex="-1">拿到一块板先核对什么</h1>
 <p>同事发来一张拆下来的板卡照片，备注是“A100，配对后160GB”。他想用现成的单卡推理程序加载一份约97GiB的权重。机器里确实有八张A100，这条备注够你答应吗？</p>
 <p>先把这句话拆开。你要确认的是照片里哪种板、两张卡怎么连、程序会把权重放在哪里。三件事各有各的证据。下面用公开拆机图练习，几张照片来自不同场合，不能拼成一台机器的配置单。</p>
@@ -870,8 +1686,8 @@ nvidia-smi topo -m
 <p>第二张卡仍差约2.43GiB。要重新安排分配，或确认框架支持怎样的不均匀切分。只看合计容量会漏掉先耗尽的那张卡。</p>
 <p>换到8卡H200时，仍可按这三个问题查证，但桥接规则要重查。<a href="https://developer.nvidia.com/blog/deploying-nvidia-h200-nvl-at-scale-with-new-enterprise-reference-architecture/">H200 NVL参考架构</a>列出了双卡和四卡桥接。示例中的两台服务器的板型、分组和可用预算仍以各自盘点为准。</p>
 <footer><a href="#unit-8">上一节<br><strong>从晶体管翻转到机柜用电，八张卡的功率该怎样算</strong></a><a href="#unit-10">下一节<br><strong>为什么CPU和网卡也会拖慢GPU</strong></a></footer></article>
-<article id="unit-10">
-<div class="meta"><span>07  GPU服务器整机架构</span><span>第11节 / 共16节</span></div>
+<article id="unit-10" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>07  GPU服务器整机架构</span><span>第19节 / 共25节</span></div>
 <h1 tabindex="-1">为什么CPU和网卡也会拖慢GPU</h1>
 <p>一台八卡服务器跑图像训练。来自远端存储的一批样本解码后占64MiB。换了数据加载进程的启动方式，GPU计算这批样本仍用6毫秒，前后两次计算之间的空白却变长了。先去查网络、换CPU，还是调GPU上的算子？</p>
 <p>先给这段空白找个起点。假设程序按顺序接收样本、用CPU解码、从主机内存复制到GPU，再开始计算。下面是两次教学记录，每列单位都是毫秒，暂时关闭预取和流水线重叠。</p>
@@ -963,8 +1779,8 @@ done
 <p>乙原来用22毫秒，改后用18毫秒，缩短约18.2%。复制这一步快了一倍，其他阶段仍用14毫秒。若实际作业能把复制与上一批计算重叠，还要在时间线上看究竟少等了多久。</p>
 <p>对8卡A100和8卡H200分别选一张已分配的卡，重新确认节点和CPU编号。先比较同一台机器里的两种内存位置，再讨论两台主机的差异。上表和页数均为演算，未在两台设备上采样。</p>
 <footer><a href="#unit-9">上一节<br><strong>拿到一块板先核对什么</strong></a><a href="#unit-11">下一节<br><strong>同是八张H200，哪四张卡应该放在一组</strong></a></footer></article>
-<article id="unit-11">
-<div class="meta"><span>08  PCIe与GPU互连</span><span>第12节 / 共16节</span></div>
+<article id="unit-11" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>08  PCIe与GPU互连</span><span>第20节 / 共25节</span></div>
 <h1 tabindex="-1">同是八张H200，哪四张卡应该放在一组</h1>
 <p>一个模型刚好能用四张卡部署。上次用了0、1、2、3号卡，这次调度器分给0、1、4、5号，四张卡的容量和型号相同，延迟却明显上升。先把这两个集合写下来。接下来要验证的只是它们之间的通信路径有没有改变。</p>
 <h2>先认两种接法</h2>
@@ -982,8 +1798,8 @@ done
 <p>要验证开头的延迟差异，先固定同一组四张卡和小消息，核对归约输出。然后固定每个进程的数据量、精度、预热次数、并发和计时方法，替换设备集合。每轮看最慢进程的完成时间，另测一次大消息。若跨组时只有大消息明显变慢，继续查持续带宽和共享链路。若小消息也慢，先查固定开销、进程等待和负载干扰。</p>
 <p><strong>复盘</strong>　如果换组后拓扑标签完全相同，仍然慢了一倍怎么办？先核对作业实际映射到了哪些设备，再对照慢进程、其他任务、CPU亲和性和消息尺寸。拓扑图只能说明路在哪里，不能代替计时。下一步用<a href="02-知识点/K09-测一次多卡通信.md">测一次多卡通信</a>的离线样本练习读数。</p>
 <footer><a href="#unit-10">上一节<br><strong>为什么CPU和网卡也会拖慢GPU</strong></a><a href="#unit-12">下一节<br><strong>跨机多出来的那段路</strong></a></footer></article>
-<article id="unit-12">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第13节 / 共16节</span></div>
+<article id="unit-12" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>09  智算网络与RDMA</span><span>第21节 / 共25节</span></div>
 <h1 tabindex="-1">跨机多出来的那段路</h1>
 <p>A机有8张A100，H机有8张H200。假设从A机向H机同时传两块数据，每块100MB。第一块走一对网卡端口，第二块走另一对。单独传一块至少要4毫秒，两块一起传，为什么有时至少得等8毫秒？</p>
 <p>这是一道纸笔题。两台机器是否接入同一张计算网络、有哪些可用端口，都还没核对。我们先借两份英伟达整机手册学会认端口，再给题目补上交换机之间的接线条件。</p>
@@ -1043,8 +1859,8 @@ done
 <p><strong>只把共享上行扩到400Gb/s呢？</strong></p>
 <p>共享段的时间下限降到4毫秒，两端每路仍需至少4毫秒。这个改动消除了题设中额外的4毫秒下限，实际能省多少还要测。接着读<a href="02-知识点/K17.md">K17的完成通知</a>、<a href="02-知识点/K17-GPUDirect与集合通信.md">集合通信的流量口径</a>和<a href="03-经典框架与实战/两台八卡的跨机通信.md">两台八卡的跨机通信</a>，分别核对对端何时能读、每条链路承担多少数据、训练步到底等了多久。</p>
 <footer><a href="#unit-11">上一节<br><strong>同是八张H200，哪四张卡应该放在一组</strong></a><a href="#unit-13">下一节<br><strong>八卡服务器怎样放进机柜</strong></a></footer></article>
-<article id="unit-13">
-<div class="meta"><span>10  智算集群与数据中心</span><span>第14节 / 共16节</span></div>
+<article id="unit-13" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第22节 / 共25节</span></div>
 <h1 tabindex="-1">八卡服务器怎样放进机柜</h1>
 <p>机房给了两个选择。甲柜有两段各8U的空位，乙柜只剩一段7U。想把一台八卡A100和一台八卡H200放到同一柜，甲柜看起来正合适。负责排期的人还想知道，两台能不能同时跑满一夜。</p>
 <p>先拿<a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/introduction-to-dgxa100.html">DGX A100用户手册</a>和<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html">DGX H100与H200用户手册</a>做一次纸面规划。两台实际服务器只知道GPU类型和卡数，整机厂商、型号和机房条件都待核实。这道题只使用参考机型，不能把算出的余量当作现场上架许可。</p>
@@ -1119,8 +1935,8 @@ done
 <p><strong>两柜都通过了，能把16张卡交给同一个训练作业吗？</strong> 设备放得下只回答了机房容量问题。先查两柜可用的计算网络，确认端口能互通，两条路径有没有争用同一条上行。还要核对两台机器的调度归属和作业分配。即使都具备条件，同步训练也可能在等较慢的一端。回到<a href="#unit-12">跨机收发路径</a>、<a href="02-知识点/K15.md">K15的分配台账</a>和<a href="03-经典框架与实战/两台八卡的跨机通信.md">两台八卡的训练计时</a>，分别给出这三项证据。</p>
 <p><strong>加一道变式。</strong> 甲柜的散热额度提高到62,000BTU/h，又被已有设备分走1kW功率。能合柜吗？新的散热余量有1,264BTU/h，但可用功率降成16.5kW，比两台的合计需求少0.2kW。按相同标准重算，仍应保留分柜方案。</p>
 <footer><a href="#unit-12">上一节<br><strong>跨机多出来的那段路</strong></a><a href="#unit-14">下一节<br><strong>多大的显存才够交付，先固定要服务多少人</strong></a></footer></article>
-<article id="unit-14">
-<div class="meta"><span>11  硬件性能分析与选型</span><span>第15节 / 共16节</span></div>
+<article id="unit-14" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>11  硬件性能分析与选型</span><span>第23节 / 共25节</span></div>
 <h1 tabindex="-1">多大的显存才够交付，先固定要服务多少人</h1>
 <p>工程师甲说A100机器能部署四份模型，乙说H200机器能部署八份。两个人都能把权重装进去。运营同事又补了一句，高峰时有64条同时生成的请求，每条最多保留8192个词元。现在要重新算一遍。</p>
 <h2>把文件大小改成设备账本</h2>
@@ -1189,8 +2005,8 @@ done
 <p>甲每千条达标请求的成本是48乘1000，再除以90乘60，约8.89。乙约11.43。若最低要求是每分钟100条达标，甲再便宜也达不到要求。乙达标，但如果负载波峰需要120条，两个方案都还不能交付。价格与读数均为算例，实际比较要用同一时间窗口的费用和验收记录。</p>
 <p><strong>小测</strong>　两次测试显存余量相同，能推断每分钟达标请求数相同吗？不能。首个词元可能受排队和提示词计算影响，后续生成可能等待显存或集合通信。下一节在<a href="#unit-15">八卡实验室</a>里分别改变预算、KV布局和并发。</p>
 <footer><a href="#unit-13">上一节<br><strong>八卡服务器怎样放进机柜</strong></a><a href="#unit-15">下一节<br><strong>两台八卡服务器实验室，从离线算例到可验证的硬件判断</strong></a></footer></article>
-<article id="unit-15">
-<div class="meta"><span>12  A100与H200实战实验室</span><span>第16节 / 共16节</span></div>
+<article id="unit-15" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<div class="meta"><span>12  A100与H200实战实验室</span><span>第24节 / 共25节</span></div>
 <h1 tabindex="-1">两台八卡服务器实验室，从离线算例到可验证的硬件判断</h1>
 <p>本实验的目标是交出两张能被别人复查的记录。第一张说明一份模型需要几张卡，第二张说明数据最可能在哪一段等待。每次只改变一个条件。手边没有GPU也能做完前两轮，真机结果另留空。</p>
 <h2>热身，用原始截面核对存储层数</h2>
@@ -1300,7 +2116,203 @@ python3 -B 02-知识点/实验/collective_probe.py --cards 4 --samples
 </tbody></table></div>
 <p>两台设备都保留采样时间、软件版本和测试条件。用局部编号代替设备唯一标识，不记服务器地址或真实请求。将原始观测留在经授权的实验环境，课程只讨论去标识后的结论。</p>
 <p><strong>最后一道题</strong>　H200的有效带宽比A100高，服务总延迟为什么几乎没变？先把一次请求按排队、计算、访问显存和通信拆开。若慢在排队，这次硬件比较只排除了一种猜测。若慢在固定卡组的归约，检查通信路径。只有看到同一负载下瓶颈所在的时间段随变量一起变化，才有理由把两个现象连起来。</p>
-<footer><a href="#unit-14">上一节<br><strong>多大的显存才够交付，先固定要服务多少人</strong></a><a href="05-面试题收集/半导体与芯片封装追问.md">课后练习<br><strong>半导体与芯片封装追问</strong></a></footer></article></main>
+<footer><a href="#unit-14">上一节<br><strong>多大的显存才够交付，先固定要服务多少人</strong></a><a href="#unit-24">下一节<br><strong>顺着一条指令核对两台八卡服务器</strong></a></footer></article>
+<article id="unit-24" data-quiz="05-面试题收集/从指令到显存的追问.md">
+<div class="meta"><span>12  A100与H200实战实验室</span><span>第25节 / 共25节</span></div>
+<h1 tabindex="-1">顺着一条指令核对两台八卡服务器</h1>
+<p>假设有人交给你一份测试记录。“把权重重新排了一次，访存少了五倍，换H200还能再快一倍。”你拿到的证据却只有两个结果文件，里面都是2706。</p>
+<p>要核实这句话，先把问题拆开。重排后所有输出都对吗？实际发出的加载指令变了吗？请求从哪一级开始减少？最后，减少的工作原本占了多少时间？前两个数字相同，只有第一个问题得到了一小部分回答。</p>
+<h2>第一轮，在普通电脑上复现两个结果</h2>
+<p>从项目根目录执行。程序和测试文件都与本课在同一目录。<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/trace_memory.py">离线复算</a>只用Python标准库。<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/trace_tile.cu">CUDA内核</a>是之后核对指令的完整示例。现在不会编译它，也无需连接任何服务器。</p>
+<pre tabindex="0"><code>cd 06-智算硬件与系统架构/12-A100与H200实战实验室
+python3 -B trace_memory.py
+python3 -B trace_memory.py --step 8
+python3 -B -m unittest test_trace_memory
+</code></pre>
+<p>两次都计算5行4列的A乘4行35列的B。改变的是B在物理存储中的排列。每个逻辑元素的位置由<code>(k * 35 + col) * step</code>决定。step为1时连续保存。step为8时，每个数后面留七格不用。这个实验刻意制造浪费，数据在主机端已经准备好。若实际服务需要在线做重排，之后要把重排开销单独计入。</p>
+<p>输出C每行占48个位置，其中13个保护位始终应当为−1。两个版本都需要通过175个有效值和65个保护位的检查。单看最后一格，抓不到第一行有一列写错。单看175个有效值，抓不到有人顺手写进了保护区。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">最后一次更新</th>
+<th scope="col">连续布局</th>
+<th scope="col">间隔布局</th>
+</tr></thead><tbody>
+<tr>
+<td>目标位置</td>
+<td>第4行第34列</td>
+<td>第4行第34列</td>
+</tr>
+<tr>
+<td>A的物理下标</td>
+<td>19</td>
+<td>19</td>
+</tr>
+<tr>
+<td>B的物理下标</td>
+<td>139</td>
+<td>1112</td>
+</tr>
+<tr>
+<td>这三个邻居读B触及的扇区</td>
+<td>17</td>
+<td>137、138、139</td>
+</tr>
+<tr>
+<td>读到的权重</td>
+<td>38</td>
+<td>38</td>
+</tr>
+<tr>
+<td>累加值</td>
+<td>1946变为2706</td>
+<td>1946变为2706</td>
+</tr>
+</tbody></table></div>
+<p>这里容易读混。右栏的1112以浮点数为单位，乘4是4448字节，除以32才是139号扇区。左栏的139已经是元素下标，换成字节后落在17号扇区。两个139描述的是不同的量。</p>
+<h2>第二轮，自己推一遍81和420</h2>
+<p>每块16列、4行，一个warp覆盖上下两行，每行16个位置。网格3列、2行，每个块里有两个warp，总共启动12个warp。最后一排的三个块各有一个warp完全超出边界，所以只有9个warp有合法输出。</p>
+<p>先把列分成0到15、16到31、32到34三段。相同列段里，上下两行读的是同一行B，重复地址合并。下表只算一组输出行，假设每个k用一条标量指令读B、没有提前复用结果。B起点按32字节对齐。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">B的行号k</th>
+<th scope="col">前16列触及扇区数</th>
+<th scope="col">中间16列触及扇区数</th>
+<th scope="col">最后3列触及扇区数</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>3</td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>四轮合计</td>
+<td>11</td>
+<td>11</td>
+<td>5</td>
+</tr>
+</tbody></table></div>
+<p>验算第二行。前16个数的下标是35到50，除以8向下取整，首尾分别落在4号和6号扇区，中间也要访问5号，所以共三个。其余各格可用同样的方法得到。三组输出行分别是0和1、2和3、4。总数就是<code>(11 + 11 + 5) × 3 = 81</code>。</p>
+<p>间隔布局下，每个不同的权重都单占一个扇区。每组输出行要访问35列权重，循环四轮，再乘三组，得到420。420除以81约等于5.19。这个比值只回答B的扇区访问如何变化。</p>
+<p>A的每一对相邻行共有8个浮点数，恰好落在一个32字节扇区。每个有输出的warp每轮读A只碰一个扇区，九个warp四轮就是36个。C从对齐的位置开始，每行48个位置，写前35个需要五个扇区。五行共25个。写入和读取要分开统计。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">统计口径</th>
+<th scope="col">连续布局</th>
+<th scope="col">间隔布局</th>
+</tr></thead><tbody>
+<tr>
+<td>有效标量乘加次数</td>
+<td>700</td>
+<td>700</td>
+</tr>
+<tr>
+<td>假设的A与B读请求数</td>
+<td>72</td>
+<td>72</td>
+</tr>
+<tr>
+<td>A与B的读扇区数</td>
+<td>36加81等于117</td>
+<td>36加420等于456</td>
+</tr>
+<tr>
+<td>全局读扇区数除以读请求数</td>
+<td>1.625</td>
+<td>约6.333</td>
+</tr>
+<tr>
+<td>实际设备读字节、执行时间</td>
+<td>待测</td>
+<td>待测</td>
+</tr>
+</tbody></table></div>
+<p>分母72来自九个有效warp、四轮循环、每轮两条标量读指令。两种布局总读扇区的比值已经降到约3.90。还没考虑缓存，光把A纳入统计，“五倍”就变了。如果实际编译把加载挪出循环、合并、向量化或消除了某次访问，先按实际指令重算。地址模型不会预测这些优化。</p>
+<h2>第三轮，每台只选一张获分配的卡</h2>
+<p>进入<a href="#unit-15">原实验室</a>完成只读盘点，分别核实可见设备、板型、MIG、工具版本和作业边界。仅在有独立测试资源、编译器与分析权限时继续。实验程序用作业里的默认设备，分配给它一张可见卡即可。未获性能计数器权限时记录缺口，停在正确性验证。</p>
+<p>以下命令接着第一轮的目录执行。A100这边设<code>arch=80</code>，到H200那台把第一行改为<code>arch=90</code>，在各自独立的终端执行。编译失败或任一正确性检查失败，先处理该错误。</p>
+<pre tabindex="0"><code>arch=80
+out=$(mktemp -d)
+nvcc -O3 -lineinfo -arch=sm_$arch -Xptxas=-v trace_tile.cu -o "$out/tile" &amp;&amp;
+cuobjdump --dump-sass "$out/tile" &gt; "$out/tile.sass" &amp;&amp;
+"$out/tile" --run 1 &amp;&amp;
+"$out/tile" --run 8
+</code></pre>
+<p>两次应分别输出step为1和8，其他三个结果都是<code>valid=175 guards=65 last=2706</code>。若只一组错，先看B的物理跨度和分配长度。若有效值正确而保护位改变，回查越界条件和输出行距。若只有最后一块错，检查行列尾部。不要把这三类错误先归到显存带宽。</p>
+<p>两次运行使用同一个可执行文件，同一个内核，通过运行时参数改变间距。这能避免给两个布局无意间选用不同编译选项。打开刚才生成的反汇编文件，从<code>trace_tile</code>内核找两条输入加载、乘加、循环条件和存储。认不出寄存器时回看<a href="#unit-16">源码到指令</a>。再记录编译器报告的<a href="#unit-18">寄存器用量和溢出</a>。</p>
+<h2>第四轮，读计数器之前先辨认工具做了什么</h2>
+<pre tabindex="0"><code>ncu --version
+ncu --list-sections
+ncu --query-metrics | grep -E 'l1tex__t_(requests|sectors)_pipe_lsu_mem_global_op_ld|dram__bytes_read'
+</code></pre>
+<p>确认本机有下列分析项后再运行。不同版本的工具输出可能不同，找不到时按本机列出的名称核对。命令把报告留在各自临时目录中。原始报告可能带进程资料或路径，保留在实验环境里。</p>
+<pre tabindex="0"><code>for step in 1 8; do
+    ncu --kernel-name trace_tile --launch-count 1 --cache-control all --section LaunchStats --section Occupancy --section SchedulerStats --section MemoryWorkloadAnalysis --section MemoryWorkloadAnalysis_Tables -o "$out/layout_$step" "$out/tile" --run "$step" || break
+done
+</code></pre>
+<figure><button class="zoom" aria-label="放大图片，分析工具为收集多组指标保存内存并重放同一次内核"><img src="https://docs.nvidia.com/nsight-compute/_images/replay-kernel.png" alt="分析工具为收集多组指标保存内存并重放同一次内核" width="876" height="264" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Compute分析指南原图 · 分析工具为收集多组指标保存内存并重放同一次内核　<a href="https://docs.nvidia.com/nsight-compute/_images/replay-kernel.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">出处</a></figcaption></figure>
+<p>图里只有左边一次Setup，后面却有三块Kernel。硬件一次能同时采到的计数器有限，某些指标组合需要多遍执行。第一遍前工具保存相关内存，在后续遍次前恢复需要恢复的部分，尽量让输入相同。一个程序只提交了一次内核，也可能在采样时被工具执行多遍。这里的三遍是图中示例，不保证本次恰好三遍。</p>
+<p><code>--cache-control all</code>选择在重放各遍前清理GPU缓存。它适合控制这次对照的起点，却不能替代服务连续处理请求的热缓存实验。测稳定延迟时另做预热和重复计时，避开分析器开销。命令选项与重放机制见<a href="https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html">命令行说明</a>与<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">采样原理</a>。</p>
+<p>按这个顺序对照两份本机报告。</p>
+<ol>
+<li>先认网格3乘2、线程块16乘4，再核对有效值。源码一致，启动形状不同，前两轮的数字也得变。</li>
+<li>从L1/TEX的Global Load行拿Requests和Sectors，先核对分母再做除法。需要细查时分别找<code>l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum</code>和<code>l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum</code>。读表方法见<a href="#unit-20">缓存课</a>。</li>
+<li>看L2读缺失、设备读字节。若上层访问减少而设备流量近似，先查复用、其他流量和采样波动。若设备读量也下降，继续确认这部分搬运是否造成等待。</li>
+<li>对照<a href="#unit-17">调度课</a>，看发射机会空缺时还有没有合格的warp。这个内核只有六个线程块，很多SM都接不到工作，采样点也可能很少。没有足够的样本就把这一项留空。</li>
+</ol>
+<figure><button class="zoom" aria-label="放大图片，对比视图上方的设备、内核名和启动规模"><img src="https://docs.nvidia.com/nsight-compute/_images/baselines.png" alt="对比视图上方的设备、内核名和启动规模" width="1538" height="650" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Compute原图 · 对比视图上方的设备、内核名和启动规模　<a href="https://docs.nvidia.com/nsight-compute/_images/baselines.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/NsightCompute/index.html">出处</a></figcaption></figure>
+<p>先把下半屏的柱子挡住。图顶端两行都写着RTX 4080，第一项网格是64个块，每块256个线程。第二项是4096个块，每块512个线程，连内核名都不同。左边出现的Small Grid提示你关注网格规模。即使界面能给出百分比，也不能据此声称“改了一行代码快了多少”。这是一张读图练习，和两台八卡服务器的性能没有直接关系。</p>
+<h2>第五轮，从一张卡到八张卡</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">分别记录的项目</th>
+<th scope="col">八卡A100</th>
+<th scope="col">八卡H200</th>
+</tr></thead><tbody>
+<tr>
+<td>作业实际可见设备数、整卡或实例、软件版本</td>
+<td>待盘点</td>
+<td>待盘点</td>
+</tr>
+<tr>
+<td>两种布局的有效值与保护位</td>
+<td>待核对</td>
+<td>待核对</td>
+</tr>
+<tr>
+<td>指令、寄存器、全局读请求、扇区和设备字节</td>
+<td>待采集</td>
+<td>待采集</td>
+</tr>
+<tr>
+<td>放大任务后的独立计时、逐卡波动</td>
+<td>待测</td>
+<td>待测</td>
+</tr>
+<tr>
+<td>有通信的多卡任务、最慢进程和同步时间</td>
+<td>另测</td>
+<td>另测</td>
+</tr>
+</tbody></table></div>
+<p>先在每台机器内部比两种布局。只有分得额外测试卡时，才在同机按卡分别复查，仍是一张卡运行一份独立程序。比较各卡结果和异常值，别把八个独立小任务当成一个八卡并行模型。两机都得到一致结论后，再比较代际差异。</p>
+<p>想测吞吐，需要让足够多的块同时工作。接着做<a href="02-知识点/K10-用CUDA和Triton写矩阵乘法.md">CUDA与Triton矩阵实验</a>，先核对直接版与分块版，再固定较大的形状独立计时。那个实验的线程块与这里不同，不能拿81和420去验收它。若要证明间距本身带来的加速，还须在放大后的同一内核里保持算法、任务规模、初始数据和启动形状不变，只改B的布局。换成带集合通信的作业以后，另查<a href="02-知识点/K09-测一次多卡通信.md">跨卡通信</a>。</p>
+<p><strong>最后再看那句“五倍”。</strong> 目前能证明的是一个指定地址模型里B的扇区数相差约5.19倍。能否减少HBM读量、缩短内核耗时、改善整机服务，都有各自要补的证据。</p>
+<footer><a href="#unit-15">上一节<br><strong>两台八卡服务器实验室，从离线算例到可验证的硬件判断</strong></a><a href="05-面试题收集/从指令到显存的追问.md">课后练习<br><strong>从指令到显存的追问</strong></a></footer></article></main>
 <aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
 </div>
 <dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
@@ -1346,6 +2358,7 @@ function display() {
     else links[i].removeAttribute('aria-current');
   });
   const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
   document.title = title.textContent + ' · 智算硬件与系统架构';
   headings = [...current.querySelectorAll('h2')];
   outline.replaceChildren();
