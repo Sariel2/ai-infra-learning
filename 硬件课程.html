@@ -112,13 +112,13 @@ dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
 <a href="06-智算硬件与系统架构/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/半导体与芯片封装追问.md">面试题</a></div><div id="progress"></div></header>
 <div class="layout">
 <aside id="library">
-<label for="query">课程目录</label><span id="count" aria-live="polite">45节</span>
+<label for="query">课程目录</label><span id="count" aria-live="polite">57节</span>
 <input id="query" type="search" placeholder="搜索标题、正文或器件" aria-label="全文搜索" autocomplete="off">
-<nav aria-label="课程目录"><a href="#unit-0"><b>01</b><span>从硅到晶体管和逻辑门</span></a><a href="#unit-1"><b>02</b><span>晶圆怎样变成可用的GPU</span></a><a href="#unit-2"><b>03</b><span>为什么GA100图上有128个SM，A100却只启用108个</span></a><a href="#unit-3"><b>04</b><span>一条乘加指令占用哪些资源</span></a><a href="#unit-16"><b>05</b><span>从一行CUDA源码找到真正执行的指令</span></a><a href="#unit-17"><b>06</b><span>线程束怎样等到发射机会</span></a><a href="#unit-18"><b>07</b><span>寄存器怎样限制并发</span></a><a href="#unit-19"><b>08</b><span>从FFMA到Tensor Core矩阵指令</span></a><a href="#unit-4"><b>09</b><span>同一份权重为什么要搬好几次</span></a><a href="#unit-20"><b>10</b><span>一次全局加载怎样穿过缓存</span></a><a href="#unit-21"><b>11</b><span>共享内存为什么会排队</span></a><a href="#unit-22"><b>12</b><span>异步搬运怎样和计算重叠</span></a><a href="#unit-23"><b>13</b><span>从L2未命中到HBM取数</span></a><a href="#unit-5"><b>14</b><span>从裸晶到CoWoS封装</span></a><a href="#unit-6"><b>15</b><span>HBM叠了几层，为什么算不出一张卡有多快</span></a><a href="#unit-7"><b>16</b><span>从一颗封装到八卡服务器，一份权重放在哪里</span></a><a href="#unit-8"><b>17</b><span>从晶体管翻转到机柜用电，八张卡的功率该怎样算</span></a><a href="#unit-9"><b>18</b><span>拿到一块板先核对什么</span></a><a href="#unit-10"><b>19</b><span>为什么CPU和网卡也会拖慢GPU</span></a><a href="#unit-25"><b>20</b><span>两颗CPU怎样分管内存和设备</span></a><a href="#unit-26"><b>21</b><span>从整机原图找到GPU最近的网卡</span></a><a href="#unit-11"><b>22</b><span>同是八张H200，哪四张卡应该放在一组</span></a><a href="#unit-27"><b>23</b><span>从一对差分线到PCIe链路</span></a><a href="#unit-28"><b>24</b><span>Root Complex和PCIe交换芯片怎样转发</span></a><a href="#unit-29"><b>25</b><span>NVLink怎样让一张卡访问另一张卡</span></a><a href="#unit-30"><b>26</b><span>八张卡上的NVSwitch怎样分担流量</span></a><a href="#unit-12"><b>27</b><span>跨机多出来的那段路</span></a><a href="#unit-31"><b>28</b><span>网卡怎样执行一条远程写请求</span></a><a href="#unit-32"><b>29</b><span>网卡怎样直接读写GPU显存</span></a><a href="#unit-33"><b>30</b><span>从A100显存到H200显存的64MiB</span></a><a href="#unit-35"><b>31</b><span>InfiniBand怎样逐跳传送一份梯度</span></a><a href="#unit-36"><b>32</b><span>RoCEv2怎样把远程写装进以太网</span></a><a href="#unit-37"><b>33</b><span>交换机里的队列怎样变长</span></a><a href="#unit-38"><b>34</b><span>PFC怎样让上一跳暂停</span></a><a href="#unit-39"><b>35</b><span>从ECN标记到DCQCN降速</span></a><a href="#unit-40"><b>36</b><span>Ring怎样把十六份梯度合成一份</span></a><a href="#unit-41"><b>37</b><span>Tree怎样缩短归约路径</span></a><a href="#unit-42"><b>38</b><span>NCCL怎样选通道和网卡</span></a><a href="#unit-43"><b>39</b><span>从反向传播到十六张卡更新参数</span></a><a href="#unit-13"><b>40</b><span>八卡服务器怎样放进机柜</span></a><a href="#unit-14"><b>41</b><span>多大的显存才够交付，先固定要服务多少人</span></a><a href="#unit-15"><b>42</b><span>两台八卡服务器实验室，从离线算例到可验证的硬件判断</span></a><a href="#unit-24"><b>43</b><span>顺着一条指令核对两台八卡服务器</span></a><a href="#unit-34"><b>44</b><span>核对两台八卡服务器的跨机路径</span></a><a href="#unit-44"><b>45</b><span>还原双机十六卡的一轮梯度同步</span></a></nav>
+<nav aria-label="课程目录"><a href="#unit-0"><b>01</b><span>从硅到晶体管和逻辑门</span></a><a href="#unit-1"><b>02</b><span>晶圆怎样变成可用的GPU</span></a><a href="#unit-2"><b>03</b><span>为什么GA100图上有128个SM，A100却只启用108个</span></a><a href="#unit-3"><b>04</b><span>一条乘加指令占用哪些资源</span></a><a href="#unit-16"><b>05</b><span>从一行CUDA源码找到真正执行的指令</span></a><a href="#unit-17"><b>06</b><span>线程束怎样等到发射机会</span></a><a href="#unit-18"><b>07</b><span>寄存器怎样限制并发</span></a><a href="#unit-19"><b>08</b><span>从FFMA到Tensor Core矩阵指令</span></a><a href="#unit-4"><b>09</b><span>同一份权重为什么要搬好几次</span></a><a href="#unit-20"><b>10</b><span>一次全局加载怎样穿过缓存</span></a><a href="#unit-21"><b>11</b><span>共享内存为什么会排队</span></a><a href="#unit-22"><b>12</b><span>异步搬运怎样和计算重叠</span></a><a href="#unit-23"><b>13</b><span>从L2未命中到HBM取数</span></a><a href="#unit-5"><b>14</b><span>从裸晶到CoWoS封装</span></a><a href="#unit-6"><b>15</b><span>HBM叠了几层，为什么算不出一张卡有多快</span></a><a href="#unit-7"><b>16</b><span>从一颗封装到八卡服务器，一份权重放在哪里</span></a><a href="#unit-8"><b>17</b><span>从晶体管翻转到机柜用电，八张卡的功率该怎样算</span></a><a href="#unit-9"><b>18</b><span>拿到一块板先核对什么</span></a><a href="#unit-10"><b>19</b><span>为什么CPU和网卡也会拖慢GPU</span></a><a href="#unit-25"><b>20</b><span>两颗CPU怎样分管内存和设备</span></a><a href="#unit-26"><b>21</b><span>从整机原图找到GPU最近的网卡</span></a><a href="#unit-11"><b>22</b><span>同是八张H200，哪四张卡应该放在一组</span></a><a href="#unit-27"><b>23</b><span>从一对差分线到PCIe链路</span></a><a href="#unit-28"><b>24</b><span>Root Complex和PCIe交换芯片怎样转发</span></a><a href="#unit-29"><b>25</b><span>NVLink怎样让一张卡访问另一张卡</span></a><a href="#unit-30"><b>26</b><span>八张卡上的NVSwitch怎样分担流量</span></a><a href="#unit-12"><b>27</b><span>跨机多出来的那段路</span></a><a href="#unit-31"><b>28</b><span>网卡怎样执行一条远程写请求</span></a><a href="#unit-32"><b>29</b><span>网卡怎样直接读写GPU显存</span></a><a href="#unit-33"><b>30</b><span>从A100显存到H200显存的64MiB</span></a><a href="#unit-35"><b>31</b><span>InfiniBand怎样逐跳传送一份梯度</span></a><a href="#unit-36"><b>32</b><span>RoCEv2怎样把远程写装进以太网</span></a><a href="#unit-37"><b>33</b><span>交换机里的队列怎样变长</span></a><a href="#unit-38"><b>34</b><span>PFC怎样让上一跳暂停</span></a><a href="#unit-39"><b>35</b><span>从ECN标记到DCQCN降速</span></a><a href="#unit-40"><b>36</b><span>Ring怎样把十六份梯度合成一份</span></a><a href="#unit-41"><b>37</b><span>Tree怎样缩短归约路径</span></a><a href="#unit-42"><b>38</b><span>NCCL怎样选通道和网卡</span></a><a href="#unit-43"><b>39</b><span>从反向传播到十六张卡更新参数</span></a><a href="#unit-13"><b>40</b><span>八卡服务器怎样放进机柜</span></a><a href="#unit-45"><b>41</b><span>BMC怎样在主机外观察服务器</span></a><a href="#unit-46"><b>42</b><span>BIOS怎样把八张卡交给操作系统</span></a><a href="#unit-47"><b>43</b><span>从PCIe设备到CUDA进程</span></a><a href="#unit-48"><b>44</b><span>Fabric Manager怎样让八张卡互通</span></a><a href="#unit-49"><b>45</b><span>DCGM怎样发现一张卡不适合接任务</span></a><a href="#unit-50"><b>46</b><span>GPU Operator怎样管理节点组件</span></a><a href="#unit-51"><b>47</b><span>Device Plugin怎样把GPU交给容器</span></a><a href="#unit-52"><b>48</b><span>MIG怎样切分一张GPU</span></a><a href="#unit-53"><b>49</b><span>从机架到NUMA，怎样安排GPU和网卡</span></a><a href="#unit-54"><b>50</b><span>Gang Scheduling为什么要等两个Pod</span></a><a href="#unit-55"><b>51</b><span>从提交训练任务到十六个进程会合</span></a><a href="#unit-14"><b>52</b><span>多大的显存才够交付，先固定要服务多少人</span></a><a href="#unit-15"><b>53</b><span>两台八卡服务器实验室，从离线算例到可验证的硬件判断</span></a><a href="#unit-24"><b>54</b><span>顺着一条指令核对两台八卡服务器</span></a><a href="#unit-34"><b>55</b><span>核对两台八卡服务器的跨机路径</span></a><a href="#unit-44"><b>56</b><span>还原双机十六卡的一轮梯度同步</span></a><a href="#unit-56"><b>57</b><span>沿着训练任务查到第一步梯度</span></a></nav>
 <p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
 </aside>
 <main><article id="unit-0" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>01  半导体与芯片制造</span><span>第1节 / 共45节</span></div>
+<div class="meta"><span>01  半导体与芯片制造</span><span>第1节 / 共57节</span></div>
 <h1 tabindex="-1">从硅到晶体管和逻辑门</h1>
 <p>查件助手给一条消息打了35个分，每个分数对应一种可能的异常原因。把结果排成一行，列号从0数到34。<a href="02-知识点/K03-线程怎样在SM上执行.md">K03线程课</a>算过最后一个分数，结果是2706。现在只管把算好的分数写出去。</p>
 <p>在八卡A100和八卡H200服务器上各选一张卡，给它们同一份数据。为了单独观察写入，这里每行安排64个线程，分成两组，每组32个。线程号就是它负责的列号。如果整行有效，第一组都能写，第二组只有32、33、34号能写。如果这一行只是为了凑齐一批数据而补的空行，64个线程都得跳过写入。</p>
@@ -304,7 +304,7 @@ dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
 <p>设第34列的输出初值为0。先处理四行有效、再处理四行无效，只需要一次充电。如果从有效行开始交替处理，就要充四次电。这一个输出点消耗的充电能量相差四倍。整卡还要搬运数据，重排本身也有成本。要决定是否值得改程序，还得比较相同工作量下的运行时间和总能量。</p>
 <footer><span></span><a href="#unit-1">下一节<br><strong>晶圆怎样变成可用的GPU</strong></a></footer></article>
 <article id="unit-1" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>01  半导体与芯片制造</span><span>第2节 / 共45节</span></div>
+<div class="meta"><span>01  半导体与芯片制造</span><span>第2节 / 共57节</span></div>
 <h1 tabindex="-1">晶圆怎样变成可用的GPU</h1>
 <p>一片晶圆上排了60颗完整的芯片。有人看着照片说，挑出56颗，正好能装七台八卡服务器。要是你负责接收这批设备，能按这个数安排上线吗？</p>
 <figure><button class="zoom" aria-label="放大图片，加工后晶圆表面重复排列的电路图案"><img src="https://edge.sitecorecloud.io/asmlnetherlaaea-asmlcom-prd-5369/media/project/asmlcom/asmlcom/asml/images/technology/lithography-elements/47137-wafer-close-up.jpg" alt="加工后晶圆表面重复排列的电路图案" width="1920" height="1282" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ASML晶圆实拍 · 加工后晶圆表面重复排列的电路图案　<a href="https://edge.sitecorecloud.io/asmlnetherlaaea-asmlcom-prd-5369/media/project/asmlcom/asmlcom/asml/images/technology/lithography-elements/47137-wafer-close-up.jpg">看原图</a> · <a href="https://www.asml.com/en/technology/all-about-microchips/how-microchips-are-made">出处</a></figcaption></figure>
@@ -386,7 +386,7 @@ dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
 <p><a href="#unit-2">下节读两代芯片的规格</a>时，先给每个数字标明它描述的对象。晶圆上能排多少颗、单颗芯片设计了多少计算资源、交付产品实际启用了多少，这三个问题各自需要不同的证据。即使两台服务器都报告八张卡，也推不出晶圆厂当时的良率。</p>
 <footer><a href="#unit-0">上一节<br><strong>从硅到晶体管和逻辑门</strong></a><a href="#unit-2">下一节<br><strong>为什么GA100图上有128个SM，A100却只启用108个</strong></a></footer></article>
 <article id="unit-2" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>01  半导体与芯片制造</span><span>第3节 / 共45节</span></div>
+<div class="meta"><span>01  半导体与芯片制造</span><span>第3节 / 共57节</span></div>
 <h1 tabindex="-1">为什么GA100图上有128个SM，A100却只启用108个</h1>
 <p>打开一台八卡A100服务器的产品介绍，里面有一幅密密麻麻的芯片图。按格子一算，八颗芯片共有1024个流式多处理器。换到英伟达实际公布的A100规格，八张完整卡合计只有864个。差了160个，难道这批机器少装了东西？</p>
 <p>先别找故障。这里把四个不同问题混在一起了。芯片能设计成多大，厂家决定开放多少，当前进程看见多少，这个任务实际用上多少。每个问题都要用不同的证据回答。</p>
@@ -428,7 +428,7 @@ for i in range(torch.cuda.device_count()):
 <p><strong>自测</strong>　有人说新机器有更多SM，所以一个小请求必然更快。请他再给出三项信息。这个请求提供了多少线程块，实际读了多少字节，计时是否包含跨卡等待。三项都会改变结论。下一步可以把视线缩到<a href="02-知识点/K03-线程怎样在SM上执行.md">一块SM里的线程束</a>。</p>
 <footer><a href="#unit-1">上一节<br><strong>晶圆怎样变成可用的GPU</strong></a><a href="#unit-3">下一节<br><strong>一条乘加指令占用哪些资源</strong></a></footer></article>
 <article id="unit-3" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>02  GPU微架构</span><span>第4节 / 共45节</span></div>
+<div class="meta"><span>02  GPU微架构</span><span>第4节 / 共57节</span></div>
 <h1 tabindex="-1">一条乘加指令占用哪些资源</h1>
 <p>查件助手的最后一个分数是2706。<a href="#unit-0">晶体管课</a>追过决定它能否写入的那个条件。这次把时间往前拨一点。负责第4行第34列的线程已经算出1946，手里还有输入20和权重38。它只差最后一次乘加。</p>
 <p><code>20 × 38 + 1946 = 2706</code></p>
@@ -489,7 +489,7 @@ for i in range(torch.cuda.device_count()):
 <p>如果等得最久的是R3，下一步就得去找<a href="#unit-4">权重38究竟从哪里来</a>。</p>
 <footer><a href="#unit-2">上一节<br><strong>为什么GA100图上有128个SM，A100却只启用108个</strong></a><a href="#unit-16">下一节<br><strong>从一行CUDA源码找到真正执行的指令</strong></a></footer></article>
 <article id="unit-16" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>02  GPU微架构</span><span>第5节 / 共45节</span></div>
+<div class="meta"><span>02  GPU微架构</span><span>第5节 / 共57节</span></div>
 <h1 tabindex="-1">从一行CUDA源码找到真正执行的指令</h1>
 <p>先猜一道题。你在A100和H200上各运行一次同样的函数。源码只有一行乘法加法，两张卡的最后一个结果都是2706。能据此断定它们各执行了一条FFMA指令吗？</p>
 <p>把“同样”拆开看。两张卡可以计算同一个数学表达式，却加载不同的机器码。即使机器码里只找到一处乘加，循环也可能让它执行多次。我们从上节的<a href="#unit-3">乘加指令</a>往前走，亲手找一次代码在哪里变了样。</p>
@@ -590,7 +590,7 @@ FFMA R8, R2, R3, R8
 <p><strong>合上正文再答。</strong> 如果报告把等待标在乘加那一行，是浮点单元慢吗？发射乘加的前提是输入值都准备好，等待可能来自更早的一条加载。先找迟到的那个输入，再沿着它的生产指令查。</p>
 <footer><a href="#unit-3">上一节<br><strong>一条乘加指令占用哪些资源</strong></a><a href="#unit-17">下一节<br><strong>线程束怎样等到发射机会</strong></a></footer></article>
 <article id="unit-17" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>02  GPU微架构</span><span>第6节 / 共45节</span></div>
+<div class="meta"><span>02  GPU微架构</span><span>第6节 / 共57节</span></div>
 <h1 tabindex="-1">线程束怎样等到发射机会</h1>
 <p>假设你在性能报告里点中了这条乘加指令。</p>
 <p><code>FFMA R8, R2, R3, R8</code></p>
@@ -713,7 +713,7 @@ FFMA R8, R2, R3, R8
 <p>原题总共只有六个线程块，很适合校验条件和答案。研究持续吞吐时要另用有足够多线程块的输入。上面的等待分布都是练习条件，两台机器尚未实测。</p>
 <footer><a href="#unit-16">上一节<br><strong>从一行CUDA源码找到真正执行的指令</strong></a><a href="#unit-18">下一节<br><strong>寄存器怎样限制并发</strong></a></footer></article>
 <article id="unit-18" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>02  GPU微架构</span><span>第7节 / 共45节</span></div>
+<div class="meta"><span>02  GPU微架构</span><span>第7节 / 共57节</span></div>
 <h1 tabindex="-1">寄存器怎样限制并发</h1>
 <p>有两版内核，第一版编译后每个线程用32个寄存器，第二版用了33个。每个线程只多用一个，同一个SM能同时容纳的线程块却可能从8个掉到6个。再把用量从33个提高到40个，能容纳的块数反倒可能不变。</p>
 <p>要解释这两个现象，先回去看看2706算出来之前，有哪些数字必须同时留在手边。稍后再把工作量放大，用A100和H200的硬件表算一次。</p>
@@ -847,7 +847,7 @@ FFMA R8, R2, R3, R8
 <p>41个时两张卡都至多放五块。降到40个，寄存器允许六块，A100仍受共享内存限制，H200可以从五块提高到六块。假如代价是新出现了溢出，仍要看实际耗时再决定是否保留改动。这里复算了离线练习和官方截图，两台机器没有实测。</p>
 <footer><a href="#unit-17">上一节<br><strong>线程束怎样等到发射机会</strong></a><a href="#unit-19">下一节<br><strong>从FFMA到Tensor Core矩阵指令</strong></a></footer></article>
 <article id="unit-19" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>02  GPU微架构</span><span>第8节 / 共45节</span></div>
+<div class="meta"><span>02  GPU微架构</span><span>第8节 / 共57节</span></div>
 <h1 tabindex="-1">从FFMA到Tensor Core矩阵指令</h1>
 <p>还是第4行第34列的2706。沿着<a href="#unit-3">第一节的乘加指令</a>，最后一步是把20、38和1946交给同一个线程。换成矩阵指令后，负责保管2706的线程，手里竟然没有38。这个数在哪里？它能不能自己从寄存器里把四个乘积算出来？</p>
 <p><a href="02-知识点/K03-TensorCore怎样算矩阵.md">K03的矩阵课</a>已经算过结果归17号线程。这次把装入矩阵指令前的寄存器也查一遍。最后留一道故障题，看看只错放一个数，会让多少个答案跟着错。</p>
@@ -926,7 +926,7 @@ FFMA R8, R2, R3, R8
 <p>第4行少了20×38，结果降到1946。B的这一项还要供第0到第3行复用，所以另有四处受影响。对应四行的末项分别是4、8、12、16，少掉的分数依次为152、304、456、608。若看到同一列的五个误差恰好排成这个规律，先查权重38从显存到T9片段的过程，比盯着最后保管2706的T17更有用。</p>
 <footer><a href="#unit-18">上一节<br><strong>寄存器怎样限制并发</strong></a><a href="#unit-4">下一节<br><strong>同一份权重为什么要搬好几次</strong></a></footer></article>
 <article id="unit-4" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>03  存储与显存体系</span><span>第9节 / 共45节</span></div>
+<div class="meta"><span>03  存储与显存体系</span><span>第9节 / 共57节</span></div>
 <h1 tabindex="-1">同一份权重为什么要搬好几次</h1>
 <p>在上一节《一条乘加指令占用哪些资源》里，最后一条乘加等着权重38进入寄存器。现在把视线从一个线程移到五条消息。每条消息都要算第34列的分数，最后一步都用到了这个38。它在显存里只有一个地址，为什么有五个线程要取它？显存真的读了五遍吗？</p>
 <p>先固定题目。输入有5行，每行4个数。权重矩阵B有4行35列，按行连续存放，每个数都是4字节的FP32。A100和H200上都只讨论本卡已经装好权重的情况。想先复算最后一个分数，可以回到<a href="02-知识点/K03-线程怎样在SM上执行.md">五条消息的原题</a>。</p>
@@ -1042,7 +1042,7 @@ FFMA R8, R2, R3, R8
 <p>先查采集方式。<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#cache-control">Nsight Compute默认会在每轮重放前清理缓存</a>。如果要研究前一次运行留下的数据，得保留相同的预热过程，并确认分析工具没有替你清掉缓存。排除这个因素后，再看两次访问之间插入了多少其他数据。仅凭两轮读量相近，还不能确定权重没有被复用。</p>
 <footer><a href="#unit-19">上一节<br><strong>从FFMA到Tensor Core矩阵指令</strong></a><a href="#unit-20">下一节<br><strong>一次全局加载怎样穿过缓存</strong></a></footer></article>
 <article id="unit-20" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>03  存储与显存体系</span><span>第10节 / 共45节</span></div>
+<div class="meta"><span>03  存储与显存体系</span><span>第10节 / 共57节</span></div>
 <h1 tabindex="-1">一次全局加载怎样穿过缓存</h1>
 <p>假如看到一份性能报告，一级缓存命中率87.50%，每次请求却要访问32个扇区。一个同事建议保留现在的写法，因为大多数访问都命中了。另一位坚持要改数据布局，因为每次摸到的地址太分散。两个人看到的是同一行数据。怎么判断谁的建议值得试？</p>
 <p>我们先用纸笔算一条指令需要哪些地址，再看一份真实的英伟达示例报告。最后回到<a href="#unit-4">权重38</a>，把它放回整个内核，看为什么分析工具未必会显示你算出来的数字。</p>
@@ -1178,7 +1178,7 @@ FFMA R8, R2, R3, R8
 <p><strong>回到开头。</strong> 先保留相同的逻辑输入，把散开的数据按访问次序排紧。若扇区数和分批数都下降，但是独立计时没有改善，先去查下一处等待。若布局转换本身也花时间，记得把它算进端到端成本。</p>
 <footer><a href="#unit-4">上一节<br><strong>同一份权重为什么要搬好几次</strong></a><a href="#unit-21">下一节<br><strong>共享内存为什么会排队</strong></a></footer></article>
 <article id="unit-21" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>03  存储与显存体系</span><span>第11节 / 共45节</span></div>
+<div class="meta"><span>03  存储与显存体系</span><span>第11节 / 共57节</span></div>
 <h1 tabindex="-1">共享内存为什么会排队</h1>
 <p>把一个矩阵转置，输入第2行第4列的数要去输出第4行第2列。每个数只搬一次，明明没有复杂计算，内核却可能把大量时间花在等共享内存上。奇怪的是，把每行末尾空出一个位置，等待反而少了。要是空出八个位置呢？</p>
 <p>先做一个预测。32个线程从共享内存里读32个不同的浮点数，另一次只有8个线程读8个不同的数。哪次需要分更多批？还缺一项信息。要把它们的地址列出来，才能判断这些数能否同时取到。</p>
@@ -1242,7 +1242,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p>用<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/">Nsight Compute共享内存统计</a>区分读和写，核对目标指令及其服务批次Wavefronts。若没有出现预期差异，先查编译器是否合并了访问、每条指令有几个线程参与。若批次确实减少而耗时没变，就转查全局内存流量和等待。这里给出的是实验设计，两台机器均未实测。</p>
 <footer><a href="#unit-20">上一节<br><strong>一次全局加载怎样穿过缓存</strong></a><a href="#unit-22">下一节<br><strong>异步搬运怎样和计算重叠</strong></a></footer></article>
 <article id="unit-22" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>03  存储与显存体系</span><span>第12节 / 共45节</span></div>
+<div class="meta"><span>03  存储与显存体系</span><span>第12节 / 共57节</span></div>
 <h1 tabindex="-1">异步搬运怎样和计算重叠</h1>
 <p>把一轮矩阵乘法需要的两块数据搬进共享内存，启动复制以后，线程可以先往下跑。假如下一行马上就要读这两块数据，线程有什么别的活可做？</p>
 <p>看<a href="#unit-4">本章第一课</a>里的复制路径。省掉中转用的寄存器是一项收益，利用等待时间做计算是另一项。要得到第二项收益，得找到一段<strong>不依赖这次复制结果的计算</strong>。矩阵乘法里，最方便的选择就是上一轮还没算完的部分。</p>
@@ -1333,7 +1333,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p>若只有一轮，根本没有下一轮可提前搬。即便更快，也不能归功于轮间重叠。若多轮仍不快，检查复制是否刚提交就被等待、资源占用是否挤掉了其他线程块，再查<a href="#unit-21">共享内存读取有没有冲突</a>。这是待验证的改写方案，两台机器均未实测。</p>
 <footer><a href="#unit-21">上一节<br><strong>共享内存为什么会排队</strong></a><a href="#unit-23">下一节<br><strong>从L2未命中到HBM取数</strong></a></footer></article>
 <article id="unit-23" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>03  存储与显存体系</span><span>第13节 / 共45节</span></div>
+<div class="meta"><span>03  存储与显存体系</span><span>第13节 / 共57节</span></div>
 <h1 tabindex="-1">从L2未命中到HBM取数</h1>
 <p>在<a href="#unit-4">第一节的权重读取</a>里，权重38位于<code>B[3,34]</code>。这节仍用每个数占4字节的版本，B的起点对齐到32字节。38从偏移556字节开始，落在从B起点数的第17号扇区。</p>
 <p>现在补两个条件。这个地址已经映射到本卡的HBM，二级缓存L2也没找到有效数据。能不能拿17除以显存通道数，用余数确定去哪个通道找38？还缺哪些信息，才知道这次要等多久？</p>
@@ -1421,7 +1421,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p>还不能。步长同时改变线程束合并访问、缓存里的位置分布、地址转换和下游并行度。先把这些条件逐项对齐。即使最后仍有稳定的周期差异，也只能记录在哪种输入下复现。没有额外的映射证据，不能把第17号扇区指定给某个物理通道或存储体。</p>
 <footer><a href="#unit-22">上一节<br><strong>异步搬运怎样和计算重叠</strong></a><a href="#unit-5">下一节<br><strong>从裸晶到CoWoS封装</strong></a></footer></article>
 <article id="unit-5" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>04  芯片封装技术</span><span>第14节 / 共45节</span></div>
+<div class="meta"><span>04  芯片封装技术</span><span>第14节 / 共57节</span></div>
 <h1 tabindex="-1">从裸晶到CoWoS封装</h1>
 <p>把模型装进一张A100后，GPU每生成一个词元，都可能要重新读一遍大量权重。假设权重已经在这张卡的显存里，片上缓存里还没有。读到它们之前，数据要经过服务器主板吗？要经过SXM模组底下的连接器吗？</p>
 <p>先在照片里圈出你认为数据会经过的范围。等读完截面图，再回来看看自己圈大了没有。</p>
@@ -1504,7 +1504,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p>若分片已经常驻各卡显存，读本地分片这一步无需经过模组连接器。若后面要让各卡互换计算结果，数据才需要出卡。在SXM系统中会经过模组与底板的连接。至于用哪条链路、是否经过交换芯片，还得读实际拓扑。</p>
 <footer><a href="#unit-23">上一节<br><strong>从L2未命中到HBM取数</strong></a><a href="#unit-6">下一节<br><strong>HBM叠了几层，为什么算不出一张卡有多快</strong></a></footer></article>
 <article id="unit-6" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>04  芯片封装技术</span><span>第15节 / 共45节</span></div>
+<div class="meta"><span>04  芯片封装技术</span><span>第15节 / 共57节</span></div>
 <h1 tabindex="-1">HBM叠了几层，为什么算不出一张卡有多快</h1>
 <p>先做一道看起来很简单的题。一张A100有80GB显存，一张H200有141GB。假设要读一遍已经在本卡显存里的16GB权重，后者能少等多少时间？</p>
 <p>如果把141除以80，得到1.7625。这个数能帮助判断还放不放得下另一份数据。要算时间，缺少的量是每秒能从显存取出多少字节。下面先钻到一颗显存里看，再把单卡和整机的数字逐层分开。</p>
@@ -1578,7 +1578,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p>下一课再看另一道问题。一份96GB的权重放进<a href="#unit-7">八张卡所在的机器</a>，究竟是哪一张卡要为它分配空间？</p>
 <footer><a href="#unit-5">上一节<br><strong>从裸晶到CoWoS封装</strong></a><a href="#unit-7">下一节<br><strong>从一颗封装到八卡服务器，一份权重放在哪里</strong></a></footer></article>
 <article id="unit-7" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>04  芯片封装技术</span><span>第16节 / 共45节</span></div>
+<div class="meta"><span>04  芯片封装技术</span><span>第16节 / 共57节</span></div>
 <h1 tabindex="-1">从一颗封装到八卡服务器，一份权重放在哪里</h1>
 <p>有一份已经打包好的参数，文件里恰好有960亿字节的权重。它能装进一台8卡A100服务器吗？有人把8乘以80，有人说80小于96，还有人提议直接换成H200。先给每个答案补上一个条件。</p>
 <p>假设权重以现在的精度进入显存，不压缩、不卸载，不考虑文件头。这里的96GB按十进制计算。若把它看成一份BF16参数，用每个参数2字节倒推，正好是480亿个参数。我们暂时把其他显存占用单独记账。</p>
@@ -1634,7 +1634,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p><strong>交给下一课的记录</strong>　A100和H200分别留一行，写单卡实际可分配空间、每卡复制量、可切分量、最重分片和同组设备。五项中有一项未核实，就在对应位置写待查。可以用<a href="03-经典框架与实战/两台八卡的推理实验.md">两台八卡的推理实验</a>继续检验这份计划。</p>
 <footer><a href="#unit-6">上一节<br><strong>HBM叠了几层，为什么算不出一张卡有多快</strong></a><a href="#unit-8">下一节<br><strong>从晶体管翻转到机柜用电，八张卡的功率该怎样算</strong></a></footer></article>
 <article id="unit-8" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>05  供电与散热系统</span><span>第17节 / 共45节</span></div>
+<div class="meta"><span>05  供电与散热系统</span><span>第17节 / 共57节</span></div>
 <h1 tabindex="-1">从晶体管翻转到机柜用电，八张卡的功率该怎样算</h1>
 <p>假设两台机器各跑一份推理任务。A100机器每秒交付600个有效输出词元，墙上电表读到4.2kW。H200机器每秒交付1000个，读到6.0kW。哪台更费电？先保留两个答案。机房值班员关心此刻要供多少电，服务负责人关心交付同样多的结果要用多少电。</p>
 <h2>先把电从机箱背面追到GPU</h2>
@@ -1655,7 +1655,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p><strong>课后判断</strong>　只有GPU的功率读数，能否核准上面的整机能耗？还少整机输入功率、采样区间、其他负载和通过验收的输出量。先明确这一点，再读<a href="03-经典框架与实战/从单卡读数到八卡服务.md">从单卡到八卡服务</a>。</p>
 <footer><a href="#unit-7">上一节<br><strong>从一颗封装到八卡服务器，一份权重放在哪里</strong></a><a href="#unit-9">下一节<br><strong>拿到一块板先核对什么</strong></a></footer></article>
 <article id="unit-9" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>06  智算卡拆解与对比</span><span>第18节 / 共45节</span></div>
+<div class="meta"><span>06  智算卡拆解与对比</span><span>第18节 / 共57节</span></div>
 <h1 tabindex="-1">拿到一块板先核对什么</h1>
 <p>同事发来一张拆下来的板卡照片，备注是“A100，配对后160GB”。他想用现成的单卡推理程序加载一份约97GiB的权重。机器里确实有八张A100，这条备注够你答应吗？</p>
 <p>先把这句话拆开。你要确认的是照片里哪种板、两张卡怎么连、程序会把权重放在哪里。三件事各有各的证据。下面用公开拆机图练习，几张照片来自不同场合，不能拼成一台机器的配置单。</p>
@@ -1687,7 +1687,7 @@ nvidia-smi topo -m
 <p>换到8卡H200时，仍可按这三个问题查证，但桥接规则要重查。<a href="https://developer.nvidia.com/blog/deploying-nvidia-h200-nvl-at-scale-with-new-enterprise-reference-architecture/">H200 NVL参考架构</a>列出了双卡和四卡桥接。示例中的两台服务器的板型、分组和可用预算仍以各自盘点为准。</p>
 <footer><a href="#unit-8">上一节<br><strong>从晶体管翻转到机柜用电，八张卡的功率该怎样算</strong></a><a href="#unit-10">下一节<br><strong>为什么CPU和网卡也会拖慢GPU</strong></a></footer></article>
 <article id="unit-10" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>07  GPU服务器整机架构</span><span>第19节 / 共45节</span></div>
+<div class="meta"><span>07  GPU服务器整机架构</span><span>第19节 / 共57节</span></div>
 <h1 tabindex="-1">为什么CPU和网卡也会拖慢GPU</h1>
 <p>一台八卡服务器跑图像训练。来自远端存储的一批样本解码后占64MiB。换了数据加载进程的启动方式，GPU计算这批样本仍用6毫秒，前后两次计算之间的空白却变长了。先去查网络、换CPU，还是调GPU上的算子？</p>
 <p>先给这段空白找个起点。假设程序按顺序接收样本、用CPU解码、从主机内存复制到GPU，再开始计算。下面是两次教学记录，每列单位都是毫秒，暂时关闭预取和流水线重叠。</p>
@@ -1780,7 +1780,7 @@ done
 <p>对8卡A100和8卡H200分别选一张已分配的卡，重新确认节点和CPU编号。先比较同一台机器里的两种内存位置，再讨论两台主机的差异。上表和页数均为演算，未在两台设备上采样。</p>
 <footer><a href="#unit-9">上一节<br><strong>拿到一块板先核对什么</strong></a><a href="#unit-25">下一节<br><strong>两颗CPU怎样分管内存和设备</strong></a></footer></article>
 <article id="unit-25" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>07  GPU服务器整机架构</span><span>第20节 / 共45节</span></div>
+<div class="meta"><span>07  GPU服务器整机架构</span><span>第20节 / 共57节</span></div>
 <h1 tabindex="-1">两颗CPU怎样分管内存和设备</h1>
 <p>A机有8张A100，H机有8张H200。假设A机向H机发送64MiB数据，H机先把它接到主机内存，再交给一张H200。你把接收线程固定到了这张卡附近的CPU，复制用时却没有下降。下一步要查的，是谁最早把数据写进了这块内存。</p>
 <p><a href="#unit-10">上一节</a>用内存策略比较了同一张卡读取近端页和远端页的区别。这一节把申请内存、初始化、接收和送给GPU拆开。四件事可能发生在不同的线程上。两台机器的主板配置都还没有核实，下面的整机照片、原理图和练习数据要分开看。</p>
@@ -1849,7 +1849,7 @@ PY
 <p>在两台八卡机器上分别保留一个已分配的设备组合。先固定线程和设备，按上一节切换主机页的位置。再固定页分布和设备，只换提交线程所在的核心。若只有前者稳定改变复制时间，就优先查页的位置。若只有后者改变端到端等待，就把提交和完成处理分开计时。上述数字都是推演，未在A机或H机实测。</p>
 <footer><a href="#unit-10">上一节<br><strong>为什么CPU和网卡也会拖慢GPU</strong></a><a href="#unit-26">下一节<br><strong>从整机原图找到GPU最近的网卡</strong></a></footer></article>
 <article id="unit-26" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>07  GPU服务器整机架构</span><span>第21节 / 共45节</span></div>
+<div class="meta"><span>07  GPU服务器整机架构</span><span>第21节 / 共57节</span></div>
 <h1 tabindex="-1">从整机原图找到GPU最近的网卡</h1>
 <p>把A机一张A100上的64MiB数据发给H机的一张H200。两边的程序都只看得到一张GPU，都叫它0号。有人提议把两端的通信设备也都选成<code>mlx5_0</code>。这套选法有个漏洞。程序里排第一的GPU，可能装在机箱里的最后一个位置。即使确定了物理位置，网卡也有自己的编号。</p>
 <p>这一节把“最近”限定为<strong>在已经分给作业、能够互通的端口中，找出到本机目标GPU经过较少PCIe交换层级、尽量不用跨主机桥的一路</strong>。它是第一次对照实验的起点。实际哪一路最快，还要用传输结果判断。</p>
@@ -1976,7 +1976,7 @@ cat "$path/local_cpulist"
 <p>验证时固定远端、消息长度和并发，只在本机换一条同速且可达的路径，先比较主机缓冲区，再比较<a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html">直接访问显存的路径</a>。同时核对端口收发增量与通信库实际选路。若两端口流量都没有对应变化，应先查作业是否走了其他设备。若换口也换了交换网络，就不能把全部差异归给PCIe。具体操作接<a href="03-经典框架与实战/两台八卡的跨机通信.md">两台八卡的跨机通信</a>。本课没有在A机或H机上实测。</p>
 <footer><a href="#unit-25">上一节<br><strong>两颗CPU怎样分管内存和设备</strong></a><a href="#unit-11">下一节<br><strong>同是八张H200，哪四张卡应该放在一组</strong></a></footer></article>
 <article id="unit-11" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>08  PCIe与GPU互连</span><span>第22节 / 共45节</span></div>
+<div class="meta"><span>08  PCIe与GPU互连</span><span>第22节 / 共57节</span></div>
 <h1 tabindex="-1">同是八张H200，哪四张卡应该放在一组</h1>
 <p>一个模型刚好能用四张卡部署。上次用了0、1、2、3号卡，这次调度器分给0、1、4、5号，四张卡的容量和型号相同，延迟却明显上升。先把这两个集合写下来。接下来要验证的只是它们之间的通信路径有没有改变。</p>
 <h2>先认两种接法</h2>
@@ -1995,7 +1995,7 @@ cat "$path/local_cpulist"
 <p><strong>复盘</strong>　如果换组后拓扑标签完全相同，仍然慢了一倍怎么办？先核对作业实际映射到了哪些设备，再对照慢进程、其他任务、CPU亲和性和消息尺寸。拓扑图只能说明路在哪里，不能代替计时。下一步用<a href="02-知识点/K09-测一次多卡通信.md">测一次多卡通信</a>的离线样本练习读数。</p>
 <footer><a href="#unit-26">上一节<br><strong>从整机原图找到GPU最近的网卡</strong></a><a href="#unit-27">下一节<br><strong>从一对差分线到PCIe链路</strong></a></footer></article>
 <article id="unit-27" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>08  PCIe与GPU互连</span><span>第23节 / 共45节</span></div>
+<div class="meta"><span>08  PCIe与GPU互连</span><span>第23节 / 共57节</span></div>
 <h1 tabindex="-1">从一对差分线到PCIe链路</h1>
 <p>A机有八张A100，H机有八张H200。现在从两边各选一张卡，A机要把已经算好的64MiB数据发给H机。有人查到网卡支持400Gb/s，算出大约1.34毫秒就能传完。可发送端还有个问题，网卡能从本机GPU取到这么多数据吗？</p>
 <p>沿用<a href="02-知识点/K17.md">K17的64MiB练习</a>，这次把两端缓冲区都换到显存里。假设已经可以直接访问，先只跟踪A机GPU向网卡交付数据的这段路。400Gb/s是题设。两台机器的板型、网卡、布线和当前速度还没有核实。</p>
@@ -2102,7 +2102,7 @@ lspci -D -vv
 <p>两个结论都不成立。空闲时链路可能节能降速，先在已有任务正常传输时复查。H机这段按当前状态只到Gen5 x8，单向上限约31.51GB/s。还要查另一端能力、平台布线和沿途各段的协商结果。两台机器都没有在本课做实测。</p>
 <footer><a href="#unit-11">上一节<br><strong>同是八张H200，哪四张卡应该放在一组</strong></a><a href="#unit-28">下一节<br><strong>Root Complex和PCIe交换芯片怎样转发</strong></a></footer></article>
 <article id="unit-28" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>08  PCIe与GPU互连</span><span>第24节 / 共45节</span></div>
+<div class="meta"><span>08  PCIe与GPU互连</span><span>第24节 / 共57节</span></div>
 <h1 tabindex="-1">Root Complex和PCIe交换芯片怎样转发</h1>
 <p><a href="#unit-27">上一课</a>算过一段Gen4 x16链路传送64MiB的理想时间。现在把A机的网卡接上去。一张GPU里已经有数据，网卡要把它送到H机。第一条与读取这块数据有关的PCIe请求，是谁发给谁的？</p>
 <p>先把三个方向记在纸上。跨机的业务数据从A到H。A机内部，网卡向GPU提出读请求，GPU把数据交给网卡。H机内部，网卡又要把收到的数据写到GPU。这三个动作有人负责发起，有人负责接收。要在一台八卡机器里找到它们经过的端口，先要读懂设备怎样接在一起。</p>
@@ -2196,7 +2196,7 @@ lspci -D -vv
 <p>还不能。对调方向时，同时更换了源端读路径和目的端写路径。先让两边分别记录GPU与网卡对应的BDF、共同上游桥、每段链路当前速度和宽度，再核对通信库记录的缓冲区类型和实际传输方式。若两端的主机内存测试相近，显存测试才出现差异，就继续区分发送端读取、接收端写入和是否中转。这里没有采集现场数据，英伟达的参考系统也无法代替实际机器的拓扑。</p>
 <footer><a href="#unit-27">上一节<br><strong>从一对差分线到PCIe链路</strong></a><a href="#unit-29">下一节<br><strong>NVLink怎样让一张卡访问另一张卡</strong></a></footer></article>
 <article id="unit-29" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>08  PCIe与GPU互连</span><span>第25节 / 共45节</span></div>
+<div class="meta"><span>08  PCIe与GPU互连</span><span>第25节 / 共57节</span></div>
 <h1 tabindex="-1">NVLink怎样让一张卡访问另一张卡</h1>
 <p><a href="#unit-10">主机供数课</a>把64MiB数据从主机内存送进了一张GPU。这一次，数据已经在GPU 0的显存里。GPU 1要对它做下一步计算。有人提议先把64MiB全部复制过去，另一位同事说只要把指针传过去就行。谁需要在GPU 1上多留64MiB？谁会让每次读取都可能跨卡？</p>
 <p>先限定场景。两张完整的GPU属于同一台服务器，同一个进程可以使用它们。源缓冲区来自GPU 0上的普通设备内存分配。接下来分别看物理连接、地址权限和执行顺序。缺少任何一项，都可能让一个看似简单的读取出错。</p>
@@ -2262,7 +2262,7 @@ nvidia-smi topo -p2p w
 <p>练习记录要区分谁发起、有效数据向哪边走、测的是单向还是双向。跨设备事件可以用来等待，但不能把两张卡各自记录的事件直接交给<code>cudaEventElapsedTime</code>相减。端到端计时可以在主机侧用同一时钟，等两端相关工作完成再停表。两台机器的板型、实际路径与耗时都还要现场核对。</p>
 <footer><a href="#unit-28">上一节<br><strong>Root Complex和PCIe交换芯片怎样转发</strong></a><a href="#unit-30">下一节<br><strong>八张卡上的NVSwitch怎样分担流量</strong></a></footer></article>
 <article id="unit-30" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>08  PCIe与GPU互连</span><span>第26节 / 共45节</span></div>
+<div class="meta"><span>08  PCIe与GPU互连</span><span>第26节 / 共57节</span></div>
 <h1 tabindex="-1">八张卡上的NVSwitch怎样分担流量</h1>
 <p>把<a href="#unit-29">上一节的64MiB</a>保留下来，改成八张GPU同时工作。第一轮，0到3号各给4到7号中的一张发64MiB。第二轮，0到3号全都发给7号，每张仍发64MiB。两轮都是四个发送方，总计256MiB。假设卡间可以任意互访，第二轮为什么仍可能慢很多？</p>
 <p>先别急着比较交换芯片的总带宽。把7号卡单独圈出来。第一轮穿过这个圈的是64MiB，第二轮要穿过的是256MiB。<strong>任意两张卡都有路，不代表所有发送方都能独占同一个接收端。</strong></p>
@@ -2344,7 +2344,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p>两个接收端各收128MiB，各发送端只发64MiB。接收端决定的下界是128×1048576除以每秒3000亿字节，约447.4微秒。前提是任务允许把结果分开放。若下一步还需要把6号的数据全部搬回7号，就要把那次传输也算进去。两台八卡服务器均未进行这组测试。</p>
 <footer><a href="#unit-29">上一节<br><strong>NVLink怎样让一张卡访问另一张卡</strong></a><a href="#unit-12">下一节<br><strong>跨机多出来的那段路</strong></a></footer></article>
 <article id="unit-12" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第27节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第27节 / 共57节</span></div>
 <h1 tabindex="-1">跨机多出来的那段路</h1>
 <p>A机有8张A100，H机有8张H200。假设从A机向H机同时传两块数据，每块100MB。第一块走一对网卡端口，第二块走另一对。单独传一块至少要4毫秒，两块一起传，为什么有时至少得等8毫秒？</p>
 <p>这是一道纸笔题。两台机器是否接入同一张计算网络、有哪些可用端口，都还没核对。我们先借两份英伟达整机手册学会认端口，再给题目补上交换机之间的接线条件。</p>
@@ -2405,7 +2405,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p>共享段的时间下限降到4毫秒，两端每路仍需至少4毫秒。这个改动消除了题设中额外的4毫秒下限，实际能省多少还要测。接着读<a href="02-知识点/K17.md">K17的完成通知</a>、<a href="02-知识点/K17-GPUDirect与集合通信.md">集合通信的流量口径</a>和<a href="03-经典框架与实战/两台八卡的跨机通信.md">两台八卡的跨机通信</a>，分别核对对端何时能读、每条链路承担多少数据、训练步到底等了多久。</p>
 <footer><a href="#unit-30">上一节<br><strong>八张卡上的NVSwitch怎样分担流量</strong></a><a href="#unit-31">下一节<br><strong>网卡怎样执行一条远程写请求</strong></a></footer></article>
 <article id="unit-31" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第28节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第28节 / 共57节</span></div>
 <h1 tabindex="-1">网卡怎样执行一条远程写请求</h1>
 <p>A机有八张A100，H机有八张H200。训练程序准备把第7轮的一块梯度从A送到H。总量64MiB，也就是67,108,864字节。工程师在A端看到一次提交，在网络上却能数到很多个包，H端程序最后只取到一条完成记录。这三个数字为什么都可能对？</p>
 <p>这节先让两端用已经登记好的缓冲区，暂时不限定缓冲区放在主机内存还是GPU显存。我们选一条可靠连接，使用带立即数的远程写。这样能把谁下命令、谁搬数据、谁收到通知分开看。实际通信库也可能使用别的操作。</p>
@@ -2466,7 +2466,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p>先核对实际操作是否带立即数，再核对H端有没有在正确的QP上准备接收请求，最后查轮询的是哪个CQ、记录是否已经被另一个线程取走。若H端已经收到通知，GPU却仍然读到旧值，问题就转到显存写入的可见性和缓冲区复用。前两步也可以用<a href="02-知识点/K17.md">K17的离线练习</a>重演。</p>
 <footer><a href="#unit-12">上一节<br><strong>跨机多出来的那段路</strong></a><a href="#unit-32">下一节<br><strong>网卡怎样直接读写GPU显存</strong></a></footer></article>
 <article id="unit-32" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第29节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第29节 / 共57节</span></div>
 <h1 tabindex="-1">网卡怎样直接读写GPU显存</h1>
 <p>两台服务器都能跑CUDA，网卡也能完成主机内存的RDMA测试。把发端地址换成A100上的指针，再把收端地址换成H200上的指针，就能直接传了吗？</p>
 <p>先做一个反向练习。你是A机的网卡。程序让你从一块显存中取64MiB。你手里有一个进程给出的数值，怎样知道它指向哪张卡、哪些页、这段时间是否还有效？换到H机，网卡还要确认写入的范围与权限。把这两次本机设备访问说清，才真正理解GPUDirect RDMA省掉了哪些复制。</p>
@@ -2537,7 +2537,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p><strong>自测。</strong> H端第7轮偶尔读到第8轮的开头，但旧通知里的轮号仍然正确。先查什么？记录H提交消费、消费结束和A重新获得槽位的顺序。如果H在刚收到通知时就把槽交还，A可以在H的内核运行期间覆盖数据。即使网卡传输毫无错误，程序仍然会混入下一轮。先修正所有权交接，再谈链路性能。</p>
 <footer><a href="#unit-31">上一节<br><strong>网卡怎样执行一条远程写请求</strong></a><a href="#unit-33">下一节<br><strong>从A100显存到H200显存的64MiB</strong></a></footer></article>
 <article id="unit-33" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第30节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第30节 / 共57节</span></div>
 <h1 tabindex="-1">从A100显存到H200显存的64MiB</h1>
 <p>A机的一个GPU刚算完一块梯度，H机的一个GPU接下来要用它。两个指针都指向显存。拔掉两台机器之间的计算网络，只剩下各自机箱里的NVLink，这份数据还能送到吗？</p>
 <p>在本课讨论的两台独立八卡服务器上，机内NVLink只解决自己那一侧的互连。若要走下面这条RDMA路径，两端必须接入互相可达、传输方式兼容的网络。普通管理口能连通只能证明有一条控制路径，无法证明训练要用的网卡能把这块数据送到对面。</p>
@@ -2634,7 +2634,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p><strong>自测。</strong> 两台机器上都看到了NVLink流量，能证明数据没走网络吗？不能。先看这次任务是否有本机聚合、PXN中转或并行的其他工作。再对齐任务时间段内两端选中网卡的发收增量、通信库选择和接收结果。只看一个计数器，看不清整段路径。</p>
 <footer><a href="#unit-32">上一节<br><strong>网卡怎样直接读写GPU显存</strong></a><a href="#unit-35">下一节<br><strong>InfiniBand怎样逐跳传送一份梯度</strong></a></footer></article>
 <article id="unit-35" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第31节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第31节 / 共57节</span></div>
 <h1 tabindex="-1">InfiniBand怎样逐跳传送一份梯度</h1>
 <p>接着看<a href="#unit-33">从A100显存到H200显存的64MiB</a>。A机有8张A100，H机有8张H200。先只跟一条传输，A机GPU0把一块梯度交给H机GPU3。在路上有台交换机，它面前有十几条线。<strong>它怎么知道该把第一包发到哪个口？如果下一台设备来不及接，又该由谁等？</strong></p>
 <p>我们先假设两端的计算端口都工作在InfiniBand模式，简称IB。两端在同一个IB子网里，使用一对可靠连接队列对。例题采用普通单播，沿途不做求和。两台机器究竟用哪张网、端口怎样布线，需要分别查证。</p>
@@ -2713,7 +2713,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p>下一课让两台服务器改走<a href="#unit-36">RoCEv2以太网</a>。保留同一条远程写，看看包头换了哪些字段，哪些仍然由两端网卡处理。</p>
 <footer><a href="#unit-33">上一节<br><strong>从A100显存到H200显存的64MiB</strong></a><a href="#unit-36">下一节<br><strong>RoCEv2怎样把远程写装进以太网</strong></a></footer></article>
 <article id="unit-36" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第32节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第32节 / 共57节</span></div>
 <h1 tabindex="-1">RoCEv2怎样把远程写装进以太网</h1>
 <p>A机GPU0向H机GPU3送同一块64MiB梯度。上一课把两台八卡服务器接在InfiniBand网络上。这一课换个条件，假设两端选中的网卡都支持RoCEv2，端口工作在以太网模式，中间有可达的IP网络。两种场景分开推演，实际设备先确认端口模式和布线。</p>
 <p>做过后端开发的人看到UDP，往往会追问一件事。<strong>如果中间丢了一包，训练程序是不是得自己补发那4096字节？</strong></p>
@@ -2816,7 +2816,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p>现在假设版本、路径和包长都核对过了。八条流单独跑都快，同时发却时快时慢。下一课从<a href="#unit-37">交换机里的队列怎样变长</a>开始，看积压是怎么形成的，网络又如何把这个消息传给发送方。</p>
 <footer><a href="#unit-35">上一节<br><strong>InfiniBand怎样逐跳传送一份梯度</strong></a><a href="#unit-37">下一节<br><strong>交换机里的队列怎样变长</strong></a></footer></article>
 <article id="unit-37" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第33节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第33节 / 共57节</span></div>
 <h1 tabindex="-1">交换机里的队列怎样变长</h1>
 <p>两台八卡服务器合起来训练。A机有八张A100，H机有八张H200。只开一对设备时，两端传输都正常。多开一对以后，有时十六张卡都在等最后一小段梯度。网络每秒采一次，最忙的端口看起来也没跑满。先相信哪一边？</p>
 <p>把<a href="#unit-36">上一课的RoCEv2报文</a>放回那一秒里。假如两串报文只在其中20微秒挤向同一个出口，其余时间彼此错开，秒级平均值很难告诉你那20微秒发生了什么。我们先找到交换机上负责等候的位置，再算要等多久。</p>
@@ -2875,7 +2875,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p><strong>自测。</strong> 缓存再多给500,000字节，两路持续满速汇入一路时能撑多久？按每微秒净增25,000字节，只多撑20微秒。要让上一跳先停一停，接下来看看<a href="#unit-38">PFC怎样工作</a>。</p>
 <footer><a href="#unit-36">上一节<br><strong>RoCEv2怎样把远程写装进以太网</strong></a><a href="#unit-38">下一节<br><strong>PFC怎样让上一跳暂停</strong></a></footer></article>
 <article id="unit-38" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第34节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第34节 / 共57节</span></div>
 <h1 tabindex="-1">PFC怎样让上一跳暂停</h1>
 <p><a href="#unit-37">上一课</a>有两条200Gb/s的流一起挤向一个200Gb/s出口。20微秒后，已经积压了500,000字节。如果缓存只剩最后一小片空间，交换机能不能告诉发包的人，先等等？</p>
 <p>先站到H200服务器旁的叶交换机上。它看到的是一根根连着邻居的线。最近的发包者可能是一台脊交换机，真正生产梯度的A100还隔着好几跳。<strong>优先级流量控制（PFC）先解决眼前这根线的问题。</strong> 接收端发送一帧控制消息，请直连邻居暂时停发某些优先级的数据。等缓存有了余量，再让它继续。</p>
@@ -2905,7 +2905,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p><strong>自测。</strong> 收到暂停后缓冲区没有溢出，训练为什么还越来越慢？持续送进来的数据仍多于能发出的数据，等待只是移到了上游。下一课看<a href="#unit-39">怎样把拥塞消息送回源网卡</a>，让它减少后续发送量。这里的PFC属于以太网，原生InfiniBand的数据虚拟通道另有链路信用机制。</p>
 <footer><a href="#unit-37">上一节<br><strong>交换机里的队列怎样变长</strong></a><a href="#unit-39">下一节<br><strong>从ECN标记到DCQCN降速</strong></a></footer></article>
 <article id="unit-39" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第35节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第35节 / 共57节</span></div>
 <h1 tabindex="-1">从ECN标记到DCQCN降速</h1>
 <p>交换机发现拥塞时，最知道原因的是正在排队的那个出口，最能改变后续流量的却是远处的发送网卡。两个设备可能隔着好几跳。它们怎样配合？</p>
 <p>继续看A机八张A100和H机八张H200联合训练的一轮。A机两条流同时给H机传梯度，出口积压正在增加。假设暂时还有空间让包通过。交换机可以在将要发出的包上留个标记。包到了H机，H机网卡把消息传回A机。A机网卡据此调整接下来的发包间隔。把这三个动作分开，就能看懂ECN、CNP和DCQCN各解决哪一段问题。</p>
@@ -2982,7 +2982,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p><strong>自测。</strong> 十六张卡里只有一张完成得晚，同时某个端口出现大量标记，能直接认定这个端口拖慢全局吗？先查晚到的那一块梯度是否在走这个端口，它在等待上游计算还是等待传输。下一课跟着<a href="#unit-40">环上的同一块梯度</a>走完一圈，看看局部的一次等待怎样传到别的卡上。</p>
 <footer><a href="#unit-38">上一节<br><strong>PFC怎样让上一跳暂停</strong></a><a href="#unit-40">下一节<br><strong>Ring怎样把十六份梯度合成一份</strong></a></footer></article>
 <article id="unit-40" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第36节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第36节 / 共57节</span></div>
 <h1 tabindex="-1">Ring怎样把十六份梯度合成一份</h1>
 <p>A机的第8张卡刚把一个数36送到H机。H机的第1张卡在同一位置算出来的是9。上次学<a href="#unit-33">从A100显存到H200显存</a>，只要确保H机能读到36，传输就完成了。这次H机还得算出45，把它继续往后传。为什么下一张卡只需要45，前面八张卡各自的数字就不用再发了？</p>
 <h2>十六张卡究竟在等什么</h2>
@@ -3071,7 +3071,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p><strong>自测。</strong> 记录到7号发往8号的第0块，前一次里面是36，后一次是136。链路重传了吗？先找它们各自对应的轮次。归约第8轮送的是部分和，收集第9轮送的是完成值。同一块经过同一条边两次，正是这个排法应有的行为。</p>
 <footer><a href="#unit-39">上一节<br><strong>从ECN标记到DCQCN降速</strong></a><a href="#unit-41">下一节<br><strong>Tree怎样缩短归约路径</strong></a></footer></article>
 <article id="unit-41" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第37节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第37节 / 共57节</span></div>
 <h1 tabindex="-1">Tree怎样缩短归约路径</h1>
 <p><a href="#unit-40">上一课的环</a>把第0块送到第15号进程，一路上每到一张卡就多加一个数。看着最后一张H200手里的16，想一想，它非得等前面十五张卡算出120，才能参与加法吗？</p>
 <p>如果它先跟附近的卡算出一个部分和，等A机的结果过来时，H机的八个数可能已经加完了。树形归约利用的就是这些可以同时进行的加法。它也带来一个新问题。有人一次要收两三份数据，有人只发一份，怎样避免让少数几张卡忙不过来？</p>
@@ -3161,7 +3161,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p><strong>自测。</strong> 两次换算法得到略有差别的训练梯度，和同一次AllReduce里不同rank看到不同结果，能用同一个理由解释吗？前者可先核对加法顺序、精度和误差范围。后者先确认操作已完成、比较的是同一轮同一位置、缓冲区未被覆盖，再查参与进程和数据类型。若连前面的整数样本也得不到136，就该先查正确性。</p>
 <footer><a href="#unit-40">上一节<br><strong>Ring怎样把十六份梯度合成一份</strong></a><a href="#unit-42">下一节<br><strong>NCCL怎样选通道和网卡</strong></a></footer></article>
 <article id="unit-42" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第38节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第38节 / 共57节</span></div>
 <h1 tabindex="-1">NCCL怎样选通道和网卡</h1>
 <p>假设把16个进程排成一个环。A机用八张A100，编号0到7，H机用八张H200，编号8到15。rank 7接下来要把数据交给rank 8。7号进程一定从7号网卡出去吗？对端在H机上排第一，就一定从0号网卡接收吗？</p>
 <p>先把这两个猜测写在纸上。读完这节课，你会知道该找哪几份证据，才能填出这条边实际用的两块网卡。要是只拿到一份<code>nvidia-smi topo -m</code>，请先把答案留空。</p>
@@ -3254,7 +3254,7 @@ export NCCL_DEBUG_SUBSYS=INIT,GRAPH,NET,TUNING
 <p><strong>自测。</strong> 日志里有八个通道，只有一个端口在传，能直接判为配置错误吗？先查这个通信组可见的网卡、桶的实际通道范围和通道到网卡的映射。多个通道共用同一出口完全可能。只有把另外的可用路径、正确性和整步时间一并比较，才知道有没有必要改。</p>
 <footer><a href="#unit-41">上一节<br><strong>Tree怎样缩短归约路径</strong></a><a href="#unit-43">下一节<br><strong>从反向传播到十六张卡更新参数</strong></a></footer></article>
 <article id="unit-43" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第39节 / 共45节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第39节 / 共57节</span></div>
 <h1 tabindex="-1">从反向传播到十六张卡更新参数</h1>
 <p>上一节讲过怎样找出rank 7和rank 8使用的网卡。现在把训练程序停在一次反向传播中间。假设A机7号卡上的某个梯度是8，H机第一张卡上的同一位置是9。两边都要用这个梯度更新模型。谁该用8，谁该用9？</p>
 <p>答案是两边都还得等。把其余14张卡算进去，在下面的例子里，每张卡最终都该用8.5。跟着这个数走一趟，比只看一个带宽数字更容易理解联合训练。</p>
@@ -3344,7 +3344,7 @@ export NCCL_DEBUG_SUBSYS=INIT,GRAPH,NET,TUNING
 <p><strong>自测。</strong> 若想让H机多做些工作，每张A卡仍用4个样本，每张H卡改成8个，直接平均16份本地均值还对吗？按上面的局部均值，96个样本的平均应为<code>(36 × 4 + 100 × 8) ÷ 96 = 9.8333...</code>。直接平均仍给8.5。若目标真是所有样本等权，可以先按各自样本数加权，再按总数归一化，注意把DDP已有的平均因子算进去。语言模型若按有效词元计算损失，就要换成相应的有效词元计数。</p>
 <footer><a href="#unit-42">上一节<br><strong>NCCL怎样选通道和网卡</strong></a><a href="#unit-13">下一节<br><strong>八卡服务器怎样放进机柜</strong></a></footer></article>
 <article id="unit-13" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>10  智算集群与数据中心</span><span>第40节 / 共45节</span></div>
+<div class="meta"><span>10  智算集群与数据中心</span><span>第40节 / 共57节</span></div>
 <h1 tabindex="-1">八卡服务器怎样放进机柜</h1>
 <p>机房给了两个选择。甲柜有两段各8U的空位，乙柜只剩一段7U。想把一台八卡A100和一台八卡H200放到同一柜，甲柜看起来正合适。负责排期的人还想知道，两台能不能同时跑满一夜。</p>
 <p>先拿<a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/introduction-to-dgxa100.html">DGX A100用户手册</a>和<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html">DGX H100与H200用户手册</a>做一次纸面规划。两台实际服务器只知道GPU类型和卡数，整机厂商、型号和机房条件都待核实。这道题只使用参考机型，不能把算出的余量当作现场上架许可。</p>
@@ -3418,9 +3418,936 @@ export NCCL_DEBUG_SUBSYS=INIT,GRAPH,NET,TUNING
 <p><strong>把两台拆到两个柜，怎样放？</strong> 乙柜只有连续7U，先排除8U的DGX H200。它留在甲柜，6U的DGX A100放乙柜。乙柜剩下1U、16.84千克、0.5kW和1,821BTU/h。甲柜在放入H200后，热输出这一栏还余19,443BTU/h，确实接不下另一台所需的22,179BTU/h。</p>
 <p><strong>两柜都通过了，能把16张卡交给同一个训练作业吗？</strong> 设备放得下只回答了机房容量问题。先查两柜可用的计算网络，确认端口能互通，两条路径有没有争用同一条上行。还要核对两台机器的调度归属和作业分配。即使都具备条件，同步训练也可能在等较慢的一端。回到<a href="#unit-12">跨机收发路径</a>、<a href="02-知识点/K15.md">K15的分配台账</a>和<a href="03-经典框架与实战/两台八卡的跨机通信.md">两台八卡的训练计时</a>，分别给出这三项证据。</p>
 <p><strong>加一道变式。</strong> 甲柜的散热额度提高到62,000BTU/h，又被已有设备分走1kW功率。能合柜吗？新的散热余量有1,264BTU/h，但可用功率降成16.5kW，比两台的合计需求少0.2kW。按相同标准重算，仍应保留分柜方案。</p>
-<footer><a href="#unit-43">上一节<br><strong>从反向传播到十六张卡更新参数</strong></a><a href="#unit-14">下一节<br><strong>多大的显存才够交付，先固定要服务多少人</strong></a></footer></article>
+<footer><a href="#unit-43">上一节<br><strong>从反向传播到十六张卡更新参数</strong></a><a href="#unit-45">下一节<br><strong>BMC怎样在主机外观察服务器</strong></a></footer></article>
+<article id="unit-45" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第41节 / 共57节</span></div>
+<h1 tabindex="-1">BMC怎样在主机外观察服务器</h1>
+<p>两台<a href="#unit-13">装进机柜的八卡服务器</a>准备接同一个训练任务。A机装A100，H机装H200。每台各跑一个Pod，每个Pod要八张完整的GPU。提交前，A机停止上报操作系统指标，管理网页却还能打开。网页上甚至有一条十几秒前更新的电源读数。</p>
+<p><strong>Linux都联系不上了，谁还在回答请求？</strong> 先沿着机箱后面的一根网线找过去。以下用英伟达DGX参考机型辨认部件，现场两台机器的厂商、接线、固件和传感器都要各自核实。这一轮故障是练习情境。</p>
+<h2>管理请求进了哪块芯片</h2>
+<figure><button class="zoom" aria-label="放大图片，DGX A100主板后面板上的LAN、USB与BMC接口"><img src="https://docs.nvidia.com/dgx/dgxa100-user-guide/_images/mboard-conn-controls.png" alt="DGX A100主板后面板上的LAN、USB与BMC接口" width="1049" height="436" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达DGX A100用户手册原图 · DGX A100主板后面板上的LAN、USB与BMC接口　<a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/_images/mboard-conn-controls.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/introduction-to-dgxa100.html#motherboard-connections-and-controls">出处</a></figcaption></figure>
+<p>在图下沿找到蓝色USB口。它左边是LAN，右边是BMC。再抬头看，左右两组插卡才是这台参考机型的集群网络接口。想查梯度从哪个口发，要沿<a href="#unit-35">计算网络</a>去找。想知道主机是否还通电，要看下方的管理口。</p>
+<p>BMC全称Baseboard Management Controller，中文常叫基板管理控制器。这个口收到的管理请求可以直接交给控制器上的固件处理。管理程序能够绕开主机上的Linux、容器运行时和训练进程，这叫带外管理。有些平台也允许控制器和主机共享物理网口。这时逻辑上仍可各自处理请求，拔掉同一根线却可能两边都不通。看网络故障前先确认接法。</p>
+<figure><button class="zoom" aria-label="放大图片，OCP DC-SCM管理模块上的ASPEED AST2600芯片与板边接点"><img src="https://www.servethehome.com/wp-content/uploads/2023/04/IEIT-Systems-OCP-DC-SCM-1.0-Module-at-OCP-Regional-Summit-2023-Prague-1.jpg" alt="OCP DC-SCM管理模块上的ASPEED AST2600芯片与板边接点" width="800" height="599" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ServeTheHome在OCP展会的实物照片 · OCP DC-SCM管理模块上的ASPEED AST2600芯片与板边接点　<a href="https://www.servethehome.com/wp-content/uploads/2023/04/IEIT-Systems-OCP-DC-SCM-1.0-Module-at-OCP-Regional-Summit-2023-Prague-1.jpg">看原图</a> · <a href="https://www.servethehome.com/ocp-dc-scm-1-0-shown-at-ocp-regional-summit-2023-ieit-inspur-amd-aspeed/">出处</a></figcaption></figure>
+<p>这块展品把管理部件集中在一张小板上。靠上、偏右的大黑方块印着ASPEED，里面有能执行管理固件的处理器。上沿的金属接口对外连接，底边一排金色接点让模块接入主板。下方另一颗大芯片是展品上的可编程逻辑器件。别把这两颗都数成BMC，也不能据此认定A机或H机用了这种可拆模块。</p>
+<p>管理控制器有自己的运行状态。电源模块接入交流电后，平台可以先给部分管理电路提供待机电源。主机处理器、GPU和大部分风扇还没进入工作状态，BMC已经有机会启动、取得管理网络连接、读取可用的传感器。主机正常关机以后，这部分供电也可能保留。<a href="https://docs.nvidia.com/dgx/dgxh100-service-manual/safety.html">DGX H100/H200维护手册</a>明确区分了主机关机和完全断电。</p>
+<p>于是，A机不再上报Linux指标而BMC还在响应，完全说得通。反过来，管理网络故障也可能让你打不开BMC，机内训练仍在继续。要确认主机状态，先找管理页上的主机电源状态，再看远程控制台最后停在了哪里。</p>
+<h2>为什么绿色面板和一次故障可以同时成立</h2>
+<figure><button class="zoom" aria-label="放大图片，DGX管理面板中的BMC运行时间、GPU计数与传感器状态"><img src="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/dgx-h100-bmc-dashboard.png" alt="DGX管理面板中的BMC运行时间、GPU计数与传感器状态" width="898" height="467" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达DGX H100/H200用户手册界面原图 · DGX管理面板中的BMC运行时间、GPU计数与传感器状态　<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/dgx-h100-bmc-dashboard.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/bmc.html">出处</a></figcaption></figure>
+<p>先看左上角的绿色方块。BMC Up Time显示14天5小时。如果主机十分钟前才重启，这个数照样可能成立。再看蓝色方块，Available GPU显示8。这个8来自图中管理控制器的视角。它没有读取今天排队的任务，也不回答八张卡里有几张被其他Pod占用。</p>
+<p>最后看右下角的Sensor Monitoring。这里告诉你的是当前状态。要解释十分钟前的一次中断，还要打开左边的Logs &amp; Reports。图中标的是DGX H100，手册同时覆盖H200，图上内容仅作读图练习。</p>
+<p>一条读数怎样变成一条值得追查的事件？拿电源模块举例。</p>
+<ol>
+<li><strong>先确定测量位置。</strong> 电源模块可能报告交流输入功率，也可能报告直流输出功率。两者之间还隔着转换损耗。若两列都按瓦数累加，同一份能量就算了两遍。</li>
+<li><strong>再查数据从哪里来。</strong> 有些电源通过PMBus把测量值交给管理控制器。也有读数经过托盘上的其他控制器转发。设备停止供电、通信暂时失败或刷新间隔太长，都可能让当前值不可用。空白不能填成零，缓存值也要看时间。</li>
+<li><strong>找出触发条件。</strong> 以教学阈值为例，某温度达到80℃时告警，回落到75℃才解除。读到81℃会产生告警，随后78℃仍可能处在告警中，74℃才恢复。中间留出差值，可以避免在阈值附近反复通知。具体是否有这样的回差和持续时间条件，要查该传感器定义。</li>
+<li><strong>核对记录是否完整。</strong> 查同一器件、同一事件类型的触发和恢复记录。看不到恢复记录时，还要查日志保留范围、事件过滤和固件支持。某些故障在系统重启前来不及落入操作系统日志，BMC里却可能留有记录。</li>
+</ol>
+<h2>IPMI和Redfish分别能带回什么</h2>
+<p>做后端时常把设备管理接到巡检程序里。IPMI以管理命令访问控制器。传感器数据记录SDR可以帮你解读传感器名称、单位、类型和换算规则。系统事件日志SEL则记录某个事件何时发生或解除。拿到一条原始数字，先弄清对应传感器，再谈温度或电压。</p>
+<p>Redfish把管理对象组织成可以通过HTTPS读取的资源，通常返回JSON。可以把它理解为几组关联的记录。Systems描述被管理的计算机，Chassis描述机箱一类的物理对象，Managers描述执行管理的控制器。先从服务根给出的链接找到目标，再取成员详情。不同厂商的资源名称和层次可能不同。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要回答的问题</th>
+<th scope="col">在现有只读记录里找什么</th>
+<th scope="col">还缺什么证据</th>
+</tr></thead><tbody>
+<tr>
+<td>主机现在开着吗</td>
+<td>目标系统的电源状态</td>
+<td>启动是否已完成、Linux是否可用</td>
+</tr>
+<tr>
+<td>这次有没有温度异常</td>
+<td>机箱传感器、测量点、单位和刷新时刻</td>
+<td>此前是否越过阈值、持续多久</td>
+</tr>
+<tr>
+<td>异常发生在哪次启动</td>
+<td>SEL事件、主机自检进度码和控制台记录</td>
+<td>与操作系统的时间差和启动边界</td>
+</tr>
+<tr>
+<td>两种接口都报过同一条异常</td>
+<td>器件、事件类型、状态变化和时间</td>
+<td>是否只是同一条底层记录的两种呈现</td>
+</tr>
+</tbody></table></div>
+<p>拿<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/redfish-api-supp.html#sel-logs">DGX H100/H200的Redfish说明</a>练习读路径。文档用<code>GET /redfish/v1/Managers/BMC/LogServices/SEL/Entries</code>查询事件。顺着这条路径读下来，先定位管理控制器，再找到它提供的日志服务，选中SEL，最后才是这本日志里的各条记录。在另一台机器上，即便同样支持Redfish，中间的管理控制器也可能用别的名字。</p>
+<p>这里有个容易复现的漏查。文档里的这个接口每页返回75条。若保留了168条，三页分别有75、75和18条。巡检程序只读第一页，即便请求成功，也会漏掉93条。应沿成员集合附带的<code>nextLink</code>继续读，直到没有下一页。其他平台以实际返回为准。</p>
+<p>如果告警恰好发生在翻页期间呢？假设服务按时间倒序返回，你刚读完前75条，又有一条新事件插到了队首。此时按位置跳过75条，下一页的第一条可能正是刚读过的第75条。汇总时可在同一来源、同一段连续日志内核对记录标识，结束时回看新增事件，别把重复的一行当成第二次故障。</p>
+<h2>练习，A机到底少了哪一段记录</h2>
+<p>假设拿到下面三条记录。它们来自同一台A机，时间均已换算到同一时区。在这段短时间内，BMC时钟比训练平台快两分钟。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">来源</th>
+<th scope="col">该来源显示的时间</th>
+<th scope="col">记录</th>
+</tr></thead><tbody>
+<tr>
+<td>BMC事件日志</td>
+<td>20时03分10秒</td>
+<td>一只电源模块输入丢失</td>
+</tr>
+<tr>
+<td>训练平台</td>
+<td>20时01分15秒</td>
+<td>A机最后一次成功上报</td>
+</tr>
+<tr>
+<td>BMC事件日志</td>
+<td>20时03分25秒</td>
+<td>该模块输入恢复</td>
+</tr>
+</tbody></table></div>
+<p>把BMC的两条时间各减两分钟。电源事件先于最后一次上报5秒，恢复发生在上报之后10秒。现在可以说这两个现象在时间上接近。还不能说单只电源输入丢失让整机重启。先看其余电源、当时负载、冗余状态和主机电源事件，再查有没有新一轮开机自检。如果开机记录连续，只有指标上报消失，就要继续查主机网络和采集进程。</p>
+<p>再给你一条信息，H机的仪表盘一直显示8。能提交每台要八张整卡的任务了吗？先把A、H两行分别写好。每行都要注明主机状态、最近一次启动、清单采集时间和仍缺的证据。管理页只回答其中一部分。接下来要到主机这一侧，核对这次开机到底找到了哪些设备。</p>
+<footer><a href="#unit-13">上一节<br><strong>八卡服务器怎样放进机柜</strong></a><a href="#unit-46">下一节<br><strong>BIOS怎样把八张卡交给操作系统</strong></a></footer></article>
+<article id="unit-46" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第42节 / 共57节</span></div>
+<h1 tabindex="-1">BIOS怎样把八张卡交给操作系统</h1>
+<p><a href="#unit-45">管理面板</a>上的8让人放心了一点。现在换到主机。假设这次A机和H机都已进入Linux，八张A100全部可见，H机在PCIe总线上也能找到八张H200，可训练环境里只查到七张。有人怀疑第八张卡连开机自检都没通过。怎样用这次启动留下的记录检验他的猜测？</p>
+<p>先从设备被发现的那一刻讲起。这里把两台服务器当作直接运行Linux的物理机来推演。图中的DGX只用来认启动界面和线路，实际机型、资源分配和故障情况都还要在现场确认。</p>
+<h2>还没有Linux，谁在屏幕上打字</h2>
+<figure><button class="zoom" aria-label="放大图片，DGX固件启动时显示的设置与引导入口"><img src="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/access-sbios-setup.png" alt="DGX固件启动时显示的设置与引导入口" width="822" height="501" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达DGX H100/H200用户手册原图 · DGX固件启动时显示的设置与引导入口　<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/access-sbios-setup.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/sbios-settings.html">出处</a></figcaption></figure>
+<p>看图上方的几行白字。Setup通往固件设置，Boot Menu选择从哪里启动，PXE Boot可以经网络引导。最下面一行说正在进入引导菜单。此时连这次要加载哪个操作系统都还没定。图中的版本和日期仅属于这张手册截图。</p>
+<p>主机上电后，处理器开始执行平台固件。我们习惯把服务器系统固件叫作BIOS，手册里也常写成SBIOS。现代平台通常按UEFI规范向引导程序提供服务。GPU板上还可能有自己的固件，排查记录里的系统BIOS版本和GPU的VBIOS版本要分开记。</p>
+<p>开机自检叫POST。以一次冷启动为例，固件要让处理器和内存控制器工作起来。内存控制器在训练时试探信号的时序，找到能可靠读写数据的范围。这里的训练与优化模型参数无关。这一步若一直过不去，后面就难有一份完整的新设备清单。</p>
+<p>轮到PCIe时，端口两端也要建立链路，协商速率和宽度。链路建好了，主机才有条件访问对面的设备。某个下游端口没连上，平台可能记下异常，仍然从独立的系统盘启动。所以，控制台最后出现Linux登录提示，只能说明有一条引导路径走通了。遇到自检停顿，先把最后几个进度码、停留时长和本机型的固件手册对上。进度码通常标明正在执行的阶段，故障部件还要另找证据。</p>
+<h2>主机沿哪条路找到第八张卡</h2>
+<figure><button class="zoom" aria-label="放大图片，DGX H100与H200的整机互连"><img src="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/dgx-h100-system-topology.png" alt="DGX H100与H200的整机互连" width="10795" height="6298" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达拓扑原图 · DGX H100与H200的整机互连　<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/dgx-h100-system-topology.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html#dgx-h100-200-system-topology">出处</a></figcaption></figure>
+<p>先遮住最下方四颗NVSwitch。沿上方CPU0一侧的紫色PCIe线向下看，能找到GPU0至GPU3。换到CPU1一侧，能找到GPU4至GPU7。橙色的ConnectX-7网络模块也要接进这套系统。查看训练梯度在卡间怎么走时，下方的高速互连很重要。此刻要找的是主机通过哪个<a href="#unit-28">根端口和交换芯片</a>读到了设备身份。</p>
+<p>PCIe设备为主机留了一块有标准布局的配置信息，叫配置空间。主机按总线号、设备号和功能号寻址，先读厂商和设备标识，再看类别等字段。遇到桥，就要区分桥两侧的总线，给下游留出编号，再继续找下一级。这一遍把设备、所在位置和连接关系查出来的过程叫枚举。</p>
+<p>假如图中同一分支上的两张卡和网卡同时从清单里消失，先查三者共同经过的上游桥和链路。若同一座桥下的其他设备都在，只有一个端点消失，就把范围缩到那个端口和下游器件。判断前要把现场树形清单和实际机器的接线图对应好。图上的GPU7、Linux的总线地址和程序里的第七号设备，三种编号未必一致。</p>
+<h2>能读出型号，为什么还不能操作设备</h2>
+<p>假设驱动要给GPU写一个控制寄存器。CPU发出一笔针对某个物理地址的写入。这个地址若落在系统内存范围内，请求会去内存控制器。若它落在分给GPU的设备地址范围内，平台会把访问送到PCIe，沿途的桥再把请求转给下游。CPU用访问内存地址的方式访问设备，称为内存映射I/O，简称MMIO。</p>
+<p>配置空间里的基址寄存器BAR描述设备需要的地址区域。一个设备可以有多个区域，分别给寄存器、显存映射等用途。主机要了解每块区域的大小、类型和对齐要求，选出合适的起始地址，并让沿途的桥都能转发这段范围。桥允许向下游转发的地址区间常叫窗口。</p>
+<p>这就解释了一种看似矛盾的现场。<strong>读取设备身份走配置空间，驱动操作寄存器还要有能用的MMIO地址。</strong> 前一项成功，后一项仍可能卡在地址分配上。</p>
+<p>算一次只涉及一类窗口的教学例子。假设每张卡都要一段16GiB、按16GiB对齐的64位可预取区域。这里的可预取是PCIe对这段区域访问性质的描述。忽略其他BAR和网卡，先给两条独立分支各放四张卡。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">范围</th>
+<th scope="col">需要的空间</th>
+<th scope="col">假设分到的窗口</th>
+<th scope="col">能放下几段</th>
+</tr></thead><tbody>
+<tr>
+<td>第一条分支</td>
+<td>4×16GiB</td>
+<td>从256GiB到320GiB之前</td>
+<td>4段</td>
+</tr>
+<tr>
+<td>第二条分支</td>
+<td>4×16GiB</td>
+<td>从320GiB到368GiB之前</td>
+<td>3段</td>
+</tr>
+</tbody></table></div>
+<p>两条分支合计需要128GiB。第二条只有48GiB可用，即使更高处还有一整片空闲地址，只要这座桥的窗口保持不变，第四段仍没有落脚处。真实分配器可能调整窗口或重新安排地址。要看它最后是否成功，不能靠一条早期重试日志就判定少卡。</p>
+<p>这里算的是地址范围。主机不会因为这道题多消耗128GiB内存，也不能用这个例子反推A100或H200的显存容量。英伟达的<a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html#pci-bar-sizes">PCI BAR说明</a>讲到了GPU怎样通过BAR暴露显存区域，以及大BAR对平台固件的要求。</p>
+<p>32位地址一共只能表达4GiB范围，这里面还要安置别的资源。固件中的Above 4G Decoding允许把符合条件的64位设备资源安排在4GiB边界以上。它不能让仅支持32位地址的区域突然接受高地址，也不保证每座桥的窗口都够大。另一个常见名字<a href="https://www.intel.com/content/www/us/en/support/articles/000090831/graphics.html">Resizable BAR</a>关注的是设备允许主机从哪些大小中选择。地址放在哪里、区域能有多大，是两道分别要回答的问题。</p>
+<h2>交给Linux以后，怎样核对这次启动</h2>
+<figure><button class="zoom" aria-label="放大图片，固件引导菜单中本地系统、虚拟光驱与网络启动项"><img src="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/select-boot-device.png" alt="固件引导菜单中本地系统、虚拟光驱与网络启动项" width="450" height="317" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达DGX H100/H200用户手册原图 · 固件引导菜单中本地系统、虚拟光驱与网络启动项　<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/select-boot-device.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/sbios-settings.html">出处</a></figcaption></figure>
+<p>图里有ubuntu、虚拟光驱和多项网络引导入口。这份列表回答从哪儿加载引导程序。它没有按GPU列出八个启动项，看到这里仍要等操作系统接手。</p>
+<p>在常见的x86服务器上，固件通过ACPI等机制告诉操作系统主桥在哪里、哪些资源范围可用。Linux会再扫描设备，检查已有分配，必要时尝试修正。可以对照<a href="https://docs.kernel.org/PCI/acpi-info.html">内核对主桥资源的说明</a>理解为什么固件清单和内核最终采用的结果可能不同。</p>
+<p>在有读取权限、使用systemd的两台主机上，分别查看本次启动。原始地址、设备标识和完整日志留在现场。</p>
+<pre tabindex="0"><code>lspci -Dtv
+lspci -Dnn
+lspci -Dvv
+journalctl -k -b --no-pager | grep -Ei 'PCI|BAR|NVRM'
+</code></pre>
+<p>先从前两份输出里认出GPU控制器，别把同厂商的网卡、交换设备或主板上的显示控制器也计入。用同一次启动的设备地址串起树形位置、详细输出中的<code>Region</code>和内核日志。检查分配是否成功、上游桥对应的窗口能否覆盖它。权限不足看不到字段时，记作未确认。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">本次启动的观察</th>
+<th scope="col">下一步优先查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>只枚举出七张</td>
+<td>哪条分支少了端点，同轮POST和链路事件有没有异常</td>
+</tr>
+<tr>
+<td>枚举八张，一张所需的BAR最终仍分配失败</td>
+<td>该区域的类型、大小和上游各级窗口，是否有后续恢复记录</td>
+</tr>
+<tr>
+<td>八张都得到资源，驱动只认七张</td>
+<td>缺失设备的驱动绑定、初始化日志和是否被其他用途占用</td>
+</tr>
+</tbody></table></div>
+<p>还要留意数据传输的方向。前面讲的是CPU访问设备。设备主动读写主机内存时会发起DMA，系统可用<a href="https://docs.kernel.org/core-api/dma-api-howto.html">IOMMU</a>把设备使用的地址映射到允许访问的物理页。网卡访问GPU时，桥上的<a href="https://docs.kernel.org/driver-api/pci/p2pdma.html">ACS访问控制</a>还可能让本可就近转发的请求绕到上游。两者分别影响地址转换、隔离和转发路径。单凭枚举出八张卡，推不出GPUDirect RDMA已经可用。也别为解释一次缺卡就改动共享机器的隔离设置。</p>
+<p>回到开头。既然H机在这次启动中确实读到了八张卡的身份，就可以先放下“第八张从未出现”的猜测。接着看它的资源分配和驱动记录。A机上那八张可见的A100，无法补上H机这个Pod少的一张。给<a href="02-知识点/K15.md">K15的节点清单</a>分开写两行，分别记录每台机枚举了几张、资源分配成功几张、驱动认了几张。最先出现差异的那一列，才是下一步值得追查的地方。</p>
+<footer><a href="#unit-45">上一节<br><strong>BMC怎样在主机外观察服务器</strong></a><a href="#unit-47">下一节<br><strong>从PCIe设备到CUDA进程</strong></a></footer></article>
+<article id="unit-47" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第43节 / 共57节</span></div>
+<h1 tabindex="-1">从PCIe设备到CUDA进程</h1>
+<p>同一个训练镜像，放到A机能算出结果，放到H机却在第一个自定义算子报错。两边的<code>nvidia-smi</code>都列出了八张卡。A机是A100，H机是H200。既然连型号和温度都读得出来，为什么训练还会失败？</p>
+<p>先把错误发生的时刻圈出来。一个普通进程读取温度、一个CUDA进程申请显存、一个算子真正执行机器指令，分别要走哪些软件？沿着这三次动作往下看，就能知道下一份证据该去哪里找。</p>
+<h2>系统先把设备交给谁</h2>
+<p>Linux通过PCIe发现GPU，能读出设备的厂商和型号。到这里，它知道这条总线上有一块设备。接下来要有认识这块设备的驱动接手，建立访问硬件的办法，管理不同进程申请的资源。给进程分配哪个显存地址范围、哪些设备能被它打开，都不能只凭一个PCI地址决定。</p>
+<p>在有查看权限的Linux节点上，可以先对照三份记录。以下命令用来读取当前状态，两台机器分别记录。原始设备地址和标识留在现场。</p>
+<pre tabindex="0"><code>lspci -Dnnk -d 10de:
+lsmod | grep '^nvidia'
+cat /proc/driver/nvidia/version
+</code></pre>
+<p>第一条按英伟达的厂商编号筛选。先找GPU控制器，再看对应设备的<code>Kernel driver in use</code>。同一厂商还可能有交换芯片等设备，不能把所有行都数成GPU。<code>Kernel modules</code>一项列出可能支持设备的模块，实际绑定看前一项。</p>
+<p>第二条列出当前加载的模块。以常见Linux驱动为例，<code>nvidia.ko</code>负责底层设备访问，<code>nvidia-uvm.ko</code>参与统一内存管理，支持CPU和GPU共享访问内存等功能。<code>lsmod</code>里后者通常写成<code>nvidia_uvm</code>。有的模块按需加载。看见一个模块，无法证明八个设备都由它成功接管。第三条帮助确认当前运行的驱动版本。装在磁盘上的软件包可能比已加载的版本新。</p>
+<p>模块的分工可对照<a href="https://download.nvidia.com/XFree86/Linux-x86_64/510.47.03/README/installedcomponents.html">英伟达Linux驱动组件说明</a>。这份说明对应较早的Linux驱动，用来辨认组件。当前开放式和专有内核模块的适用范围以<a href="https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/latest/kernel-modules.html">驱动安装指南</a>为准。</p>
+<p><strong>先做一道判断。</strong> A机的八个GPU控制器都在PCIe树上，只有七个绑定了预期的驱动。新建两个训练容器能补回第八张卡吗？容器运行在这个节点的内核上，重建容器并没有解释第八张卡为何没绑定。先定位这一张卡在启动时的驱动记录，并确认它是否另有用途，例如由虚拟化平台接管。</p>
+<h2>读温度和跑一个加法，入口不同</h2>
+<figure><button class="zoom" aria-label="放大图片，CUDA工具包与用户态和内核态驱动的分界"><img src="https://docs.nvidia.com/deploy/cuda-compatibility/latest/_images/CUDA-components.png" alt="CUDA工具包与用户态和内核态驱动的分界" width="500" height="390" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达CUDA兼容性指南图1 · CUDA工具包与用户态和内核态驱动的分界　<a href="https://docs.nvidia.com/deploy/cuda-compatibility/latest/_images/CUDA-components.png">看原图</a> · <a href="https://docs.nvidia.com/deploy/cuda-compatibility/latest/why-cuda-compatibility.html">出处</a></figcaption></figure>
+<p>看图里最下面的灰框。上面一层是<code>libcuda.so</code>，运行在使用GPU的进程里。下面一层是刚才见过的<code>nvidia.ko</code>，运行在主机内核里。灰框上方还有一块蓝色的CUDA Toolkit。图中的双向箭头跨过了程序和驱动之间的接口。</p>
+<p>先沿查询温度这条路走。<code>nvidia-smi</code>的许多功能通过英伟达管理库NVML访问驱动。管理库可以读出设备名称、温度和运行状态。这个查询无需拿出训练镜像里的矩阵乘内核，也没有检验那个内核能不能在H200上执行。</p>
+<p>再沿一次向量加法往下走。程序若使用CUDA Runtime，常见入口是<code>libcudart</code>提供的函数，运行时也可以静态链接进程序。它借助用户态CUDA驱动管理执行所需的上下文、设备内存和流。上下文保存这次执行所依赖的资源与状态。提交工作后，GPU再按流的依赖取出任务，执行相应的设备指令。程序也可以直接调用Driver API。主机内核驱动参与资源管理，不需要为向量中的每一个元素分别进入操作系统。</p>
+<p>这两条路共用一部分底层设施。管理库能返回八个温度，说明其中一部分已经能工作。要判断训练进程走到了哪一步，继续检查它到底能打开哪些设备、装入了哪些库。</p>
+<h2>为什么同一台机器，容器里只看到两张卡</h2>
+<figure><button class="zoom" aria-label="放大图片，容器启动前的运行时钩子与设备驱动"><img src="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/_images/runtime-architecture.png" alt="容器启动前的运行时钩子与设备驱动" width="569" height="369" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达容器工具包架构原图 · 容器启动前的运行时钩子与设备驱动　<a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/_images/runtime-architecture.png">看原图</a> · <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/arch-overview.html">出处</a></figcaption></figure>
+<p>从上面的containerd往下看。这幅图展示使用运行时钩子的一种实现。运行时在启动容器进程前，让工具依据分配结果准备设备和相关驱动组件。看右下角的NVIDIA driver，括号里把CUDA和NVML分开写了。左下角的容器进程需要通过已准备好的这些接口使用节点设备。另一类实现可通过<a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html">容器设备接口CDI</a>描述所需设备及环境，不一定出现图中同名的钩子。</p>
+<p>想象一个Pod只获配两张卡。先后有三次范围变化。</p>
+<ol>
+<li>节点有八张卡。设备管理组件决定把哪两张交给容器。现场用本机记录的GPU唯一标识对应物理设备，不能只记当时列表里的第几行。</li>
+<li>容器运行时让这两张卡的设备文件与必要组件出现在容器里，并受访问权限限制。在使用英伟达传统运行时配置的环境中，<code>NVIDIA_VISIBLE_DEVICES</code>会影响暴露范围，<code>NVIDIA_DRIVER_CAPABILITIES</code>影响驱动功能。按<a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/docker-specialized.html">容器工具包说明</a>，<code>utility</code>涉及NVML和管理工具，<code>compute</code>涉及CUDA计算。缺少管理工具也可能仅仅是镜像里找不到命令。</li>
+<li>训练进程还能用<code>CUDA_VISIBLE_DEVICES</code>缩小或重排自己可见的集合。假设此时两张设备在进程筛选前分别是0和1。变量取<code>1,0</code>时，程序的<code>cuda:0</code>对应原来的1。取<code>1</code>时，这个进程只有一张卡，仍然从<code>cuda:0</code>开始编号。<a href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html">CUDA枚举规则</a>给出了具体例子。这个变量无法授予容器原本没有的设备权限。</li>
+</ol>
+<p>回到两机各一个训练Pod、各申请八张独占整卡的题设。若同一Pod内八个进程都能看到同序的八张卡，可以按本地进程号分别选0到7。若启动器已经把每个子进程限制为各自一张卡，八个进程都用逻辑0也可能正确。判断是否撞卡，要把每个进程实际打开的设备还原到同一台主机的物理标识。只数日志里的0会误判。</p>
+<h2>读懂三处版本，再看算子包里有什么</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察位置</th>
+<th scope="col">它回答的问题</th>
+<th scope="col">仍需补的证据</th>
+</tr></thead><tbody>
+<tr>
+<td><code>nvidia-smi</code>里的CUDA Version或CUDA UMD Version</td>
+<td>当前驱动宣告能支持到什么CUDA版本</td>
+<td>训练程序实际带了哪个运行时</td>
+</tr>
+<tr>
+<td><code>nvcc --version</code></td>
+<td>这个环境找到的是哪一份CUDA编译器</td>
+<td>预编译的程序是否由它构建。运行镜像也可能没有编译器</td>
+</tr>
+<tr>
+<td>框架构建记录和扩展编译记录</td>
+<td>这两个软件分别针对什么环境构建</td>
+<td>运行时实际装入的库和设备代码是否匹配</td>
+</tr>
+</tbody></table></div>
+<p>看到两个版本号不同，先查<a href="https://docs.nvidia.com/deploy/cuda-compatibility/latest/minor-version-compatibility.html">兼容范围</a>。新驱动通常可以运行基于较早工具包构建的程序。同一主版本内使用较新工具包和较早驱动时还要满足最低驱动要求，新功能或需要即时编译的代码仍可能受限制。版本栏的定义可查<a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">管理工具手册</a>。</p>
+<figure><button class="zoom" aria-label="放大图片，同一个可执行文件中的CPU代码与多份GPU代码"><img src="https://docs.nvidia.com/cuda/cuda-programming-guide/_images/fatbin.png" alt="同一个可执行文件中的CPU代码与多份GPU代码" width="754" height="867" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达CUDA编程指南图10 · 同一个可执行文件中的CPU代码与多份GPU代码　<a href="https://docs.nvidia.com/cuda/cuda-programming-guide/_images/fatbin.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/cuda-platform.html">出处</a></figcaption></figure>
+<p>现在可以回到开头的故障。看下方fatbin框里的四行。三行CUBIN是已经面向具体架构生成的二进制代码。PTX是可由驱动进一步编译的中间指令，同样有目标架构要求。图中的红色拼写标记来自原图。</p>
+<p>按<a href="https://developer.nvidia.com/cuda-gpus">英伟达计算能力表</a>，A100是8.0，H200是9.0。假设出问题的扩展只装了图中这四份代码。A机可选<code>SM_80 CUBIN</code>。H机没有对应的<code>SM_90</code>，不能直接拿另一个主架构的机器码来执行。图上唯一的<code>COMPUTE_120 PTX</code>面向更新的硬件，H200也不能靠它补齐这一份代码。把PTX换成适用两者的普通低目标版本，还要确认驱动能编译这种PTX版本、算子没有其他功能限制。编译与执行的关系可回看<a href="#unit-16">从CUDA源码到机器指令</a>。</p>
+<p><strong>自测。</strong> 两机的基础张量加法都已通过，只有H机第一次调用某个扩展时报设备内核不适用，先查什么？先保留该次错误，核对扩展实际加载的文件、编译目标和可用PTX。框架本身能在H200上执行，只证明它刚才使用的那部分设备代码可用。若连初始化都没通过，先回查设备分配、驱动和机内互连的就绪情况。</p>
+<footer><a href="#unit-46">上一节<br><strong>BIOS怎样把八张卡交给操作系统</strong></a><a href="#unit-48">下一节<br><strong>Fabric Manager怎样让八张卡互通</strong></a></footer></article>
+<article id="unit-48" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第44节 / 共57节</span></div>
+<h1 tabindex="-1">Fabric Manager怎样让八张卡互通</h1>
+<p>A机和H机都能在管理工具里看到八张GPU。现在有两份启动记录。A机的进程在CUDA初始化时报告系统还没准备好。H机上有一张卡能做单卡计算，却不能用NVLink访问另外七张卡。两个现象能不能都从机内互连的初始化过程找到解释？</p>
+<p>先限定题目。A机假定采用HGX A100八卡NVSwitch底板，H机假定采用HGX H200八卡NVSwitch底板，两台都使用裸机上的整卡。这是根据厂商公开资料设计的两份故障练习。实际设备先核对整机型号、底板和连接方式。如果是PCIe板卡或局部桥接，不能凭GPU名字认定一定有NVSwitch，更不能据此断言缺少Fabric Manager服务就是故障。</p>
+<h2>主机为什么要分别找到GPU和交换芯片</h2>
+<figure><button class="zoom" aria-label="放大图片，HGX A100底板上八张GPU和六颗NVSwitch的PCIe连接"><img src="https://docs.nvidia.com/hgx-platforms/fabric-manager-user-guide/_images/a100-baseboard.png" alt="HGX A100底板上八张GPU和六颗NVSwitch的PCIe连接" width="755" height="734" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Fabric Manager指南图4 · HGX A100底板上八张GPU和六颗NVSwitch的PCIe连接　<a href="https://docs.nvidia.com/hgx-platforms/fabric-manager-user-guide/_images/a100-baseboard.png">看原图</a> · <a href="https://docs.nvidia.com/hgx-platforms/fabric-manager-user-guide/index.html">出处</a></figcaption></figure>
+<p>从图顶的CPU Complex出发，沿黑线向下。左边和中间的两组分支分别接到四张A100。最右边还有一条路，经由PCIe Switch连到NVS 1至NVS 6。即使先把所有绿色的线遮住，主机依然有自己的路径能找到这些设备。</p>
+<p>现在只看绿色的线。它们表示另一组连接。0号GPU想访问7号GPU的内存，走NVLink时需要经过交换芯片。这个数据包不需要先交给顶端CPU，再由CPU沿着黑线送下来。图里为便于阅读只画了简化关系。每张卡接到六颗交换芯片的具体方法见<a href="#unit-30">八卡交换网络</a>。</p>
+<p>这两种线给了我们一个排查顺序。先问主机是否找齐了要管理的对象，再问这些对象之间的连接有没有准备好。按这张底板图，除了八个GPU，还应核对六个交换设备。若只按厂商名称过滤PCIe清单，数到十四个相关设备完全有可能。它们承担两类不同的工作。</p>
+<h2>一张GPU怎样知道该把包发往哪里</h2>
+<figure><button class="zoom" aria-label="放大图片，用户态的Fabric Manager与GPU和NVSwitch驱动的分工"><img src="https://docs.nvidia.com/hgx-platforms/fabric-manager-user-guide/_images/nvswitch-stack.png" alt="用户态的Fabric Manager与GPU和NVSwitch驱动的分工" width="978" height="841" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Fabric Manager指南图1 · 用户态的Fabric Manager与GPU和NVSwitch驱动的分工　<a href="https://docs.nvidia.com/hgx-platforms/fabric-manager-user-guide/_images/nvswitch-stack.png">看原图</a> · <a href="https://docs.nvidia.com/hgx-platforms/fabric-manager-user-guide/index.html">出处</a></figcaption></figure>
+<p>先找中间那条横向虚线。下方是内核态的GPU和NVSwitch驱动，再下面是硬件。右上角的Fabric Manager通常缩写为FM。左上角是DCGM和NVML。它们可以报告设备状况，右边的FM还要参与配置机内通信网络。左下角的BMC走带外管理路径，读到传感器并不能替代这个配置过程。</p>
+<p>用0号访问7号的例子拆开看。</p>
+<ol>
+<li><strong>找齐端口。</strong> 系统需要知道哪些GPU端口接到了哪些交换芯片。即使两块板上的GPU数量相同，交换芯片数量和端口对应关系也可能不同。FM启动时还会检查与当前加载的内核驱动栈是否兼容。版本检查在此处失败，后面的任务就缺少了必要的前提。</li>
+<li><strong>把链路建立起来。</strong> 连接两端要完成链路训练，确认这条物理通道能正常传输。这里的训练与神经网络训练无关。A100与H200参考平台上的这项工作由不同部件分担。</li>
+<li><strong>把目的地与可走的端口联系起来。</strong> 在这里讨论的第二、第三代NVSwitch平台上，FM参与配置交换端口间的路由，并按平台需要设置GPU侧路由和端口映射。这样，送往7号的请求才有相应的转发路径。应用能访问对端的哪段内存，另受CUDA上下文、映射与权限约束。</li>
+<li><strong>持续观察连接。</strong> 运行过程中设备或链路可能出错。FM参与错误监测，交换芯片按已经建立的转发关系运送数据。不要把管理进程的CPU使用率当成这次梯度的搬运速度。</li>
+</ol>
+<p>可以把这四项当作检查单。它们之间有依赖，实际发生次序和硬件、驱动、服务各自承担的工作还要看平台。</p>
+<h2>A机为什么会在第一次CUDA初始化就停住</h2>
+<p>在DGX A100和HGX A100八卡参考系统上，第二代NVSwitch不具备后面要讲的自主链路初始化能力。内核驱动加载以后，FM要协调驱动初始化和训练GPU到交换芯片的NVLink连接。</p>
+<p>假设一次开机记录中，先出现了八个GPU控制器，然后驱动开始工作，平台立即启动了训练容器。FM此时还没有完成整机初始化。容器即使暂时只做一次单卡初始化，也可能得到<code>cudaErrorSystemNotReady</code>。英伟达在<a href="https://docs.nvidia.com/hgx-platforms/fabric-manager-user-guide/index.html">裸机初始化说明</a>中还列出了FM初始化失败这一种原因。</p>
+<p>怎样区别两种情况？把同一次开机的服务日志、进程首次初始化时间和后续平台就绪记录摆在一起。若报错先出现，稍后有成功完成的记录，同一环境后续作业也能初始化，启动过早值得排查。若服务反复在版本检查处退出，等再久也没有完成记录，先查服务实际使用的驱动和软件包。单独抄一个报错编号无法完成这项判断。</p>
+<h2>H机为什么链路已经亮了，还要等注册</h2>
+<figure><button class="zoom" aria-label="放大图片，HGX H100参考底板上的四颗交换芯片和两组PCIe重定时器"><img src="https://docs.nvidia.com/hgx-platforms/fabric-manager-user-guide/_images/h100-baseboard.png" alt="HGX H100参考底板上的四颗交换芯片和两组PCIe重定时器" width="673" height="673" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Fabric Manager指南图5 · HGX H100参考底板上的四颗交换芯片和两组PCIe重定时器　<a href="https://docs.nvidia.com/hgx-platforms/fabric-manager-user-guide/_images/h100-baseboard.png">看原图</a> · <a href="https://docs.nvidia.com/hgx-platforms/fabric-manager-user-guide/index.html">出处</a></figcaption></figure>
+<p>注意图上的字样是H100。这里借它来读同代平台的布局。右边只剩NVS 1到NVS 4，左边和中间标着PCIe Retimers。重定时器负责恢复信号时序和质量。右边连交换芯片的PCIe Switch才在分配下行连接。不能把三个蓝色方块都当成相同的交换器。</p>
+<p><a href="https://docs.nvidia.com/hgx-platforms/fabric-manager-user-guide/index.html">英伟达支持平台表</a>把DGX H200和HGX H200列为第三代NVSwitch系统。手册说明，除另作说明外，H200沿用H100的相关步骤，实际NVLink数量可能因平台而异。实物位置可对照<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html#gpu-tray-components">H100与H200托盘原图</a>。</p>
+<p>在支持自主链路初始化ALI的参考平台上，GPU和NVSwitch硬件自己就能训练NVLink。要通过这些链路对等访问，GPU还必须向交换网络完成注册。可以分两次问。第一，两端能不能通过这根链路交换信号？第二，这张GPU是否已经成为可使用这组互连的成员？注册失败可能让GPU失去NVLink对等访问能力，同时仍可用于不依赖这种对等访问的任务。</p>
+<p>假设H机只有7号注册失败，另外七张之间仍可彼此访问。八张卡两两配对，忽略方向共有<code>8 × 7 ÷ 2 = 28</code>对。剩余七张有21对，涉及7号的七对全都要单独查。若区分读写发起方向，原先有56条有向关系，受影响的是14条。这个数描述可能受影响的设备对，不等于物理链路断了14根，更不能按14除以56预测训练降速比例。</p>
+<h2>怎样给八卡任务下结论</h2>
+<p>在由systemd管理FM的裸机上，可按现有权限查看以下记录。若平台由驱动容器管理服务，转看对应组件已有的日志与状态。不要只因主机上查不到同名服务就判失败。</p>
+<pre tabindex="0"><code>systemctl status nvidia-fabricmanager --no-pager
+journalctl -b -u nvidia-fabricmanager --no-pager -n 80
+nvidia-smi -q
+nvidia-smi topo -m
+nvidia-smi nvlink -s
+</code></pre>
+<p>第一步看服务是否运行，再看本次开机是否完成配置。第二步逐卡对照<code>Fabric</code>栏、拓扑矩阵和链路状态。旧版输出可能出现<code>State = In Progress</code>与<code>Status = N/A</code>，表示还在等待握手。手册的成功示例是<code>Completed</code>与<code>Success</code>。只读状态中的“已结束”还缺结果。部分版本已将这两个字段标为弃用，需按<a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">当前管理工具说明</a>检查实际提供的健康摘要、带宽降级、路由恢复及平台记录。字段缺失时，保留未确认。</p>
+<p>第三步看任务是否真的用上。矩阵中看得见一条物理路径，与作业实际通过这条路径完成集合通信还隔着设备权限、通信库选择和运行时状态。核对已有的单机正确性、对等访问与集合通信记录，再看<a href="#unit-42">双机训练的选路</a>。若A机自己的八卡集合操作都没通过，暂时没有依据把双机失败归到交换机房的网络。</p>
+<p><strong>自测。</strong> H机八张卡都能单独运算，只有包含7号的组合不正常，是否可以直接把训练改成七卡？题目每机都要八张整卡。先核对7号的注册结果、设备状态与通信路径，保留受影响范围。减少进程会改变训练并行度和全局批量，不能算原任务通过。</p>
+<footer><a href="#unit-47">上一节<br><strong>从PCIe设备到CUDA进程</strong></a><a href="#unit-49">下一节<br><strong>DCGM怎样发现一张卡不适合接任务</strong></a></footer></article>
+<article id="unit-49" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第45节 / 共57节</span></div>
+<h1 tabindex="-1">DCGM怎样发现一张卡不适合接任务</h1>
+<p>H机的训练刚刚结束。监控页面上，八张H200中有七条曲线回落到零，第八条停在十分钟前。有人说它一直空闲，可以接下一份八卡作业。另一个人说它已经坏了，应该先少算一张卡。</p>
+<p>先不要选边。停在十分钟前的曲线，连现在这张卡忙不忙都没有告诉我们。要判断这份任务能否开始，得从图上的一个点倒查，看看谁在什么时候读了哪个设备，最后是谁决定能不能分给Kubernetes。</p>
+<h2>同一个节点为什么需要一个长时间运行的管理进程</h2>
+<p>英伟达的数据中心GPU管理工具DCGM可以让监控系统、运维工具和其他管理程序共享一份设备视图。想象三个人同时查询H机的温度。每个人都单独建一套采集循环，取样时刻各不相同。第四个人十分钟后再来问上一次温度异常发生在什么时候，前三个程序可能已经退出。</p>
+<p>DCGM里的host engine负责维护这些有时间跨度的状态。它记得自己管理哪些设备、哪些量需要定期采集、已经收到了哪些样本。命令行工具<code>dcgmi</code>可以来查询，退出以后，独立运行的管理进程还能继续工作。要看懂一条查询，先把下面四件事分开。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">概念</th>
+<th scope="col">放在H机上理解</th>
+<th scope="col">容易出错的地方</th>
+</tr></thead><tbody>
+<tr>
+<td>实体</td>
+<td>一张物理GPU，也可能是一个MIG实例、交换芯片或端口</td>
+<td>八张卡可以对应远多于八个实体</td>
+</tr>
+<tr>
+<td>实体组</td>
+<td>挑出本次要观察的对象，例如获配给某个Pod的八张整卡</td>
+<td>管理工具里的分组不代表调度器授予了使用权</td>
+</tr>
+<tr>
+<td>字段</td>
+<td>要读什么，例如GPU温度、累计能量或最近的错误编号</td>
+<td>数字需要连同单位和语义一起看</td>
+</tr>
+<tr>
+<td>监视与样本</td>
+<td>按一定间隔采集所选字段，保留一段时间内的值和时间戳</td>
+<td>查到缓存里的最后一条记录，不保证它来自刚才</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.nvidia.com/datacenter/dcgm/latest/learn/getting-started-for-system-administrators/index.html">DCGM管理员指南</a>还提醒，实体编号属于当前管理进程的视图。A机和H机可以同时有一个编号为0的GPU。管理进程重启后也要重新确认对应关系。先在现场把主机、设备唯一标识和本次运行时间对齐，才能把不同来源的样本放到一起。</p>
+<h2>从芯片到页面，中间经过几个进程</h2>
+<figure><button class="zoom" aria-label="放大图片，Exporter容器内部运行采集引擎"><img src="https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/_images/dcgm-exporter_embedded.png" alt="Exporter容器内部运行采集引擎" width="641" height="381" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达GPU遥测指南原图 · Exporter容器内部运行采集引擎　<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/_images/dcgm-exporter_embedded.png">看原图</a> · <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/dcgm-exporter.html">出处</a></figcaption></figure>
+<p>图上只有一个绿色方框。标题里的embedded表示采集引擎运行在Exporter进程内。Exporter把选中的字段整理为监控系统可以读取的指标。右边的白色箭头表示数据从这里对外提供。使用Prometheus时，通常由Prometheus按自己的周期来抓取。内嵌组件随这个进程结束，原先的内存历史可能一起消失。</p>
+<figure><button class="zoom" aria-label="放大图片，Exporter和独立DCGM容器共同工作的部署"><img src="https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/_images/dcgm_and_dcgm-exporter.png" alt="Exporter和独立DCGM容器共同工作的部署" width="671" height="581" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达GPU遥测指南原图 · Exporter和独立DCGM容器共同工作的部署　<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/_images/dcgm_and_dcgm-exporter.png">看原图</a> · <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/dcgm-exporter.html">出处</a></figcaption></figure>
+<p>第二幅图多了一个蓝框，里面是<code>nv-hostengine</code>。命令行工具和Exporter都可以连接它。假如同一时刻命令行查到八张卡的新样本，监控页面只有七条曲线，优先去看绿色框选了哪些指标、采集目标有没有响应、查询条件是否过滤了第八张卡。若蓝框也只认识七张，就该继续往驱动和设备清单查。</p>
+<p>有些节点已经在主机上运行管理进程，未必和图里一样装在容器里。要先确认查询和Exporter实际连接到哪里。两个互相独立的引擎各有缓存，不能拿甲的历史解释乙的缺口。使用独立引擎时，<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-telemetry/latest/dcgm-exporter.html">英伟达部署说明</a>建议Exporter所用的DCGM客户端库版本不要低于服务端DCGM版本。核对的是客户端库与管理进程的版本，不能只比较两个容器镜像名字的大小。</p>
+<h2>一次实际的读数怎样变成平均功率</h2>
+<p>请把下面两条合成记录当成同一张H200、同一驱动运行期间的原始样本。设备字段采用<a href="https://docs.nvidia.com/datacenter/dcgm/latest/dcgm-api/dcgm-api-field-ids.html">DCGM字段表</a>里的<code>DCGM_FI_DEV_TOTAL_ENERGY_CONSUMPTION</code>，编号156，单位为毫焦。先别去找整卡的标称功率。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从第一次有效样本开始计时</th>
+<th scope="col">累计能量</th>
+</tr></thead><tbody>
+<tr>
+<td>0秒</td>
+<td>8,000,000毫焦</td>
+</tr>
+<tr>
+<td>10秒</td>
+<td>11,200,000毫焦</td>
+</tr>
+</tbody></table></div>
+<p>十秒钟增加3,200,000毫焦，即3,200焦耳。再除以10秒得到320瓦。这个数是该GPU在这十秒里的平均功率。它既没有计算其余七张卡，也没有计入CPU、风扇、网卡和电源转换损耗。用它乘8去判断整个机柜能否供电，还差好几项证据。</p>
+<p>现在把第二个读数换成200,000毫焦。如果照减就得出负功率。先查中间是否重载过驱动，因为这个字段从上次驱动加载起累计。再核对设备身份、样本状态、实际时间戳和数据转换。跨过计数重置点时，把两段拆开，用每段自己的有效样本计算。</p>
+<p>遇到其他字段，先判断能不能用同一算法。</p>
+<ul>
+<li><strong>当前温度。</strong> 可以用两次读数问温度变化多少，不能相加得到累计发热量。触发降频与否还要看设备阈值、时钟及限制原因。</li>
+<li><strong>累计热限制时间。</strong> 字段241的原始单位是纳秒。若有效读数在十秒内增加两亿纳秒，对应0.2秒，约占观察窗口的2%。不能从这2%直接推导训练吞吐也损失2%。</li>
+<li><strong>错误编号。</strong> 字段230描述Xid错误值。重复读取同一个编号不能当作多次独立故障。回查驱动事件和发生时刻，再按<a href="https://docs.nvidia.com/deploy/xid-errors/index.html">英伟达Xid说明</a>区分原因和影响。</li>
+</ul>
+<p>导出端可能调整名称、单位或选用不同字段。先核对实际指标的帮助文本和采集清单。未支持、未采集、样本过期和有效的零，应该在记录中占四种不同状态。</p>
+<h2>这十秒的能量该算给哪个训练任务</h2>
+<p>假设传感器每十秒有一条新值，监控系统两秒抓一次。五次成功抓取可能只是反复读同一个值。现在让A任务在第4秒结束，B任务在第6秒开始，中间有两秒没有作业。即使知道这个十秒窗口消耗了3,200焦耳，也不能直接平均分给两份任务。时间戳只告诉你谁在哪段时间拥有设备，没有告诉你每一秒的功率。</p>
+<p>在Kubernetes节点上，可借助<a href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/">PodResources接口</a>所反映的分配关系，把插件报告的设备标识与命名空间、Pod和容器对应起来。还要结合平台保存的Pod唯一标识、分配起止记录和容器重启时间。只看当前列表，旧Pod可能已经不在了。若允许多进程、切分或共享，整卡读数也不等于其中一个租户的用量。</p>
+<p>对双机任务，先按训练步号把A机和H机的记录对齐。上一课的例子若只有H机7号与其他卡互通异常，其他卡可能都在等待。七张低利用率卡同时出现，首先要确认它们是否都在等同一个集合操作。回看<a href="#unit-43">十六张卡的梯度同步</a>，把计算就绪、通信开始和通信完成分开。</p>
+<h2>有了告警，平台什么时候才会少报一张卡</h2>
+<p>在已有DCGM服务、明确连接到目标引擎的节点上，可按查看权限读取设备清单和默认组已有的健康监视信息。</p>
+<pre tabindex="0"><code>dcgmi discovery --list
+dcgmi health --fetch
+dcgmi health --check
+</code></pre>
+<p>先确认默认组覆盖目标设备。<code>--fetch</code>回答启用了哪些监视，<code>--check</code>才评估保留的样本。按<a href="https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/health-monitoring.html">健康监视说明</a>，有些检查需要大约60秒样本才有意义。刚启动、没有启用对应监视、当前硬件不支持时，都不能把空结果当作通过。主动诊断有些会施加负载，需要单独的维护条件，不能在别人的训练上随手试。</p>
+<p>回到开头。假设H机原有八张整卡，使用传统Device Plugin分配路径，没有共享。此处把物理状态与调度状态分开记录。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">看到了什么</th>
+<th scope="col">对新任务能下什么结论</th>
+</tr></thead><tbody>
+<tr>
+<td>一条曲线不再更新，设备清单仍有八张</td>
+<td>先查采样与导出，尚未证明第八张坏了，也没证明它够健康</td>
+</tr>
+<tr>
+<td>DCGM已有异常，调度层仍报八张</td>
+<td>确认平台健康策略及插件是否收到了相应事件。告警本身不保证改变分配结果</td>
+</tr>
+<tr>
+<td>插件报告一张不健康，节点已经更新</td>
+<td>按<a href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/">设备插件机制</a>，容量仍可为8，可分配上限降为7。原本分到问题卡的Pod不会因此自动换卡</td>
+</tr>
+</tbody></table></div>
+<p>最后一行即使其余七张都没有被占用，也放不下申请八张整卡的Pod。A机再多出一张空卡也不能替H机凑数。若平台上限还是八张，也要扣除已有请求，再核对维护、设备类型和本次任务需要的互连。具体分配练习可回到<a href="02-知识点/K15.md">K15的值班台账</a>。</p>
+<p><strong>自测。</strong> 管理引擎刚重启，八张卡已经列齐，健康检查也没有故障记录。下一次八卡作业能立刻开始吗？先确认监视项目与观察时长是否覆盖本次异常，核对平台是否已允许调度，并检查八张卡在作业可见范围内的互通证据。若仍缺一项，交班时写清缺的是哪一项。</p>
+<footer><a href="#unit-48">上一节<br><strong>Fabric Manager怎样让八张卡互通</strong></a><a href="#unit-50">下一节<br><strong>GPU Operator怎样管理节点组件</strong></a></footer></article>
+<article id="unit-50" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第46节 / 共57节</span></div>
+<h1 tabindex="-1">GPU Operator怎样管理节点组件</h1>
+<p>一份训练作业需要两台服务器。A机装了八张A100，H机装了八张H200，每台要接一个申请八张整卡的Pod。两台机器在终端里都能列出八张卡，Kubernetes里也都显示Ready。调度器却说只有一台满足GPU要求。下一步该找谁？</p>
+<p>先把训练作业放一放。假设H机刚重新装完操作系统。值班同事说“驱动装好了”，他可能已经完成了自己的工作。但要让另一个人只写一份Pod声明就用上GPU，还有三件事要交代清楚。谁把设备数报给节点，谁让容器里的进程拿到设备，谁在节点重装之后把这些组件补回来？</p>
+<h2>一台新节点加入，哪些东西已经在上面</h2>
+<figure><button class="zoom" aria-label="放大图片，基础系统镜像和GPU Operator各自覆盖的部分"><img src="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/_images/nvidia-gpu-operator-image.jpg" alt="基础系统镜像和GPU Operator各自覆盖的部分" width="1260" height="709" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达GPU Operator概述原图 · 基础系统镜像和GPU Operator各自覆盖的部分　<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/_images/nvidia-gpu-operator-image.jpg">看原图</a> · <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/overview.html">出处</a></figcaption></figure>
+<p>从下面往上看，Linux之上是容器引擎，再往上是Kubernetes。右边的Gold Master Image指一批节点共用的基础镜像。这里说的镜像用来准备主机，和训练程序打包出来的容器镜像是两个对象。把PyTorch装进训练镜像，不会自动让宿主机多出GPU驱动，也不会让集群知道应该把哪张卡分给它。</p>
+<p>最上面的绿色方块写着GPU Operator。可以把Operator理解成一种持续检查实际情况的控制器。管理员告诉它希望集群里有哪些GPU组件、各由谁维护。它通过Kubernetes管理一批对象，让符合条件的节点运行相应组件。要是节点换了，或某个组件没达到预期状态，控制器还会再检查。</p>
+<p>这里有两层工作。Operator可以创建或调整DaemonSet。DaemonSet的控制器再负责让每个符合条件的节点运行相应的Pod。比如A机和H机各需要一个设备插件Pod。H机有八张卡，通常也只需这一个Pod去发现和管理它们。别用组件Pod数量反推GPU数量。</p>
+<h2>为什么能发现GPU，仍然可能申请不到</h2>
+<figure><button class="zoom" aria-label="放大图片，从发现GPU节点到驱动、容器工具、设备插件和监控组件的检查过程"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2021/01/gpu-operator-workflow.png" alt="从发现GPU节点到驱动、容器工具、设备插件和监控组件的检查过程" width="624" height="239" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达GPU Operator技术博客图1 · 从发现GPU节点到驱动、容器工具、设备插件和监控组件的检查过程　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2021/01/gpu-operator-workflow.png">看原图</a> · <a href="https://developer.nvidia.com/blog/announcing-containerd-support-for-the-nvidia-gpu-operator/">出处</a></figcaption></figure>
+<p>沿图从左边蓝色小圆读到右下方绿色小圆。两个向上绕回来的箭头写着Validation。设想驱动组件的容器已经运行，内核模块却没能加载，后面的程序就没法正常查询设备。此时容器进程活着和驱动可以工作是两种不同的判断。这张图来自早期containerd支持文章，用来认分工。现行版本里组件的执行先后、检查方式和可选项要看实际部署。</p>
+<p>为了缩小范围，给每个组件写一道它能回答的问题。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">问题</th>
+<th scope="col">主要由谁回答</th>
+<th scope="col">还缺哪条证据</th>
+</tr></thead><tbody>
+<tr>
+<td>这台主机上发现过哪类硬件</td>
+<td>节点特征发现NFD查PCI等硬件特征，给节点加标签</td>
+<td>发现厂商信息后，仍需确认型号、数量和驱动</td>
+</tr>
+<tr>
+<td>操作系统能否控制GPU</td>
+<td>主机上的驱动，或由Operator管理的驱动组件</td>
+<td>驱动工作后，容器里也得能按分配结果访问设备</td>
+</tr>
+<tr>
+<td>容器创建时怎么接入GPU</td>
+<td>NVIDIA Container Toolkit与容器运行时配合准备设备、库和运行时配置</td>
+<td>运行时能识别设备，并不能决定哪份作业有权使用它</td>
+</tr>
+<tr>
+<td>型号、显存和共享模式如何描述</td>
+<td>GPU特征发现GFD发布更具体的GPU标签</td>
+<td>标签只能用来描述和筛选节点</td>
+</tr>
+<tr>
+<td>调度器能看到多少GPU资源</td>
+<td>Device Plugin将设备清单交给kubelet，后者更新节点状态</td>
+<td>还要扣除已承诺给其他Pod的请求</td>
+</tr>
+<tr>
+<td>硬件和工作负载最近怎样</td>
+<td>DCGM采集字段，Exporter把指标提供给监控系统</td>
+<td>看到利用率为零，仍要另查分配记录</td>
+</tr>
+<tr>
+<td>某条运行路径是否真的可用</td>
+<td>Validator执行已启用的组件检查或样例验证</td>
+<td>本机样例成功不保证双机网络与集合通信正常</td>
+</tr>
+</tbody></table></div>
+<p>图里NFD和GFD的名字容易记混。以官方文档给出的常见标签<code>feature.node.kubernetes.io/pci-10de.present=true</code>为例，10de是英伟达的PCI厂商标识。你只看到这个标签，还不能推断发现的是八张H200。再看到<code>nvidia.com/gpu.product</code>表示的产品名，也只多得到一项筛选条件。决定资源数量的是节点状态里的资源项。标签与数量可能更新于不同时间，需要对照同一个节点和最近事件。</p>
+<h2>两台机器的驱动都已预装，Operator还应该做什么</h2>
+<p>把装机记录拆为三行，分别写主机驱动、容器工具及运行时配置、节点特征发现。每行都要找出负责维护它的人或控制器。A机的基础镜像里有驱动，不意味着H机也采用相同方式。</p>
+<p>下面这些名称来自<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html">英伟达安装说明</a>，用于读懂已有部署。它们是配置项，不需要为了读课去修改集群。</p>
+<ul>
+<li><strong>两机都由平台预装驱动。</strong> 看平台是否已经承担驱动升级、内核兼容和故障恢复。<code>driver.enabled=false</code>表示不通过这项部署去管理驱动。其余设备发现与插件仍可按配置运行。</li>
+<li><strong>只有A机的驱动由平台维护。</strong> 全局关闭驱动管理也会影响H机。先核对节点级的<code>nvidia.com/gpu.deploy.driver</code>、驱动初始化检查和实际运行的Pod。官方方案可在节点级排除驱动安装，有些版本还会检测预装驱动。不要让两个安装流程争着维护同一台机器的内核模块。</li>
+<li><strong>两机也预装了容器工具。</strong> 还要看当前容器运行时有没有相应配置、需要的设备描述是否可见。仅仅找到一个工具文件不能证明条件满足。<code>toolkit.enabled=false</code>把这部分工作留给已有环境。</li>
+<li><strong>集群已经有NFD。</strong> 核对<code>nfd.enabled</code>和已有实例的覆盖范围。已有NFD能提供所需标签时，无需再装一套。先查H机有没有被现有规则排除。</li>
+</ul>
+<h2>看一次控制器为什么会再来检查</h2>
+<p>对照GPU Operator v25.3.0的<a href="https://github.com/NVIDIA/gpu-operator/blob/v25.3.0/deployments/gpu-operator/values.yaml">部署参数</a>和<a href="https://github.com/NVIDIA/gpu-operator/blob/v25.3.0/controllers/clusterpolicy_controller.go">ClusterPolicy控制器</a>。读Go代码时可以先跳过类型定义，找<code>Reconcile</code>。ClusterPolicy是这里记录GPU组件期望配置的自定义资源。</p>
+<ol>
+<li>找到读取ClusterPolicy的地方。想象把配置里管理驱动的选项关掉。后面的控制器应按新的职责检查，不能再要求每台机器都出现它自己的驱动Pod。</li>
+<li>找到<code>clusterPolicyCtrl.step()</code>。程序逐项处理状态，把尚未就绪的名称放进<code>statesNotReady</code>。如果某一步返回错误，还会记录错误并安排重试。查事件时要找第一个有具体原因的失败项。</li>
+<li>找到更新条件和再次排队的分支。代码中的再次排队是控制器将来重新核对这份策略。训练作业在资源队列里排第几，由别的组件负责。</li>
+</ol>
+<h2>回到H机，下一条记录应该看什么</h2>
+<p>假设已获准只读查看实验集群。先核对当前上下文，只保留本次节点的结果。以下命令不会提交训练。</p>
+<pre tabindex="0"><code>kubectl config current-context
+kubectl get clusterpolicies.nvidia.com
+kubectl get daemonsets -A
+kubectl get nodes -L feature.node.kubernetes.io/pci-10de.present,nvidia.com/gpu.product
+</code></pre>
+<p>先看系统是否采用此Operator与ClusterPolicy路径。没有这个资源或没有读取权限时，保留原因，不能据此断定节点没有驱动。再看设备插件的DaemonSet，把期望数量与就绪数量写成两列。下面只考虑平台计划覆盖A、H两机且没有第三台目标节点的情况。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">期望数量</th>
+<th scope="col">就绪数量</th>
+<th scope="col">优先查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>谁没被选中，核对两台的发现标签、节点选择条件和部署范围</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>谁已经被选中却没准备好，沿该Pod的事件、初始化容器状态和驱动检查继续找</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>确认H机的插件与本机kubelet注册成功，再查资源名、健康清单、已分配量</td>
+</tr>
+</tbody></table></div>
+<p><strong>自测。</strong> A机插件就绪，H机插件尚未就绪。能否先让A机独占八张卡等着？先回到作业的成组启动要求。Operator能帮助H机补齐组件，但不会替作业保留另一台机器的八张卡。要把这两件事分别查证，才知道等待发生在哪里。</p>
+<footer><a href="#unit-49">上一节<br><strong>DCGM怎样发现一张卡不适合接任务</strong></a><a href="#unit-51">下一节<br><strong>Device Plugin怎样把GPU交给容器</strong></a></footer></article>
+<article id="unit-51" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第47节 / 共57节</span></div>
+<h1 tabindex="-1">Device Plugin怎样把GPU交给容器</h1>
+<p>H机的设备插件已经运行。调度器把Pod绑定到了这台八卡H200服务器上，训练容器里却还查不到任何GPU。先问一句，调度器做出决定时，到底选中了H机，还是选中了H机里的八个设备编号？</p>
+<p>本课沿用<a href="02-知识点/K16.md">K16的传统扩展资源方式</a>。每台机器一个训练Pod，里面只有一个容器申请GPU，本题要求独占整卡，关闭共享和MIG。只看<code>nvidia.com/gpu</code>这一项。使用动态资源分配DRA的集群还会涉及设备声明和分配结果，不能照搬本课的调用顺序。</p>
+<h2>谁先发起第一次请求</h2>
+<figure><button class="zoom" aria-label="放大图片，kubelet与设备插件分别提供的两个gRPC服务"><img src="https://raw.githubusercontent.com/kubernetes/enhancements/master/keps/sig-node/3573-device-plugin/device-plugin-overview.png" alt="kubelet与设备插件分别提供的两个gRPC服务" width="873" height="646" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Kubernetes设备插件设计提案原图 · kubelet与设备插件分别提供的两个gRPC服务　<a href="https://raw.githubusercontent.com/kubernetes/enhancements/master/keps/sig-node/3573-device-plugin/device-plugin-overview.png">看原图</a> · <a href="https://www.kubernetes.dev/resources/keps/3573/">出处</a></figcaption></figure>
+<p>从图中右上角的Device Plugin看起。插件有一个客户端角色，也有一个服务端角色。第一条横线从右往左，插件要找本机的kubelet登记。下面两条线又连接到右侧的Device Plugin gRPC Server，随后kubelet需要向插件查询和申请设备。两个进程都在同一台主机上，它们通常通过本地Unix套接字通信。</p>
+<p>把它想成同一台机器上的两个服务。只知道登记处的位置，kubelet怎么找到后来加入的插件？插件先把自己的服务启动起来，再去登记处<code>/var/lib/kubelet/device-plugins/kubelet.sock</code>调用<code>Register</code>。登记的几个字段可以在<a href="https://github.com/kubernetes/kubernetes/blob/v1.33.0/staging/src/k8s.io/kubelet/pkg/apis/deviceplugin/v1beta1/api.proto">Kubernetes v1.33.0的接口定义</a>里找到。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">字段</th>
+<th scope="col">它回答的问题</th>
+</tr></thead><tbody>
+<tr>
+<td>Version</td>
+<td>双方能否用同一版设备插件接口交谈</td>
+</tr>
+<tr>
+<td>Endpoint</td>
+<td>kubelet应该到设备插件目录下哪个套接字找我</td>
+</tr>
+<tr>
+<td>ResourceName</td>
+<td>我负责哪种资源，Pod里用什么名字申请</td>
+</tr>
+<tr>
+<td>Options</td>
+<td>我是否实现优选建议，容器启动前是否需要额外准备</td>
+</tr>
+</tbody></table></div>
+<p>仔细看这张表，里面没有“这台机器还剩八张卡”。登记只让双方有了联系。数量来自下一次通信。</p>
+<h2>为什么要一直保持一条连接</h2>
+<p>kubelet向插件发起<code>ListAndWatch</code>调用。插件先送一份设备表，每项有设备ID和健康状态，还可以携带拓扑信息。此后清单变化，插件通过这条流再送更新后的列表。kubelet在节点上保留具体编号，把按资源名汇总的数量写进节点状态。调度器通常按这些数量选择节点。</p>
+<p>对照<a href="https://github.com/NVIDIA/k8s-device-plugin/blob/v0.17.1/internal/plugin/server.go">英伟达设备插件v0.17.1的server.go</a>。找到<code>ListAndWatch</code>里第一次发送设备列表的位置，再找读取健康事件的分支。收到相应事件后，这版实现先把设备标为不健康，再把更新后的列表发出去。监控图里利用率跌到零，并不会自动触发同样的操作。</p>
+<p>先让H机上的八个设备都健康。已有两个独占请求各占一张，另外一张尚未分配的卡随后报告不健康。等状态更新后，做一次手算。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时间点</th>
+<th scope="col">Capacity</th>
+<th scope="col">Allocatable</th>
+<th scope="col">已请求</th>
+<th scope="col">新请求按数量最多还能拿到</th>
+</tr></thead><tbody>
+<tr>
+<td>刚登记并上报完整健康清单</td>
+<td>8</td>
+<td>8</td>
+<td>0</td>
+<td>8</td>
+</tr>
+<tr>
+<td>两个单卡请求已占用</td>
+<td>8</td>
+<td>8</td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr>
+<td>一张空闲卡被标为不健康</td>
+<td>8</td>
+<td>7</td>
+<td>2</td>
+<td>5</td>
+</tr>
+</tbody></table></div>
+<p>这里Capacity记录设备插件上报的总量，Allocatable描述可供调度考虑的资源总量。任务申请后，已有请求记在另一边。表中最后一列才做减法，还没有考虑CPU、内存、亲和性和其他限制。八卡训练Pod在第二行就已经放不下了。</p>
+<p>现在把坏卡换成一张已经交给训练的卡。根据<a href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/">Kubernetes设备插件说明</a>，原Pod仍关联这台设备。kubelet不会因为收到健康变化就把运行中的CUDA上下文搬到另一张卡上。此时要沿设备ID找受影响的容器和作业，不能只看最后一列算出正数就告诉用户训练一切正常。</p>
+<h2>绑定之后，哪张卡归哪个容器</h2>
+<figure><button class="zoom" aria-label="放大图片，设备插件的注册、发现、分配和停止四个阶段"><img src="https://raw.githubusercontent.com/kubernetes/enhancements/master/keps/sig-node/3573-device-plugin/device-plugin.png" alt="设备插件的注册、发现、分配和停止四个阶段" width="836" height="669" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Kubernetes设备插件设计提案原图 · 设备插件的注册、发现、分配和停止四个阶段　<a href="https://raw.githubusercontent.com/kubernetes/enhancements/master/keps/sig-node/3573-device-plugin/device-plugin.png">看原图</a> · <a href="https://www.kubernetes.dev/resources/keps/3573/">出处</a></figcaption></figure>
+<p>先读左下方Allocation Phase。箭头从kubelet指向插件，下面还有一次返回。这里要特别留意原图的年代。上半部分把发现简写成ListWatch，左上角把启动服务画在登记之后。读现行实现时按官方接口的<code>ListAndWatch</code>和先启动服务、再登记的要求。右下的卸载驱动也属于早期设计中的可选动作，结束一个训练容器不应把其他作业依赖的节点驱动一并卸载。</p>
+<p>暂时换成一份两卡练习，给选择留出余地。假设八张健康卡的纸面编号为0到7，0和1已经分配，其他可用。调度器完成节点绑定后，H机的kubelet要为这个容器找到两个具体ID。</p>
+<ol>
+<li><strong>先筛选可用集合。</strong> 从设备表中排除不健康和已分配的设备。若启用了拓扑管理，还要结合实际可用的拓扑提示。编号相邻本身不能证明共用一条近路。</li>
+<li><strong>有条件地询问插件。</strong> <code>GetPreferredAllocation</code>是可选调用。kubelet可以交出可用ID、必须包含的ID和需要的数量。插件可能建议2和3。建议是否采用由kubelet的设备管理逻辑决定。并非每次分配都要经过这一步。</li>
+<li><strong>拿确定的ID请求准备。</strong> <code>Allocate</code>的输入已经是一组具体设备ID。插件检查这些ID，返回容器访问它们所需的信息。这里没有上传训练数据，也不会创建模型权重。</li>
+<li><strong>把结果交给容器运行时。</strong> kubelet保存分配结果，创建容器时把相应配置带到容器运行时接口CRI。若插件声明需要<code>PreStartContainer</code>，启动前还应完成这个步骤。它也是可选的。</li>
+</ol>
+<p>读<a href="https://github.com/kubernetes/kubernetes/blob/v1.33.0/pkg/kubelet/cm/devicemanager/manager.go">Kubernetes v1.33.0的设备管理器</a>，先找<code>devicesToAllocate</code>和<code>callGetPreferredAllocationIfAvailable</code>，再沿着返回的ID找调用插件分配的位置。回到八卡作业，若恰好只有八张整卡且都要用，已经没有挑两个近邻的余地。此时仍可优化进程怎样映射到卡、哪张卡靠近哪块网卡。</p>
+<h2>有了ID，为什么容器里还可能看不到卡</h2>
+<p>对照<a href="https://github.com/NVIDIA/k8s-device-plugin/blob/v0.17.1/README.md">插件v0.17.1的设备列表传递策略</a>。同一组ID可以有不同的交付方式。</p>
+<ul>
+<li><strong>环境变量方式。</strong> 插件可用<code>NVIDIA_VISIBLE_DEVICES</code>传递要暴露的设备。还要有相应的运行时支持，才能把设备和必要的驱动库带进容器。只在普通容器里写一个同名字符串，无法独立完成这件事。</li>
+<li><strong>CDI方式。</strong> 容器设备接口CDI用设备名称关联一份设备描述，描述中列出需要的设备节点、挂载等。<code>cdi-annotations</code>通过注解指定设备，<code>cdi-cri</code>通过CRI的专用字段传递。沿用后一条路时，检查kubelet、CRI实现及容器引擎能否传递、解析相应名称，还要核对设备描述有没有随硬件状态更新。</li>
+</ul>
+<p>容器拿到主机上的两张卡后，应用可能只看见逻辑0号和1号。<code>CUDA_VISIBLE_DEVICES</code>还能进一步筛选或重排进程可见设备。要确认实际用了哪一张，拿分配的稳定设备ID与容器内查询结果对应，不要直接比较两边的序号。</p>
+<h2>重启之后，为什么昨天的记录不够用</h2>
+<p>kubelet重启时会清理设备插件目录里的旧套接字。插件需要发现变化并重新注册。kubelet也会利用本机保存的分配记录恢复已有关系。重新发现设备的过程与释放旧Pod占用是两件事。</p>
+<p><strong>自测。</strong> 训练Pod已经绑定H机，容器却起不来。若最新事件还在报告插件分配失败，先从本机登记、健康清单和分配的ID查起。若分配已成功，运行时却找不到CDI设备，就沿上一段核对设备描述和运行时。若容器已经识别八张GPU，只有七个训练进程报到，接下来应查启动器和进程退出情况。三个现象只有最后一个需要先去数训练进程。</p>
+<footer><a href="#unit-50">上一节<br><strong>GPU Operator怎样管理节点组件</strong></a><a href="#unit-52">下一节<br><strong>MIG怎样切分一张GPU</strong></a></footer></article>
+<article id="unit-52" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第48节 / 共57节</span></div>
+<h1 tabindex="-1">MIG怎样切分一张GPU</h1>
+<p>八卡A100服务器上还能申请14个<code>nvidia.com/gpu</code>。一份联合训练要求A机和H机分别提供八张整卡。14大于8，可以提交给这台A机吗？</p>
+<p>先弄清楚14的单位。假设另一组实验把A机的每张物理卡都划成七个小实例，已有42个实例被分配，剩下14个。要是训练程序的每个进程都需要一整张卡，再多空闲小实例也解决不了问题。下面单独推演这个场景。原来的十六卡训练仍按两台机器都提供独占整卡来算。</p>
+<h2>先拆开计算和显存</h2>
+<p>多实例GPU简称MIG。先回忆一个计算线程块要用什么。它需要流式多处理器SM来执行，还要经过缓存和内存控制器读写显存。若只把计算时间分给两个程序，其中一个反复发起大规模读写，另一个仍可能等很久。MIG可以在硬件上划出不同的GPU实例，让每个实例有自己分到的计算和显存资源。</p>
+<figure><button class="zoom" aria-label="放大图片，A100的显存与计算分片怎样组成不同规格"><img src="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/mig-partitioning-ex6.png" alt="A100的显存与计算分片怎样组成不同规格" width="546" height="171" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达MIG用户指南图7 · A100的显存与计算分片怎样组成不同规格　<a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/mig-partitioning-ex6.png">看原图</a> · <a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/concepts.html">出处</a></figcaption></figure>
+<p>看最下面一排，七个绿色小块各写着1g.5gb，右边还留着一格叉号。原图以A100 40GB为例，显存资源按八份理解，每份约5GB。计算侧按MIG模式下可划分的七份SM资源理解。一个最小实例各拿一份，七个实例用完了七份计算资源。即使还能从总容量里算出一份显存，也没有第八份计算资源来配它。</p>
+<p>这里的<code>g</code>表示GPU实例规格中的计算切片数量。<code>3g.20gb</code>和<code>4g.20gb</code>都占这张卡一半的显存资源，却分别拿到三份和四份计算资源。若一个程序能放下模型却处理得慢，先问拿到多少计算资源。不能只按“都是20GB”给出相同预期。</p>
+<h2>再看一层，为什么有的名称前面还有一个c</h2>
+<figure><button class="zoom" aria-label="放大图片，四份显存和四份计算资源中划出的两份计算切片"><img src="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/mig-partitioning-ex5.png" alt="四份显存和四份计算资源中划出的两份计算切片" width="418" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达MIG用户指南图6 · 四份显存和四份计算资源中划出的两份计算切片　<a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/mig-partitioning-ex5.png">看原图</a> · <a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/concepts.html">出处</a></figcaption></figure>
+<p>上面的红圈圈住四个5GB格子。下面一共有四个着色的计算格子，两个是绿色，另外两个是蓝色。中间写着<code>2c.4g.20gb</code>。从右边往左读它。</p>
+<ol>
+<li><strong>GPU实例，简称GI。</strong> 父实例的规格是<code>4g.20gb</code>，拿到四份计算切片和相应的显存、缓存及内存控制器资源。不同GI有各自分配的显存路径。</li>
+<li><strong>计算实例，简称CI。</strong> 从这四份计算资源中取两份组成一个CI，名字前面于是多出<code>2c</code>。同一GI里的几个CI共享父实例的显存和部分引擎。不能把两个这样的CI当成两个各自独享20GB的GI。</li>
+</ol>
+<p>常见配置让一个CI用掉父GI的全部计算切片，这时可以省去前面的计算实例标识。看到一行MIG设备信息，先确认它属于哪张物理卡、哪个GI和哪个CI。按<a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/mig-device-names.html">设备命名与枚举说明</a>，从R570所述的枚举规则看，一个CUDA进程在同一GI里至多枚举一个CI。主机列出的实例总数和单个进程实际能访问的设备数仍要分开记。</p>
+<h2>A100和H200都能分七份，哪几份可以放在一起</h2>
+<figure><button class="zoom" aria-label="放大图片，A100的计算切片位置与媒体引擎组合"><img src="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/a100-profiles-v4.png" alt="A100的计算切片位置与媒体引擎组合" width="1663" height="613" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达MIG用户指南图19 · A100的计算切片位置与媒体引擎组合　<a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/a100-profiles-v4.png">看原图</a> · <a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/supported-mig-profiles.html">出处</a></figcaption></figure>
+<p>读这一张先从左边选一行。各行代表不同配置，不能把上下两行当作同时可用的资源。第2行是4加3，第5行是3加3，第5行末尾还有灰格。回到40GB的例子，两个<code>3g.20gb</code>各用四份显存，显存切片已经全分光。即使算下来还剩一份计算资源，也无法再加一个<code>1g.5gb</code>。</p>
+<figure><button class="zoom" aria-label="放大图片，H200的实例组合与对应的硬件引擎分配"><img src="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/h200-profiles-v1.png" alt="H200的实例组合与对应的硬件引擎分配" width="1683" height="611" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达MIG用户指南图18 · H200的实例组合与对应的硬件引擎分配　<a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/_images/h200-profiles-v1.png">看原图</a> · <a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/supported-mig-profiles.html">出处</a></figcaption></figure>
+<p>用手指按住H200图中的第3行，沿着橙、蓝、粉三块读过去，能看到4、2、1三种计算规格。再看右边NVDEC一列。不同型号分给实例的视频解码资源会有差异。若业务还要解码视频，单看显存占比不足以判断。</p>
+<p>把两个型号放进同一张表，只列这一课用得到的常见规格。A机的具体板型、显存和驱动仍需盘点。表中A100采用官方SXM4规格表的例子。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">物理卡示例</th>
+<th scope="col">小实例</th>
+<th scope="col">两份计算资源</th>
+<th scope="col">三份与四份分别可选</th>
+<th scope="col">七份计算资源</th>
+</tr></thead><tbody>
+<tr>
+<td>A100 40GB</td>
+<td>1g.5gb</td>
+<td>2g.10gb</td>
+<td>3g.20gb、4g.20gb</td>
+<td>7g.40gb</td>
+</tr>
+<tr>
+<td>A100 80GB</td>
+<td>1g.10gb</td>
+<td>2g.20gb</td>
+<td>3g.40gb、4g.40gb</td>
+<td>7g.80gb</td>
+</tr>
+<tr>
+<td>H200 141GB</td>
+<td>1g.18gb</td>
+<td>2g.35gb</td>
+<td>3g.71gb、4g.71gb</td>
+<td>7g.141gb</td>
+</tr>
+</tbody></table></div>
+<p>例如H200第3行可以对照<code>4g.71gb</code>、<code>2g.35gb</code>、<code>1g.18gb</code>。这些容量写在规格名里。按名字相加、从141里减去这个和，不能用来判断还能塞下什么。不同型号还可能提供相同名字、不同资源比例的实例。支持相应配置的A100 40GB也有<code>1g.10gb</code>，它需要两份显存切片，A100 80GB上的同名规格只需要一份。</p>
+<p><strong>位置也会限制组合。</strong> 回到图7的2g一行。三格大块有规定的起点。设两个空闲的小位置分别落在第一块和第二块内部，两个位置各自的搭档都已被其他实例占用。空闲资源合计够两份，也拼不出一个允许的2g位置。实际要按该型号、驱动和当前实例布局检查可用位置。早期驱动对4加3组合还有额外限制，见<a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/concepts.html">官方放置说明</a>。</p>
+<h2>哪一层把实例变成Pod能申请的名字</h2>
+<p>在采用GPU Operator的集群里，MIG Manager可以按所选配置安排硬件实例。GFD提供配置相关标签，设备插件按策略向kubelet报告可申请的设备。<code>nvidia.com/mig.config</code>描述想使用的布局，<code>nvidia.com/mig.config.state</code>记录配置过程的状态。状态成功后仍要检查新资源清单是否已经到达节点。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">例子</th>
+<th scope="col">节点可能呈现的资源</th>
+<th scope="col">申请八个意味着什么</th>
+</tr></thead><tbody>
+<tr>
+<td>八张独占整卡，未启用MIG或共享</td>
+<td>8个<code>nvidia.com/gpu</code></td>
+<td>八张整卡</td>
+</tr>
+<tr>
+<td>八张A100 80GB都切七份同规格，采用single</td>
+<td>56个<code>nvidia.com/gpu</code></td>
+<td>八个实例，可能来自少于八张物理卡</td>
+</tr>
+<tr>
+<td>七张未切分，另一张A100 80GB切七份，采用mixed</td>
+<td>7个<code>nvidia.com/gpu</code>和7个<code>nvidia.com/mig-1g.10gb</code></td>
+<td>整卡只有七张，不能用小实例凑足第八张</td>
+</tr>
+</tbody></table></div>
+<p>按<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-mig.html">GPU Operator的MIG说明</a>，采用single切分时，同一节点上的GPU都要启用MIG并使用相同规格。mixed可以按规格发布不同的资源名。上表假设设备健康，每个GI一个CI，且没有另外叠加共享策略。</p>
+<p>还有一种数字也会变大的情况。假如<a href="https://github.com/NVIDIA/k8s-device-plugin/blob/v0.17.1/README.md">设备插件的时间切片</a>给每张整卡设置四份访问名额，八张卡可以对外报告32份。多个程序轮流使用同一张卡，共享显存，分到一份并不保证得到固定四分之一的计算时间或显存。还要核对共享名额是否单独改名，以及能否一次申请多份。</p>
+<h2>重新开机和联合训练各要注意什么</h2>
+<p>按照<a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/getting-started-with-mig.html">两代GPU的模式说明</a>，A100切换MIG模式涉及GPU复位，模式可跨重启保留。H200属于Hopper，启用MIG模式本身不再要求这样的复位，模式随驱动生命周期变化。已经创建好的实例布局还需要单独恢复和核验。调整布局会影响使用设备的工作负载，不能因为无需复位就把正在训练的节点直接重切。</p>
+<p>两张原图的P2P栏还写着No。把这个结论放回驱动版本里看。<a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/deployment-considerations.html">部署条件</a>列出了R570下同一物理GPU内的MIG实例间P2P支持，不能由此推断不同物理卡间也具备整卡的互访能力。NCCL从2.31起提供实验性MIG支持，要求每个rank选择不同实例，CUDA驱动版本至少13.0且关闭多节点NVLink。前面<a href="#unit-42">选路课</a>固定的2.27.7-1不在这个范围内。即使通信条件满足，也得重新核算单个实例的显存和可用带宽。</p>
+<p><strong>自测。</strong> 现在看到A机剩14个名额，H机有八张整卡，应该怎样回答开头的问题？按题设A机剩下的是小实例。作业要两台各八张独占整卡，只有H机符合这项条件。申请中若只写通用资源名和数量，系统有可能按实例满足请求，训练程序却在加载模型时才发现显存不够。提交前先把两台机器的共享模式、实例布局、资源名称和作业所需设备类型一一核对。</p>
+<footer><a href="#unit-51">上一节<br><strong>Device Plugin怎样把GPU交给容器</strong></a><a href="#unit-53">下一节<br><strong>从机架到NUMA，怎样安排GPU和网卡</strong></a></footer></article>
+<article id="unit-53" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第49节 / 共57节</span></div>
+<h1 tabindex="-1">从机架到NUMA，怎样安排GPU和网卡</h1>
+<p>两个训练Pod各要8张整卡。A机和H机都是双路服务器，各有八张健康的GPU。两个Pod都已经填上了节点名，接着其中一个却报<code>TopologyAffinityError</code>。为什么调度器肯把它送过来，节点反而不肯收？</p>
+<p>需要把“离得近”拆成三个问题。第一，两台机器在交换网络上怎么连？第二，进到一台机器，CPU、内存、GPU和网卡分布在哪几个NUMA节点？第三，训练进程真正用的是哪块GPU和哪个网络端口？三个问题由不同的软件回答。</p>
+<h2>第一次选择，两台机器之间要经过几级交换设备</h2>
+<figure><button class="zoom" aria-label="放大图片，八个节点在三层HyperNode中的共同上级"><img src="https://volcano.sh/assets/images/hypernode-example-f0420fcea8f3cce58f806a592faf9095.png" alt="八个节点在三层HyperNode中的共同上级" width="747" height="404" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Volcano网络拓扑调度指南原图 · 八个节点在三层HyperNode中的共同上级　<a href="https://volcano.sh/assets/images/hypernode-example-f0420fcea8f3cce58f806a592faf9095.png">看原图</a> · <a href="https://volcano.sh/docs/v1.15.0/keyfeatures/networktopologyaware/">出处</a></figcaption></figure>
+<p>从图的底部开始。node0和node1向上一步就在s0相遇。node0和node2要到s4才相遇。node0和node4得一直找到s6。试着把第二个训练Pod依次放在这三个位置。两次都申请8张卡，调度器如果只比较卡数，就看不见这三个位置的差别。</p>
+<p>Volcano用HyperNode表达一组有拓扑关系的节点。底层可以把接在同一台叶交换机的服务器归到一起，高一层再把共享上级的组归在一起。图里的线表示这种归属关系，现场可能有多条并行物理链路。即使知道两台机器属于同一组，也无法从图里数出作业实际用了几根光纤。</p>
+<p>对照<a href="https://volcano.sh/docs/v1.15.0/keyfeatures/networktopologyaware/">Volcano v1.15网络拓扑文档</a>，它区分硬约束和偏好。假设A100在node0，H200在node4，只有这两台可用。若要求同一底层组，A和H怎样交换先后都不会满足要求。若只是偏好同组，允许放宽到更高一层后仍可能一起运行。放宽后会经过哪些真实上行，要回到<a href="#unit-42">网卡与网络平面</a>验证。</p>
+<p>此时有个容易被忽略的结论。<strong>一台A100加一台H200，两台都必须用满时，调度器没有第三台可以替换。</strong> 加上同机架或同型号的硬条件，能改变的很可能只有这份作业能否开跑。要改善物理路径，还得看实际布线、机内选卡和可用网络平面。</p>
+<p>不同平台的开关不能直接互换。Kubernetes的节点亲和性可以约束节点标签，Pod亲和性可以表达与其他Pod的相对位置。Kueue有自己的<a href="https://kueue.sigs.k8s.io/docs/concepts/topology_aware_scheduling/">拓扑域及容量分配机制</a>。Volcano的网络拓扑功能需要相应的拓扑数据和调度配置。仅给节点贴一个机架标签，不会自动生成这几套机制需要的全部信息。</p>
+<h2>第二次选择，在同一台主机上找到能一起工作的器件</h2>
+<p>把视野缩小到A机。先假设一份已经扣掉现有占用的资源表。这里的CPU个数按可分配的逻辑CPU计。两台实机分别核对，不能照抄这一表。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">主机内的区域</th>
+<th scope="col">可分配CPU</th>
+<th scope="col">可用内存</th>
+<th scope="col">空闲整卡</th>
+<th scope="col">本地训练网口</th>
+</tr></thead><tbody>
+<tr>
+<td>NUMA 0</td>
+<td>24</td>
+<td>160GiB</td>
+<td>GPU 0到3</td>
+<td>甲</td>
+</tr>
+<tr>
+<td>NUMA 1</td>
+<td>8</td>
+<td>96GiB</td>
+<td>GPU 4到7</td>
+<td>乙</td>
+</tr>
+</tbody></table></div>
+<p>先做一个四卡小作业。一个容器需要16个CPU、96GiB内存、4张整卡和一个指定在乙侧的网络设备。按节点求和，CPU有32个，内存有256GiB，卡有8张，乙也在。把条件逐行重算，0号区域缺乙，1号区域缺8个CPU。总数能装下，单个区域装不下。</p>
+<p>为了把这个矛盾交给软件检查，还得让软件看得见它。假设节点启用了相应的资源管理策略，CPU可独占分配，内存管理器能给出拓扑提示，GPU插件报告明确的NUMA归属，网络设备也由能提供拓扑提示的插件分配。如果只有网卡名字写在训练环境变量里，kubelet通常不能从这段文字推断出“必须给我乙侧的设备”。这时即使通过对齐检查，训练仍可能跨插槽访问。</p>
+<p>回到<a href="#unit-25">NUMA与内存页</a>。即使容器拿到合适的CPU集合，一个通信线程跑在哪个CPU、暂存页由谁第一次写入、GPU如何直达网卡，仍需单独验证。不同NUMA节点也未必对应不同CPU插槽。</p>
+<h2>为什么绑定以后还能被拒绝</h2>
+<figure><button class="zoom" aria-label="放大图片，Pod绑定之后各资源管理器怎样向拓扑管理器提供提示"><img src="https://kubernetes.io/images/docs/topology-manager-flow.png" alt="Pod绑定之后各资源管理器怎样向拓扑管理器提供提示" width="1105" height="808" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Kubernetes官方Topology Manager流程图 · Pod绑定之后各资源管理器怎样向拓扑管理器提供提示　<a href="https://kubernetes.io/images/docs/topology-manager-flow.png">看原图</a> · <a href="https://kubernetes.io/docs/tasks/administer-cluster/topology-manager/">出处</a></figcaption></figure>
+<p>找到上方第一条箭头。API Server通知kubelet有新Pod分配到这台主机。可见图里的第一个动作已经在选定节点之后。再从左往右读灰色区域，拓扑管理器依次向CPU Manager、Device Manager和Memory Manager询问各自能提供的选择。</p>
+<p>一个拓扑提示可以粗略读成两项内容。一项是哪些NUMA节点可以共同提供这份资源，另一项是提供方是否把这种选择标为优先。举例时把集合写成<code>{0}</code>、<code>{1}</code>和<code>{0,1}</code>。最后一个表示需要考虑两个区域，别把它当作“任选其中一个就行”。</p>
+<p>看图中第6步。拓扑管理器收集多组提示，尝试找出各方能接受的组合。假设CPU的单域优选只有0，指定网卡只给1。两者的单域选择没有交集。改成网口甲，CPU、内存、GPU和网卡都可以选0。<strong>这个反例只动了一个条件。</strong> 自己算一遍，便能理解为什么较小的请求也可能被拒绝。</p>
+<p>图下半部把成功和失败分开。成功后由各资源管理器按对齐结果继续分配，再创建容器。失败路径会把拒绝原因交回去，容器可能根本没启动。图中的步骤用于理解职责，实际顺序、启用的组件和错误文本要以本机版本为准。</p>
+<h2>四种策略，分别在什么地方停下</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">kubelet策略</th>
+<th scope="col">节点怎样处理提示</th>
+<th scope="col">读记录时的限制</th>
+</tr></thead><tbody>
+<tr>
+<td><code>none</code></td>
+<td>不做这套拓扑对齐</td>
+<td>普通资源分配仍可能失败</td>
+</tr>
+<tr>
+<td><code>best-effort</code></td>
+<td>尽量采用合适组合，找不到优先组合也允许继续</td>
+<td>能运行不保证都在一个区域</td>
+</tr>
+<tr>
+<td><code>restricted</code></td>
+<td>要求合并结果被判为优先，否则拒绝</td>
+<td>可接受的优先组合可能需要多个NUMA节点</td>
+</tr>
+<tr>
+<td><code>single-numa-node</code></td>
+<td>要求能按单一NUMA节点对齐，无法满足时拒绝</td>
+<td>没有提供有效归属的设备不能据此认定物理位置</td>
+</tr>
+</tbody></table></div>
+<p>再考虑检查的范围。<code>container</code>以容器为单位，一个Pod里的主容器和辅助容器有可能选到不同区域。<code>pod</code>要求按Pod整体协调提示。主容器自己恰好能放进0号区域时，再加一个占用较多CPU的辅助容器，整体结果就可能改变。具体策略和限制见<a href="https://kubernetes.io/docs/tasks/administer-cluster/topology-manager/">Kubernetes节点拓扑管理说明</a>。</p>
+<h2>把4张换成8张，为什么更严格反而跑不了</h2>
+<p>回到两台八卡机器各放一个训练Pod的主线。每个主容器要8张卡，CPU和内存仍按16和96GiB申请。若真实设备确实按上表分成4加4，并且提供了完整拓扑提示，任一NUMA节点最多有4张。即便把网络约束拿掉，要求8张都来自同一NUMA节点仍然无解。</p>
+<p>换成两个四卡Pod看似解决了问题。先回到表中看1号区域的8个CPU。若每个Pod仍要16个CPU，那里照样放不下。即使重算资源后可行，原来的两个启动器将变成四个，本地进程数、会合参数、整组门槛和失败处理也必须一起重算。改了Pod数量，原任务的执行结构就变了。</p>
+<h2>第三次选择，训练进程最后用哪条路</h2>
+<p>在获准查看的节点上，可以用原有作业的只读输出完成下面的对照。不需要为了这道题更改kubelet策略。</p>
+<pre tabindex="0"><code>lscpu -e=CPU,NODE,SOCKET
+numactl --hardware
+nvidia-smi topo -m
+grep -E '^(Cpus|Mems)_allowed_list' /proc/self/status
+</code></pre>
+<p>前三项先看主机如何描述设备。最后一项要在目标进程对应的环境里读，在登录终端看到的只代表当前终端。继续核对实际分配给Pod的设备、训练进程所见的CUDA序号、各本地进程的CPU允许集合、内存页分布和通信库选中的端口。若工具不在容器里或设备信息被过滤，就记录缺项。</p>
+<p><strong>自测。</strong> H机Pod已绑定，事件显示节点拒绝拓扑对齐，容器还没创建。此时要查某个NCCL环为什么慢吗？先还原这个Pod的CPU、内存、设备请求，核对启用策略和各方提供的提示。等容器已经运行、进程选定设备，才有这一轮通信的实际路径可查。</p>
+<footer><a href="#unit-52">上一节<br><strong>MIG怎样切分一张GPU</strong></a><a href="#unit-54">下一节<br><strong>Gang Scheduling为什么要等两个Pod</strong></a></footer></article>
+<article id="unit-54" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第50节 / 共57节</span></div>
+<h1 tabindex="-1">Gang Scheduling为什么要等两个Pod</h1>
+<p>A机的八张卡已经空出来，H机还有一张卡被占着。现在提交一份同步训练任务，需要两个Pod，每个Pod占满一台八卡服务器。假如第一个Pod先拿走了A机，20分钟后第二个Pod才能进来，这20分钟训练走了几步？</p>
+<p>我们限定为固定16个进程的DDP训练。没有第二台机器，就不能完成第一次全组梯度同步。第一个Pod也许能提前拉取镜像、读取数据，甚至开始会合，但在它独占八张卡的20分钟里，至少有160个GPU分钟没有产出一次完整的训练更新。如果程序更早超时，实际占用要按当时的记录重算。</p>
+<h2>两个团队怎样把16张卡一起等住</h2>
+<p>先拿掉H机上那张被占用的卡，让两台机器都能空出8张。两个团队各提交一个双机任务。下面是按单个Pod逐个调度时可能发生的一种结果。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">A机</th>
+<th scope="col">H机</th>
+<th scope="col">可以开始全组训练的作业</th>
+</tr></thead><tbody>
+<tr>
+<td>开始时</td>
+<td>空闲8张</td>
+<td>空闲8张</td>
+<td>两个作业都在等</td>
+</tr>
+<tr>
+<td>先给甲一个Pod</td>
+<td>甲占8张</td>
+<td>空闲8张</td>
+<td>没有</td>
+</tr>
+<tr>
+<td>再给乙一个Pod</td>
+<td>甲占8张</td>
+<td>乙占8张</td>
+<td>没有</td>
+</tr>
+<tr>
+<td>甲乙的第二个Pod都到了</td>
+<td>没有剩余整卡</td>
+<td>没有剩余整卡</td>
+<td>仍然没有</td>
+</tr>
+</tbody></table></div>
+<p>卡已经全部分给了作业，两个团队却都等不到伙伴。应用超时或平台回收能改变局面，单靠继续等资源未必有进展。如果先替甲寻找两个同时可行的位置，就有机会让甲完整运行、结束释放，然后再轮到乙。这是成组调度要解决的问题。</p>
+<p>这里的“组”由作业语义决定。两个用于批量图片处理的Pod可以各算各的，只有一个位置时先启动一个也有收益。固定规模的同步训练要求一组进程共同参加约定的操作，少人则无法完成。不要仅凭任务有多个副本就推断它要成组。</p>
+<h2>谁把作业的最低要求告诉调度器</h2>
+<p>本课选用Volcano v1.16.0的Job和PodGroup说明实现。假设已部署对应控制器、调度器、准入组件与CRD，目标队列开放，调度配置启用成组检查。课堂作业只有一种任务，名字叫worker。下面只摘取与数量有关的字段。</p>
+<pre tabindex="0"><code>spec:
+  schedulerName: volcano
+  queue: training
+  minAvailable: 2
+  tasks:
+    - name: worker
+      replicas: 2
+</code></pre>
+<ul>
+<li><code>replicas: 2</code>要求产生两个worker副本。每个Pod中的训练容器另行请求8张整卡。</li>
+<li><code>minAvailable: 2</code>把这份作业的最低成员数设为两个。它数Pod。把这里填成16，会要求一个只有两个副本的作业凑出16个成员。</li>
+<li><code>schedulerName</code>指向负责调度这批Pod的调度器。检查实际产生的Pod是否仍由它负责。集群里能查到Volcano的资源定义，并不能保证作业真的走了这套策略。</li>
+</ul>
+<p><a href="https://volcano.sh/docs/v1.16.0/concepts/volcanojob/">Volcano Job</a>表达作业目标。<a href="https://volcano.sh/docs/v1.16.0/concepts/podgroup/">PodGroup</a>将相关Pod放在一起，供调度器读取成员约束和组状态。核对对象时注意字段名，作业一侧常读<code>minAvailable</code>，组对象一侧看<code>minMember</code>。还要看任务级别的最低要求。多角色作业如果只规定“任意两个成员”，可能凑到两个worker却没有必需的协调进程。</p>
+<h2>调度器内部，先试放，再判断能否提交</h2>
+<figure><button class="zoom" aria-label="放大图片，调度会话怎样从作业缓存走到资源分配和绑定"><img src="https://volcano.sh/assets/images/scheduler-564504b1f503d4004c952b7d7e266c62.PNG" alt="调度会话怎样从作业缓存走到资源分配和绑定" width="1256" height="503" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Volcano调度器总览原图 · 调度会话怎样从作业缓存走到资源分配和绑定　<a href="https://volcano.sh/assets/images/scheduler-564504b1f503d4004c952b7d7e266c62.PNG">看原图</a> · <a href="https://volcano.sh/docs/v1.16.0/scheduler/overview/">出处</a></figcaption></figure>
+<p>看图左边，一个Job下面有PodGroup和一叠Pod。调度器把观察到的信息汇入Cache，按作业组织，再把作业和节点信息带入一次调度会话。图中间有一列动作。先找allocate，再沿向左的箭头读到<code>if JobReady</code>。右侧Gang插件能参与判断。图里还画了抢占和回收等动作，现场是否启用要读调度器配置。</p>
+<p>用开头“8加7”的条件走一次。假设暂不考虑抢占、正在释放的设备或其他待启动任务。调度器给第一个worker试找位置，A机符合。把它临时计入后，A机剩0张，H机剩7张。第二个worker在任何一台上都放不下。这一轮只有一个可用成员，达不到2，不能把第一个试放结果当成已经交给kubelet的Pod。</p>
+<p>等H机那一张确实释放，控制器和调度器观察到新的资源状态，再尝试分配。若两个副本的CPU、内存、标签、污点等条件也满足，才有机会把整组结果交给后续绑定流程。</p>
+<p>想从源码验证，按这个顺序读同一个版本。</p>
+<ol>
+<li>在<a href="https://github.com/volcano-sh/volcano/blob/v1.16.0/pkg/scheduler/plugins/gang/gang.go">gang.go</a>找<code>AddJobReadyFn</code>。看作业、任务和子组条件怎样组合，注意这里的Ready是调度器判定。</li>
+<li>在<a href="https://github.com/volcano-sh/volcano/blob/v1.16.0/pkg/scheduler/actions/allocate/allocate.go">allocate.go</a>找<code>JobReady</code>、<code>Commit</code>和<code>Discard</code>。试着指出什么时候才提交临时安排。进一步搜索<code>JobPipelined</code>，看看预期将释放的资源为什么需要单独处理。</li>
+<li>回到<a href="https://volcano.sh/docs/v1.16.0/scheduler/plugins/gang/">插件说明</a>，核对本次调度启用了哪些动作和插件。只在源码里找到某条分支，不能证明现场运行过它。</li>
+</ol>
+<h2>成组成功以后，为什么只看到一个Pod在运行</h2>
+<figure><button class="zoom" aria-label="放大图片，调度会话的临时分配与集群中的运行状态"><img src="https://volcano.sh/assets/images/status-DAG-5b161a1d832d895838d1c346031f6778.png" alt="调度会话的临时分配与集群中的运行状态" width="1038" height="513" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Volcano的PodGroup文档原图 · 调度会话的临时分配与集群中的运行状态　<a href="https://volcano.sh/assets/images/status-DAG-5b161a1d832d895838d1c346031f6778.png">看原图</a> · <a href="https://volcano.sh/docs/concepts/podgroup/">出处</a></figcaption></figure>
+<p>先看左上角的图例。绿色表示会话内状态，橙色属于缓存，蓝色对应集群里的状态。沿中间横线读，Allocated后面还有Binding、Bound和Running。再看Allocated下方，作业还不满足要求时，可以退回Pending。这也解释了为什么在Pod的<code>status.phase</code>里找不到一个叫Allocated的阶段。</p>
+<p>调度阶段满足成员门槛，后续仍要分别向API Server提交绑定，并由各节点独立准备容器。第二次绑定可能失败。镜像可以在A机上早已缓存，在H机却一直拉不下来。某个节点还可能因为<a href="#unit-53">NUMA对齐</a>拒绝接纳。即使两个Pod都已Running，只要一个进程选错卡，16人的通信组仍可能一直等。</p>
+<p>因此看故障时先给“同时”加上范围。最低成员条件约束调度决策。进程会合负责确认参加者。训练代码中的集合操作还要等大家以相同顺序参加。三处都可能等待，各自的超时与恢复方式也不同。</p>
+<h2>队列、配额和成组检查，谁先把任务挡住</h2>
+<p>下面四次都尝试提交相同的两个八卡Pod，只改变一个条件。观察的是最先缺失的证据，具体控制器会在何时创建Pod取决于平台实现。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">变化</th>
+<th scope="col">可能看到的现象</th>
+<th scope="col">下一步查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>命名空间只剩8张GPU请求额度</td>
+<td>作业对象存在，控制器创建另一个Pod被拒绝</td>
+<td>作业事件和ResourceQuota的实际用量</td>
+</tr>
+<tr>
+<td>队列没有足够额度且不能借用</td>
+<td>作业在等待，节点看起来很闲</td>
+<td>所属队列、组状态和准入原因</td>
+</tr>
+<tr>
+<td>队列允许，两机却是8加7</td>
+<td>最低成员数无法满足</td>
+<td>逐台扣除已分配请求，再重放筛选</td>
+</tr>
+<tr>
+<td>两个Pod都绑定，其中一个启动失败</td>
+<td>集群侧已经有节点名</td>
+<td>节点准入、挂载、镜像、运行时及退出原因</td>
+</tr>
+</tbody></table></div>
+<p>注意三个容易混用的系统。K16讲过<a href="02-知识点/K16-队列与拓扑调度.md">Kueue的Workload准入</a>，本例不把它假设成Volcano的前置步骤。Kubernetes本身也有<a href="https://v1-36.docs.kubernetes.io/docs/concepts/scheduling-eviction/gang-scheduling/">成组调度机制</a>，在这里引用的v1.36文档中仍要检查特性开关、PodGroup API与调度插件。不同实现的API组、对象名与字段都需要独立确认。普通Job上只写<code>parallelism: 2</code>，不能取得本例的保证。</p>
+<p><strong>自测。</strong> 把门槛改成1，两个Pod是不是就更容易一起训练了？现在只要一台机器就能满足最低条件，第二台何时到位却没有保证。若应用仍固定需要16人，等待很可能只是从调度队列移到了已经占卡的进程里。</p>
+<footer><a href="#unit-53">上一节<br><strong>从机架到NUMA，怎样安排GPU和网卡</strong></a><a href="#unit-55">下一节<br><strong>从提交训练任务到十六个进程会合</strong></a></footer></article>
+<article id="unit-55" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第51节 / 共57节</span></div>
+<h1 tabindex="-1">从提交训练任务到十六个进程会合</h1>
+<p>你提交了一份训练任务，API返回成功。几分钟后，同事问“已经用上两台机器了吗？”如果只回一句“Job已经创建”，他还得接着问。队列放行了吗？两个Pod在哪儿？每个能看到几张卡？两边的进程认不认识对方？第一个梯度算对了吗？</p>
+<p>这次就沿着同一份任务往下查。假设A机有八张A100，H机有八张H200，硬件检查、软件兼容性和网络连通性已分别过关。我们有意允许两种型号一起做一次小练习。实际合训前要先证明模型能装进较小的卡，镜像里的算子能在两代GPU运行，再比较同步等待和整体吞吐。</p>
+<h2>一张提交单上，为什么有三个不同的数量</h2>
+<figure><button class="zoom" aria-label="放大图片，PyTorch等工作负载与Volcano及Kubernetes的关系"><img src="https://volcano.sh/assets/images/arch_1-8303937eb96a7cf6be3202d3c7df1134.png" alt="PyTorch等工作负载与Volcano及Kubernetes的关系" width="992" height="488" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Volcano架构说明原图 · PyTorch等工作负载与Volcano及Kubernetes的关系　<a href="https://volcano.sh/assets/images/arch_1-8303937eb96a7cf6be3202d3c7df1134.png">看原图</a> · <a href="https://volcano.sh/docs/v1.16.0/home/architecture/">出处</a></figcaption></figure>
+<p>从左上方的PyTorch往下看。训练框架知道模型、数据和梯度。橙色部分有三件东西。CRD让API认识新的对象类型，控制器持续把声明的目标变成实际对象，调度器为工作负载寻找资源。下面的Kubernetes还要负责运行容器。平台把Pod拉起来以后，PyTorch才能在里面做训练。</p>
+<p>我们只交一份作业。里面有一个叫worker的任务，任务要两个副本，每个副本生成一个Pod。每个Pod内有一个训练容器，容器里启动一个torchrun，它在本机创建八个训练子进程。这里有1个Job、2个Pod、16个训练进程，另外还有两个启动器。调度器按Pod的资源请求安排位置，PyTorch按训练进程编号组织通信。</p>
+<h2>读一份能看出各方责任的清单</h2>
+<p>下面是按<a href="https://volcano.sh/docs/v1.16.0/concepts/volcanojob/">Volcano v1.16.0</a>写的教学模板。队列、节点标签和镜像名都是示例。镜像地址故意使用不可用的示例域名。练习以读清单和离线推演为主。真实运行需要平台支持这些插件、批准的镜像与独立资源，镜像中应包含兼容的软件、<code>sh</code>和<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/first_step.py">教学程序first_step.py</a>。</p>
+<pre tabindex="0"><code>apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: gradient-lab
+spec:
+  schedulerName: volcano
+  queue: training
+  minAvailable: 2
+  plugins:
+    env: []
+    svc: ["--publish-not-ready-addresses=true"]
+  policies:
+    - event: PodFailed
+      action: TerminateJob
+    - event: PodEvicted
+      action: TerminateJob
+  tasks:
+    - name: worker
+      replicas: 2
+      template:
+        spec:
+          restartPolicy: Never
+          nodeSelector:
+            example.org/pool: eight-dedicated
+          containers:
+            - name: trainer
+              image: example.invalid/course/pytorch:lesson
+              command: ["sh", "-ec"]
+              args:
+                - |
+                  read -r master &lt; /etc/volcano/worker.host
+                  test -n "$master"
+                  exec torchrun --nnodes=2 --nproc-per-node=8 \
+                    --node-rank="$VC_TASK_INDEX" --rdzv-backend=static \
+                    --master-addr="$master" --master-port=29500 \
+                    --max-restarts=0 /lesson/first_step.py
+              resources:
+                requests:
+                  cpu: "16"
+                  memory: 96Gi
+                  nvidia.com/gpu: 8
+                limits:
+                  cpu: "16"
+                  memory: 96Gi
+                  nvidia.com/gpu: 8
+</code></pre>
+<p>先逐个读数。每个主容器申请16个CPU、96GiB主机内存、8个GPU资源单位。两个合计32个CPU、192GiB主机内存和16个GPU单位。96GiB不表示显存容量。本例没有额外容器、Pod开销或其他资源请求。真实作业还需考虑初始化和辅助容器等条件。</p>
+<p>节点选择器假定只有两台机器属于这个已核准的资源池，每台最多提供8个未共享的物理GPU。由于一个Pod已占满一台，第二个只能去另一台。这个结论依赖前提。若启用了MIG的single策略或时间片共享，资源名称相同也可能代表不同的分配单位。一个普通自定义标签本身不会关闭这些功能。</p>
+<p>这里也没有声明RDMA网卡资源。若平台要求网络插件、额外接口或特定设备请求，必须按现场约定单独提供。只要申请GPU就能得到高速计算网的假设不成立。通信后端可能回退到普通套接字，甚至无法建立跨机连接。</p>
+<h2>提交之后，沿着四个对象找下去</h2>
+<figure><button class="zoom" aria-label="放大图片，准入组件、作业控制器和调度器怎样通过Kubernetes对象协作"><img src="https://volcano.sh/assets/images/arch_2-b7275156fa67c4f872b658ad99877b5c.PNG" alt="准入组件、作业控制器和调度器怎样通过Kubernetes对象协作" width="1217" height="593" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Volcano架构说明原图 · 准入组件、作业控制器和调度器怎样通过Kubernetes对象协作　<a href="https://volcano.sh/assets/images/arch_2-b7275156fa67c4f872b658ad99877b5c.PNG">看原图</a> · <a href="https://volcano.sh/docs/v1.16.0/home/architecture/">出处</a></figcaption></figure>
+<p>图左下方的客户端向Kubernetes提交声明。中间的Job、Queue、PodGroup是几种对象。上方控制器和右侧调度器都能观察这些对象。蓝色区域连着存储，某个组件短暂离线后可以重新读取状态。不需要假设有一个从提交到训练完成都阻塞着的HTTP请求。</p>
+<ol>
+<li><strong>作业。</strong> 身份、权限、字段校验和准入等检查通过后，API可以保存Job。写入成功时，后续的Pod甚至可能还没有生成。若同名作业曾重建，核对这一次的UID、创建时刻和所有者关系。</li>
+<li><strong>队列与组。</strong> 控制器组织PodGroup，调度器按配置处理队列与组约束。查实际的Queue、组成员下限、状态和事件。不同实现可能先等到组可以推进才创建Pod。不要仅凭对象出现的先后顺序推断失败。</li>
+<li><strong>两个Pod。</strong> 查控制器实际想要和已经创建的数量。命名空间配额可以在创建Pod时将它挡下。两个都存在时，再看负责调度的组件、<a href="#unit-54">成组判断</a>、绑定结果和各自的节点名。</li>
+<li><strong>容器。</strong> 节点上的kubelet检查资源与<a href="#unit-53">拓扑条件</a>，设备管理器配合<a href="#unit-51">设备插件</a>挑选和交付设备，容器运行时处理镜像与设备访问。能看到节点名离进程真的执行还有一段距离。</li>
+</ol>
+<h2>第一个进程怎样知道第二台机器在哪</h2>
+<p>先在模板中圈出<code>env</code>和<code>svc</code>。这是Volcano作业插件，与提供显卡的Kubernetes设备插件职责不同。</p>
+<p><a href="https://github.com/volcano-sh/volcano/blob/v1.16.0/pkg/controllers/job/plugins/env/env.go">env插件</a>给同一个任务里的两个副本注入<code>VC_TASK_INDEX</code>，分别为0和1。这里特意只设一个任务类型。如果改成一个master任务加一个worker任务，两个任务各自的第一个副本都可能拿到0，不能照搬相同的节点编号公式。</p>
+<p><a href="https://github.com/volcano-sh/volcano/blob/v1.16.0/pkg/controllers/job/plugins/svc/svc.go">svc插件</a>给Pod准备主机名与子域，创建无头Service，并按任务写出主机列表。本例按<a href="https://volcano.sh/docs/v1.16.0/userguide/user_guide_how_to_use_svc_plugin/">插件文档</a>读取<code>/etc/volcano/worker.host</code>的第一行。它指向<strong>worker的0号副本</strong>。两个启动器都读取同一行，都使用端口29500。另一个启动器通过名称解析找到会合端点，随后按启动约定建立进程组需要的连接。</p>
+<p>为什么这里读第一行，不能随机选一个Service返回的地址？会合需要各方认准同一个端点。普通的负载均衡选择可能让两边连向不同的副本。模板允许尚未Ready的地址被发布，避免把“能发现伙伴”放在“必须已经会合”之后。这个设置也意味着DNS里有地址时，对端进程未必已经监听。还要核对<a href="https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/">Service与Pod的DNS规则</a>、端点、网络策略和进程启动记录。</p>
+<h2>找出全组第12号进程的物理位置</h2>
+<p>本课锁定两个节点、每节点八个进程、单一角色和静态会合。按<a href="https://github.com/pytorch/pytorch/blob/v2.8.0/torch/distributed/run.py">torchrun的启动参数</a>给每个启动器传入不同的节点序号。子进程读自己收到的环境。<code>LOCAL_RANK</code>是本地序号，<code>RANK</code>是全组序号，<code>WORLD_SIZE</code>是全组进程数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">副本序号</th>
+<th scope="col">假设本次放在哪台</th>
+<th scope="col">本地进程序号</th>
+<th scope="col">全局进程序号</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>A机</td>
+<td>0到7</td>
+<td>0到7</td>
+</tr>
+<tr>
+<td>1</td>
+<td>H机</td>
+<td>0到7</td>
+<td>8到15</td>
+</tr>
+</tbody></table></div>
+<p>在这份静态安排中，12除以8，商1余4。因此它是副本1里的本地4号进程，使用该容器可见列表里的第4号GPU。进程内的4号究竟对应哪张实物卡，要继续对齐设备记录。若下一次调度把副本1放到A机，12号就跟着去了A机。<a href="#unit-43">上一章</a>为了方便追踪梯度，特意固定A机排在前面。不能把这个编号约定当成调度器的承诺。</p>
+<p>若进程组允许弹性重建，重启后的rank还可能改变。请用本轮尝试的实际环境和日志确认，避免把旧尝试中的进程混进来。</p>
+<h2>第一次真正的参数更新</h2>
+<p>练习程序先让每个进程选择自己的本地GPU，再初始化NCCL进程组。初始化返回只说明这一步已经完成。后端可能推迟建立部分通信资源，DDP构造还会进行必要的参数检查与同步。只有日志里的“初始化返回”，不能证明已经走完反向。</p>
+<p>让模型只剩一个权重w，初值2，没有偏置。对rank为r的进程，让输入x等于r加1，损失取<code>w × x</code>。因为w每增加一点，损失就增加x倍的那一点，所以本地导数恰好是x。16个人分别得到1到16，默认<a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html">DDP</a>在这组条件下平均得到8.5。无动量SGD用0.01的学习率，更新后应该得到1.915。</p>
+<p>每个进程把自己的rank、梯度和参数一起交给一次额外的AllGather。要同时看见0到15的完整集合，每份梯度和权重也要在容差内。只看rank 0打印的一行本地损失，不能排除另一台机器启动了独立的训练。这个练习只用一个标量验证正确性，上一章的64MiB梯度桶才适合拿来解释大消息通信。</p>
+<h2>一张卡出错后，为什么另一个Pod也要看</h2>
+<p>举一个故障。H机上一个训练进程在第一次反向前退出。A机其他进程可能正在集合操作里等待。最后看到超时的进程，可能只是等得最久的那个。先对齐作业尝试、进程编号与最后一个成功阶段，找到更早的退出原因。</p>
+<p>模板中torchrun不重启本地进程组，Pod也不重启退出的容器。作业针对Pod失败和驱逐配置了<a href="https://volcano.sh/docs/v1.16.0/userguide/user_guide_how_to_use_job_policy/">整组终止策略</a>。控制器观察到相应事件后再处理其余成员。若进程只是挂起，Pod还在运行，这些事件未必发生。启动会合、进程组操作和作业整体期限需要分别管理。</p>
+<p>最后核对两个Pod的退出情况、作业终态、旧进程是否消失、其他任务的请求变化和设备健康。节点的Allocatable可能从头到尾都是8。释放一份八卡请求，首先改变的是已经被占用的额度。别等着Allocatable从0跳到8，才宣布资源回来了。</p>
+<footer><a href="#unit-54">上一节<br><strong>Gang Scheduling为什么要等两个Pod</strong></a><a href="#unit-14">下一节<br><strong>多大的显存才够交付，先固定要服务多少人</strong></a></footer></article>
 <article id="unit-14" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>11  硬件性能分析与选型</span><span>第41节 / 共45节</span></div>
+<div class="meta"><span>11  硬件性能分析与选型</span><span>第52节 / 共57节</span></div>
 <h1 tabindex="-1">多大的显存才够交付，先固定要服务多少人</h1>
 <p>工程师甲说A100机器能部署四份模型，乙说H200机器能部署八份。两个人都能把权重装进去。运营同事又补了一句，高峰时有64条同时生成的请求，每条最多保留8192个词元。现在要重新算一遍。</p>
 <h2>把文件大小改成设备账本</h2>
@@ -3488,9 +4415,9 @@ export NCCL_DEBUG_SUBSYS=INIT,GRAPH,NET,TUNING
 <p>为了把容量判断带回交付，假设我们把同一批请求回放到两个方案，输入完全相同，模型质量和输出检查也相同。方案甲每分钟完成120条，90条达到约定延迟。方案乙完成110条，105条达标。假设租用成本分别是每小时48和72个计价单位。</p>
 <p>甲每千条达标请求的成本是48乘1000，再除以90乘60，约8.89。乙约11.43。若最低要求是每分钟100条达标，甲再便宜也达不到要求。乙达标，但如果负载波峰需要120条，两个方案都还不能交付。价格与读数均为算例，实际比较要用同一时间窗口的费用和验收记录。</p>
 <p><strong>小测</strong>　两次测试显存余量相同，能推断每分钟达标请求数相同吗？不能。首个词元可能受排队和提示词计算影响，后续生成可能等待显存或集合通信。下一节在<a href="#unit-15">八卡实验室</a>里分别改变预算、KV布局和并发。</p>
-<footer><a href="#unit-13">上一节<br><strong>八卡服务器怎样放进机柜</strong></a><a href="#unit-15">下一节<br><strong>两台八卡服务器实验室，从离线算例到可验证的硬件判断</strong></a></footer></article>
+<footer><a href="#unit-55">上一节<br><strong>从提交训练任务到十六个进程会合</strong></a><a href="#unit-15">下一节<br><strong>两台八卡服务器实验室，从离线算例到可验证的硬件判断</strong></a></footer></article>
 <article id="unit-15" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>12  A100与H200实战实验室</span><span>第42节 / 共45节</span></div>
+<div class="meta"><span>12  A100与H200实战实验室</span><span>第53节 / 共57节</span></div>
 <h1 tabindex="-1">两台八卡服务器实验室，从离线算例到可验证的硬件判断</h1>
 <p>本实验的目标是交出两张能被别人复查的记录。第一张说明一份模型需要几张卡，第二张说明数据最可能在哪一段等待。每次只改变一个条件。手边没有GPU也能做完前两轮，真机结果另留空。</p>
 <h2>热身，用原始截面核对存储层数</h2>
@@ -3602,7 +4529,7 @@ python3 -B 02-知识点/实验/collective_probe.py --cards 4 --samples
 <p><strong>最后一道题</strong>　H200的有效带宽比A100高，服务总延迟为什么几乎没变？先把一次请求按排队、计算、访问显存和通信拆开。若慢在排队，这次硬件比较只排除了一种猜测。若慢在固定卡组的归约，检查通信路径。只有看到同一负载下瓶颈所在的时间段随变量一起变化，才有理由把两个现象连起来。</p>
 <footer><a href="#unit-14">上一节<br><strong>多大的显存才够交付，先固定要服务多少人</strong></a><a href="#unit-24">下一节<br><strong>顺着一条指令核对两台八卡服务器</strong></a></footer></article>
 <article id="unit-24" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>12  A100与H200实战实验室</span><span>第43节 / 共45节</span></div>
+<div class="meta"><span>12  A100与H200实战实验室</span><span>第54节 / 共57节</span></div>
 <h1 tabindex="-1">顺着一条指令核对两台八卡服务器</h1>
 <p>假设有人交给你一份测试记录。“把权重重新排了一次，访存少了五倍，换H200还能再快一倍。”你拿到的证据却只有两个结果文件，里面都是2706。</p>
 <p>要核实这句话，先把问题拆开。重排后所有输出都对吗？实际发出的加载指令变了吗？请求从哪一级开始减少？最后，减少的工作原本占了多少时间？前两个数字相同，只有第一个问题得到了一小部分回答。</p>
@@ -3798,7 +4725,7 @@ done
 <p><strong>最后再看那句“五倍”。</strong> 目前能证明的是一个指定地址模型里B的扇区数相差约5.19倍。能否减少HBM读量、缩短内核耗时、改善整机服务，都有各自要补的证据。</p>
 <footer><a href="#unit-15">上一节<br><strong>两台八卡服务器实验室，从离线算例到可验证的硬件判断</strong></a><a href="#unit-34">下一节<br><strong>核对两台八卡服务器的跨机路径</strong></a></footer></article>
 <article id="unit-34" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>12  A100与H200实战实验室</span><span>第44节 / 共45节</span></div>
+<div class="meta"><span>12  A100与H200实战实验室</span><span>第55节 / 共57节</span></div>
 <h1 tabindex="-1">核对两台八卡服务器的跨机路径</h1>
 <p>假设A机的一张A100把64MiB交给H机的一张H200，端到端花了5毫秒。把方向反过来却只用3.5毫秒。两边传的大小相同，交换网络也没有换。应该先查哪一头？</p>
 <p>先写清楚这5毫秒从什么时候算到什么时候。如果A机从提交时就开始计时，等H机计算完再回一个确认，里面已经包含接收后的计算。拿它去和单向写带宽除出来的时间比较，会把计算误当成网络延迟。本课用三组离线推演和一组实机记录表，逐项缩小范围。</p>
@@ -3947,7 +4874,7 @@ ib_write_bw --help
 <p><strong>回到开头。</strong> 5毫秒与3.5毫秒能说明方向可能有差异。要定位到A端读取，至少还需要一组固定方向、只改变源缓冲区的证据。没有这组证据时，结论就写到方向差异为止。</p>
 <footer><a href="#unit-24">上一节<br><strong>顺着一条指令核对两台八卡服务器</strong></a><a href="#unit-44">下一节<br><strong>还原双机十六卡的一轮梯度同步</strong></a></footer></article>
 <article id="unit-44" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
-<div class="meta"><span>12  A100与H200实战实验室</span><span>第45节 / 共45节</span></div>
+<div class="meta"><span>12  A100与H200实战实验室</span><span>第56节 / 共57节</span></div>
 <h1 tabindex="-1">还原双机十六卡的一轮梯度同步</h1>
 <p>两次训练都在第31毫秒完成梯度同步。第一位同事说网络变慢了，第二位说A机最后一张卡晚到了。两个人都可能说对。只要把第1桶和第2桶的时刻补齐，就有办法把两种解释分开。</p>
 <p>先用普通电脑推演，再决定上两台八卡机器需要记录什么。课程的<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/collective_step.py">离线程序</a>只处理整数、计时和消息大小，不访问网络或GPU。下文也给出了手算方法。</p>
@@ -4103,7 +5030,164 @@ python3 -B -c "from collective_step import schedule; print(schedule(a=(10,16,25)
 <p>若使用RoCEv2，把<a href="#unit-39">ECN和CNP</a>与<a href="#unit-38">PFC</a>分别按方向核对。使用原生InfiniBand时，回看<a href="#unit-35">虚拟通道与信用</a>，不要照搬以太网的暂停统计。未经时钟校准，先按步号、桶号和操作顺序对齐，在各机上分别计算持续时间。</p>
 <p>最后手算一行。假设16个进程的64MiB非原地AllReduce用6291.456微秒。每人输入字节数除以时间得到10.667GB/s。按<a href="https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md">nccl-tests定义</a>，乘以<code>2 × 15 ÷ 16</code>得到20GB/s的busbw。换成两人时乘数变为1。这个指标本身没告诉你交换机哪根线发了多少。</p>
 <p><strong>交卷标准。</strong> 把双机16卡与两台各自8卡分开列出。用一句话指出哪一项记录能解释那3毫秒，再给一项可能推翻你的判断的观察。若只有集合通信测试，真实训练的等待和吞吐仍留空。</p>
-<footer><a href="#unit-34">上一节<br><strong>核对两台八卡服务器的跨机路径</strong></a><a href="05-面试题收集/从网络拥塞到集合通信的追问.md">课后练习<br><strong>从网络拥塞到集合通信的追问</strong></a></footer></article></main>
+<footer><a href="#unit-34">上一节<br><strong>核对两台八卡服务器的跨机路径</strong></a><a href="#unit-56">下一节<br><strong>沿着训练任务查到第一步梯度</strong></a></footer></article>
+<article id="unit-56" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
+<div class="meta"><span>12  A100与H200实战实验室</span><span>第57节 / 共57节</span></div>
+<h1 tabindex="-1">沿着训练任务查到第一步梯度</h1>
+<p>拿到一份交班记录，上面只有两句话。两台节点一共16张卡，两个训练Pod都显示Running。先别猜这一步用了多久。请找出谁参加了训练、分别拿了什么设备、最后一次做对了哪一步。</p>
+<p>本课分两部分。先在普通电脑上把同一份八卡A100加八卡H200的作业重放14次。再用同样的记录方法阅读真实作业。没有集群权限也能完成前半部分。</p>
+<h2>实验一，两个Pod明明都要8张卡，为什么有三种等法</h2>
+<p>打开<a href="#unit-55">双机训练模板</a>，先记下参数。两个worker，每个Pod申请8个独占整卡单位、16个CPU、96GiB主机内存。成组门槛为两个Pod。作业允许混合机型，只有A机和H机两个可选节点。假设都具备训练所需软件和网络，当前没有抢占、资源借用或其他控制器改写请求。</p>
+<p>从项目根目录进入实验室。把<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/cluster_walk.py">离线推演</a>、<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/first_step.py">首步检查程序</a>和<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/test_cluster_walk.py">测试</a>放在同一个目录。离线部分只需要Python标准库，导入检查函数不会加载PyTorch或访问设备。</p>
+<pre tabindex="0"><code>cd 06-智算硬件与系统架构/12-A100与H200实战实验室
+python3 -B cluster_walk.py --case ok
+python3 -B cluster_walk.py --case busy
+python3 -B cluster_walk.py --case unhealthy
+python3 -B cluster_walk.py --case mig
+</code></pre>
+<p>先盖住最后一列，自己算出H机或A机到底还能给多少张整卡。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">案例</th>
+<th scope="col">只看这次给出的条件</th>
+<th scope="col">先问哪件事</th>
+</tr></thead><tbody>
+<tr>
+<td><code>ok</code></td>
+<td>两机各上报8张，已占0</td>
+<td>整组能放下，继续查节点是否交付</td>
+</tr>
+<tr>
+<td><code>busy</code></td>
+<td>H机仍上报8张，别的Pod已申请1张</td>
+<td>还剩7张。先找占用请求的工作负载和预计释放时间</td>
+</tr>
+<tr>
+<td><code>unhealthy</code></td>
+<td>H机的Allocatable已经减到7，其他请求为0</td>
+<td>也剩7张。去看插件健康、节点记录和实际设备，等其他任务结束未必有用</td>
+</tr>
+<tr>
+<td><code>mig</code></td>
+<td>A机按single方式暴露56个小实例</td>
+<td>按资源名和数量检查有可能通过。练习在整卡条件检查时先停下，避免把实例充当整卡</td>
+</tr>
+</tbody></table></div>
+<p>这里把Allocatable当作节点当前可供Pod分配的上限。对照<a href="#unit-51">设备插件课</a>，它通常不会因为其中一张刚被正常申请就从8变成7。把8减去已分配请求才得到教学例子里的余量。调度器缓存里的临时安排、正在终止的Pod与设备状态更新也可能造成短时差异。实际排查请用同一时段的记录。</p>
+<p>对<code>mig</code>再追问一次。为什么程序判断“单位不对”，不能声称调度器一定拒绝了请求？程序替教学作业检查了“需要整卡”这项业务要求。若平台没把它落实成资源类型或可靠的资源池约束，数量筛选可能看不到这项要求。回看<a href="#unit-52">MIG实例与资源名</a>。</p>
+<h2>实验二，找出第一个没满足的条件</h2>
+<p>运行下面两条命令。第一条列出所有例子，第二条核对结果、边界、编号冲突和错误的权重。推演按观察顺序停在第一处矛盾，不能用它推测真实控制器的执行时延。</p>
+<pre tabindex="0"><code>python3 -B cluster_walk.py --case all
+python3 -B -m unittest test_cluster_walk
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">案例</th>
+<th scope="col">当前能观察到什么</th>
+<th scope="col">下一份证据</th>
+</tr></thead><tbody>
+<tr>
+<td><code>queue</code></td>
+<td>目标队列还未放行</td>
+<td>Queue与PodGroup的状态、原因和策略</td>
+</tr>
+<tr>
+<td><code>quota</code></td>
+<td>命名空间只余8个GPU请求额度</td>
+<td>控制器的创建事件、ResourceQuota的hard和used</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>A机不满足资源池标签</td>
+<td>实际Pod模板、节点标签及调度事件</td>
+</tr>
+<tr>
+<td><code>cpu</code></td>
+<td>H机可用GPU有8张，却只剩12个CPU</td>
+<td>按资源维度重算，不能少算每Pod的16个CPU</td>
+</tr>
+<tr>
+<td><code>numa</code></td>
+<td>两个Pod已绑定，假设每台4加4且启用单NUMA节点策略</td>
+<td>节点准入、GPU提示和失败事件</td>
+</tr>
+<tr>
+<td><code>dns</code></td>
+<td>两端容器已启动，找不到副本0的地址</td>
+<td>主机文件、Service、EndpointSlice与名称解析</td>
+</tr>
+<tr>
+<td><code>duplicate</code></td>
+<td>两个启动器都认为自己是0号</td>
+<td>任务内索引、传入的节点序号和本次作业尝试</td>
+</tr>
+<tr>
+<td><code>missing</code></td>
+<td>一侧8个进程，另一侧只看到7个</td>
+<td>失踪进程的最后记录及最早错误，缺人不必然等到网络超时</td>
+</tr>
+<tr>
+<td><code>collective</code></td>
+<td>16人已登记，没有完成第一次集合操作</td>
+<td>各进程的退出、操作次序、张量规格和传输路径</td>
+</tr>
+<tr>
+<td><code>swap</code></td>
+<td>副本0落在H机，副本1落在A机</td>
+<td>结果不变，全局12号这次在A机本地4号</td>
+</tr>
+</tbody></table></div>
+<p><code>numa</code>只计算了完整GPU提示下的一个必要条件，其他资源假定满足。<code>collective</code>只说明还没有拿到正确结果，不能证明网络有故障。<code>ok</code>与<code>swap</code>代表假设本次正常退出，没有替真实平台完成设备回收。</p>
+<h2>实验三，给已有任务留一份能交接的记录</h2>
+<p>以下是只读查询。先确认使用的是获准查看的集群和命名空间。把<code>NS</code>设为本次实验的命名空间，<code>POD</code>设为列表中实际产生的一个Pod名。模板的作业名为<code>gradient-lab</code>。如果只有现成的脱敏记录，按下表抄取对应字段即可，不需要额外接入集群。</p>
+<pre tabindex="0"><code>kubectl -n "${NS:?}" get jobs.batch.volcano.sh gradient-lab
+kubectl -n "${NS:?}" describe jobs.batch.volcano.sh gradient-lab
+kubectl -n "${NS:?}" get podgroups.scheduling.volcano.sh
+kubectl -n "${NS:?}" get resourcequota
+kubectl -n "${NS:?}" get pods -o wide
+</code></pre>
+<p>先从作业与组的名称、所有者和事件确认是同一次提交。若控制器连第二个Pod都没创建，直接查第二个容器的日志是走不通的。若两个都已存在，分别核对调度器名、节点、分配请求和容器状态。下面一组命令要对两个实际Pod分别查看。</p>
+<pre tabindex="0"><code>kubectl -n "${NS:?}" describe pod "${POD:?}"
+kubectl -n "${NS:?}" get service gradient-lab
+kubectl -n "${NS:?}" get endpointslices.discovery.k8s.io -l kubernetes.io/service-name=gradient-lab
+kubectl -n "${NS:?}" logs "${POD:?}" -c trainer --timestamps --tail=120
+</code></pre>
+<p>末尾120行只用来定位最近阶段，首个异常可能更早。若容器重启过，区分本次进程与上一次日志。查看不到某种对象时先分清权限不足、资源类型不同、已回收与确实从未创建。日志和对象描述可能含设备标识、环境参数或内部地址。本机保留原始证据，课程练习只填代号和必要数值。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">记录位置</th>
+<th scope="col">可用于判断的最小信息</th>
+</tr></thead><tbody>
+<tr>
+<td>提交与排队</td>
+<td>作业尝试、目标副本数、最低成员数、队列条件、最早一次创建失败</td>
+</tr>
+<tr>
+<td>每台节点</td>
+<td>健康整卡上限、已请求、分配单位、可用CPU与主存、拓扑准入结果</td>
+</tr>
+<tr>
+<td>每个Pod</td>
+<td>任务副本号、节点代号、实际设备集合、容器启动与退出状态</td>
+</tr>
+<tr>
+<td>每个进程</td>
+<td>全局编号、本地编号、组大小、最后成功阶段、首个错误</td>
+</tr>
+<tr>
+<td>同步完成后</td>
+<td>16份梯度与权重、全体退出、原请求是否还被计算在内</td>
+</tr>
+</tbody></table></div>
+<h2>实验四，面板里有曲线，任务到底走到了哪里</h2>
+<figure><button class="zoom" aria-label="放大图片，DCGM面板中的实例选择、刷新时间与GPU温度"><img src="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/23.6.0/_images/gpu_dashboards.png" alt="DCGM面板中的实例选择、刷新时间与GPU温度" width="1629" height="756" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达GPU Operator文档原图 · DCGM面板中的实例选择、刷新时间与GPU温度　<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/23.6.0/_images/gpu_dashboards.png">看原图</a> · <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/23.6.0/openshift/enable-gpu-monitoring-dashboard.html">出处</a></figcaption></figure>
+<p>看上方的Instance和Gpu筛选框，再看曲线图例。两处选择都是All，图中却只看到GPU 0的一条温度线。右上角的刷新频率和查询时间范围也不同。你不知道这条线是否覆盖两台机器，更不能据此数出十六个训练进程。即使确认是本次任务使用的设备，温度上升也不足以证明全组梯度已经更新。</p>
+<figure><button class="zoom" aria-label="放大图片，按集合操作序号观察机内AllGather和ReduceScatter"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/12/per-job-collective-performance-integration-elastic-dashboard.jpg" alt="按集合操作序号观察机内AllGather和ReduceScatter" width="838" height="834" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL Inspector技术博客原图 · 按集合操作序号观察机内AllGather和ReduceScatter　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/12/per-job-collective-performance-integration-elastic-dashboard.jpg">看原图</a> · <a href="https://developer.nvidia.com/blog/enhancing-communication-observability-of-ai-workloads-with-nccl-inspector/">出处</a></figcaption></figure>
+<p>上图标题写着NVLink-Only AllGather，下图是NVLink-Only ReduceScatter。横轴按集合操作序号前进。假设这是排查时仅有的两张曲线，它们能说明运行过相应机内通信，却还不能证明A机与H机之间跑过一次16人AllReduce。把它和<a href="#unit-44">上一章的双机实验</a>放在一起，补查通信组成员、跨机通道、两端所选网口和同一时段的增量。</p>
+<h2>实验五，验证第一次更新，并确认工作负载已经结束</h2>
+<p>上一节的模板由两个torchrun分别拉起八个进程。真机版程序只适合已分配的两台八卡测试节点，要求每个训练容器内能看到本机八张独占整卡，PyTorch支持CUDA和NCCL，任务能解析且访问同一个会合端点。程序由模板里的启动器调用，单独执行一次脚本不会生成另外十五个进程。模板中的教学镜像没有发布。</p>
+<p><strong>先核对编号。</strong> 本地编号0到7在两台机器上各出现一次。全局编号0到15在同一轮里各出现一次。这个判断还要配合物理设备映射，避免两个进程虽然编号不同，却实际选中了同一张物理卡。</p>
+<p><strong>再核对数值。</strong> 每个进程在本地对<code>w × x</code>求导，x依次是1到16。先预测求和会得到136，平均是8.5，参数从2更新到1.915。练习使用浮点绝对误差不超过百万分之一。若只看到8.5，没有确认16个rank都在，也可能是两次独立小组碰巧算出了相同的平均值。</p>
+<p><strong>最后看退出。</strong> 全组结果检查本身使用额外一次AllGather。若程序停在这里，应将它与反向传播时的梯度同步分开。进程组超时参数只覆盖相应操作，作业排队、镜像拉取、启动会合不共用一个总期限。两个Pod成功结束之后再核对资源请求、遗留进程和设备健康。即使卡已经交还，也可能立刻被下一份作业拿走。</p>
+<p><strong>交卷题。</strong> 一份记录显示A机和H机均有8个训练进程，两个启动器却都用了<code>--nnodes=1</code>。请指出哪一条检查最早能否定“已完成联合训练”。先看每个进程报告的组大小和全局编号。两边若都从0排到7，就已经与世界大小16矛盾，无须先排查交换机。</p>
+<footer><a href="#unit-44">上一节<br><strong>还原双机十六卡的一轮梯度同步</strong></a><a href="05-面试题收集/从服务器上电到训练任务运行的追问.md">课后练习<br><strong>从服务器上电到训练任务运行的追问</strong></a></footer></article></main>
 <aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
 </div>
 <dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>

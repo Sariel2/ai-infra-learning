@@ -324,6 +324,28 @@ dd button:hover,.path button:hover{box-shadow:inset 0 0 0 1px currentColor}
   </div>
  </section>
 
+ <section class="tracks" id="gpu-cluster" aria-labelledby="gpu-cluster-title">
+  <div class="routeheader"><h2 id="gpu-cluster-title">从服务器上电到训练任务运行</h2><a href="硬件课程.html#unit-55">读双机训练清单 ↗</a><a href="05-面试题收集/从服务器上电到训练任务运行的追问.md">十二道面试追问 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#006957">
+    <h3><a href="硬件课程.html#unit-45">谁先看见第八张卡 ↗</a></h3>
+    <p>从带外管理口找到BMC，沿<a href="硬件课程.html#unit-46">BIOS枚举</a>和<a href="硬件课程.html#unit-47">GPU驱动</a>查清CUDA进程能访问哪些设备。</p>
+   </article>
+   <article class="route" style="--tone:#99582e">
+    <h3><a href="硬件课程.html#unit-48">八张卡能不能一起用 ↗</a></h3>
+    <p>区分NVLink连通、交换网络注册和<a href="硬件课程.html#unit-49">DCGM读数</a>。再查<a href="硬件课程.html#unit-50">GPU Operator</a>管理了哪些组件。</p>
+   </article>
+   <article class="route" style="--tone:#604585">
+    <h3><a href="硬件课程.html#unit-51">Pod拿到的是什么 ↗</a></h3>
+    <p>从Device Plugin读到<a href="硬件课程.html#unit-52">MIG</a>，核实每个资源单位的含义，再问<a href="硬件课程.html#unit-53">CPU、GPU和网卡是否对齐</a>。</p>
+   </article>
+   <article class="route" style="--tone:#2b5d8f">
+    <h3><a href="硬件课程.html#unit-54">为什么要等两个Pod ↗</a></h3>
+    <p>查清成组约束、<a href="硬件课程.html#unit-55">十六个进程的编号</a>，在<a href="硬件课程.html#unit-56">14个离线案例</a>里找出任务停在哪一步。</p>
+   </article>
+  </div>
+ </section>
+
  <section class="tracks" id="cards" aria-labelledby="cards-title">
   <div class="routeheader"><h2 id="cards-title">K03 · 从硬件实物到选型</h2><a href="智算卡结构图.html">实物图册与器件特写 ↗</a><a href="智算卡对照.html">对照40种型号和配置 ↗</a></div>
   <div class="routes">
