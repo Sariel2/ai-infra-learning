@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>第二个词元要等几轮？ · AI Infra</title>
+<style>
+:root{--ink:#173d36;--soft:#4e6a62;--paper:#faf9f4;--card:#fffefa;--line:#d4ded6;--green:#006957;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1150px,93%);margin:auto}
+header,footer,.row,nav,.logo,.toolbar,.stepper,.choices,.legend,.title,.totals,.quiz,.options,.board-head{display:flex;align-items:center;gap:12px}
+header,footer,.row,.toolbar,.title,.board-head,.quiz{justify-content:space-between}
+header,footer{padding:16px 0;font-size:14px}
+header{border-bottom:1px solid var(--line)}
+.logo{font-weight:760;letter-spacing:.045em}.logo span{font:13px var(--mono);color:var(--soft);letter-spacing:0;padding-left:12px;border-left:1px solid var(--line)}
+nav{gap:20px}a{color:var(--green);text-underline-offset:4px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid #d27627;outline-offset:3px}
+button:disabled{opacity:.36;cursor:default}button:enabled:hover{filter:brightness(.92)}
+p,h1,h2,h3{margin:0}h1{font-size:clamp(25px,3.25vw,39px);line-height:1.32;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:21px;line-height:1.45}h3{font-size:16px}
+.intro{margin:22px 0 17px}.intro p{color:var(--soft);margin-top:8px}
+.toolbar{gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.choices{padding:4px;background:#e6ece5;border-radius:12px;gap:2px}
+.choices button{flex:1 0 auto;border-radius:9px;padding:7px 15px;font-size:14px}
+.choices [aria-pressed=true],.advance{background:var(--green);color:white;font-weight:620}
+.stepper{gap:5px}.stepper button{min-height:40px;min-width:42px;border-radius:9px;padding:6px 12px;font-size:14px}
+#ruler{display:flex;align-items:center;gap:2px}
+#ruler button[aria-current=step]{background:#dfede0;font-weight:700;color:#045b46}
+#ruler button[aria-current=false]:hover,#prev:enabled:hover{background:#ecf1e9}
+#prev,.advance{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#prev{border:1px solid var(--line)}
+.context{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;font-size:14px;margin-bottom:10px;color:var(--soft)}
+.context strong{color:var(--ink)}.context b{font-family:var(--mono)}
+.a{--fill:#80e8b3;--hue:#006049;--light:#e0f5e9}
+.b{--fill:#ffc477;--hue:#8c460c;--light:#fff0d8}
+.legend{font-size:13px;gap:14px}.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--fill)}
+.legend .blank::before{border:1px solid #adc7bc}
+#scene{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{border-radius:17px;overflow:hidden;border:1px solid #cddad2;background:var(--card);min-width:0;display:flex;flex-direction:column}
+.title{padding:14px 20px;flex-wrap:wrap;gap:5px;background:var(--card)}
+.title span{font-size:14px;color:var(--soft)}
+.board{padding:16px 20px;background:#153e37;color:#f4fff7}
+.board-head{gap:6px;font-size:14px;margin-bottom:10px}.board-head span{color:#c5dbd2;font-size:13px}
+.blocks{display:grid;gap:3px}
+.block{display:grid;grid-template-columns:26px 20px minmax(0,1fr) 52px;align-items:center;font:14px var(--mono);min-width:0;gap:8px;padding:5px;border:1px solid transparent;border-radius:7px}
+.block:focus-visible{outline-color:#ffeaba;outline-offset:0}
+.block:hover,.block[aria-pressed=true]{background:#2d534c;border-color:#6a9184}
+.block .number{color:#c4d9d1;font-size:13px}.block .count{text-align:right;color:#f5fffb}
+.block strong{font-size:15px;color:var(--fill,#c4d9d1)}
+.slots{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+.slots i{height:23px;border:1px solid #85a59b;border-radius:3px}
+.slots .used{background:var(--fill);border-color:transparent}
+.slots .rebuilt{background:repeating-linear-gradient(135deg,var(--fill) 0 5px,#b37130 5px 8px)}
+.block:not(.a):not(.b) i{border-style:dashed;background:#204b43}
+.block-note{font-size:13px;color:#d2e9df;border-top:1px solid #42655c;padding-top:10px;margin-top:10px;min-height:54px}
+.readout{padding:17px 20px;display:flex;flex-direction:column;flex:1;gap:12px}
+table{width:100%;border-collapse:collapse;text-align:left;line-height:1.4;font-size:14px}
+th{font-size:13px;color:var(--soft);font-weight:520}th,td{padding:8px 4px;border-bottom:1px solid #e1e7df}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{text-align:right;padding-right:0}
+td strong{color:var(--hue);font:700 14px var(--mono);padding:3px 7px;border-radius:6px;background:var(--light)}
+td .token{white-space:nowrap;display:inline-block;font-size:13px}
+td .token b{font-family:var(--mono)}td .new{color:var(--hue);font-weight:680}
+td .later{color:#799088}
+.note{font-size:14px;line-height:1.72}.note b{font-weight:690}
+.totals{border-top:1px solid var(--line);padding-top:12px;margin-top:auto;gap:10px 22px;color:var(--soft);font-size:13px;flex-wrap:wrap}
+.totals b{font:650 21px var(--mono);color:var(--ink);vertical-align:baseline;padding-left:6px}
+.totals .extra{color:#934810}
+article.shared{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.shared .title{grid-column:1/-1}
+.shared .board{padding:19px 22px;display:flex;flex-direction:column;justify-content:center}
+.shared .blocks{gap:5px}.shared .block{padding:7px 5px}
+.shared .slots i{height:26px}
+.shared .readout{border-top:1px solid var(--line);padding:18px 25px}
+.shared .note{font-size:15px}
+#question{padding:17px 21px;margin:14px 0;border:1px solid #ccdbcd;background:#eff5e9;border-radius:15px}
+.quiz{flex-wrap:wrap;gap:10px}
+.options{gap:8px;flex-wrap:wrap}
+.options button{padding:7px 13px;background:var(--card);border:1px solid #b7cdbf;border-radius:8px;font-size:14px;font-weight:590}
+.options button[aria-pressed=true]{background:#184c40;color:white;border-color:#184c40}
+.feedback{display:grid;gap:12px;grid-template-columns:1fr auto;align-items:center;font-size:14px;margin-top:12px}
+.feedback[hidden]{display:none}.feedback button{padding:8px 14px;border-radius:8px}
+#question p{max-width:82ch}.outcome{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 24px}
+.outcome button{padding:9px 16px;border-radius:9px;font-size:14px}
+.outcome h3{margin-bottom:4px}
+details{padding:13px 0 16px}
+summary{cursor:pointer;font-size:14px;color:var(--green);font-weight:620;width:fit-content}
+details p{max-width:84ch;margin:8px 0;font-size:14px}
+code{font:13px var(--mono);overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:13px;flex-wrap:wrap}
+@media(max-width:970px){
+  .block{gap:5px;grid-template-columns:22px 16px minmax(0,1fr) 45px}
+  .board,.shared .board,.readout,.shared .readout,.title{padding:14px}
+  .intro{margin-top:18px}.toolbar{margin-bottom:12px}.stepper button,.choices button{padding:8px 10px}
+  .block-note{min-height:75px}.legend{gap:8px}.context{gap:4px 12px}.slots{gap:2px}
+}
+@media(max-width:800px){
+  #scene{grid-template-columns:minmax(0,1fr)}article.shared{display:flex}
+  .block-note{min-height:0}.shared .blocks{gap:3px}.shared .slots i{height:23px}.shared .block{padding:5px}
+  .stepper{justify-content:space-between;width:100%}.choices{width:100%}
+  .intro p,.shared .note{font-size:14px}.outcome,.feedback{grid-template-columns:1fr}
+  .outcome button{justify-self:start}
+}
+@media(max-width:530px){
+  header,footer{padding:13px 0;font-size:13px}.logo{gap:6px}.logo svg{width:25px}nav{gap:10px}
+  .logo span{display:none}
+  h2{font-size:18px}.intro{margin:14px 0}.title,.board,.readout,.shared .board,.shared .readout{padding:13px 12px}
+  .choices button{font-size:13px;padding:8px 5px}.context{font-size:13px}
+  .stepper button{padding:5px 8px;font-size:13px}.stepper{gap:3px}.compare-label{display:none}
+  .legend{font-size:12px}.board-head{margin-bottom:6px}
+  .title span,.board-head span,.token,td .token,th{font-size:12px}.totals{gap:8px 15px}
+  .slots i,.shared .slots i{height:19px;border-radius:2px}
+  .block,.shared .block{padding:6px 1px;font-size:13px;gap:4px}
+  #question{padding:14px 12px}.options button{padding:8px 10px}
+  .readout{gap:10px}td{padding:8px 2px;font-size:13px}
+}
+@media(max-width:365px){
+  .choices button,.stepper button{font-size:12px;padding:6px 4px}
+  .stepper button{min-width:34px}.logo{font-size:12px}nav{gap:7px}
+  td,th,td .token{font-size:11px}.totals{gap:8px}.totals b{font-size:17px}
+  .board-head{flex-wrap:wrap}.legend{gap:6px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#006957"/><path d="M8 16h8m0-8v16m0-16h7m-7 8h7" stroke="white" stroke-width="1.7"/><g fill="#ccf4ad"><circle cx="8" cy="16" r="3"/><circle cx="23" cy="8" r="2"/><circle cx="23" cy="16" r="2"/><circle cx="23" cy="24" r="2"/></g></svg>AI INFRA<span>K05 → K08</span></div>
+<nav><a href="学习地图.html">学习地图</a><a href="03-经典框架与实战/vLLM/调度源码精读.md">vLLM源码课 ↗</a></nav>
+</header>
+<main>
+<section class="intro">
+  <h1>两条请求都出了第一个词元，谁先说完？</h1>
+  <p>A先排队，B紧跟着进来，各要两个词元。引擎每轮最多处理64个位置。每算完一个位置，就把键和值（KV）存进一格，后面生成时能接着用。缓存按整块分配，一块只能给一条请求。</p>
+</section>
+<div class="toolbar">
+  <div class="choices" role="group" aria-label="改变一个实验条件">
+    <button data-case="base" aria-pressed="true">原始条件</button>
+    <button data-case="short" aria-pressed="false">A少一个词元</button>
+    <button data-case="extra" aria-pressed="false">多一块缓存</button>
+  </div>
+  <div class="stepper" role="group" aria-label="切换轮次">
+    <button id="prev" aria-label="上一轮" disabled>←</button>
+    <div id="ruler"></div>
+    <button id="next" class="advance">下一轮 →</button>
+  </div>
+</div>
+<p class="context" id="context"></p>
+<div id="live" aria-live="polite" aria-atomic="true">
+  <section id="scene" aria-label="调度结果"></section>
+</div>
+<section id="question" aria-label="推演练习"></section>
+<details>
+  <summary>为什么同一个ID能出现两次？怎样核对这些数字？</summary>
+  <p>词元是模型读写的一小段内容。这个小模型的词表里只有4项，编号从0到3。它连续两次都选中了编号2，所以用户会先收到第1个输出（ID 2），再收到第2个输出（ID 2）。如果客户端按ID去重，反倒会误删第2个。核对一条请求是否重复发送，要看请求名和输出序号。</p>
+  <p>A的输入依次循环0、1、2、3，B从1开始循环。页面保存了<a href="02-知识点/实验/tiny_engine.py">本地CPU引擎</a>的逐轮记录。每次选词后立即记为送达，真实服务还会经历网络传输和缓冲。这里一轮有时处理49个位置，有时只处理1个，轮数无法直接换算成毫秒。</p>
+  <p>在项目根目录运行下面的命令，可以用引擎重做六组实验，逐条核对图中记录。</p>
+  <code>python3 -B -m unittest discover -s 02-知识点/实验 -p 'test_engine_visual.py'</code>
+</details>
+</main>
+<footer>
+  <div>CPU教学实验 · 图中记录了引擎选完词、归还缓存前的状态。</div>
+  <nav><a href="02-知识点/K06.md">K06缓存</a><a href="02-知识点/K07.md">K07生成过程</a><a href="02-知识点/K08.md">K08调度</a></nav>
+</footer>
+<noscript>请在浏览器中允许本地页面运行JavaScript，或直接阅读K08调度课。</noscript>
+<script id="traces" type="application/json">
+{"base":{"yield":[{"turn":1,"work":49,"replay":0,"requests":{"A":{"blocks":[0,1],"cached":32,"outputs":[2],"action":"prefill","work":32,"replay":0,"done":false},"B":{"blocks":[2,3],"cached":17,"outputs":[2],"action":"prefill","work":17,"replay":0,"done":false}}},{"turn":2,"work":1,"replay":0,"requests":{"A":{"blocks":[0,1],"cached":32,"outputs":[2],"action":"wait","work":0,"replay":0,"done":false},"B":{"blocks":[2,3],"cached":18,"outputs":[2,2],"action":"decode","work":1,"replay":0,"done":true}}},{"turn":3,"work":1,"replay":0,"requests":{"A":{"blocks":[0,1,2],"cached":33,"outputs":[2,2],"action":"decode","work":1,"replay":0,"done":true},"B":{"blocks":[],"cached":0,"outputs":[2,2],"action":"finished","work":0,"replay":0,"done":true}}}],"preempt":[{"turn":1,"work":49,"replay":0,"requests":{"A":{"blocks":[0,1],"cached":32,"outputs":[2],"action":"prefill","work":32,"replay":0,"done":false},"B":{"blocks":[2,3],"cached":17,"outputs":[2],"action":"prefill","work":17,"replay":0,"done":false}}},{"turn":2,"work":1,"replay":0,"requests":{"A":{"blocks":[0,1,2],"cached":33,"outputs":[2,2],"action":"decode","work":1,"replay":0,"done":true},"B":{"blocks":[],"cached":0,"outputs":[2],"action":"evict","work":0,"replay":0,"done":false}}},{"turn":3,"work":18,"replay":17,"requests":{"A":{"blocks":[],"cached":0,"outputs":[2,2],"action":"finished","work":0,"replay":0,"done":true},"B":{"blocks":[0,1],"cached":18,"outputs":[2,2],"action":"resume","work":18,"replay":17,"done":true}}}]},"short":{"yield":[{"turn":1,"work":48,"replay":0,"requests":{"A":{"blocks":[0,1],"cached":31,"outputs":[2],"action":"prefill","work":31,"replay":0,"done":false},"B":{"blocks":[2,3],"cached":17,"outputs":[2],"action":"prefill","work":17,"replay":0,"done":false}}},{"turn":2,"work":2,"replay":0,"requests":{"A":{"blocks":[0,1],"cached":32,"outputs":[2,2],"action":"decode","work":1,"replay":0,"done":true},"B":{"blocks":[2,3],"cached":18,"outputs":[2,2],"action":"decode","work":1,"replay":0,"done":true}}}],"preempt":[{"turn":1,"work":48,"replay":0,"requests":{"A":{"blocks":[0,1],"cached":31,"outputs":[2],"action":"prefill","work":31,"replay":0,"done":false},"B":{"blocks":[2,3],"cached":17,"outputs":[2],"action":"prefill","work":17,"replay":0,"done":false}}},{"turn":2,"work":2,"replay":0,"requests":{"A":{"blocks":[0,1],"cached":32,"outputs":[2,2],"action":"decode","work":1,"replay":0,"done":true},"B":{"blocks":[2,3],"cached":18,"outputs":[2,2],"action":"decode","work":1,"replay":0,"done":true}}}]},"extra":{"yield":[{"turn":1,"work":49,"replay":0,"requests":{"A":{"blocks":[0,1],"cached":32,"outputs":[2],"action":"prefill","work":32,"replay":0,"done":false},"B":{"blocks":[2,3],"cached":17,"outputs":[2],"action":"prefill","work":17,"replay":0,"done":false}}},{"turn":2,"work":2,"replay":0,"requests":{"A":{"blocks":[0,1,4],"cached":33,"outputs":[2,2],"action":"decode","work":1,"replay":0,"done":true},"B":{"blocks":[2,3],"cached":18,"outputs":[2,2],"action":"decode","work":1,"replay":0,"done":true}}}],"preempt":[{"turn":1,"work":49,"replay":0,"requests":{"A":{"blocks":[0,1],"cached":32,"outputs":[2],"action":"prefill","work":32,"replay":0,"done":false},"B":{"blocks":[2,3],"cached":17,"outputs":[2],"action":"prefill","work":17,"replay":0,"done":false}}},{"turn":2,"work":2,"replay":0,"requests":{"A":{"blocks":[0,1,4],"cached":33,"outputs":[2,2],"action":"decode","work":1,"replay":0,"done":true},"B":{"blocks":[2,3],"cached":18,"outputs":[2,2],"action":"decode","work":1,"replay":0,"done":true}}}]}}
+</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const traces = JSON.parse(el("traces").textContent);
+const scenarios = {
+  base:  {a:32, capacity:4, pick:3,
+    reason:"A的两块刚好写满。B末尾虽然还空着15格，但整块都归B。只有B可以直接写下一格。"},
+  short: {a:31, capacity:4, pick:1,
+    reason:"看第1号块。A只写了15格，最后一格刚好够它放进第一个输出的KV。B也有空位。"},
+  extra: {a:32, capacity:5, pick:4,
+    reason:"第4号块还没分给任何请求，A可以拿到整块。B照旧用自己的第3号块。"}
+};
+let chosen = "base", turn = 1;
+const names = ["A","B"];
+const current = () => traces[chosen];
+const count = () => current().yield.length;
+const totals = (rows, field) => rows.slice(0, turn).reduce((n,r)=>n + r[field], 0);
+
+function memory(row) {
+  const blocks = Array.from({length:scenarios[chosen].capacity},()=>({owner:"", used:0}));
+  for (const owner of names) {
+    const req = row.requests[owner];
+    req.blocks.forEach((id,offset)=>{
+      const start = offset * 16;
+      blocks[id] = {owner, start, used:Math.min(req.cached-start,16),
+        replay:Math.max(0, Math.min(16, req.replay-start))};
+    });
+  }
+  return blocks;
+}
+function describe(block, id) {
+  const {owner,used,start,replay} = block;
+  if (!owner) return `第${id}号块整块空闲。引擎按编号从小到大选空闲块，新分配时可以把这16格交给同一个请求。`;
+  const range = used === 1 ? `第${start+1}个位置` : `第${start+1}至${start+used}个位置`;
+  const detail = replay ? `斜纹的${replay}格存着这轮重算的KV。` :
+    used===16 ? `16格都写满了。` : `只要${owner}还占着这块，剩下的${16-used}格也归它。`;
+  return `第${id}号块存了${owner}的${range}。${detail}`;
+}
+function board(row, policy) {
+  const blocks = memory(row);
+  const active = turn===1 ? scenarios[chosen].pick : row.requests.B.action==="resume" ? 1 :
+    row.requests.A.action==="wait" ? 3 : row.requests.A.blocks.slice(-1)[0];
+  const selected = blocks.map(({owner,used,replay},i)=>{
+    const cells = Array.from({length:16},(_,j)=>
+      `<i class="${j < replay ? 'used rebuilt' : j < used ? 'used' : ''}"></i>`).join("");
+    return `<button class="block ${owner.toLowerCase()}" data-block="${i}" data-policy="${policy}"
+        aria-label="第${i}号块，${owner || '空闲'}，已写${used}格。点击查看位置" aria-pressed="${i===active}">
+      <span class="number">#${i}</span><strong>${owner || '–'}</strong>
+      <span class="slots" aria-hidden="true">${cells}</span><span class="count">${used}/16</span>
+    </button>`;
+  }).join("");
+  return `<div class="board">
+      <div class="board-head"><b>物理块</b><span>点任一行查看位置</span>
+        <div class="legend"><span class="a">A</span><span class="b">B</span><span class="blank">空位</span></div>
+      </div>
+      <div class="blocks">${selected}</div>
+      <p class="block-note" id="note-${policy}">${describe(blocks[active],active)}</p>
+    </div>`;
+}
+function outputs(rows, name, n) {
+  const sent = rows.slice(0,turn).find(r=>r.requests[name].outputs.length>=n);
+  if (!sent) return '<span class="token later">待生成</span>';
+  const word = sent.requests[name].outputs[n-1];
+  return `<span class="token ${sent.turn===turn?'new':''}">第${sent.turn}轮 · ID <b>${word}</b></span>`;
+}
+function explanation(policy) {
+  if (turn===1) return `A读到第${scenarios[chosen].a}个输入时，就能用这一步的分数选出第一个输出。它已经发给用户了，缓存里却还没有这个输出的KV。要选第二个，还得把刚选出的词元送回模型，给它找一格。`;
+  if (chosen==="short") return "A把第一个输出写到第32个位置，刚好填满第1号块。B写到第18个位置。两条都选出第二个词元，可以停止了。最后选出的词元无需送回模型。";
+  if (chosen==="extra") return "顺着A的块号看，从0、1跳到了4。A在第4号块的第一格写下第33个位置，B也能在自己的第3号块继续。用来计算注意力的位置仍然连续。";
+  if (turn===2) return policy==="yield"
+    ? "A拿不到新块，先等一轮。B在第3号块写入第18个位置，发出第二个词元。<b>轮末B才归还两块。</b>这时A已经错过本轮。"
+    : "为了让A先完成，引擎收回B的两块，把第2号块交给A。<b>B的缓存清空了，已经选出的ID还在。</b>这一轮先停下B，等A完成再恢复它。";
+  return policy==="yield"
+    ? "A接过B归还的第2号块，把第一轮选出的词元送回模型。原来32个位置的KV都能用，<b>这一轮只算1个位置。</b>"
+    : "B先重算17个输入位置，再读入已经发过的第一个输出。<b>18个位置只选出1个新词元。</b>重建缓存时不会把前一个输出再发一遍。";
+}
+function panel(policy,shared) {
+  const rows = current()[policy], row = rows[turn-1];
+  const title = turn===1 ? "第1轮 · 两条都选出了词元" : shared ? "第2轮 · 两条同时完成" :
+    policy==="yield" ? "让A等一轮" : "抢占B的缓存";
+  const sub = shared ? "两种策略结果相同" : policy==="yield" ? "B先完成" : "A先完成";
+  const body = names.map(name=>{
+    const s = row.requests[name];
+    return `<tr class="${name.toLowerCase()}"><td><strong>${name}</strong></td><td>${s.cached}格</td>
+      <td>${outputs(rows,name,1)}</td><td>${outputs(rows,name,2)}</td></tr>`;
+  }).join("");
+  return `<article class="${shared?'shared':''}" aria-label="${title}">
+    <div class="title"><h2>${title}</h2><span>${sub}</span></div>
+    ${board(row,policy)}
+    <div class="readout">
+      <table aria-label="用户收到词元的轮次与编号">
+        <thead><tr><th>请求</th><th>已存KV</th><th>第1个输出</th><th>第2个输出</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+      <p class="note">${explanation(policy)}</p>
+      <div class="totals">
+        <span>本轮处理<b>${row.work}</b></span><span>累计位置<b>${totals(rows,"work")}</b></span>
+        <span>其中重算<b class="${row.replay?'extra':''}">${totals(rows,"replay")}</b></span>
+      </div>
+    </div>
+  </article>`;
+}
+function exercise() {
+  if (turn===1) return `<div class="quiz"><h3>先猜一下，下一轮能让A和B都完成吗？</h3>
+    <div class="options"><button data-guess="yes" aria-pressed="false">能，一起完成</button>
+      <button data-guess="no" aria-pressed="false">不能，只能先完成一条</button></div>
+    </div><div class="feedback" hidden><p id="answer" role="status"></p><button class="advance" data-jump="next">看第${turn+1}轮 →</button></div>`;
+  if (turn<count()) return `<div class="quiz"><h3>B恢复时还要处理几个位置，才能选出第二个词元？</h3>
+    <div class="options">${[1,17,18].map(n=>`<button data-guess="${n}" aria-pressed="false">${n}个</button>`).join("")}</div>
+    </div><div class="feedback" hidden><p id="answer" role="status"></p><button class="advance" data-jump="next">看第${turn+1}轮 →</button></div>`;
+  const done = {
+    base:["同样是三轮，51和68差在哪里？","第一轮都算了49个位置，第二轮各算1个。最后一轮，A接着算只需1个，B恢复却要算18个。若只想少做重复计算，我会让A等。若A有更紧的截止时间，就得权衡抢占B的代价。","short","把A改成31个词元"],
+    short:["A少读1个，抢占策略少算了18个。","原来A多出的那一步要占第三块，迫使B丢掉17个位置的KV。现在A用自己的两块就够了。合计从68个位置减到50个，少的18个里有17个来自B。","extra","把A改回32个，多给一块"],
+    extra:["多给一块，能省掉哪部分计算？","两条请求还要读完原来的49个输入，再各处理一个词元。一共51个位置。B不用重算，A也不用再等。轮末A归还3块，B归还2块，5块全部空闲。","base","回到原始条件"]
+  }[chosen];
+  return `<div class="outcome"><div><h3>${done[0]}</h3><p>${done[1]}</p></div><button class="advance" data-jump="${done[2]}">${done[3]} →</button></div>`;
+}
+function render() {
+  const {a,capacity}=scenarios[chosen];
+  document.querySelectorAll("[data-case]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.case===chosen));
+  if (el("ruler").children.length!==count()) {
+    el("ruler").innerHTML = current().yield.map(r=>`<button data-turn="${r.turn}">第${r.turn}轮</button>`).join("");
+  }
+  document.querySelectorAll("[data-turn]").forEach(b=>b.setAttribute("aria-current",+b.dataset.turn===turn?"step":"false"));
+  el("next").textContent=turn<count()?"下一轮 →":"从头看 ↺";
+  el("prev").disabled=turn===1;
+  el("context").innerHTML=`<strong>第${turn}轮</strong><span>A输入<b>${a}</b>个词元</span><span>B输入<b>17</b>个词元</span>
+    <span><b>${capacity}</b>块缓存，每块<b>16</b>格</span><span>完成请求的块将在轮末归还</span>`;
+  const shared = turn===1 || chosen!=="base";
+  el("scene").innerHTML=panel("yield",shared)+(shared?"":panel("preempt",false));
+  el("question").innerHTML=exercise();
+}
+el("prev").onclick=()=>{turn=Math.max(1,turn-1);render()};
+el("next").onclick=()=>{turn=turn<count()?turn+1:1;render()};
+document.querySelectorAll("[data-case]").forEach(b=> {
+  b.onclick=()=>{chosen=b.dataset.case;turn=1;render()};
+});
+el("ruler").onclick=e=>{
+  const b=e.target.closest("[data-turn]");
+  if (b) {turn=+b.dataset.turn;render()}
+};
+el("scene").onclick=e=>{
+  const b=e.target.closest("[data-block]");
+  if (!b) return;
+  for (const other of b.parentNode.children) other.setAttribute("aria-pressed",other===b);
+  const {block,policy}=b.dataset, row=current()[policy][turn-1];
+  el("note-"+policy).textContent=describe(memory(row)[+block],+block);
+};
+el("question").onclick=e=>{
+  const b=e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.jump) {
+    if (b.dataset.jump==="next") turn++;
+    else {chosen=b.dataset.jump;turn=1}
+    render();
+    document.querySelector('[aria-current="step"]').focus({preventScroll:true});
+    document.querySelector(".toolbar").scrollIntoView({block:"start"});
+    return;
+  }
+  for (const other of b.parentNode.children) other.setAttribute("aria-pressed",other===b);
+  const guess=b.dataset.guess, correct=turn===1?(chosen==="base"?"no":"yes"):"18";
+  const reason=turn===1 ? scenarios[chosen].reason :
+    "B丢了17个位置的KV，先得全部补回来。还得把第一个输出送回去，才能选出下一个。17加1，合计18个位置。";
+  el("answer").parentNode.hidden=false;
+  el("answer").textContent=(correct===guess?"猜对了。":"再数一次。")+reason;
+};
+render();
+</script>
+</body>
+</html>

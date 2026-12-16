@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: lab-four-gpu
+  namespace: infra-lab
+spec:
+  suspend: true
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      nodeSelector:
+        lab.example/gpu-family: h200
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: lab
+          effect: NoSchedule
+      containers:
+        - name: probe
+          image: registry.invalid/lab/torch:example
+          command: ["python3", "-c"]
+          args:
+            - |
+              import torch
+              count = torch.cuda.device_count()
+              print("visible", count, flush=True)
+              if count != 4:
+                  raise RuntimeError("expected 4 visible GPUs")
+              for i in range(count):
+                  device = torch.device("cuda", i)
+                  value = torch.ones(8, device=device).sum().item()
+                  print(i, torch.cuda.get_device_name(i), value)
+                  if value != 8:
+                      raise RuntimeError("GPU sum mismatch")
+          resources:
+            requests:
+              cpu: "8"
+              memory: 32Gi
+              nvidia.com/gpu: 4
+            limits:
+              nvidia.com/gpu: 4

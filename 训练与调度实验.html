@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>训练与调度实验 · AI Infra</title>
+<style>
+:root{color-scheme:light;--ink:#193733;--muted:#506761;--paper:#f7f8f3;--line:#d4dfd8;--green:#006658;--mint:#e2f4e9;--blue:#30587f;--rust:#944413;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main,header,footer{width:min(1140px,93%);margin:auto}
+a{color:var(--green);text-underline-offset:4px;text-decoration-thickness:1px}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--green)}
+input:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #d15d0d;outline-offset:3px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,4vw,44px);line-height:1.3;letter-spacing:-.02em}
+h2{font-size:clamp(20px,2.3vw,25px);line-height:1.45}h3{font-size:17px}
+p{color:var(--muted);margin-top:9px}
+.row,header,nav,.pair,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,footer,.pair{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--line);font-size:14px}
+header b{letter-spacing:.06em}
+.logo{display:inline-block;width:21px;height:21px;margin-right:10px;vertical-align:middle;border-radius:6px;background:repeating-linear-gradient(135deg,#18453c 0 5px,#b9e9cf 5px 8px)}
+nav{gap:18px}
+.intro{padding:32px 0 22px}
+.kicker{font:600 13px var(--mono);color:var(--green);letter-spacing:.04em;margin-bottom:9px}
+.steps{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+button,select{border:1px solid #b9cbc3;padding:8px 13px;border-radius:9px;background:white;font-weight:550;font-size:15px;max-width:100%}
+button:hover{border-color:var(--green)}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#reset{margin-left:auto}
+.panel,.controls{background:#fff;border:1px solid var(--line);padding:clamp(16px,2vw,25px);border-radius:18px;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(285px,32%) minmax(0,1fr);gap:16px;align-items:stretch}
+.controls{display:flex;flex-direction:column;gap:11px}
+.controls select{width:132px}
+.controls label{font-size:15px}
+hr{width:100%;border:none;border-top:1px solid var(--line);margin:5px 0}
+.toggle{display:flex;align-items:center;gap:9px;cursor:pointer}
+.toggle input{width:19px;height:19px;margin:0;flex:none}
+small,.note{font-size:14px;color:var(--muted)}
+#scenario{font-size:14px;font-weight:600;color:var(--green)}
+.rack{margin-top:15px}
+.rack+.rack{padding-top:14px;border-top:1px solid var(--line)}
+.gpus{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:9px 0}
+.gpu{display:grid;justify-items:center;padding:8px 0;border-radius:9px;border:1px solid transparent;font-size:13px;line-height:1.65}
+.gpu b{font:700 17px var(--mono);margin-bottom:3px}
+.held{background:#edf0f3;color:#49596b}
+.blocked{background:repeating-linear-gradient(-45deg,#eee 0px 3px,#fafafa 3px 6px);border-color:#d7d9da;color:#5d5651}
+.idle{background:#fff3de;color:#842f00}
+.free{background:var(--mint);color:#006052;border-color:#aad6c2}
+.fit{background:var(--green);color:white}
+.reason{font-size:14px;color:var(--rust);margin:0}
+.good{color:var(--green)}
+.verdict{margin-top:18px;border-left:4px solid var(--rust);padding:13px 16px;background:#fff7ea;border-radius:0 10px 10px 0}
+.verdict.ok{border-color:var(--green);background:#edf9f2}
+.verdict p{margin-top:4px;font-size:15px;color:var(--ink)}
+section.panel{margin-top:18px}
+.section-head{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.math{display:grid;grid-template-columns:1fr 1.5fr;gap:24px;margin-top:20px;align-items:start}
+label span,output{font-weight:650}
+.calculation{padding:19px;border-radius:14px;color:white;background:#133e39}
+.calculation p{color:#cee8de;font-size:14px}
+.calculation strong{font:700 clamp(21px,3.4vw,31px) var(--mono);display:block;margin-top:12px}
+.work{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+input[type=range]{width:100%;margin:12px 0 8px;display:block}
+#samplemap{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:12px 0}
+#samplemap span{font:600 13px/2.15 var(--mono);text-align:center;background:#e8ecea;color:#53665f;border-radius:4px}
+#samplemap .picked{background:var(--blue);color:white}
+#samplemap .first{background:var(--green);color:white}
+.hint{font-weight:600;color:#294d69;font-size:15px}
+.control-values{min-width:0}
+.trackrow{display:grid;grid-template-columns:55px minmax(0,1fr) 55px;gap:10px;margin:16px 0;align-items:center;font-size:14px}
+.track{background:#eff2ef;display:flex;height:23px;overflow:hidden;border-radius:6px}
+.track i{display:block}
+.calc{background:#236c60}.wait{background:repeating-linear-gradient(120deg,#f8d996 0 4px,#efb948 4px 7px)}.tail{background:#4975a6}
+.legend{display:flex;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+footer{border-top:1px solid var(--line);padding:22px 0 36px;margin-top:22px;font-size:14px}
+@media(max-width:880px){.layout,.math{grid-template-columns:1fr}.math{gap:14px}.controls{display:grid;grid-template-columns:repeat(2,1fr)}.controls h3,.controls hr,.controls small{grid-column:1/-1}.controls select{width:auto}}
+@media(max-width:560px){.controls{display:flex}.controls select{width:125px}.gpus{grid-template-columns:repeat(4,1fr)}#samplemap{grid-template-columns:repeat(8,1fr)}.steps button{flex:1 1 41%}.pair{gap:7px}nav{gap:13px}.intro{padding:22px 0 17px}.trackrow{gap:6px;grid-template-columns:52px minmax(0,1fr) 47px}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width 150ms ease}}
+</style>
+</head>
+<body>
+<header><b><i class="logo"></i>AI INFRA　/　离线实验</b><nav><a href="学习地图.html">学习地图</a><a href="#batch">训练批量</a><a href="#sync">跨机等待</a></nav></header>
+<main>
+<div class="intro">
+<div class="kicker">K13 – K17　/　合成数据</div>
+<h1>两台各有八张卡，作业为什么还在等？</h1>
+<p>先按顺序切换五个现场，再自己改单机申请。每次只比较一个条件。实验不连接服务器，不提交作业。</p>
+</div>
+<div class="steps" role="group" aria-label="重放四卡排障，每个按钮加载一份完整现场">
+<button id="s0">01　配额剩3张</button><button id="s1">02　等待H4</button><button id="s2">03　H4归还</button><button id="s3">04　容忍生效</button><button id="s4">05　CPU归还</button><button id="reset">全部重置 ↺</button>
+</div>
+<div class="layout">
+<section class="controls" aria-labelledby="config">
+<h3 id="config">单机申请 · 一个Pod</h3>
+<label class="pair">机型要求<select id="family"><option value="h200">H200</option><option value="a100">A100</option><option value="any">两者均可</option></select></label>
+<label class="pair">独占GPU<select id="count"><option value="1">1张</option><option value="2">2张</option><option value="4" selected>4张</option><option value="8">8张</option></select></label>
+<label class="pair">配额剩余<select id="quota"><option value="3">3张</option><option value="4" selected>4张</option><option value="8">8张</option></select></label>
+<small>另需8核CPU和32GiB主机内存。假定内存与存储充足。</small>
+<hr>
+<label class="toggle"><input id="release" type="checkbox">乙已归还H4，设备健康</label>
+<label class="toggle"><input id="allow" type="checkbox">Pod可以容忍H机的污点</label>
+<label class="toggle"><input id="cpu" type="checkbox">其他作业归还2核，H机余8核</label>
+<small>污点会限制新Pod进入H机。容忍只解除这一项限制，不会替你取得权限。</small>
+</section>
+<section class="panel" aria-label="两台机器可用GPU">
+<div class="pair"><h2>看分配记录</h2><span id="scenario"></span></div>
+<div class="rack">
+<div class="pair"><h3>A机 · 8张A100</h3><small id="aInfo"></small></div>
+<div id="aCards" class="gpus"></div><p id="aWhy" class="reason"></p>
+</div>
+<div class="rack">
+<div class="pair"><h3>H机 · 8张H200</h3><small id="hInfo"></small></div>
+<div id="hCards" class="gpus"></div><p id="hWhy" class="reason"></p>
+</div>
+<div id="status" class="verdict" role="status"><h3 id="decision"></h3><p id="evidence"></p></div>
+<p class="note">A3当前利用率低于5%，仍由甲持有。A7维护中。深绿色的“可选”只展示一种可行分配，实际卡号由平台决定。</p>
+</section>
+</div>
+<p class="note"><a href="02-知识点/K15.md">K15 集群管理</a>　·　<a href="02-知识点/K16.md">K16 节点筛选</a>　·　<a href="03-经典框架与实战/排查一个四卡作业.md">对照四卡作业事件</a></p>
+<section class="panel" id="batch">
+<div class="section-head pair"><div><div class="kicker">K13 · K14　/　每步64条样本</div><h2>改了卡数，梯度要多攒几次？</h2></div>
+<label>训练任务　<select id="task"><option value="train">K13 · 单参数回归</option><option value="tune">K14 · 工单微调</option></select></label></div>
+<div class="math">
+<div>
+<div class="work" id="workers" role="group" aria-label="单机数据并行卡数，与上方申请联动"></div>
+<div class="calculation"><span id="formula"></span><strong id="math"></strong><p id="perCard"></p></div>
+<p id="basis"></p>
+<p class="note" id="state"></p>
+</div>
+<div>
+<label class="pair" for="turn"><span>本次更新中的第几个微批</span><output id="turnVal" for="turn"></output></label>
+<input id="turn" type="range" min="1" max="4" value="1">
+<div class="legend"><span><i class="calc"></i>进程0</span><span><i class="tail"></i>其他进程</span><span><i style="background:#e8ecea"></i>本轮不读</span></div>
+<div id="samplemap" aria-hidden="true"></div>
+<p class="hint" id="selected"></p><p id="explain"></p>
+</div>
+</div>
+<p class="note">本题每卡一个数据并行进程，每个微批样本数相等。若多个进程共同切分同一个样本，不能直接拿总卡数代入。<a href="02-知识点/K13.md">分布式训练</a>　·　<a href="02-知识点/K14.md">模型微调</a></p>
+</section>
+<section class="panel" id="sync">
+<div class="section-head"><div class="kicker">K17　/　独立的双机假设</div><h2>把卡数翻倍，能快过单机48毫秒吗？</h2>
+<p>换一组独立数据。假定两机各8卡均获分配，通信已验证。每步仍为64条，单机H每张处理8条，两机一起时每张处理4条。两边同时开始，最后同步不与计算重叠。</p></div>
+<div class="math">
+<div class="control-values">
+<label class="pair" for="hReady">H机梯度就绪<output id="hVal" for="hReady"></output></label>
+<input type="range" id="hReady" min="12" max="48" value="24">
+<label class="pair" for="tail">两端到齐后还需<output id="tailVal" for="tail"></output></label>
+<input type="range" id="tail" min="1" max="24" value="12">
+<button id="fast">到齐后只等6毫秒</button> <button id="restore">恢复原值</button>
+</div>
+<div>
+<div class="legend"><span><i class="calc"></i>算到梯度就绪</span><span><i class="wait"></i>等对端</span><span><i class="tail"></i>共同收尾</span></div>
+<div id="timelines"></div>
+<p id="tradeoff" class="hint" role="status"></p>
+<p id="delay"></p>
+</div>
+</div>
+<p class="note">这里的共同收尾还包括同步和参数更新。要判断RDMA实际耗时，仍需核对通信路径与时间线。<a href="02-知识点/K17.md">跨机RDMA通信</a>　·　<a href="03-经典框架与实战/两台八卡的跨机通信.md">八卡与十六卡对照</a></p>
+</section>
+</main>
+<footer><a href="02-知识点/README.md">返回课程目录</a><span>所有配置仅在当前页面生效。卡号与用时均为合成样本。</span></footer>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const put=(id,s)=>{el(id).textContent=s};
+const sizes=[1,2,4,8];
+function allocation(count,model,quota,released,tolerated,cpuBack){
+  const nodes=[
+    {key:"A",model:"a100",first:4,end:7,cpu:16},
+    {key:"H",model:"h200",first:released?4:5,end:8,cpu:cpuBack?8:6}
+  ];
+  const feasible=[];
+  for (const n of nodes){
+    n.available=n.end-n.first;
+    n.reasons=[];
+    if (count>quota) continue;
+    if (model!=="any"&&model!==n.model) n.reasons.push("model");
+    if (n.available<count) n.reasons.push("gpu");
+    if (n.cpu<8) n.reasons.push("cpu");
+    if (n.key==="H"&&!tolerated) n.reasons.push("taint");
+    if (!n.reasons.length) feasible.push(n.key);
+  }
+  return {nodes,feasible,admitted:count<=quota};
+}
+function partition(count,task){
+  const micro=task==="train"?4:2;
+  const steps=64/(micro*count);
+  const rows=Array.from({length:steps},(_,round)=>
+    Array.from({length:count},(_,rank)=>
+      Array.from({length:micro},(_,i)=>round*count*micro+(task==="train"?i*count+rank:rank*micro+i))));
+  return {rows,micro,steps};
+}
+function trainingStep(h,tail){
+  const slow=Math.max(40,h);
+  const total=slow+tail;
+  return {a:slow-40,h:slow-h,total,delta:total-48,cardSeconds:total*16/1000};
+}
+function load(step){
+  el("family").value="h200";el("count").value="4";
+  el("quota").value=step===0?"3":"4";
+  for(const [i,id] of ["release","allow","cpu"].entries())el(id).checked=step>=i+2;
+  el("turn").value="1";
+  draw();
+}
+function draw(){
+  const count=Number(el("count").value),model=el("family").value,quota=Number(el("quota").value);
+  const choices=["release","allow","cpu"].map(k=>el(k).checked);
+  const state=allocation(count,model,quota,...choices);
+  let preset=-1;
+  for(let i=0;i<5;i++){
+    const match=count===4&&model==="h200"&&quota===(i===0?3:4)&&choices.every((v,j)=>v===(i>=j+2));
+    el("s"+i).setAttribute("aria-pressed",String(match));
+    if(match)preset=i;
+  }
+  const free=state.nodes.reduce((a,n)=>a+n.available,0);
+  put("scenario",(preset<0?"自选条件":"现场0"+(preset+1))+" · 合计可用"+free+"张");
+  for (const n of state.nodes){
+    const k=n.key.toLowerCase(),fit=state.feasible.includes(n.key);
+    put(k+"Info","可用"+n.available+"张 · CPU余"+n.cpu+"核");
+    const cards=el(k+"Cards"); cards.replaceChildren();
+    for(let i=0;i<8;i++){
+      const used=n.key==="A"?"甲占":"乙占";
+      const [cls,status]=i>=n.end?["blocked","维护"]:i<n.first?
+        (n.key==="A"&&i===3?["idle","甲占·低"]:["held",used]):
+        fit&&i<n.first+count?["fit","可选"]:["free","空闲"];
+      const item=document.createElement("div"),id=document.createElement("b"),label=document.createElement("span");
+      item.className="gpu "+cls;id.textContent=n.key+i;label.textContent=status;
+      item.append(id,label);cards.append(item);
+    }
+    const why={model:"机型不符",gpu:"缺"+(count-n.available)+"张卡",cpu:"缺2核CPU",taint:"未容忍污点"};
+    el(k+"Why").className=fit?"reason good":"reason";
+    put(k+"Why",!state.admitted?"配额未通过，暂未筛选节点":fit?"满足本题的节点条件":n.reasons.map(r=>why[r]).join(" · "));
+  }
+  const fit=state.feasible.length>0;
+  el("status").className=fit?"verdict ok":"verdict";
+  let title,detail;
+  if(!state.admitted){
+    title="Pod创建受阻，配额还差"+(count-quota)+"张";
+    detail="先看Job的FailedCreate事件和命名空间配额。增加节点可用GPU也不会改变这条限额。";
+  }else if(!fit){
+    title="Pod等待调度 · 单机"+count+"卡";
+    detail=state.nodes.every(n=>n.available<count)?
+      "单台最多余"+Math.max(...state.nodes.map(n=>n.available))+"张。一个Pod不能把两台机器的卡拼在一起。":
+      "即使卡数足够，也要在同一台机器上满足型号、CPU和污点要求。查看上方每台的排除原因。";
+  }else{
+    title=state.feasible.join("机、")+"机可容纳这个Pod";
+    detail=(state.feasible.length>1?"只选其中一台。":"")+"节点通过筛选后，还要核对镜像、设备可见性和训练进程是否到齐。";
+  }
+  put("decision",title);put("evidence",detail);
+  put("state",fit?"当前申请通过本题筛选，训练批量仍须验证。":"申请尚未通过。下方只推算拿到资源后的训练计划。");
+  drawBatch();
+}
+function drawBatch(){
+  const count=Number(el("count").value),task=el("task").value;
+  const {rows,micro,steps}=partition(count,task);
+  for(const n of sizes)el("c"+n).setAttribute("aria-pressed",String(n===count));
+  const turn=Math.min(steps,Math.max(1,Number(el("turn").value)));
+  el("turn").max=String(steps);el("turn").value=String(turn);
+  put("turnVal",turn+" / "+steps);
+  put("formula","数据并行进程 × 每卡微批 × 累积次数");
+  put("math",count+" × "+micro+" × "+steps+" = 64");
+  put("perCard","每卡本步处理"+(64/count)+"条，全部进程合计更新一次参数。");
+  put("basis",task==="train"?"进程按编号交错取样，每次各读4条。平均梯度为−7.5，首步权重应从1变到1.75。":"每个进程连续取2条工单。每条只给类别和结束标记计分，一步有128个有效目标。");
+  const first=rows[turn-1][0],selected=rows[turn-1].flat();
+  const map=el("samplemap");map.replaceChildren();
+  for(let i=0;i<64;i++){
+    const tile=document.createElement("span");tile.textContent=String(i).padStart(2,"0");
+    tile.className=first.includes(i)?"first":selected.includes(i)?"picked":"";
+    map.append(tile);
+  }
+  put("selected","进程0读取编号"+first.join("、")+"。本轮共读"+selected.length+"条。");
+  put("explain","到此累计"+(turn*count*micro)+"条。"+(turn===steps?"64个编号恰好各出现一次，现在可以更新参数。":"再积累"+(steps-turn)+"次，才完成一次更新。"));
+}
+function drawSync(){
+  const h=Number(el("hReady").value),tail=Number(el("tail").value),m=trainingStep(h,tail);
+  put("hVal",h+"毫秒");put("tailVal",tail+"毫秒");
+  const chart=el("timelines");chart.replaceChildren();
+  for(const [name,work,wait,end] of [["单机H",44,0,4],["双机A",40,m.a,tail],["双机H",h,m.h,tail]]){
+    const row=document.createElement("div"),label=document.createElement("span"),track=document.createElement("div"),value=document.createElement("b");
+    row.className="trackrow";label.textContent=name;track.className="track";value.textContent=(work+wait+end)+"ms";
+    track.setAttribute("role","img");
+    track.setAttribute("aria-label","就绪"+work+"毫秒，等对端"+wait+"毫秒，收尾"+end+"毫秒");
+    for(const [cls,ms] of [["calc",work],["wait",wait],["tail",end]]){
+      const bar=document.createElement("i");bar.className=cls;bar.style.width=ms/72*100+"%";bar.title=ms+"毫秒";track.append(bar);
+    }
+    row.append(label,track,value);chart.append(row);
+  }
+  const speed=m.delta===0?"与单机H持平":"比单机H"+(m.delta>0?"慢":"快")+Math.abs(m.delta)+"毫秒";
+  put("tradeoff","双机每步"+m.total+"毫秒，"+speed+"。消耗"+m.cardSeconds.toFixed(3)+"卡秒，单机H为0.384卡秒。");
+  put("delay",(m.a?"A等H "+m.a+"毫秒":m.h?"H等A "+m.h+"毫秒":"两端同时到齐")+"，然后共同收尾"+tail+"毫秒。A固定在40毫秒就绪，试把H的时间从24改到12，再把收尾改成6。");
+}
+for(const n of sizes){
+  const btn=document.createElement("button");btn.id="c"+n;btn.textContent=n+"卡";
+  btn.onclick=()=>{el("count").value=String(n);el("turn").value="1";draw()};
+  el("workers").append(btn);
+}
+for(let i=0;i<5;i++)el("s"+i).onclick=()=>load(i);
+for(const key of ["quota","release","allow","cpu","family","count","task"]){
+  el(key).onchange=()=>{if(key==="count"||key==="task")el("turn").value="1";draw()};
+}
+el("turn").oninput=drawBatch;
+el("tail").oninput=el("hReady").oninput=drawSync;
+el("fast").onclick=()=>{el("tail").value="6";drawSync()};
+el("restore").onclick=()=>{el("tail").value="12";el("hReady").value="24";drawSync()};
+el("reset").onclick=()=>{el("task").value="train";load(1);el("restore").onclick()};
+el("reset").onclick();
+</script>
+</body>
+</html>

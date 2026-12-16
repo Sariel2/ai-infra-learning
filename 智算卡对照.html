@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智算卡对照练习 · AI Infra</title>
+<style>
+:root{--ink:#123f39;--gray:#4b655f;--line:#d7e1db;--paper:#f8f8f3;--jade:#006955;--blue:#3e5392;--rust:#884d24}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.7 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{max-width:1100px;width:92%;margin:auto}
+header,footer,.row,.controls,.switches{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:18px 0;font-size:14px}
+header{border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);margin-top:28px;color:var(--gray)}
+nav{display:flex;gap:12px;flex-wrap:wrap}
+a{color:var(--jade);text-underline-offset:4px;text-decoration-thickness:1px}
+b,summary,.caption{font-weight:650}.caption{color:var(--jade);letter-spacing:.07em;font-size:13px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.5vw,42px);line-height:1.28;margin:25px 0 10px;letter-spacing:-.02em}
+h2{font-size:21px;line-height:1.5}p{color:var(--gray);max-width:86ch}
+button,input,select{font:inherit;color:inherit;border:1px solid #abbdb5;background:#fff;border-radius:9px;padding:7px 13px;min-height:44px;max-width:100%;min-width:0}
+button,select,summary{cursor:pointer}button:hover,select:hover{border-color:var(--jade);background:#eef6ed}
+button[aria-pressed="true"]{background:var(--jade);border-color:var(--jade);color:white}
+:focus-visible{outline:3px solid #cf6925;outline-offset:3px}
+.switches{margin:19px 0 15px;gap:9px}.switches button{font-size:14px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px}
+.panel,.lab{border:1px solid var(--line);background:#fffefa;border-radius:15px;padding:20px;min-width:0}
+.panel{--tone:var(--jade);border-top:4px solid var(--tone)}.panel:nth-child(2){--tone:var(--blue)}
+.panel label{font-size:13px;font-weight:650;color:var(--tone)}
+.panel select{display:block;width:100%;font-weight:650;margin:6px 0 9px;font-size:17px;padding-left:9px}
+.fact{font-size:14px;line-height:1.6;color:var(--gray);overflow-wrap:anywhere}
+.numbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-block:1px solid var(--line);margin:12px 0;padding:12px 0}
+.num{color:var(--tone);font-size:clamp(22px,3vw,32px);font-weight:660;line-height:1.3}.num small{font-size:14px;margin-left:5px}
+.panel .fact+p{margin:6px 0 9px;color:var(--ink);font-size:15px}
+.lab{margin:18px 0}.controls{justify-content:space-between;margin-bottom:14px}
+input{width:103px;margin:0 6px}
+.track{height:13px;border-radius:4px;background:#e5ece7;overflow:hidden;margin-bottom:12px}
+.track div{height:100%;width:0;background:var(--jade)}#fillB{background:var(--blue)}
+.row{justify-content:space-between;gap:3px 16px;margin:8px 0 3px}
+.row strong{font-size:20px}.barname{font-weight:600}
+#result{color:var(--ink);margin:16px 0 5px;max-width:none}.note{color:var(--rust)}
+details{border-top:1px solid var(--line);padding:13px 0}details p{margin-top:10px}
+#next{font-weight:600;line-height:1.6}
+@media(max-width:735px){.pair{grid-template-columns:1fr;gap:12px}.panel,.lab{padding:15px}.switches button{flex:1 1 45%;padding:5px 7px}header{gap:7px}.row strong{font-size:18px}h1{margin-top:18px}.controls{align-items:flex-start}label{max-width:100%}.panel select{font-size:16px}}
+</style></head>
+<body>
+<header><div class="caption">AI INFRA　/　K03　智算卡</div>
+<nav><a href="学习地图.html#cards">学习地图</a><a href="02-知识点/K03-如何比较智算卡.md">选卡第一课</a><a href="两台八卡怎么分.html">八卡分组</a></nav></header>
+<main>
+<h1>读同一批数据，换张卡要多久？</h1>
+<p>从40种型号和配置中选两项。先看容量和架构，再算读一遍数据至少要多久。例题里的板型只用于对照，示例中的两台服务器仍需分别盘点。</p>
+<div class="switches" id="presets" aria-label="四道对照题">
+<button type="button">A100和H200</button><button type="button">同为48GB</button><button type="button">同带宽不同容量</button><button type="button">双芯整板</button>
+</div>
+<div class="pair">
+<section class="panel"><label for="cardA">甲　/　选择配置</label><select id="cardA"></select><div id="factsA"></div></section>
+<section class="panel"><label for="cardB">乙　/　选择配置</label><select id="cardB"></select><div id="factsB"></div></section>
+</div>
+<noscript>请启用JavaScript或到选卡第一课手算。</noscript>
+<section class="lab">
+<div class="controls"><h2>只算设备内存的读取时间</h2><label for="load">读取量<input type="number" id="load" min="0.01" max="10000" step="0.01" value="16" required>GB</label></div>
+<div class="row"><span class="barname" id="nameA"></span><strong id="msA"></strong></div>
+<div class="track" aria-hidden="true"><div id="fillA"></div></div>
+<div class="row"><span class="barname" id="nameB"></span><strong id="msB"></strong></div>
+<div class="track" aria-hidden="true"><div id="fillB"></div></div>
+<div role="status" aria-live="polite"><p id="result"></p><p id="caution" class="note"></p></div>
+<p class="fact">下界（毫秒）＝总读取量（GB）÷标称带宽（GB/s）×1000。按十进制换算，假设读满标称带宽。读取量允许包含重复读取，不能用它判断模型能否常驻。条形越长表示等待越久。</p>
+</section>
+<section>
+<details open><summary id="question">先猜，再核对</summary><p id="answer"></p></details>
+<details><summary>两边都标FP16，为什么没有自动计算快几倍？</summary>
+<p>向量和张量计算的峰值可能不同，稀疏条目还要求特定权重布局和内核。未明确标出稠密或稀疏的值只按资料原口径展示。不同设备可能用不同的累加精度。只拿两个峰值相除，无法预测每秒交付的合格答案数。</p></details>
+<details><summary>怎样把这一步换成自己的实验？</summary>
+<p>先看作业拿到几个设备、每个设备能分配多少显存，再固定模型修订、精度、缓存冷热和请求节奏。将处理输入、逐步解码、通信和排队时间分开记录。每边先测一份模型，再比较整机多副本。把延迟、有效吞吐与质量一起写进结论。</p>
+<p><a href="03-经典框架与实战/两台八卡的推理实验.md">两台服务器怎么测</a>　<a href="03-经典框架与实战/从英伟达迁到国产卡.md">换后端时怎么验收</a></p></details>
+</section>
+<nav id="next"><a href="02-知识点/K03-英伟达智算卡怎么选.md">英伟达系列</a><a href="02-知识点/K03-国产智算卡的架构和生态.md">国产智算卡</a><a href="02-知识点/K03-国产通用GPU怎么选.md">国产通用GPU</a></nav>
+</main>
+<footer><span>2026-12-14 核对 · 本地离线计算</span><span>每项附原文，空缺不按零计算</span></footer>
+<script type="application/json" id="catalog">
+[["P100 SXM2 16GB","Pascal",16,732,"FP16 21.2 TFLOPS，普通运算","适合回看早期深度学习计算。先查新版框架的硬件门槛。","https://images.nvidia.com/content/tesla/pdf/nvidia-tesla-p100-datasheet.pdf"],
+["V100 SXM2 32GB","Volta",32,900,"张量混合精度 125 TFLOPS","旧版训练和科学计算。先确认框架版本还支持这代设备。","https://images.nvidia.com/content/technologies/volta/pdf/tesla-volta-v100-datasheet.pdf"],
+["T4","Turing",16,320,"混合精度 FP16 65 TFLOPS","带宽采用产品简报的上限。用于视频或轻量推理，先查剩余空间。","https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-product-literature/T4%20Product%20Brief.pdf#page=8"],
+["A10","Ampere",24,600,"FP16 张量 125 TFLOPS，稠密","图形与推理共用服务器，先核对显存是否被其他任务占用。","https://www.nvidia.com/en-us/data-center/products/a10-gpu/"],
+["A30","Ampere",24,933,"FP16 张量 165 TFLOPS，稠密","与同容量的A10相比，先测读权重占主要时间的小批量生成。","https://www.nvidia.com/en-us/data-center/products/a30-gpu/"],
+["A100 PCIe 40GB","Ampere",40,1555,"FP16 张量 312 TFLOPS，稠密","核对板型和精度。模型若放不下，先算一次分组成本。","https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf"],
+["A100 PCIe 80GB","Ampere",80,1935,"FP16 张量 312 TFLOPS，稠密","适合做单机训练和推理对照。多卡先查桥接关系。","https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-nvidia-us-2188504-web.pdf"],
+["A100 SXM 80GB","Ampere",80,2039,"FP16 张量 312 TFLOPS，稠密","用BF16比较长输入与逐词生成。只在确认板型后代入真机记录。","https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-nvidia-us-2188504-web.pdf"],
+["A800 40GB Active","Ampere",40,1555.2,"此处只核对工作站版容量和带宽","按网页规格表列示，产品简报约写1.5TB/s。主动散热的工作站卡不能代替服务器版本。","https://www.nvidia.com/en-us/products/workstations/a800/"],
+["A800 PCIe 80GB · ThinkSystem","Ampere",80,1935,"FP16 张量 312 TFLOPS，稠密","同容量的PCIe版A100读本地数据的带宽相同，跨卡通信另看NVLink。","https://lenovopress.lenovo.com/lp1813.pdf#page=4"],
+["L4","Ada Lovelace",24,300,"FP16 张量 242 TFLOPS，含稀疏","视频和轻量推理。把解码视频、预处理和模型计算分开计时。","https://www.nvidia.com/en-us/data-center/l4/"],
+["L40","Ada Lovelace",48,864,"FP16 张量 181.05 TFLOPS，稠密","显存带宽与L40S相同，矩阵峰值有别。适合对照图形和推理混合负载。","https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf#page=2"],
+["L40S","Ada Lovelace",48,864,"FP16 张量 362.05 TFLOPS，稠密","图形、视频和推理。多卡传输另查PCIe拓扑。","https://www.nvidia.com/en-us/data-center/l40s/"],
+["H100 SXM","Hopper",80,3350,"FP16 张量 1979 TFLOPS，含稀疏","和H200 SXM对照时，先固定批次，分别测输入处理和长历史解码。","https://www.nvidia.com/en-us/data-center/h100/"],
+["H100 NVL","Hopper",94,3900,"FP16 张量 1671 TFLOPS，含稀疏","此处列单GPU。双卡互连后仍要确定模型如何分片。","https://www.nvidia.com/en-us/data-center/h100/"],
+["H200 SXM","Hopper",141,4800,"FP16 张量 1979 TFLOPS，含稀疏","适合考察长历史和高并发。缓存容量增长后，记得再查排队。","https://www.nvidia.com/en-us/data-center/h200/"],
+["H200 NVL","Hopper",141,4800,"FP16 张量 1671 TFLOPS，含稀疏","容量和带宽与SXM相同，算力、板型与互连配置要另看。","https://www.nvidia.com/en-us/data-center/h200/"],
+["H800 PCIe 80GB · ThinkSystem","Hopper",80,2000,"FP16 张量 1513 TFLOPS，含稀疏","只对应联想这款PCIe卡。不要沿用到同名SXM或NVL。","https://lenovopress.lenovo.com/lp1814.pdf#page=4"],
+["H800 SXM5 80GB","Hopper",80,null,"只核对型号与容量","依据虚拟化支持表识别规格。不可套用同容量H100或H200的带宽与性能。","https://docs.nvidia.com/ai-enterprise/release-9/latest/infra-software/vgpu/features/multi-vgpu-support.html"],
+["H800 NVL 94GB PCIe · ThinkSystem","Hopper",94,3900,"该表未列此版本FP16峰值","对应联想这款单GPU的规格。不要套用80GB版的计算峰值。","https://lenovopress.lenovo.com/lp1814.pdf#page=4"],
+["H20 SXM5 96GB","Hopper",96,null,"只核对型号与容量","依据虚拟化支持表识别规格。不可套用同容量H100或H200的带宽与性能。","https://docs.nvidia.com/ai-enterprise/release-9/latest/infra-software/vgpu/features/multi-vgpu-support.html"],
+["H20 SXM5 141GB","Hopper",141,null,"只核对型号与容量","依据虚拟化支持表识别规格。不可套用同容量H100或H200的带宽与性能。","https://docs.nvidia.com/ai-enterprise/release-9/latest/infra-software/vgpu/features/multi-vgpu-support.html"],
+["B200 SXM","Blackwell",180,8000,"此处只取HGX表的逐卡数据","整机协同计算大模型。先核低精度内核和模型精度损失。","https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components"],
+["B300 SXM","Blackwell Ultra",288,8000,"此处只取HGX表的逐卡数据","比较长历史和大批次。带宽上限与B200相同，容量更大。","https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components"],
+["RTX PRO 6000 Server Edition","Blackwell",96,1597,"本页未比较图形与AI峰值","适合图形、视频与推理合用的场景。先区分服务器与工作站版。","https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/"],
+["RTX PRO 6000 Workstation Edition","Blackwell",96,1792,"此处只对比两种板型","同名服务器版与工作站版的带宽、散热和供电要分别核对。","https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-6000-blackwell-workstation-edition/workstation-blackwell-rtx-pro-6000-workstation-edition-nvidia-us-3519208-web.pdf"],
+["Atlas 300I Pro","昇腾",24,204.8,"FP16 70 TFLOPS","视频分析与图像推理。需要确认模型算子和编解码路径。","https://e.huawei.com/cn/products/computing/ascend/atlas-300-ai","华为","CANN"],
+["Atlas 300I A2 32GB","昇腾",32,800,"系列最高 FP16 280 TFLOPS","核实具体配置。不能默认每种容量都达到系列最高值。","https://e.huawei.com/cn/products/computing/ascend/atlas-300i-a2","华为","CANN"],
+["Atlas 300I A2 64GB","昇腾",64,1600,"系列最高 FP16 280 TFLOPS","先检查服务框架是否明确支持这张推理卡和目标精度。","https://e.huawei.com/cn/products/computing/ascend/atlas-300i-a2","华为","CANN"],
+["MLU370-X4","思元370",24,307.2,"FP16 96 TFLOPS","同代X8的对照。两份表的FP16峰值相同，带宽却不同。","https://cambricon.com/index.php?a=lists&c=index&catid=371&m=content","寒武纪","Neuware（CNNL、CNCL）"],
+["MLU370-X8","思元370",48,614.4,"FP16 96 TFLOPS，整板","双芯板卡。要先查设备映射，才知道单个进程能用到多少。","https://www.cambricon.com/index.php?a=lists&c=index&catid=406&m=content","寒武纪","Neuware（CNNL、CNCL）","双芯整板"],
+["R200","XPU-R",16,512,"FP16 128 TFLOPS","短文本分类可先测单卡。与R200-8F比较容量对批次的限制。","https://www.kunlunxin.com/product/274.html","昆仑芯","XDNN、BKCL"],
+["R200-8F","XPU-R",32,512,"FP16 128 TFLOPS","容量是R200的两倍。相同读取量下，理论搬运时间相同。","https://www.kunlunxin.com/product/274.html","昆仑芯","XDNN、BKCL"],
+["K100_AI","DCU",64,null,"FP16 196 TFLOPS，校方配置","只代表南京航空航天大学公开的平台配置。带宽需查对应板型。","https://hpc.nuaa.edu.cn/2026/0128/c11757a392914/page.htm","海光","DTK","平台实例"],
+["S60","GCU",48,null,"样例未给同口径峰值","厂商样例限定模型和执行模式。先查目标服务能否复用这条路径。","https://github.com/EnflameTechnology/candle-vllm-gcu/blob/main/README-CN.md","燧原","TopsRider","厂商示例"],
+["MTT S4000","曲院",48,768,"FP16 张量 100 TFLOPS","通用GPU。FP16向量与张量峰值不同，要核对实际调用的内核。","https://docs.mthreads.com/s4000/s4000-doc-online/product_specifications/","摩尔线程","MUSA"],
+["MTT S5000","平湖",80,1600,"不把未注明精度的峰值折成FP16","从旧代迁移先核算子和多卡通信，再检查同负载下的有效吞吐。","https://mt-website-prod.mthreads.com/uploaded/investor/摩尔线程2025年年度报告摘要.pdf#page=6","摩尔线程","MUSA"],
+["曦云 C500","XCORE 1.0",64,null,"未采用未对齐的数字","训练或推理先确认MACA和框架版本。优化资料里的带宽暂不作额定值。","https://www.metax-tech.com/prod.html?cid=107&id=21","沐曦","MACA"],
+["壁砺 166M","BR166（双裸晶）",64,1600,"未列同口径FP16","这里用模组的显存带宽。封装内和模组间的传输要分开测。","https://www.birentech.com/news/id6rz98v3obczy77cmxzfgk3/","壁仞","BIRENSUPA","单模组"],
+["天垓 150","通用GPU",64,null,"未列同口径FP16","先看运行时如何识别板卡与裸片，再确定张量并行度。","https://www.iluvatar.com/productDetails?fullCode=cpjs-yj-xlxl-tg150","天数智芯","CoreX","整板"]]
+</script>
+<script id="math">
+function readTime(gb, bandwidth){
+  if (!Number.isFinite(gb) || gb<0.01 || gb>10000 || !Number.isFinite(bandwidth) || bandwidth<=0) return null;
+  return gb*1000/bandwidth;
+}
+const lessons=[
+ ['A100 SXM 80GB','H200 SXM',16,'把读取量翻倍，差距会怎样？','两边的时间下界都翻倍，毫秒差也翻倍。若真正慢的是排队，客户端未必看到同样的变化。再换成H100 SXM和H200 SXM，找出两边相同的峰值和不同的带宽。'],
+ ['L40S','MTT S4000',16,'同为48GB，为什么左边的条形更短？','容量回答能留多少数据，带宽决定这些数据至少要读多久。读取16GB时，两边约需18.52和20.83毫秒。要比较生成速度，还得核对实际计算内核、批次和软件栈。'],
+ ['R200','R200-8F',8,'容量多了一倍，读8GB会快一倍吗？','两张卡的标称带宽相同，读8GB都至少要15.625毫秒。更大容量有机会容纳更多并发请求，单次读取的时间下界不变。再试B200与B300。'],
+ ['MLU370-X8','MTT S4000',16,'双芯整板的数字，可以直接分给一个请求吗？','先看程序能访问哪些设备、模型怎么分片。X8的614.4GB/s是板卡口径。若访问只落在一颗芯片上，不能拿整板读数代替单芯实测。']
+];
+</script>
+<script>
+"use strict";
+const byId = key=>document.getElementById(key);
+const cards = JSON.parse(byId('catalog').textContent).map(([name,arch,size,bw,peak,use,url,vendor='NVIDIA',stack='CUDA',unit='单卡或单GPU'])=>({name,arch,size,bw,peak,use,url,vendor,stack,unit}));
+const load=byId('load'), switches=Array.from(document.querySelectorAll('#presets button'));
+let active=0;
+function facts(id,c){
+ const f=byId('facts'+id);
+ f.innerHTML='<p class="fact">'+c.vendor+'　·　'+c.arch+'　·　'+c.stack+'　·　'+c.unit+'</p>'+
+ '<div class="numbers"><div><div class="fact">标称容量</div><div class="num">'+c.size+'<small>GB</small></div></div>'+
+ '<div><div class="fact">内存带宽上限</div><div class="num">'+(c.bw===null?'待核':c.bw+'<small>GB/s</small>')+'</div></div></div>'+
+ '<div class="fact">'+c.peak+'</div><p>'+c.use+'</p><a class="fact" target="_blank" rel="noopener noreferrer">核对规格来源 ↗</a>';
+ f.querySelector('a').href=c.url;
+}
+function refresh(){
+ const data=['A','B'].map(k=>cards[Number(byId('card'+k).value)]);
+ const amount=load.validity.valid?load.valueAsNumber:NaN;
+ const times=data.map(c=>readTime(amount,c.bw));
+ const both=times.every(t=>t!==null);
+ ['A','B'].forEach((k,i)=>{
+  const c=data[i],ms=times[i];
+  facts(k,c);
+  byId('name'+k).textContent=(i?'乙 · ':'甲 · ')+c.name;
+  byId('ms'+k).textContent=ms===null?(Number.isFinite(amount)?'带宽待核':'—'):ms.toFixed(ms<0.01?4:3)+' ms';
+  byId('fill'+k).style.width=both?(100*ms/Math.max(...times))+'%':'0%';
+ });
+ let msg;
+ if(!Number.isFinite(amount)) msg='请输入0.01至10000之间的读取量，最多保留两位小数。';
+ else if(!both) msg='至少一项缺少同口径带宽，保留有依据的读数，不计算差值。';
+ else if(data[0]===data[1]) msg='两边选了同一款。试着只换一边，先猜哪一列会变。';
+ else if(times[0]===times[1]) msg='读取时间下界相同。容量、计算和软件支持还要分别比较。';
+ else {const d=Math.abs(times[0]-times[1]);msg='只看这一段，'+(times[0]<times[1]?'甲':'乙')+'的理论时间下界少'+(d<0.001?'不到0.001':d.toFixed(3))+'毫秒。差值按未舍入数据计算。';}
+ byId('result').textContent=msg;
+ byId('caution').textContent=data.some(c=>c.unit==='双芯整板')?'这里包含双芯板卡。下界假定能用满整板带宽。':'';
+ switches.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+ byId('question').textContent=active<0?'换了设备，下一步看什么？':lessons[active][3];
+ byId('answer').textContent=active<0?'先检查统计对象和单位，再查满载条件与软件支持。试把读取量减半。若服务中逐词生成时间没有随之变化，查计算、调度和多卡同步。':lessons[active][4];
+}
+function choose(i){
+ active=i;
+ ['A','B'].forEach((k,j)=>byId('card'+k).value=String(cards.findIndex(c=>c.name===lessons[i][j])));
+ load.value=lessons[i][2];refresh();
+}
+for(const key of ['cardA','cardB']){
+ const sel=byId(key);let group;
+ cards.forEach((c,i)=>{
+  if(!group || c.vendor!==group.label){
+    group=document.createElement('optgroup');group.label=c.vendor;sel.appendChild(group);
+  }
+  const opt=new Option(c.name,String(i));group.appendChild(opt);
+ });
+ sel.addEventListener('change',()=>{active=-1;refresh();});
+}
+switches.forEach((b,i)=>b.addEventListener('click',()=>choose(i)));
+load.addEventListener('input',refresh);choose(0);
+</script>
+</body>
+</html>

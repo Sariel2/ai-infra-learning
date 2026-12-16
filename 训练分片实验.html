@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K13 · 八卡训练分片实验</title>
+<style>
+:root{--ink:#173833;--muted:#4d6863;--paper:#f6f6ef;--line:#d6ddd5;--green:#006d60;--orange:#ab431e;--blue:#345f9b;--plum:#85507d;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box} body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{width:min(1120px,93%);margin:0 auto 55px}
+a{color:var(--green);text-underline-offset:4px}nav,footer,.row,.buttons,.split,.key,.fig{display:flex;gap:12px;align-items:center;flex-wrap:wrap}nav,footer,.split{justify-content:space-between}nav{padding:19px 0;border-bottom:1px solid var(--line);font-size:14px}nav a,.buttons a,footer a{text-decoration:none}a:hover{text-decoration:underline}
+header{padding:30px 0 14px}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(27px,4.5vw,46px);line-height:1.3;letter-spacing:-.03em;margin:7px 0}h2{font-size:clamp(21px,3vw,27px);line-height:1.42;margin-bottom:6px}h3{font-size:17px}p{max-width:80ch}header p,.note,.key,footer{color:var(--muted)}small,.note,.key{font-size:14px}.kicker{font:700 13px var(--mono);letter-spacing:.09em;color:var(--green);margin-bottom:8px}
+section{background:white;border:1px solid var(--line);border-radius:17px;padding:clamp(15px,2.6vw,30px);margin:18px 0;scroll-margin:12px}.buttons{gap:6px;margin:16px 0}button,select,input{font:inherit;accent-color:var(--green);cursor:pointer}button,select{color:var(--ink);background:#fff;border:1px solid #c5d3cc;padding:7px 14px;border-radius:9px;font-size:15px}button:hover{border-color:var(--green)}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ed924c;outline-offset:3px}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:25px;align-items:start}figure{margin-top:4px}.mini{background:#f3f7f4;border-radius:12px;padding:18px}.mini p{margin-top:9px}.matrix{display:grid;grid-template-columns:minmax(58px,auto) repeat(8,minmax(17px,1fr));gap:4px;align-items:center;text-align:center;font:13px/1.45 var(--mono);margin:13px 0}.matrix span:nth-child(9n+1){text-align:left}.cell{display:flex;align-items:center;justify-content:center;height:29px;border-radius:4px;background:#eef0ed;color:#61716d}.filled{background:var(--green);color:white}.ghost{border:1px dashed var(--blue);background:#edf3fb;color:var(--blue)}.selected{outline:2px solid #eaab61;outline-offset:0px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}.key{gap:6px 14px}
+.item{display:grid;grid-template-columns:90px 1fr 75px;gap:8px;align-items:center;margin:12px 0;font-size:14px}.meter{display:flex;border-radius:5px;overflow:hidden;background:#f1f4f1;height:21px;position:relative}.item b{text-align:right;font-family:var(--mono)}.meter i,.limit i{display:block}.bars{padding:5px 0}.bars .bar{margin:17px 0}.limit{height:21px;border-radius:6px;overflow:hidden;background:#e9eeea;display:flex;margin-top:6px}.metric{font:bold 25px var(--mono)}.warning{color:var(--orange)}.success{color:var(--green)}label{font-size:15px}.slider{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:12px 0}.slider input{width:100%;grid-column:1/-1;margin:1px 0}output{font:600 15px var(--mono);color:var(--green)}.barhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.chart{margin:18px 0 10px;display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px;font-size:14px}.track{border-radius:4px;height:32px;position:relative;background:repeating-linear-gradient(to right,#dbe6e1 0px,#dbe6e1 1px,#f2f6f3 1px,#f2f6f3 20%)}.track i{height:100%;position:absolute;border-radius:4px}.track .mark{width:2px;background:var(--ink);border-radius:0}.axis{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted)}.prompt{border-left:3px solid var(--green);padding:7px 0 7px 16px;margin-top:14px}.stack{display:grid;gap:9px}.caption{margin:10px 0 2px;font-weight:650}.tag{padding:4px 10px;background:#e3eee6;color:#205844;border-radius:20px;font-size:13px}footer{font-size:14px;padding-top:6px}.sep{border-top:1px solid var(--line);margin-top:16px;padding-top:15px}
+@media(max-width:800px){.grid{grid-template-columns:1fr;gap:15px}header{padding:20px 0 0}.buttons{margin:12px 0}.matrix{gap:3px}.mini{padding:14px}.metric{font-size:22px}.chart{grid-template-columns:66px 1fr}.item{grid-template-columns:74px 1fr 67px}button,select{padding:7px 10px}nav{gap:6px}nav .row{gap:9px}section{border-radius:12px}}
+@media(max-width:380px){.matrix{grid-template-columns:54px repeat(8,minmax(12px,1fr));font-size:12px}.chart{font-size:12px;grid-template-columns:56px 1fr}.tag{display:none}}
+</style></head>
+<body><main>
+<nav><a href="学习地图.html#K13">← AI Infra 学习地图</a><div class="row"><a href="#state">状态归属</a><a href="#peak">显存预算</a><a href="#timeline">通信时间线</a></div><button id="reset">全部重置</button></nav>
+<header><div class="kicker">K13　/　分布式训练</div><h1>一张卡上，到底要放几份数据？</h1>
+<p>把70亿参数分成八片，跟着进程0看一遍训练。下面用的是课堂假设，所有计算在本地完成，不连接服务器。</p></header>
+<section id="state"><div class="split"><div class="kicker">01　/　每份状态归谁保管</div><span class="tag">单机8卡 · 等分示例</span></div>
+<h2>分掉优化器后，每张卡还要存整份权重吗？</h2>
+<div class="buttons" id="methods" role="group" aria-label="分片方式">
+<button data-mode="0">DDP</button><button data-mode="1">ZeRO-1</button><button data-mode="2">ZeRO-2</button><button data-mode="3">全分片</button></div>
+<div class="grid">
+<figure><div class="split"><h3 id="kind">工作权重</h3><select id="stateKind" aria-label="查看哪种状态"><option value="0">工作权重</option><option value="1">最终梯度</option><option value="2">主权重和两份矩</option></select></div>
+<div id="mat" class="matrix" role="img"></div>
+<div class="key"><span><i style="background:var(--green)"></i>本进程持有</span><span><i style="background:#eef0ed"></i>由其他进程持有</span></div>
+<figcaption class="note caption">行是进程，列是分片。看归约结束、更新前的逻辑布局。</figcaption>
+</figure>
+<div class="mini" aria-live="polite"><h3 id="who"></h3><p id="why"></p>
+<div class="sep"><div class="kicker">进程0　/　模型状态合计</div><div class="metric" id="stateTotal"></div><div id="pieces"></div><p class="note" id="formula"></p></div>
+</div></div>
+<div class="sep"><div class="split"><h3>再把镜头移到一层4096×4096的矩阵</h3><label><input type="checkbox" id="keep"> 前向后保留完整参数</label></div>
+<p class="note">独立的FSDP2例子，BF16收集参数、FP32归约梯度。沿同一层的一次前向和反向切换。图中只画计算用的权重，底层仍有本地分片。</p>
+<div class="buttons" id="phases" role="group" aria-label="计算阶段"><button data-phase="0">开始</button><button data-phase="1">前向计算</button><button data-phase="2">前向结束</button><button data-phase="3">反向计算</button><button data-phase="4">梯度归约后</button></div>
+<div class="matrix" id="one" role="img"></div><div class="key"><span><i class="filled"></i>本地分片</span><span><i class="ghost"></i>收集的其他行</span></div>
+<p class="prompt" id="move" aria-live="polite"></p></div>
+</section>
+<section id="peak"><div class="kicker">02　/　每卡显存</div><h2>还剩1.55GiB时，能再放一块3GiB的缓冲吗？</h2>
+<p>沿用上方所选的分片方式。假设下列几项在同一时刻独立存在，用滑块复算这一刻的占用。</p>
+<div class="grid"><div><div class="buttons"><button id="case2">ZeRO-2临界值</button><button id="case3">全分片遇到预取</button></div>
+<label class="slider">其他占用，含激活与运行时<output id="oExtra"></output><input id="extra" type="range" min="0" max="40" value="12"></label>
+<label class="slider">本轮另分配的完整参数或缓冲<output id="oNow"></output><input id="now" type="range" min="0" max="12" value="0"></label>
+<label class="slider">下一组预取新增的空间<output id="oNext"></output><input id="next" type="range" min="0" max="10" value="0"></label></div>
+<div class="mini"><div class="split"><h3 id="modeLabel"></h3><strong class="metric" id="usage"></strong></div><div class="bars" id="machines" aria-live="polite"></div>
+<div class="key"><span><i style="background:var(--green)"></i>模型状态</span><span><i style="background:var(--blue)"></i>其他</span><span><i style="background:var(--plum)"></i>本轮</span><span><i style="background:#cc6d26"></i>预取</span></div><p class="note">满条表示达到该行的假设预算，溢出量见文字。两行比例尺不同。</p></div></div>
+<p class="prompt" id="question"></p><p class="note">预算38和96GiB只用于复算。全分片在这里沿用ZeRO-3的16字节假设，FSDP2应按实际参数和归约精度另算。若分配复用了同一块存储，不能重复相加。</p></section>
+<section id="timeline"><div class="kicker">03　/　反向与归约</div><h2>两个桶各传5毫秒，什么时候能开始更新？</h2>
+<p>两个梯度桶按序在同一条通信流上传输，计算与通信可以重叠。每个桶取所有进程中最晚的就绪时刻。</p>
+<div class="buttons"><button id="a">A100练习 · 4、12毫秒</button><button id="h">H200练习 · 2、6毫秒</button><button id="late">进程7晚到</button></div>
+<div class="grid">
+<div><label class="slider">0号桶就绪<output id="ot0"></output><input id="t0" type="range" min="0" max="15" value="4"></label><label class="slider">1号桶就绪<output id="ot1"></output><input id="t1" type="range" min="1" max="20" value="12"></label><label class="slider">每个桶传输用时<output id="odur"></output><input id="dur" type="range" min="1" max="10" value="5"></label></div>
+<div class="mini"><div class="split"><h3>最早更新时刻</h3><span class="metric" id="finish"></span></div>
+<div class="chart" id="chart"></div><p id="explain" aria-live="polite"></p></div></div>
+<p class="note">黑线为桶就绪，蓝色为反向计算，绿色为传输，橙色为反向结束后仍要等待的时间。只模拟最后一次同步反向，不含前向和优化器耗时。两台机器的预设都来自合成时间线。</p></section>
+<footer><a href="02-知识点/K13-DDP怎样同步梯度.md">DDP的梯度桶 ↗</a><a href="02-知识点/K13-ZeRO怎样分片.md">ZeRO的状态 ↗</a><a href="02-知识点/K13-FSDP怎样收放参数.md">FSDP2的生命周期 ↗</a><a href="03-经典框架与实战/八卡训练分片对照.md">动手核对两次更新 ↗</a></footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), put=(id,s)=>$(id).textContent=s;
+const value=id=>Number($(id).value), fixed=x=>x.toFixed(2), modes=["DDP","ZeRO-1","ZeRO-2","全分片"];
+const sizes=[2,2,12], labels=["工作权重","最终梯度","优化器侧"], tones=["#006d60","#345f9b","#85507d","#cc6d26"];
+let mode=2,phase=1;
+const bytes=(m,i)=>sizes[i]/(m>=3-i?8:1),toGiB=b=>7e9*b/2**30;
+const line=(name,arr)=>'<span>'+name+'</span>'+arr.map((x,i)=>'<span class="cell '+x+'">'+(x?i:"·")+'</span>').join("");
+const eight=Array.from({length:8},(_,i)=>i);
+function select(group,k){[...$(group).children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===k)))}
+function drawState(){
+ select("methods",mode);
+ const k=value("stateKind"),shard=mode>=3-k,name=$("stateKind").options[k].textContent;
+ put("kind",modes[mode]+" · "+name);
+ $("mat").innerHTML='<span>分片</span>'+eight.map(i=>'<span>'+i+'</span>').join("")+eight.map(r=>line("进程 "+r,eight.map(i=>shard&&r!==i?"":"filled"))).join("");
+ $("mat").setAttribute("aria-label",name+(shard?"每个进程只持有同编号的一片":"各进程都有完整的八片"));
+ put("who",shard?"进程0只负责第0片":"每个进程都有全部八片");
+ put("why",["DDP让所有进程得到完整梯度，各自做一次相同的更新。","优化器状态先分开。各进程只更新自己那一片，再把新权重交给其他进程。","归约后只留下自己负责的梯度。更新完还要收齐新权重，下一轮才能用完整模型。","连权重也分片。模块开始计算前临时收齐参数，瞬时占用可能高于下方合计。"][mode]);
+ const parts=sizes.map((_,i)=>bytes(mode,i)),total=parts.reduce((a,b)=>a+b);
+ put("stateTotal",fixed(toGiB(total))+" GiB");
+ $("pieces").innerHTML=parts.map((b,i)=>'<div class="item"><span>'+labels[i]+'</span><span class="meter"><i style="background:'+tones[i]+';width:'+b/12*100+'%"></i></span><b>'+fixed(toGiB(b))+'</b></div>').join("");
+ put("formula","70亿 × ("+parts.join(" + ")+") 字节 ÷ 2³⁰。优化器侧含FP32主权重和两份矩。各项单位GiB，合计用未舍入值。");
+ drawPeak();
+}
+function drawPhase(){
+ select("phases",phase);
+ const keep=$("keep").checked;
+ const full=phase===1||phase===3||(keep&&phase===2);
+ $("one").innerHTML=line("进程 0",eight.map(i=>i===0?"filled":full?"ghost":""));
+ const s=["本地持有512行，等待前向。","前向收齐4096行，按环形模型本进程发出28MiB。",keep?"完整权重保留到反向，仍可使用4096行。":"前向结束，释放完整缓冲，回到本地512行。",keep?"反向沿用完整权重，无需再次收集。":"反向重新收齐4096行，又发送28MiB。","梯度归约分散，发送56MiB。本地更新512行。"][phase];
+ $("one").setAttribute("aria-label",s);put("move",s+" 按此设置，整轮本进程发送 "+(keep?84:112)+"MiB。")
+}
+function drawPeak(){
+ const extra=value("extra"),now=value("now"),next=value("next");
+ ["extra","now","next"].forEach(k=>put("o"+k[0].toUpperCase()+k.slice(1),value(k)+" GiB"));
+ const parts=[toGiB(sizes.reduce((a,b,i)=>a+bytes(mode,i),0)),extra,now,next],total=parts.reduce((a,b)=>a+b);
+ put("usage",fixed(total)+" GiB");put("modeLabel",modes[mode]+" · 每卡");
+ $("machines").innerHTML=[38,96].map((limit,i)=>{
+ const delta=limit-total;
+ return '<div class="bar"><div class="barhead"><b>'+(i?'H200':'A100')+' · '+limit+' GiB</b><b class="'+(delta<0?'warning':'success')+'">'+(delta<0?'超出':'剩余')+fixed(Math.abs(delta))+' GiB</b></div><div class="limit">'+parts.map((n,j)=>'<i style="background:'+tones[j]+';flex:none;width:'+n*100/limit+'%"></i>').join("")+'</div></div>'
+ }).join("");
+ put("question",total>38&&total-next<=38?"A机超出预算。只把预取改为0，能降到"+fixed(total-next)+"GiB。还需要验证等待是否会变长。":total>38?"即使取消预取，A机仍超出预算。先找第一处超过预算的分配，再判断该分片还是减少同时存活的张量。":"A机在这一时刻还有"+fixed(38-total)+"GiB。试着把预取调大3GiB，观察能否放下。通过这一步仍需检查反向、更新与保存时的峰值。")
+}
+function timing(a,b,d){
+ const s=Math.max(a+d,b),end=s+d,calc=Math.max(a,b);
+ return {s,end,calc,tail:end-calc};
+}
+function drawTime(){
+ const a=value("t0"),b=value("t1"),d=value("dur"),{s,end,calc,tail}=timing(a,b,d);
+ ["t0","t1","dur"].forEach(k=>put("o"+k,value(k)+" ms"));
+ const max=Math.ceil(end/5)*5;
+ const track=(name,x,width,tone,ready)=>'<span>'+name+'</span><div class="track"><i style="left:'+100*x/max+'%;width:'+100*width/max+'%;background:'+tone+'"></i>'+(ready===undefined?'':'<i class="mark" style="left:'+100*ready/max+'%"></i>')+'</div>';
+ $("chart").innerHTML=track("反向计算",0,calc,tones[1])+track("0号桶",a,d,tones[0],a)+track("1号桶",s,d,tones[0],b)+track("额外等待",calc,tail,tones[3])+'<span>毫秒</span><div class="axis">'+Array.from({length:6},(_,i)=>'<span>'+i*max/5+'</span>').join("")+'</div>';
+ put("finish",end+" ms");put("explain","0号桶传输 "+a+"～"+(a+d)+"ms，1号桶传输 "+s+"～"+end+"ms。反向在第"+calc+"毫秒结束，还要等"+tail+"毫秒。"+(s>b?"1号桶已就绪，仍需等0号桶传完。":"1号桶就绪时通信流已经可用。"))
+}
+function scenario(m,extra,now,next){mode=m;$("stateKind").value=m===2?"1":"0";$("extra").value=extra;$("now").value=now;$("next").value=next;drawState()}
+function timeline(a,b){$("t0").value=a;$("t1").value=b;$("dur").value=5;drawTime()}
+for(const b of $("methods").children)b.onclick=()=>{mode=Number(b.dataset.mode);drawState()};
+for(const b of $("phases").children)b.onclick=()=>{phase=Number(b.dataset.phase);drawPhase()};
+$("stateKind").onchange=drawState;$("keep").onchange=drawPhase;
+for(const id of ["extra","now","next"])$(id).oninput=drawPeak;
+for(const id of ["t0","t1","dur"])$(id).oninput=drawTime;
+$("a").onclick=()=>timeline(4,12);$("h").onclick=()=>timeline(2,6);$("late").onclick=()=>timeline(5,6);
+$("case2").onclick=()=>scenario(2,12,0,0);$("case3").onclick=()=>scenario(3,19,4,3);
+$("reset").onclick=()=>{phase=1;$("keep").checked=false;drawPhase();$("case2").onclick();$("a").onclick()};
+$("reset").onclick();
+</script></body></html>

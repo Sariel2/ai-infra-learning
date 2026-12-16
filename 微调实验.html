@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K14 · 一条工单的微调实验</title>
+<style>
+:root{--ink:#162f32;--muted:#4f686a;--line:#d7e0dc;--teal:#006859;--light:#e3f3ec;--violet:#62529a;--red:#a23d28;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:var(--ink);font:16px/1.7 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1130px,93%);margin:auto;padding-bottom:50px}nav, .line,.controls,.title,.links,footer{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}nav,.line,.title,footer{justify-content:space-between}nav{min-height:74px;border-bottom:1px solid var(--line);padding:14px 0;font-size:14px}
+a{color:var(--teal);text-underline-offset:4px}nav a,footer a,.title a{text-decoration:none}a:hover{text-decoration:underline}button,input,select{font:inherit;cursor:pointer;accent-color:var(--teal)}button,select{font-size:15px;padding:7px 13px;border:1px solid #b7cac5;background:white;color:var(--ink);border-radius:7px}button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}button:hover{border-color:var(--teal)}:focus-visible{outline:3px solid #ec8a37;outline-offset:3px}
+header{padding:32px 0 11px}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,45px);letter-spacing:-.035em;line-height:1.3;margin-bottom:10px}h2{font-size:clamp(20px,3vw,25px);line-height:1.42}h3{font-size:17px}p{max-width:78ch}header p,.muted,small,.title a,footer{color:var(--muted)}.muted,small,.title a,footer{font-size:14px}section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2.6vw,30px);margin:18px 0;scroll-margin:15px}.title{margin:0 0 12px}.num{font:700 13px var(--mono);letter-spacing:.1em;color:var(--teal);margin:0 0 9px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:16px;align-items:start}.grid>*{min-width:0}.box{background:#f3f7f5;padding:18px;border-radius:11px}.box p{margin-top:10px}.controls{gap:8px;margin:14px 0}.result{font:700 25px var(--mono);letter-spacing:-.04em;color:var(--teal)}.flag{background:var(--light);color:var(--teal);font-size:14px;border-radius:6px;padding:3px 9px}.read{border-left:3px solid #ca8055;margin:16px 0 0;padding:5px 0 5px 16px}
+.tokens{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:14px 0}.tok{text-align:center;min-width:0;border-radius:8px;background:#ecf1ef;padding:10px 3px;border:1px solid transparent}.tok b,.tok span{display:block}.tok b{font-size:17px;margin:5px 0}.tok span{font:13px/1.7 var(--mono)}.tok.dim{color:#758688;background:#f5f5f5}.tok.from{background:#e7e5f7;border-color:var(--violet);color:#473c79}.tok.to{background:var(--teal);color:white}.tok small{font-size:12px;color:inherit}
+.slider{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin-bottom:12px;font-size:15px}.slider output{font:600 15px var(--mono);color:var(--teal)}.slider input{width:100%;grid-column:1/-1;margin:0}.stat{display:grid;grid-template-columns:70px 1fr 78px;gap:9px;align-items:center;font-size:14px;margin:9px 0}.track{display:flex;height:14px;border-radius:4px;background:#e1e9e6;overflow:hidden}.track i{display:block;background:var(--teal);height:100%}.stat b,.code{font:14px var(--mono);overflow-wrap:anywhere}.stat b{text-align:right}.matrix{display:grid;grid-template-columns:1fr 1fr;gap:5px;font:15px/1.9 var(--mono);margin:9px 0}.matrix span{text-align:center;color:var(--teal);background:#def1e9;padding:7px;border-radius:5px}.matrix span.neg{background:#eee9f9;color:#564887}.cell{padding:10px 12px;background:#f3f7f5;border-radius:8px;min-width:0}.cell b{display:block;font:600 19px/1.55 var(--mono);margin:4px 0;overflow-wrap:anywhere}.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:13px 0}.hot{background:#f9eae4;color:var(--red)}.cool{color:var(--teal)}.panel{padding:14px 0;border-top:1px solid var(--line);margin-top:15px}.four{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wide{min-width:0}.summary{display:block;margin:12px 0}.code{font-size:14px;line-height:1.6}.qhead{font-weight:650;margin-bottom:8px}.loss{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+@media(max-width:780px){nav{min-height:54px}.links{order:3;width:100%;gap:9px 16px}.grid{grid-template-columns:1fr;gap:14px}header{padding:23px 0 0}section{border-radius:13px}.tokens{gap:3px}.tok{padding:8px 0}.tok b{font-size:14px}.tok small{font-size:11px}.tok span{font-size:12px}.box{padding:14px}.stages{grid-template-columns:repeat(2,1fr)}button,select{font-size:14px;padding:7px 10px}.stat{grid-template-columns:59px 1fr 68px}.cell b{font-size:17px}.result{font-size:23px}.cell{padding:10px}.grid .controls{margin-top:4px}}
+@media(max-width:385px){.tok b{font-size:13px}.tok span{font-size:11px}.tok small{font-size:10px}.controls{gap:5px}.stat{gap:4px}.cell b{font-size:16px}.title{gap:6px}.box{padding:12px}.slider{font-size:14px}}
+</style></head>
+<body><main>
+<nav><a href="学习地图.html#K14">← AI Infra 学习地图</a><div class="links"><a href="#sft">目标位置</a><a href="#full">全量更新</a><a href="#lora">LoRA</a><a href="#nf4">QLoRA</a><a href="#gpu">八卡预算</a></div><button id="reset">全部重置</button></nav>
+<header><div class="num">K14　/　模型微调</div><h1>一张工单，怎样教会模型只答一个字母？</h1><p>先确定要教的两个位置，再看哪些参数被改变。四个小算例对应不同的计算环节，可逐段复算。全部在本地运行，不访问服务器。</p></header>
+<section id="sft">
+<div class="num">01　/　监督微调</div><div class="title"><h2>预测A时，模型能看到哪一格？</h2><a href="02-知识点/K14-SFT怎样计算损失.md">看真实分词和标签 ↗</a></div>
+<div class="line"><p>用户说“快递单号查不到”。教学词表把提示压成四格。</p><div id="target" class="controls"><button>预测字母</button><button>预测结束</button></div></div>
+<div class="tokens" id="tokens"></div><p id="pair" class="muted"></p>
+<div class="grid"><div>
+<label class="slider">正确字母的概率<output id="pA"></output><input id="prob" type="range" min="5" max="99" value="80"></label>
+<label class="slider">读到标准字母后，结束的概率<output id="pE"></output><input id="stop" type="range" min="5" max="99" value="50"></label>
+<label><input type="checkbox" id="wrong"> 把三个容易预测的提示目标也计分</label></div>
+<div class="box" aria-live="polite"><div class="line">每目标平均损失<strong class="result" id="loss"></strong></div><p class="code" id="sum"></p><p id="what"></p></div></div>
+<p class="read">紫色格提供本次预测，绿色格是它要猜的答案。下排是标签，−100表示此处不作目标。当前行右侧的标准答案不会提前喂给这次预测。</p></section>
+<section id="full"><div class="num">02　/　全量更新</div><div class="title"><h2>B没出现过，为什么它的权重也变了？</h2><a href="02-知识点/K14-全量微调怎样更新模型.md">手算共享词表 ↗</a></div>
+<p>单独研究预测字母的一步。提示R、字母A、字母B共用一张输入与输出表。初始三行分别为[1, 0]、[0, 1]和[−1, 0]，中间矩阵是单位阵。</p>
+<div class="grid"><div>
+<label class="slider">一步梯度下降的学习率<output id="oLR"></output><input id="lr" type="range" min="0" max="50" value="10"></label>
+<label><input type="checkbox" id="cut"> 故意漏掉R作为输入时传回的梯度</label>
+<div class="panel"><h3>更新后的共享词表</h3><div id="embed" class="code"></div></div></div>
+<div class="box"><div class="line">更新后答案A的损失<b id="fullLoss" class="result"></b></div><div id="bars"></div><p class="muted">每一行的细条为更新前，粗条为更新后。</p><p id="fullGuess" aria-live="polite"></p></div></div>
+<p class="read" id="whyB"></p></section>
+<section id="lora"><div class="num">03　/　低秩适配</div><div class="title"><h2>都从零开始，为什么学不动？</h2><a href="02-知识点/K14-LoRA怎样改变权重.md">逐项推导两步梯度 ↗</a></div>
+<p>两类工单各用一个基向量表示。原层是单位阵，目标是两倍单位阵。秩1更新写作BA，缩放系数1，学习率0.5。下面的A、B表示矩阵。</p>
+<div class="line"><div class="controls" id="steps"><button>初始化</button><button>更新一次</button><button>更新两次</button></div><label><input id="zero" type="checkbox"> 把A和B都设为零再训练</label></div>
+<div class="grid"><div><div id="ab" class="code"></div><div class="matrix" id="matrix"></div><div class="muted">上图只显示新增的2×2权重BA。冻结的原层仍参与前向。</div></div>
+<div class="box" aria-live="polite"><div class="line">两条样本的平方损失<strong class="result" id="lLoss"></strong></div><p id="chain"></p><p id="nextGrad" class="code"></p></div></div>
+<p class="read">试着比较两种初始化的第一步。B为零时，经过B回到A的任务梯度为零。若A也为零，B连可用的中间输入都没有。</p></section>
+<section id="nf4"><div class="num">04　/　量化基座</div><div class="title"><h2>挂上适配器答对了，再量化后还对吗？</h2><a href="02-知识点/K14-QLoRA怎样用四位权重训练.md">追踪NF4编码 ↗</a></div>
+<p>开票工单应选B。比较A相对B的分数，正数选A，负数选B。一个64元素块只保留四个非零权重[0.8, −0.6, 0.2, −0.3]。输入是[1, 1, 0, x]，其余填0。</p>
+<div class="grid"><div><label class="slider">输入第四格x<output id="ox"></output><input type="range" id="x" min="50" max="110" value="75"></label><label class="slider">低秩分支的首步学习率<output id="oRate"></output><input type="range" id="rate" min="0" max="30" value="6"></label></div><div class="box"><div id="codes" class="code"></div><p class="muted">每次取本块最大绝对值为尺度，选择最近的代表值。这里没有运行GPU量化内核。</p></div></div>
+<div class="stages" id="results" aria-live="polite"></div><p class="read" id="flip"></p>
+</section>
+<section id="gpu"><div class="num">05　/　A100 与 H200</div><div class="title"><h2>八张卡能把每卡的模型状态除以8吗？</h2><a href="03-经典框架与实战/八卡微调方案对照.md">运行三路实战 ↗</a></div>
+<p>以固定的Qwen2.5-0.5B为例。选择本机DDP进程数，每个进程使用一张已分配的整卡。全局64条、每条2个目标，固定长度128。按同一套条件分别估算两台机器。</p>
+<div class="grid"><div><div class="controls" id="methods"><button>全量SFT</button><button>LoRA</button><button>QLoRA</button></div>
+<div class="controls"><label>同机卡数 <select id="cards"><option>1</option><option>2</option><option>4</option><option selected>8</option></select></label><label>每卡微批 <select id="micro"><option>1</option><option selected>2</option><option>4</option><option>8</option></select></label></div>
+<label class="slider">假设其他同时存活的空间<output id="oOther"></output><input id="other" type="range" min="0" max="100" value="4"></label><p id="batch" class="muted"></p></div>
+<div class="box" aria-live="polite"><div class="line">每卡部分模型状态<strong id="budget" class="result"></strong></div><div id="mem"></div><p id="wire"></p></div></div>
+<p class="read" id="temp"></p><p class="muted">38GiB和96GiB是课堂假设预算。其他空间由你指定，用于表示激活、运行时与临时分配的合计。页面没有读取设备信息，计算结果不代表能启动或实际吞吐。</p></section>
+<footer><a href="02-知识点/K14.md">回到工单入门 ↗</a><a href="训练分片实验.html">对照K13全分片 ↗</a><a href="05-面试题收集/模型微调追问.md">八轮面试追问 ↗</a></footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),num=id=>Number($(id).value),put=(id,text)=>$(id).textContent=text;
+const fx=(n,k=4)=>(Math.abs(n)<.5*10**(-k)?0:n).toFixed(k),dot=(v,w)=>v.reduce((s,n,i)=>s+n*w[i],0);
+const choice={target:0,steps:1,methods:1};
+function press(id,i){choice[id]=i;Array.from($(id).children).forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)))}
+function sft(){
+ const idx=3+choice.target,p=num("prob")/100,e=num("stop")/100,bad=$("wrong").checked;
+ const loss=-Math.log(p)-Math.log(e),k=bad?5:2;
+ put("pA",fx(p,2));put("pE",fx(e,2));
+ $("tokens").innerHTML=["规则","用户","查件","助手","A","结束","填充"].map((t,i)=>'<div class="tok '+(i===idx?'from':i===idx+1?'to':i>idx?'dim':'')+'"><small>位置'+i+'</small><b>'+t+'</b><span>'+([4,5].includes(i)||bad&&i>0&&i<4?[10,11,12,13,20,99,0][i]:'−100')+'</span></div>').join("");
+ put("pair",idx===3?"位置3看见0～3，预测位置4的A。":"位置4看见0～4，读到标准A，再预测位置5的结束标记。");
+ put("loss",fx((loss-(bad?3*Math.log(.95):0))/k,6));
+ put("sum","(−ln "+fx(p,2)+" − ln "+fx(e,2)+(bad?" − 3 ln 0.95":"")+") ÷ "+k);
+ put("what",bad?"三个提示目标按0.95计分。真正要交付的两个目标的概率都没变，平均数却变了。":"两处同权。第二处在已经给出正确字母的条件下打分，不能用它替代自由生成验收。");
+}
+function soft(v){const a=v.map(x=>Math.exp(x-Math.max(...v)));return a.map(x=>x/a.reduce((j,k)=>j+k))}
+function full(){
+ const e=[[1,0],[0,1],[-1,0]],p=soft([1,0,-1]),g=[p[0],p[1]-1,p[2]],dh=[g[0]-g[2],g[1]],lr=num("lr")/100,cut=$("cut").checked;
+ const de=g.map((x,i)=>[x+(!cut&&i===0?dh[0]:0),!cut&&i===0?dh[1]:0]);
+ const after=e.map((r,i)=>r.map((x,j)=>x-lr*de[i][j]));
+ const h=[(1-lr*dh[0])*after[0][0],after[0][1]-lr*dh[1]*after[0][0]],q=soft(after.map(row=>dot(row,h)));
+ put("oLR",fx(lr,2));put("fullLoss",fx(-Math.log(q[1]),6));
+ $("embed").innerHTML=after.map((v,i)=>"RAB"[i]+"　[ "+fx(v[0],5)+", "+fx(v[1],5)+" ]").join("<br>");
+ $("bars").innerHTML=q.map((x,i)=>'<div class="stat"><span>'+"RAB"[i]+'</span><div><div class="track" style="height:4px;margin-bottom:4px"><i style="background:#899b99;width:'+100*p[i]+'%"></i></div><div class="track"><i style="background:'+(i===1?'#006859':'#7464a6')+';width:'+100*x+'%"></i></div></div><b>'+fx(x,5)+'</b></div>').join("");
+ put("fullGuess","现在选择 "+'RAB'[q.indexOf(Math.max(...q))]+"。正确答案A的概率由0.24473变为"+fx(q[1],5)+"。");
+ put("whyB","R行的总梯度为["+fx(de[0][0])+", "+fx(de[0][1])+"]。"+(cut?"输入路径已切断，只剩输出候选的贡献。":"这里同时加上了提示查表传回的贡献。")+" B同样参与词表竞争，第一格的梯度为0.09003。")
+}
+function low(){
+ let a=$("zero").checked?0:1,b=0;
+ for(let i=0;i<choice.steps;i++){let d=a*b-.5;[a,b]=[a-.5*b*d,b-.5*a*d]}
+ let v=a*b;
+ put("ab","A = ["+fx(a)+", "+fx(-a)+"]　B = ["+fx(b)+", "+fx(-b)+"]ᵀ");
+ $("matrix").innerHTML=[v,-v,-v,v].map(x=>'<span class="'+(x<0?'neg':'')+'">'+fx(x,8)+'</span>').join("");
+ put("lLoss",fx(((1-v)**2+v*v)/2,7));
+ put("chain","查件的两项分数为["+fx(1+v)+", "+fx(-v)+"]。目标为[2, 0]。下一次反向先同时求出两份梯度，再改A和B。");
+ put("nextGrad","下一步首元素梯度　A "+fx(b*(v-.5),6)+"　B "+fx(a*(v-.5),6))
+}
+const levels=[-1,-.696192801,-.525073051,-.394917488,-.284441382,-.184773430,-.091050036,0,.079580300,.160930201,.246112302,.337915242,.440709829,.562617004,.722956836,1];
+function quant(w){
+ const scale=Math.max(...w.map(Math.abs)),ids=w.map(v=>levels.reduce((k,c,i)=>Math.abs(v-c*scale)<Math.abs(v-levels[k]*scale)?i:k,0));
+ return {scale,ids,value:ids.map(i=>levels[i]*scale)}
+}
+function nf4(){
+ const offset=num("x")/100,rate=num("rate")/100,x=[1,1,0,offset],w=[.8,-.6,.2,-.3],q=quant(w);
+ const b=-rate/(1+Math.exp(-dot(x,q.value))),merged=q.value.map((v,i)=>i===0?v+b:v),rep=quant(merged);
+ put("ox",fx(offset,2));put("oRate",fx(rate,2));const values=[w,q.value,merged,rep.value].map(v=>dot(v,x));
+ $("codes").innerHTML="第一次　"+q.ids.join(" ")+"　尺度 "+fx(q.scale,6)+"<br>再量化　"+rep.ids.join(" ")+"　尺度 "+fx(rep.scale,6)+"<br>首步增量 "+fx(b,6);
+ const classify=z=>Math.abs(z)<1e-10?"平分":z>0?"A":"B";
+ $("results").innerHTML=values.map((v,i)=>'<div class="cell '+(classify(v)==='B'?'cool':'hot')+'">'+["原始权重","NF4基座","加适配器","合并再量化"][i]+'<b>'+fx(v,6)+'</b>'+classify(v)+(classify(v)==='B'?" · 正确":classify(v)==='A'?" · 错误":"")+'</div>').join("");
+ put("flip",values.map(classify).join(" → ")+"。"+(classify(values[2])!==classify(values[3])?"重新量化改变了判别。":"这次再量化没有改变判别。")+(q.ids.join()===rep.ids.join()?"两次编号相同，仍要核对块尺度。":"比较两组编号，查哪一项重新取整。")+" 试试把输入第四格调到1。")
+}
+function gpu(){
+ const n=num("cards"),m=num("micro"),j=choice.methods,other=num("other");
+ const p=494032768,r=540672,q=357826560,state=[p*16,2*p+r*16,q/2+q/64+4*Math.ceil(q/16384)+4*(p-q)+r*16][j],gib=state/2**30;
+ const traffic=2*(n-1)/n*4*(j===0?p:r)/2**20;
+ put("oOther",other+" GiB");put("budget",fx(gib*1024,2)+" MiB");
+ put("batch","每卡读"+64/n+"条，每次更新累积"+64/n/m+"次。全部进程合计128个监督目标。");
+ $("mem").innerHTML=[38,96].map((limit,i)=>{const total=gib+other,gap=limit-total;
+ return '<div class="panel"><div class="line"><b>'+["A100","H200"][i]+" · "+limit+' GiB</b><span class="'+(gap>=0?'cool':'hot')+'">'+(gap>=0?'余':'超')+fx(Math.abs(gap),2)+' GiB</span></div><div class="track"><i style="flex:none;width:'+gib/limit*100+'%"></i><i style="flex:none;background:#7464a6;width:'+other/limit*100+'%"></i></div></div>'}).join("");
+ put("wire","假设每步只归约一次FP32梯度，环形算法下每卡发送约"+fx(traffic,2)+"MiB。只计梯度有效载荷。");
+ put("temp","DDP每卡一份模型，绿色表示所列模型状态，紫色是其他占用。调整卡数不会把每卡模型除以卡数。微批为"+m+"时，一份完整BF16词表分数约"+fx(m*128*151936*2/2**20,2)+"MiB。它可能已包含在你给出的其他占用中。");
+}
+function draw(){sft();full();low();nf4();gpu()}
+for(const key of Object.keys(choice))Array.from($(key).children).forEach((b,i)=>b.onclick=()=>{press(key,i);draw()});
+for(const el of document.querySelectorAll("input,select"))el.oninput=draw;
+$("reset").onclick=()=>{for(const [k,v] of Object.entries({prob:80,stop:50,lr:10,x:75,rate:6,cards:8,micro:2,other:4}))$(k).value=v;
+ for(const key of ["wrong","cut","zero"])$(key).checked=false;
+ press("target",0);press("steps",1);press("methods",1);draw()};
+$("reset").onclick();
+</script></body></html>

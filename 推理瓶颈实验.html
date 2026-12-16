@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第16条请求在等谁？ · 八卡推理实验</title>
+<style>
+:root{--ink:#162e3d;--muted:#536875;--paper:#f5f4ee;--line:#d8dfde;--green:#006e60;--navy:#315479;--amber:#c27b2d}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.65 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:auto;padding:22px 4% 44px}
+a{color:var(--green);text-underline-offset:4px}
+nav,.row,.legend,.group,.between{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+nav,.between{justify-content:space-between}
+nav{border-bottom:1px solid #bbcbc6;padding-bottom:14px;font-size:14px}
+nav b{font:600 13px ui-monospace,monospace;letter-spacing:.08em}
+h1{font:700 clamp(32px,5.4vw,54px)/1.2 "Songti SC",serif;letter-spacing:-.025em;margin:24px 0 12px}
+h2{font-size:19px;margin:0}
+p{margin:.6em 0}
+.intro,.note,small{color:var(--muted)}
+.note,small{font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(224px,27%) minmax(0,1fr);gap:18px;margin:20px 0}
+.panel,details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+aside.panel{background:#14384a;color:white;border-color:#14384a}
+aside .note{color:#c7dce3}
+aside h2{font-size:17px}
+output{font-size:25px;font-weight:650;color:#9eefd8}
+label{display:block;cursor:pointer}
+input{accent-color:#089878}
+input[type=range]{display:block;width:100%;margin:14px 0;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;vertical-align:-3px;margin:0 7px 0 0;accent-color:#69e0bb}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid #7495a3;border-radius:8px;padding:6px 10px;line-height:1.5;min-height:38px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e6a54e;outline-offset:4px}
+button:hover{border-color:#06a68b}
+aside button[aria-pressed=true]{background:#a1edda;color:#0a3c3c;border-color:#a1edda}
+aside .group{gap:8px;margin-bottom:16px}
+aside label+label{margin-top:10px}
+hr{border:0;border-top:1px solid #456071;margin:19px 0}
+#reset{width:100%;margin-top:14px}
+#pick{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:13px 0 21px}
+#pick button{border-radius:5px;border-color:#cedad7;min-width:0;padding:0;font-size:14px}
+#pick button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:16px;height:10px;margin-right:5px}
+.queue{background:repeating-linear-gradient(-55deg,#34597a 0,#34597a 4px,#497299 4px,#497299 7px)}
+.front{background:var(--green)}
+.tail{background:var(--amber)}
+.entry{padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.entry b{font-size:17px}
+.bar{display:flex;border-radius:5px;overflow:hidden;height:15px;background:#eef2f1;margin:6px 0}
+.entry small{display:block}
+.tag{font-size:13px;font-weight:600;background:#dcf2e9;color:#005847;padding:2px 7px;border-radius:5px}
+.tag.late{background:#ffecdc;color:#863e13}
+#explain{background:#edf6f3;color:#194e46;border-radius:8px;padding:12px 14px;margin:15px 0 0;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0 16px}
+.card{padding:16px 20px;border-top:4px solid var(--green)}
+.card strong{font-size:24px}
+details{margin:14px 0;font-size:15px}
+summary{cursor:pointer;font-weight:650}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+td,th{padding:7px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+@media(max-width:820px){.layout{grid-template-columns:1fr}#pick{grid-template-columns:repeat(8,1fr)}aside hr{margin:12px 0}.grid{gap:8px}.panel{padding:16px}}
+@media(max-width:560px){main{padding:16px 14px 26px}.grid{grid-template-columns:1fr}.card{display:flex;align-items:center;justify-content:space-between;padding:10px;gap:3px;border-top:1px solid var(--line);border-left:4px solid var(--green)}.card strong{font-size:20px}.legend{gap:9px}td,th{padding:4px}.entry .between{gap:4px}.entry b{font-size:15px}details{padding:12px}#selected{font-size:16px}}
+</style>
+<main>
+<nav><a href="学习地图.html#probes">← 学习地图</a><b>K03 / K09 / K11</b><a href="03-经典框架与实战/从单卡读数到八卡服务.md">读实战课 ↗</a></nav>
+<h1>第16条请求在等谁？</h1>
+<p class="intro">同一台八卡服务器，把模型分给2、4或8张卡。先看第1条谁最快，再切到第16条。所有时间均为课堂假设，和示例中的A100、H200实测无关。</p>
+<div class="layout">
+<aside class="panel">
+<div class="between"><label for="interval">每隔多久来一条</label><output for="interval" id="ms">25 ms</output></div>
+<input type="range" id="interval" min="10" max="200" step="1" value="25" aria-label="请求间隔，毫秒">
+<div class="group"><button id="peak">高峰 25</button><button id="quiet">低峰 100</button></div>
+<p class="note" id="rate"></p>
+<hr>
+<h2>把哪一段时间减半？</h2>
+<p class="note">各组都按相同比例改动。先一次选一项，看看哪一组最先消除排队。</p>
+<label><input type="checkbox" id="local">卡内工作</label>
+<label><input type="checkbox" id="comm">无法重叠的通信等待</label>
+<hr>
+<p class="note">每组同时处理一条，按组轮流接单。首段≤120毫秒、整条≤200毫秒，两项都过才算达标。</p>
+<button id="reset">恢复初始例题</button>
+</aside>
+<section class="panel">
+<div class="between"><h2 id="selected"></h2><small>选择请求编号</small></div>
+<div id="pick" role="group" aria-label="请求编号"></div>
+<div class="legend"><span><i class="queue"></i>排队</span><span><i class="front"></i>首轮</span><span><i class="tail"></i>后续8轮</span><span>从到达起算，单位ms</span></div>
+<div id="bars" aria-live="polite"></div>
+<p id="explain"></p>
+</section></div>
+<div class="between"><h2>16条请求一起看</h2><small>最近秩法下，16条的首段P95就是最慢的一条</small></div>
+<div class="grid" id="summary" aria-live="polite"></div>
+<p class="note" id="steady"></p>
+<details><summary>自己算一遍，时间从哪里来？</summary>
+<p>每格前一个数是卡内工作时间，后一个数是无法被其他工作盖住的通信等待，单位毫秒。勾选左侧选项会把对应项除以2。首轮给出第一个词元，再生成8个就结束。</p>
+<table><thead><tr><th>分法</th><th>副本数</th><th>首轮</th><th>后续每轮</th><th>原用时</th></tr></thead><tbody id="basis"></tbody></table>
+<p>TP2用两张卡放一份模型，八张卡可以放四份。第1、5、9、13条由同一组处理。每25毫秒来一条，第5条在100毫秒到达，第1条到120毫秒才结束。第5条等20毫秒才能开始，等到首段共花76毫秒。</p>
+<p>每组收到请求的间隔＝整机到达间隔×组数。每组干完一条的时间超过这个间隔，后面每轮就要多等一个差额。真实引擎可以连续组批，缓存、长度和路由也会变化。这张表只能解释这道题。</p>
+</details>
+<p class="note">还没确认模型是否装得下？先做<a href="两台八卡怎么分.html">容量练习</a>。要对照实际记录，回到<a href="02-知识点/K03-测一次显存带宽和矩阵计算.md">单卡测量</a>和<a href="02-知识点/K09-测一次多卡通信.md">多卡通信</a>。</p>
+<noscript>请启用JavaScript查看本地推演。实战课中保留了完整的手算步骤。</noscript>
+</main>
+<script>
+"use strict";
+const base=[[2,48,8,7,1],[4,28,12,4,2],[8,16,16,3,3]];
+function model([tp,a,b,c,d],interval,local,comm){
+ const groups=8/tp, front=a/local+b/comm, tail=8*(c/local+d/comm), cost=front+tail;
+ const excess=Math.max(0,cost-groups*interval);
+ const rows=Array.from({length:16},(_,i)=>{
+   const wait=Math.floor(i/groups)*excess, first=wait+front, total=wait+cost;
+   return {wait,first,total,pass:first<=120&&total<=200};
+ });
+ return {tp,groups,front,tail,cost,rows,excess,passed:rows.filter(r=>r.pass).length,p95:rows[15].first};
+}
+const el=id=>document.getElementById(id);
+let index=15;
+const buttons=Array.from({length:16},(_,i)=>{
+ const b=document.createElement("button");
+ b.textContent=i+1;b.onclick=()=>{index=i;render()};el("pick").append(b);return b;
+});
+el("basis").innerHTML=base.map(([tp,a,b,c,d])=>`<tr><td>TP${tp}</td><td>${8/tp}</td><td>${a}＋${b}</td><td>${c}＋${d}</td><td>${a+b+8*(c+d)}</td></tr>`).join("");
+function render(){
+ const delta=Number(el("interval").value);
+ const runs=base.map(g=>model(g,delta,el("local").checked?2:1,el("comm").checked?2:1));
+ el("ms").textContent=delta+" ms";
+ el("rate").textContent=`相当于每秒约${(1000/delta).toFixed(1)}条。第1条在0毫秒到达，第16条在${delta*15}毫秒到达。`;
+ el("selected").textContent=`第${index+1}条 · ${delta*index} ms到达`;
+ buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
+ for (const [id,n] of [["quiet",100],["peak",25]]) el(id).setAttribute("aria-pressed",String(delta===n));
+ const max=Math.max(...runs.map(g=>g.rows[index].total));
+ el("bars").innerHTML=runs.map(g=>{
+   const r=g.rows[index], w=t=>100*t/max;
+   return `<div class="entry"><div class="between"><b>TP${g.tp} · ${g.groups}组</b><span>首段 <b>${r.first}</b>　全程 <b>${r.total}</b></span><span class="tag${r.pass?"":" late"}">${r.pass?"达标":"超时限"}</span></div>
+   <div class="bar" aria-hidden="true"><i class="queue" style="width:${w(r.wait)}%"></i><i class="front" style="width:${w(g.front)}%"></i><i class="tail" style="width:${w(g.tail)}%"></i></div>
+   <small>排队 ${r.wait} ＋ 首轮 ${g.front} ＋ 后续 ${g.tail} 毫秒</small></div>`;
+ }).join("");
+ const t=runs[2], prev=t.rows[index-1];
+ el("explain").textContent=index===0?"第1条到达时，所有组都空闲。首轮用时最短的分法先出字。切到第5条，再看等待从哪里来。":
+ `看TP8。第${index}条在${(index-1)*delta+prev.total}毫秒结束，第${index+1}条在${index*delta}毫秒到达。${t.rows[index].wait?"这一组还得忙"+t.rows[index].wait+"毫秒才能接它。":"这时已经能直接接单。"}`;
+ el("summary").innerHTML=runs.map(g=>`<div class="panel card"><b>TP${g.tp}</b><div><strong>${g.passed}</strong> / 16达标</div><small>首段P95　${g.p95} ms</small></div>`).join("");
+ el("steady").textContent="如果一直按这个间隔接单，同一组每接一条，排队时间的增量分别为"+runs.map(g=>"TP"+g.tp+"增加"+g.excess+"毫秒").join("，")+"。";
+}
+el("interval").oninput=el("local").onchange=el("comm").onchange=render;
+el("peak").onclick=()=>{el("interval").value=25;render()};
+el("quiet").onclick=()=>{el("interval").value=100;render()};
+el("reset").onclick=()=>{index=15;el("local").checked=el("comm").checked=false;el("peak").onclick()};
+render();
+</script>
+</html>

@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Infra 学习地图 · 推理、训练与集群</title>
+<style>
+:root{--ink:#193733;--quiet:#536b64;--paper:#faf9f4;--line:#d6dfd8;--accent:#006957;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.7 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+a:focus-visible,button:focus-visible{outline:3px solid #d97b21;outline-offset:4px}
+h1,h2,h3,p,dl,dd{margin:0}svg{display:block;flex-shrink:0}
+.wrap{width:min(1280px,93%);margin:auto}
+.bar,.logo,nav,.intro,.map-title,.branch,.lesson,.card-top,.arrows,.jump,.routeheader,.path,.actions,.tail{display:flex;align-items:center}
+.bar,.intro,.map-title,.card-top,.jump,.routeheader,.tail{justify-content:space-between}
+.bar{min-height:68px;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap;padding:13px 0}
+.logo{gap:10px;font-weight:750;letter-spacing:.06em;font-size:15px}
+.logo svg{color:var(--accent)}nav{gap:24px;font-size:14px}
+nav a,.tail a,.routeheader a{text-decoration:none}
+a:hover{text-decoration:underline}
+.intro{padding:34px 0 28px;gap:22px}
+h1{font-size:clamp(30px,3vw,44px);line-height:1.35;letter-spacing:-.035em}
+.intro p{color:var(--quiet);margin-top:8px;font-size:15px}
+.warm{flex-shrink:0;display:flex;align-items:center;gap:14px;text-decoration:none;border-bottom:1px solid;padding:8px 0;font-weight:600;font-size:15px}
+.warm:hover{text-decoration:none;color:#994117}
+.board{display:grid;grid-template-columns:minmax(0,1.87fr) minmax(330px,1fr);background:#fffefa;border:1px solid var(--line);border-radius:20px;overflow:clip}
+.map{padding:23px clamp(20px,2.2vw,34px) 31px;background-image:radial-gradient(#c4d3ca85 .8px,transparent .9px);background-size:16px 16px;background-position:0 2px}
+.map-title{margin-bottom:23px;font-size:13px;color:var(--quiet);gap:14px}
+.map-title h2{font-size:15px;color:var(--ink)}
+.tree{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center}
+.hub{display:grid;place-items:center;align-content:center;gap:6px;color:white;background:#153f38;height:117px;position:relative;border-radius:20px;box-shadow:0 6px 15px #153f3817}
+.hub svg{color:#b7e4be}
+.hub b{font-size:15px}
+.branches{display:grid;gap:18px;position:relative;padding-left:64px;--trunk:30px}
+.branch{--twig:22px;position:relative;display:grid;grid-template-columns:minmax(126px,1fr) minmax(224px,1.8fr);column-gap:calc(var(--twig)*2);color:var(--tone)}
+.hub:after,.branch:before,.branch:after,.stage:after,.lesson:before,.lesson:after{content:"";position:absolute;pointer-events:none}
+.hub:after,.branch:before,.stage:after,.lesson:before{height:1.5px;top:50%}
+.hub:after{width:30px;left:100%;background:#94aaa1}
+.branch:before{right:100%;width:34px;background:var(--wire)}
+.branch:after{left:-34px;top:-10px;bottom:-10px;width:1.5px;background:#94aaa1}
+.branch:first-child:after,.lesson:first-child:after{top:50%}
+.branch:last-child:after,.lesson:last-child:after{bottom:50%}
+.stage{position:relative;padding:12px 10px 13px 14px;border-radius:12px;background:var(--tint)}
+.stage:after{left:100%;width:var(--twig);background:var(--wire)}
+.stage span,.number,.eyebrow,.track{font:600 12px/1.3 var(--mono);letter-spacing:.045em}
+.stage span{display:flex;gap:7px;align-items:center;margin-bottom:5px}
+.stage b{display:block;font-size:15px;line-height:1.4}
+.nodes{display:grid;gap:6px}
+.lesson{position:relative;min-height:39px;border:1px solid #d8e1dc;background:#fffefa;border-radius:9px;padding:6px 11px;gap:13px;text-align:left;color:var(--ink);font-size:14px;font-weight:540;line-height:1.4;transition:background-color .15s,border-color .15s}
+.lesson:before{right:calc(100% + 1px);width:var(--twig);background:var(--wire)}
+.lesson:after{left:calc(0px - var(--twig) - 1px);width:1.5px;top:-5px;bottom:-5px;background:var(--wire)}
+.lesson:hover,.lesson.prereq{border-color:var(--tone)}
+.lesson.prereq{border-style:dashed}
+.number{color:var(--tone);flex:none}
+.lesson[aria-pressed="true"]{background:var(--tone);color:white;border-color:var(--tone)}
+.lesson[aria-pressed="true"] .number{color:white}
+.lesson[aria-pressed="true"] .marker{height:6px;width:6px;background:white;border-radius:50%;margin-left:auto;flex:none}
+.detail{border-left:1px solid var(--line);background:#fff;padding:clamp(21px,2.4vw,34px);display:flex;flex-direction:column;gap:18px}
+.eyebrow{color:var(--tone);font-size:13px}
+.arrows{gap:6px}
+.arrows button{height:36px;width:36px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center}
+.arrows button:hover:not(:disabled){background:var(--tint)}
+.arrows button:disabled{opacity:.28;cursor:default}
+.detail h2{font-size:clamp(23px,2vw,29px);line-height:1.35;margin-bottom:8px}
+.detail p,dd{font-size:15px;line-height:1.78}
+.detail .question{color:var(--tone);font-weight:570}
+dl{display:grid;gap:15px}
+dt{font-size:13px;color:var(--quiet);font-weight:700;margin-bottom:4px}
+dd button,.path button{color:var(--tone);background:var(--tint);border-radius:6px;padding:5px 9px;font:600 13px/1.5 var(--mono)}
+dd button{margin:0 5px 3px 0}
+dd button:hover,.path button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.actions{gap:10px;margin-top:auto;padding-top:7px}
+.actions a,.jump{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border-radius:10px;font-size:14px;font-weight:630;text-decoration:none}
+.actions a{flex:1;border:1px solid var(--tone);color:var(--tone)}
+.actions a:first-child{background:var(--tone);color:white}
+.actions a:hover,.jump:hover{filter:brightness(.88)}
+.jump{display:none}
+.tracks{padding:35px 0 31px}
+.routeheader{margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.routeheader h2{font-size:22px}.routeheader a,.tail,.note{font-size:14px}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.route{border-top:2px solid var(--tone);padding:15px 0 0}
+.route h3{font-size:20px;line-height:1.5}
+.route h3 a{color:var(--tone);text-decoration:none}
+.route h3 a:hover{text-decoration:underline}
+.route p{font-size:15px;margin:6px 0 12px;color:var(--quiet)}
+.path{gap:6px;flex-wrap:wrap;color:var(--tone)}
+.path .track{margin-right:5px;font-size:13px;font-family:inherit}
+.note{margin-top:21px;color:var(--quiet)}
+.tail{border-top:1px solid var(--line);padding:18px 0 30px;gap:15px;flex-wrap:wrap;color:var(--quiet)}
+@media(max-width:1100px){
+ .board{grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr)}
+ .tree{grid-template-columns:88px minmax(0,1fr)}
+ .branches{padding-left:38px}
+ .hub:after{width:18px}
+ .branch{--twig:14px;grid-template-columns:115px minmax(0,1fr)}
+ .branch:before{width:20px}.branch:after{left:-20px}
+ .stage{padding:9px}.stage b{font-size:14px}
+ .lesson{padding:7px 9px;gap:8px}
+ .map{padding:22px 17px 25px}
+}
+@media(max-width:920px){
+ .board{display:block}.detail{border-left:0;border-top:1px solid var(--line)}
+ .tree{grid-template-columns:100px minmax(0,1fr)}
+ .branch{--twig:22px;grid-template-columns:minmax(125px,1fr) minmax(0,2fr)}
+ .lesson{min-height:44px}.stage{padding:14px}
+ .jump{display:flex;color:var(--tone);min-height:36px}
+ dd button,.path button{min-height:36px}
+ .intro{flex-wrap:wrap;gap:7px}.warm{padding:5px 0}
+ .routes{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .wrap{width:92%}.bar{gap:6px}.logo{font-size:14px}nav{gap:14px;font-size:13px;flex-wrap:wrap}
+ .intro{padding:22px 0 20px}.intro p,.warm{font-size:14px}
+ .map{padding:16px 13px 22px}.map-title{font-size:12px;margin-bottom:14px}
+ .tree{display:block}.hub{display:flex;justify-content:flex-start;gap:12px;height:auto;width:100%;padding:11px 15px;border-radius:10px}
+ .hub svg{width:28px;height:28px}.hub:after{display:none}
+ .branches{padding:18px 0 0 22px;gap:15px}
+ .branch{--twig:14px;display:block}
+ .branch:before{width:14px;top:20px}.branch:after{left:-14px;top:-9px;bottom:-9px}
+ .branch:first-child:after{top:-18px}.branch:last-child:after{bottom:calc(100% - 20px)}
+ .stage{display:flex;align-items:center;gap:11px;height:40px;padding:8px 10px;border-radius:9px}
+ .stage span{margin-bottom:0}.stage:after{display:none}
+ .nodes{padding:7px 0 0 24px}
+ .lesson:first-child:after{top:-8px}.lesson{padding:7px 11px;gap:12px}
+ .detail{padding:17px 16px 13px;gap:15px}.arrows button{width:40px;height:40px}
+ .tracks{padding-top:25px}.routeheader h2{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.bar,.arrows,.jump{display:none}.board{display:block}.tree{break-inside:avoid}.detail{border:0}.routes{display:block}.route{margin-bottom:15px}}
+
+#lab{padding:24px 0 18px;border-top:1px solid var(--line)}
+#lab p{font-size:14px;color:var(--quiet);line-height:1.7}
+#lab label{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:600}
+#goal{accent-color:var(--accent);width:min(285px,70%)}
+#bars{display:grid;gap:10px;margin-top:18px}
+.labrow{display:grid;grid-template-columns:minmax(8em,1fr) 3fr minmax(12em,1fr);align-items:center;gap:14px;font-size:14px}
+.meter{background:#e2e9e4;height:24px;display:flex;border-radius:4px;overflow:hidden}
+.meter i{display:block;background:var(--accent)}
+.meter b{background:#dfa967}.meter em{background:#9f4260}
+#lab output{color:var(--accent);font-variant-numeric:tabular-nums}
+.labrow span:last-child{font:13px var(--mono)}
+@media(max-width:700px){.labrow{grid-template-columns:1fr auto;gap:7px}.meter{grid-area:2/1/3/3}.labrow span:last-child{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="bar">
+ <div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M8 16h8m0-8v16m0-16h7m-7 8h7m-7 8h7" stroke="white" stroke-width="1.7"/><g fill="#ccf4ad"><circle cx="8" cy="16" r="3"/><circle cx="23" cy="8" r="2"/><circle cx="23" cy="16" r="2"/><circle cx="23" cy="24" r="2"/></g></svg>AI INFRA</div>
+ <nav aria-label="学习导航"><a href="02-知识点/README.md">课程目录</a><a href="02-知识点/学习笔记/README.md">学习笔记</a><a href="05-面试题收集/README.md">面试题库</a><a href="#frameworks">框架实战</a><a href="#training">训练与集群</a><a href="#lab">扩容实验 ↓</a><a href="双副本排障.html">查第9号请求 ↗</a></nav>
+</header>
+<main>
+ <div class="intro">
+  <div><h1>AI Infra 学习地图</h1><p>先跟一条请求走过推理引擎，再用一批工单学习训练、集群调度与跨机通信。</p></div>
+  <a class="warm" href="02-知识点/第一课-为什么首字慢.md">热身课 · 为什么首字慢 <span aria-hidden="true">↗</span></a>
+ </div>
+ <section class="board" aria-label="六阶段学习路径">
+  <div class="map" id="map">
+   <div class="map-title"><h2>知识分支</h2><span>点击知识点 · 虚线框表示先修课</span></div>
+   <div class="tree">
+    <div class="hub">
+     <svg width="46" height="46" viewBox="0 0 50 50" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m4 16 21-11 21 11-21 11z" fill="#b7e4be" fill-opacity=".15"/><path d="m4 25 21 11 21-11M4 34l21 11 21-11"/><circle fill="#b7e4be" cx="25" cy="16" r="2.5"/></svg>
+     <b>AI Infra</b>
+    </div>
+    <div class="branches" id="branches"></div>
+   </div>
+   <noscript>请启用浏览器的本地 JavaScript，或直接打开 <a href="02-知识点/README.md">课程目录</a>。</noscript>
+  </div>
+  <aside class="detail" id="detail" aria-labelledby="title">
+   <div class="card-top"><span class="eyebrow" id="eyebrow"></span>
+    <div class="arrows"><button id="prev" type="button" aria-label="上一课">←</button><button id="next" type="button" aria-label="下一课">→</button></div>
+   </div>
+   <div aria-live="polite" aria-atomic="true"><h2 tabindex="-1" id="title"></h2><p class="question" id="question"></p></div>
+   <dl>
+    <div><dt>先修知识</dt><dd id="needs"></dd></div>
+    <div><dt>学什么</dt><dd id="learn"></dd></div>
+    <div><dt>练习与验收</dt><dd id="exercise"></dd></div>
+   </dl>
+   <div class="actions"><a id="course">打开课程 <span aria-hidden="true">↗</span></a><a id="quiz">练六道题 <span aria-hidden="true">↗</span></a></div>
+   <button class="jump" type="button" id="back">↑ 返回所选知识点</button>
+  </aside>
+ </section>
+ <section class="tracks" id="training" aria-labelledby="training-title">
+  <div class="routeheader"><h2 id="training-title">64张工单，交给哪台机器训练？</h2><a href="训练与调度实验.html">切换八卡现场 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#8e3553"><h3><a href="训练与调度实验.html#batch">K13～K14 · 训练与微调 ↗</a></h3><p>逐个核对样本编号和梯度。比较<a href="03-经典框架与实战/八卡分布式训练.md">多进程更新</a>和<a href="03-经典框架与实战/八卡模型微调.md">适配器重载</a>。</p></article>
+   <article class="route" style="--tone:#006957"><h3><a href="03-经典框架与实战/排查一个四卡作业.md">K15～K16 · 四卡作业 ↗</a></h3><p>先读<a href="03-经典框架与实战/两台八卡的值班演练.md">分配清单</a>，再看队列、CPU余量和污点。</p></article>
+   <article class="route" style="--tone:#045c78"><h3><a href="03-经典框架与实战/两台八卡的跨机通信.md">K17 · 两机同步 ↗</a></h3><p>从RDMA到集合通信。<a href="训练与调度实验.html#sync">调整两台机器的到齐时间</a>，看谁在等谁。</p></article>
+   <article class="route" style="--tone:#95421b"><h3><a href="03-经典框架与实战/一批工单怎样安排训练.md">五门课联合验收 ↗</a></h3><p>按交付时间和训练卡秒分别选方案，再做<a href="05-面试题收集/训练与集群题目.md">30道面试题</a>。</p></article>
+  </div>
+ </section>
+ <section class="tracks" id="tuning" aria-labelledby="tuning-label">
+  <div class="routeheader"><h2 id="tuning-label">K14 · 从工单的两个目标到微调后的权重</h2><a href="微调实验.html">打开微调交互实验 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#006957"><h3><a href="02-知识点/K14-SFT怎样计算损失.md">监督微调 ↗</a></h3><p>沿第40号工单检查<a href="微调实验.html#sft">预测位置</a>和标签，查清损失为什么变小。</p></article>
+   <article class="route" style="--tone:#95421b"><h3><a href="02-知识点/K14-全量微调怎样更新模型.md">全量更新 ↗</a></h3><p>手算共享词表，比较<a href="微调实验.html#full">两次梯度贡献</a>。</p></article>
+   <article class="route" style="--tone:#045c78"><h3><a href="02-知识点/K14-LoRA怎样改变权重.md">低秩与量化 ↗</a></h3><p>从两次更新走到<a href="02-知识点/K14-QLoRA怎样用四位权重训练.md">NF4编码</a>，复现合并以后的翻转。</p></article>
+   <article class="route" style="--tone:#8e3553"><h3><a href="03-经典框架与实战/八卡微调方案对照.md">三种微调方案对照 ↗</a></h3><p>从CPU小模型到两台八卡，按<a href="05-面试题收集/模型微调追问.md">八轮追问</a>核对交付证据。</p></article>
+  </div>
+ </section>
+ <section class="tracks" id="shards" aria-labelledby="shards-label">
+  <div class="routeheader"><h2 id="shards-label">K13 · 梯度算好了，谁来更新权重？</h2><a href="训练分片实验.html">切换八卡分片与时间线 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#006957"><h3><a href="02-知识点/K13-DDP怎样同步梯度.md">DDP · 梯度同步 ↗</a></h3><p>从两层反向传播走到归约器，算清楚<a href="训练分片实验.html#timeline">两个桶要等多久</a>。</p></article>
+   <article class="route" style="--tone:#95421b"><h3><a href="02-知识点/K13-ZeRO怎样分片.md">ZeRO · 三个阶段 ↗</a></h3><p>把权重、梯度和优化器拆开，复算<a href="训练分片实验.html#peak">峰值为何超过预算</a>。</p></article>
+   <article class="route" style="--tone:#045c78"><h3><a href="02-知识点/K13-FSDP怎样收放参数.md">FSDP2 · 收齐与释放 ↗</a></h3><p>从一行权重走到混合分片，比较保留和重新收集的代价。</p></article>
+   <article class="route" style="--tone:#8e3553"><h3><a href="03-经典框架与实战/八卡训练分片对照.md">实战 · 核对两次更新 ↗</a></h3><p>看六个进程为何不存一阶矩，用<a href="05-面试题收集/分布式训练追问.md">七轮追问</a>检查结论。</p></article>
+  </div>
+ </section>
+ <section class="tracks" id="gpu-core" aria-labelledby="gpu-title">
+  <div class="routeheader"><h2 id="gpu-title">GPU怎样算出一个分数？</h2><a href="GPU执行实验.html">追踪右下角的2706 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#006957">
+    <h3><a href="02-知识点/K03-线程怎样在SM上执行.md">01 · 线程与SM ↗</a></h3>
+    <p>从一千次向量加法走到5行35列的矩阵。A100和H200各能同时留住多少线程块？</p>
+   </article>
+   <article class="route" style="--tone:#654697">
+    <h3><a href="02-知识点/K03-从显存到寄存器.md">02 · 一份权重读几次 ↗</a></h3>
+    <p>沿地址走过HBM、L2、共享内存和寄存器。再看<a href="02-知识点/K03-TensorCore怎样算矩阵.md">Tensor Core为何写回2704</a>。</p>
+   </article>
+   <article class="route" style="--tone:#8c4d16">
+    <h3><a href="02-知识点/K03-用Roofline找性能上限.md">03 · 两张卡的性能上限 ↗</a></h3>
+    <p>同样算192行，先等计算还是访存？再用<a href="02-知识点/K10-用CUDA和Triton写矩阵乘法.md">CUDA和Triton</a>各写一次。</p>
+   </article>
+   <article class="route" style="--tone:#2b5d8f">
+    <h3><a href="03-经典框架与实战/从请求时间线追到GPU指令.md">04 · 把内核放回请求时间线 ↗</a></h3>
+    <p>读懂Nsight中的两条流。用<a href="05-面试题收集/GPU执行原理追问.md">七轮面试追问</a>检查你的解释能否经得住新证据。</p>
+   </article>
+  </div>
+ </section>
+ <section class="tracks" id="cards" aria-labelledby="cards-title">
+  <div class="routeheader"><h2 id="cards-title">K03 · 从一张规格表选智算卡</h2><a href="智算卡对照.html">对照40种型号和配置 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#006957">
+    <h3><a href="02-知识点/K03-如何比较智算卡.md">先看三张48GB的卡 ↗</a></h3>
+    <p>一块30GiB的张量能放下吗？先分清单个设备、整块板和整台机器。</p>
+   </article>
+   <article class="route" style="--tone:#654697">
+    <h3><a href="02-知识点/K03-英伟达智算卡怎么选.md">英伟达 · 从P100到Rubin ↗</a></h3>
+    <p>对照A100、H100和H200，找出显存带宽、矩阵峰值和卡间通信各自影响的一步。</p>
+   </article>
+   <article class="route" style="--tone:#8c4d16">
+    <h3><a href="02-知识点/K03-国产智算卡的架构和生态.md">国产卡 · 架构与生态 ↗</a></h3>
+    <p>昇腾、寒武纪、昆仑芯、海光、燧原怎样做一次推理？再看<a href="02-知识点/K03-国产通用GPU怎么选.md">四家国产通用GPU</a>的分片条件。</p>
+   </article>
+   <article class="route" style="--tone:#2b5d8f">
+    <h3><a href="03-经典框架与实战/从英伟达迁到国产卡.md">实战 · 服务换卡以后 ↗</a></h3>
+    <p>四个请求的首段都达标，为什么只交付了两个正确答案？再试<a href="05-面试题收集/智算卡选型答辩.md">五轮答辩</a>。</p>
+   </article>
+  </div>
+ </section>
+ <section class="tracks" id="hardware" aria-labelledby="hardware-title">
+  <div class="routeheader"><h2 id="hardware-title">两台八卡服务器能接多少请求？</h2><a href="两台八卡怎么分.html">给A100和H200分卡 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#006957">
+    <h3><a href="02-知识点/K03-智算有哪些种类.md">K03 · 智算有哪些种类 ↗</a></h3>
+    <p>查订单、写答复、预报暴雨，哪里用到了模型？换GPU能省下多少等待时间？</p>
+   </article>
+   <article class="route" style="--tone:#654697">
+    <h3><a href="02-知识点/K03-第一次读八卡服务器.md">K03 · 读懂八卡服务器 ↗</a></h3>
+    <p>两张卡合计空着53GiB，为什么连48GiB的权重也放不下？</p>
+   </article>
+   <article class="route" style="--tone:#8c4d16">
+    <h3><a href="03-经典框架与实战/两台八卡的推理实验.md">K06～K11 · 比较两台机器 ↗</a></h3>
+    <p>先在两边各用一张卡，再算八张卡能分几组。把历史从8192延长到9216个位置试试。</p>
+   </article>
+   <article class="route" style="--tone:#2b5d8f">
+    <h3><a href="05-面试题收集/两台八卡的选型追问.md">K12 · 夜班工单来得及吗 ↗</a></h3>
+    <p>还差240张工单，在线用户也在等。另一台机器最迟什么时候要帮忙？</p>
+   </article>
+  </div>
+ </section>
+ <section class="tracks" id="probes" aria-labelledby="probes-title">
+  <div class="routeheader"><h2 id="probes-title">第一条出字更快，后面的人还要等多久？</h2><a href="推理瓶颈实验.html">追踪第16条请求 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#006957">
+    <h3><a href="02-知识点/K03-测一次显存带宽和矩阵计算.md">K03 · 在单卡上计时 ↗</a></h3>
+    <p>复制128MiB，为什么要按256MiB算？用同一块权重试算1行、128行和512行。</p>
+   </article>
+   <article class="route" style="--tone:#654697">
+    <h3><a href="02-知识点/K09-测一次多卡通信.md">K09 · 等每张卡算完 ↗</a></h3>
+    <p>两张卡加到四张，折算带宽一样，等到求和完成却慢了半毫秒。丢掉了哪一步？</p>
+   </article>
+   <article class="route" style="--tone:#8c4d16">
+    <h3><a href="03-经典框架与实战/从单卡读数到八卡服务.md">K11 · 按时刻发出请求 ↗</a></h3>
+    <p>每25毫秒来一人，原来的四组并成一组。把第一位和第十六位拿到回复的时刻画出来。</p>
+   </article>
+   <article class="route" style="--tone:#2b5d8f">
+    <h3><a href="05-面试题收集/从测量记录判断瓶颈.md">面试 · 追查多等的70毫秒 ↗</a></h3>
+    <p>先复算复制与矩阵的耗时，再拿客户端和服务端的记录核对。哪份证据会让你改口？</p>
+   </article>
+  </div>
+ </section>
+ <section class="tracks" id="engine" aria-labelledby="engine-title">
+  <div class="routeheader"><h2 id="engine-title">K05～K08 · 自己跑一遍推理引擎</h2><a href="引擎逐轮推演.html">打开逐轮推演 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#006957">
+    <h3><a href="02-知识点/K05-跟着一个词元算完一层.md">K05 · 算出四个词元的分数 ↗</a></h3>
+    <p>把最后一个位置写错，模型却选出了相同的字。到哪一步才能发现问题？</p>
+   </article>
+   <article class="route" style="--tone:#654697">
+    <h3><a href="02-知识点/K06-把缓存分成小块.md">K06 · 找回自己的历史 ↗</a></h3>
+    <p>两条请求交替写，按块表找到被隔开的那一个位置。</p>
+   </article>
+   <article class="route" style="--tone:#8c4d16">
+    <h3><a href="02-知识点/K07-首个输出去哪了.md">K07 · 该显示第一个字了吗 ↗</a></h3>
+    <p>盯着输入和缓存两行，决定何时把分数变成输出。</p>
+   </article>
+   <article class="route" style="--tone:#2b5d8f">
+    <h3><a href="02-知识点/K08-让谁先走一步.md">K08 · 让谁先走一步 ↗</a></h3>
+    <p>复现17次重算，核对<a href="03-经典框架与实战/把小引擎接到两条流.md">两条流的计时</a>，再<a href="05-面试题收集/小引擎改错练习.md">找出三处错误</a>。</p>
+   </article>
+  </div>
+ </section>
+ <section class="tracks" id="frameworks">
+  <div class="routeheader"><h2>两条框架实战路径</h2><a href="03-经典框架与实战/README.md">共用对话请求与实验记录 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#006957;--tint:#e0f1e9">
+    <h3><a href="03-经典框架与实战/vLLM/README.md">vLLM · 追踪调度与首字延迟 ↗</a></h3>
+    <p>从请求入口跟到调度器。重复发送同一输入，核对命中块数、等待队列和首段耗时。</p>
+    <div class="path" data-path="1 4 7 6 8 11"><span class="track">重点课</span></div>
+   </article>
+   <article class="route" style="--tone:#654697;--tint:#ece8f7">
+    <h3><a href="03-经典框架与实战/SGLang/README.md">SGLang · 验证公共前缀复用 ↗</a></h3>
+    <p>固定词元序列，分别改动首项和末项。画出基数树分叉，对照三条请求的缓存记录。</p>
+    <div class="path" data-path="1 4 5 6 8 11"><span class="track">重点课</span></div>
+   </article>
+  </div>
+  <p class="note">点击编号可回到对应课。实战先做纸笔推演，再按框架课说明准备测试设备。课程里的模拟数据仅供练习。</p>
+ </section>
+<section class="tracks" id="advanced" aria-labelledby="advtitle">
+<div class="routeheader"><h2 id="advtitle">顺着一条请求往下查</h2><a href="02-知识点/K05-分块注意力.md">K05 · 分块注意力的手算与代码 ↗</a></div>
+<div class="routes">
+<article class="route" style="--tone:#006957">
+<h3><a href="03-经典框架与实战/vLLM/调度源码精读.md">vLLM · 为什么重算17个位置？ ↗</a></h3>
+<p>A的输入只多一个词元。画出四块缓存，看B为什么被抢占。</p>
+</article>
+<article class="route" style="--tone:#654697">
+<h3><a href="03-经典框架与实战/SGLang/缓存源码精读.md">SGLang · 多发一个词元，少算三个 ↗</a></h3>
+<p>沿着一条缓存路径，找出哪一页被锁住，哪一页可以回收。</p>
+</article>
+<article class="route" style="--tone:#8c4d16">
+<h3><a href="双副本排障.html">排障图 · 第9号为什么失败？ ↗</a></h3>
+<p>用90条本机模拟服务记录，查哪条流缺了结束标记。<a href="03-经典框架与实战/双副本排障.md">重做实验</a></p>
+</article>
+<article class="route" style="--tone:#2b5d8f">
+<h3><a href="03-经典框架与实战/两张卡怎么分.md">两张卡 · 双副本还是张量并行？ ↗</a></h3>
+<p>用两批请求检查直方图，再比较每种配置按时成功了多少次。</p>
+</article>
+</div></section>
+<section id="lab" class="tracks" aria-labelledby="labtitle">
+<div class="routeheader"><h2 id="labtitle">加一张卡，首段能快多少？</h2><a href="02-知识点/K12.md">K12推导与回退条件 ↗</a></div>
+<p>每组回放相同的100条合成请求，持续20秒。先预测只加副本会怎样，再拖动首段时限。绿色为按时成功，橙色为成功但偏慢，红色为超时。右侧依次为每秒达标数和成功首段P95。</p>
+<label for="goal">首段时限<input id="goal" type="range" min="150" max="850" step="25" value="500"><output id="ms" for="goal"></output></label>
+<div id="bars" aria-live="polite"></div>
+<p>改变时限只改变达标数。试试400毫秒，哪些组还满足P95要求？<a href="03-经典框架与实战/实验/requests.csv">查看400条合成记录</a> · <a href="02-知识点/K11.md">学习计算方法</a></p>
+</section>
+</main>
+<footer class="tail"><span>本地学习资料 · 课程链接指向同目录下的 Markdown 文件</span><a href="04-经典模型分析/README.md">继续读模型结构 ↗</a></footer>
+</div>
+<script>
+"use strict";
+const stages=[
+ ["服务与硬件","#006957","#e0f1e9","#8eb9aa",3],
+ ["模型如何生成","#2b5d8f","#e5eff8","#95b2ce",3],
+ ["推理引擎","#654697","#ede9f9","#b3a3d0",4],
+ ["上线验证","#95421b","#fbe9da","#cd9e80",2],
+ ["训练与微调","#8e3553","#fbe5ee","#d993af",2],
+ ["集群与通信","#045c78","#dff1f7","#80b5c6",3]
+];
+// 每条记录包含名称、先修课、问题、学习目标和验收方法。
+const lessons=[
+ ["Linux 与 Python 服务",[],"模型接口在等结果，为什么健康检查也会卡住？","分清进程、线程与协程。沿事件循环观察同步等待如何影响同一线程中的另一个请求。","运行两种休眠方式，记录 A 开始、B 响应和 A 结束的顺序。标出阻塞位置，解释为什么两组结果不同。"],
+ ["张量与精度",[1],"一个隐藏层的输出到底占多少内存？","从点积和矩阵乘法开始，读懂批大小、序列长度和特征维度，区分张量所在设备、数据类型和共享存储。","计算形状为 [2,128,4096] 的 FP32 和 FP16 张量字节数。运行示例，观察 1.0001 的舍入结果。"],
+ ["GPU 与显存带宽",[2],"算力翻倍，为什么耗时可能几乎不变？","用读写量和运算量分别估算访存、计算的耗时下界，区分容量、带宽和算力。","手排1000个元素的线程编号。对照两份GPU时间线，分辨CPU提交空档与内核耗时。"],
+ ["分词与自回归生成",[1,2],"两次显示的文字相同，停止原因为何不同？","从神经元、训练与推理开始，沿着词表、输入ID、输出分数、贪心选择和结束条件，走完一次生成循环。","把生成上限从 4 改成 2。并排记录两组 ID、可见文本和结束原因，解释为何不能只看字符数。"],
+ ["Transformer 与注意力",[2,4],"怎样阻止前面的词元读到后文？","理解查询、键、值的分工，按顺序推导因果掩码、归一化和加权求和，再对照 Llama 源码。","运行迷你解码器，改动最后一个位置，对比前两行分数。可用PyTorch核对逐词与整段结果。"],
+ ["权重与 KV 缓存",[3,5],"权重明明能装下，长请求为什么还会占满显存？","按层数、KV 头数、每头维度和存储精度估算每个位置的缓存，再累加所有活跃序列。","算出 16 条序列分别缓存 4096 和 8192 个位置时的总用量。说明分块、共享与工作区怎样改变容量判断。"],
+ ["Prefill 与 Decode",[4,5,6],"等了 800 ms 才看到首个词元，时间花在哪一段？","分开预填充和逐步解码，识别排队、首词元准备、网络传输和后续生成的计时边界。","画出完整时间线，标出 500 ms 的等待。只把引擎处理时间减半，判断能否达到 500 ms 的首词元目标。"],
+ ["连续批处理与调度",[6,7],"短请求能否在上一批结束前加入？","对比固定批次与逐轮补位，区分序列上限、每轮词元预算和缓存可用块。","运行调度模拟器，分别把位置预算和块数改成2。找出C在哪一轮完成，解释停滞时怎样避免超分配。"],
+ ["并行与通信",[3,6,8],"加一张卡，应该分请求还是拆模型？","辨别数据、张量和流水线并行，理解切分方向如何决定跨卡求和或拼接。","手算一次矩阵切分，再对四个输入位置的专家路由计数，估算往返激活字节数。"],
+ ["量化与算子优化",[2,3,5],"权重更小，推理为什么未必更快？","用缩放因子解释整数表示和舍入误差，比较分组开销，再看算子怎样减少数据搬运。","切换整组与分组量化，对比平均绝对误差。加入缩放开销，再用四组离线数据核对任务质量、显存和延迟。GPU内核验证为选做。"],
+ ["压测与可观测性",[7,8],"整体吞吐提高，最慢的请求有没有变快？","分清 TTFT、TPOT、分位数和窗口吞吐，掌握样本数、到达率与超时对结论的影响。","从原始事件识别超时，复算成功首段P95、全部排队P95和达标请求数。"],
+ ["部署与故障排查",[9,10,11],"灰度后首字变慢，该先查网关还是扩容？","分清启动、就绪和存活探针，用直连与网关、旧版与新版两组对照缩小问题范围。","用下方400条合成记录比较四种路由。说明加卡和改路由各自的效果，写出回退条件。"],
+ ["分布式训练",[2,5,9],"八个进程加在一起读了64次，就读全了64条样本吗？","从DDP梯度桶走到ZeRO三阶段和FSDP2参数收放，再跟踪优化器恢复。","对照每卡微批4、全局64的1至8进程实验。找出漏掉动量后第二次更新的差异。"],
+ ["模型微调",[4,5,10,13],"分错的工单没减少，为什么训练损失下降了？","从SFT的两个计分位置追到共享权重梯度，比较全量微调、LoRA与QLoRA。","把提示词排除出损失，重新加载适配器，比较分类正确率和格式合规率。"],
+ ["GPU集群管理",[3,11],"七张卡利用率很低，四卡训练仍然要等吗？","逐台核对设备健康、分配关系、共享模式与有效产出。","按节点圈出空闲设备，用八个进程的时间线区分慢输入和通信等待。"],
+ ["Kubernetes算力调度",[12,15],"H机刚好空出四张卡，为什么Pod还没启动？","跟着Job核对配额、队列、节点选择、污点和容器可见设备。","只改一个条件，找出四卡任务从无法创建到能选中节点的全过程。"],
+ ["跨机RDMA通信",[9,13,15],"H机等了28毫秒，全部是网络开销吗？","从内存注册与完成队列到GPU显存路径，分开读单链路与集合通信指标。","用64MiB消息复算带宽，再用两机到齐时刻解释步时，按交付时间比较方案。"]
+];
+const byId=id=>document.getElementById(id);
+const code=n=>"K"+String(n).padStart(2,"0");
+const add=(parent,tag,cls,value)=>{
+ const child=document.createElement(tag);
+ if(cls) child.className=cls;
+ if(value) child.textContent=value;
+ parent.append(child);
+ return child;
+};
+const buttons=[],groupFor=[];
+let selected=1;
+function setPalette(element,group){
+ element.style.setProperty("--tone",group[1]);
+ element.style.setProperty("--tint",group[2]);
+ element.style.setProperty("--wire",group[3]);
+}
+function showDetails(){
+ byId("title").focus({preventScroll:true});
+ byId("detail").scrollIntoView({block:"nearest"});
+}
+function shortcut(parent,n){
+ const button=add(parent,"button","",code(n));
+ button.type="button";
+ button.setAttribute("aria-label",code(n)+" "+lessons[n-1][0]);
+ button.title=lessons[n-1][0];
+ button.onclick=()=>{select(n);showDetails()};
+}
+function select(n){
+ if(!Number.isInteger(n)||n<1||n>lessons.length)return;
+ selected=n;
+ const [name,requires,question,learn,exercise]=lessons[n-1];
+ const group=groupFor[n-1];
+ setPalette(byId("detail"),group);
+ byId("eyebrow").textContent=code(n)+"  /  "+group[0];
+ byId("title").textContent=name;
+ byId("question").textContent=question;
+ byId("learn").textContent=learn;
+ byId("exercise").textContent=exercise;
+ byId("needs").replaceChildren();
+ if(!requires.length) byId("needs").textContent="会在终端执行一条命令即可。";
+ requires.forEach(k=>shortcut(byId("needs"),k));
+ byId("course").href="02-知识点/"+code(n)+".md";
+ byId("quiz").href="05-面试题收集/"+(n>=13?"训练与集群":"")+"题目.md#"+code(n).toLowerCase();
+ byId("prev").disabled=n===1;
+ byId("next").disabled=n===lessons.length;
+ buttons.forEach((button,i)=>{
+  button.setAttribute("aria-pressed",String(i+1===n));
+  button.classList.toggle("prereq",requires.includes(i+1));
+ });
+}
+stages.forEach((group,index)=>{
+ const branch=add(byId("branches"),"div","branch");
+ setPalette(branch,group);
+ const label=add(branch,"div","stage");
+ add(label,"span","","0"+(index+1));
+ add(label,"b","",group[0]);
+ const nodes=add(branch,"div","nodes");
+ nodes.setAttribute("role","group");
+ nodes.setAttribute("aria-label",group[0]);
+ for(let i=0;i<group[4];i++){
+  const n=buttons.length+1;
+  const b=add(nodes,"button","lesson");
+  b.type="button";
+  add(b,"span","number",code(n));
+  add(b,"span","",lessons[n-1][0]);
+  add(b,"span","marker");
+  b.onclick=()=>{
+   select(n);
+   if(window.matchMedia("(max-width:920px)").matches)showDetails();
+  };
+  buttons.push(b);
+  groupFor.push(group);
+ }
+});
+document.querySelectorAll("[data-path]").forEach(path=>{
+ path.dataset.path.split(" ").forEach((id,i)=>{
+  if(i)add(path,"span","","›");
+  shortcut(path,Number(id));
+ });
+});
+byId("prev").onclick=()=>select(selected-1);
+byId("next").onclick=()=>select(selected+1);
+byId("back").onclick=()=>{
+ const button=buttons[selected-1];
+ button.focus({preventScroll:true});
+ button.scrollIntoView({block:"center"});
+};
+const initial=Number(location.hash.match(/^#K(0[1-9]|1[0-7])$/i)?.[1]||1);
+select(initial);
+// 每组按K12的排队顺序重建20批，-1表示整次请求超时。
+function delays(group){
+ const ahead=[[0,1,2,3,4],[0,1,2,3,4],[0,0,1,1,2],[0,0,1,2,1]][group];
+ const times=[];
+ for(let batch=0;batch<20;batch++){
+  [100,70,100,70,batch%2?110:220].forEach((cost,j)=>{
+    const base=80+125*ahead[j];
+    const deadline=j===4 && batch%10===0?750:1000;
+    times.push(base+(j===4?cost+25:125)>deadline?-1:base+cost);
+  });
+ }
+ return times;
+}
+function stats(g,threshold){
+ const ok=delays(g).filter(x=>x>=0).sort((a,b)=>a-b);
+ const good=ok.filter(x=>x<=threshold).length;
+ return [good,ok.length-good,100-ok.length,ok[Math.ceil(ok.length*.95)-1]];
+}
+function refreshLab(){
+ const threshold=Number(byId("goal").value);
+ byId("ms").textContent=threshold+"毫秒";
+ byId("bars").replaceChildren();
+ ["A 单卡","B 双卡整批","C 双卡轮转","D 双卡按长度"].forEach((label,g)=>{
+   const [good,slow,fail,tail]=stats(g,threshold);
+   const row=add(byId("bars"),"div","labrow");
+   add(row,"span","",label);
+   const meter=add(row,"div","meter");
+   meter.setAttribute("role","img");
+   meter.title="达标"+good+"，偏慢"+slow+"，超时"+fail;
+   meter.setAttribute("aria-label",meter.title);
+   [good,slow,fail].forEach((n,i)=>add(meter,["i","b","em"][i]).style.width=n+"%");
+   add(row,"span","",(good/20).toFixed(2)+"次/秒 · "+tail+"ms");
+ });
+}
+byId("goal").addEventListener("input",refreshLab);
+refreshLab();
+</script>
+</body>
+</html>

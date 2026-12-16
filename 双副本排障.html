@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双副本排障 · AI Infra</title>
+<style>
+:root{--ink:#193733;--quiet:#506961;--paper:#faf9f4;--line:#d6dfd8;--green:#006957;--mono:"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1180px,93%);margin:auto}
+header,nav,.logo,.title,.tools,.filter,.summary,.head,.legend,.foot,.value,.selection,.p95{display:flex;align-items:center;gap:12px}
+header,.title,.tools,.head,.foot,.value,.selection,.p95{justify-content:space-between}
+header,footer{padding:16px 0}
+header{border-bottom:1px solid var(--line);font-size:14px}
+nav{gap:22px}.logo{font-weight:760;letter-spacing:.05em}
+a{color:var(--green);text-underline-offset:4px}
+nav a{text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(26px,3vw,39px);line-height:1.35;letter-spacing:-.035em}
+h2{font-size:18px}
+.title{margin:26px 0 18px}
+.title p,.sub,footer{color:var(--quiet);font-size:14px}
+.title p{margin-top:5px}
+button{cursor:pointer;font:inherit;color:inherit;border:0;padding:0;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #bd6714;outline-offset:3px}
+.tabs{display:flex;padding:4px;background:#e8ede6;border-radius:12px;gap:2px}
+.tabs button{padding:7px 20px;border-radius:9px;white-space:nowrap}
+.tabs [aria-pressed=true]{background:var(--green);color:white;font-weight:650}
+.tools{margin:15px 0;flex-wrap:wrap}
+.filter{max-width:100%;font-size:14px}
+input{accent-color:var(--green);width:clamp(130px,20vw,270px);margin:0;min-width:0}
+output{min-width:60px;text-align:right;font-weight:700;color:var(--green)}
+#reset{font-size:13px;text-decoration:underline;text-underline-offset:4px;color:var(--green);padding:8px 0}
+.summary{background:#143f37;color:white;border-radius:18px;padding:18px 2%;gap:0}
+.metric{flex:1;padding:0 3%;display:flex;align-items:center;gap:17px;position:relative}
+.metric+.metric{border-left:1px solid #41645c}
+.metric span{font-size:14px;color:#e2f0e8;display:block}
+.metric strong{font:600 clamp(31px,3vw,44px)/1.1 var(--mono);letter-spacing:-.06em}
+.metric:last-child strong{color:#c5f5a9}
+.metric small{display:block;font-size:13px;color:#bbd8cc}
+.board{display:grid;grid-template-columns:minmax(0,1.96fr) minmax(295px,1fr);border:1px solid var(--line);overflow:hidden;border-radius:18px;background:#fffefa}
+.plots,aside{padding:22px 26px;min-width:0}
+aside{background:#f0f5ed;border-left:1px solid var(--line)}
+.head,.legend{flex-wrap:wrap}
+.legend,.foot{font-size:13px;color:var(--quiet)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.on{--tone:#00745e;--tint:#e2f2e8}
+.late{--tone:#a85a0b;--tint:#fff0d9}
+.broken{--tone:#b43c31;--tint:#ffe6dd}
+.legend i{width:10px;height:10px;display:inline-block;border-radius:2px;background:var(--tone)}
+.p95{margin:15px 0 8px;font-size:14px;flex-wrap:wrap;gap:4px 10px}
+.p95 strong{font-size:16px}
+.p95 b{font-weight:650}
+.plot{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
+.pick{position:relative;min-width:0;font:13px/1 var(--mono);height:122px;border-radius:5px;background:#f1f3ef}
+.pick::before{content:"";position:absolute;bottom:25px;left:18%;right:18%;height:calc(var(--height) * 0.45px);background:var(--tone);border-radius:3px 3px 0 0}
+.pick::after{content:"";position:absolute;left:-2px;right:-2px;bottom:calc(25px + var(--limit) * 0.45px);border-top:1px dashed #223c35;opacity:.75}
+.pick.broken::before,.legend .broken i{background:repeating-linear-gradient(135deg,#b43c31,#b43c31 4px,#f8b6a0 4px,#f8b6a0 7px)}
+.pick:hover,.pick[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 2px var(--tone)}
+.pick[aria-pressed=true]{font-weight:800}
+.pick span{position:absolute;bottom:6px;left:0;right:0}
+.pick small{display:none}
+.foot{margin-top:14px;flex-wrap:wrap;gap:3px 10px}
+.selection{margin-bottom:12px}
+.selection button{width:34px;height:34px;border-radius:50%;background:#fffefa;border:1px solid #ccd9ce}
+.selection button:disabled{opacity:.32;cursor:default}
+#state{padding:4px 10px;display:inline-block;background:var(--tint);color:var(--tone);font-size:14px;border-radius:6px;font-weight:650}
+dl{margin-top:12px}
+.value{padding:5px 0;border-bottom:1px solid #d7e2d7;font-size:14px}
+dd{font:14px/1.6 var(--mono);text-align:right}
+#note{margin-top:13px;font-size:14px}
+.closing{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:22px 0;font-size:14px}
+.closing p{color:var(--quiet);margin-top:5px}
+.closing h2{font-size:16px}
+footer{border-top:1px solid var(--line);font-size:13px}
+@media(max-width:950px){
+.plots,aside{padding:18px 15px}.board{grid-template-columns:minmax(0,1fr) 278px}.metric{gap:10px}
+}
+@media(max-width:790px){
+.board,.closing{grid-template-columns:1fr}aside{border-left:none;border-top:1px solid var(--line)}
+.title{margin:19px 0 14px}.tools{gap:10px}.metric{display:block}.metric span{font-size:13px}
+.metric strong{display:block;margin-bottom:4px}.metric small{font-size:12px}
+.closing{gap:16px}.tabs button{padding:7px 16px}nav{gap:12px}
+}
+@media(max-width:560px){
+header{font-size:13px}.logo{gap:6px}.logo svg{width:26px;height:26px}
+.summary{padding:14px 1%;border-radius:13px}.metric{padding:0 2.5%}.metric strong{font-size:29px}
+.tools{margin:12px 0}.tabs,.filter{width:100%}.tabs button,input{flex:1}.filter{gap:8px}.filter label,#reset{flex-shrink:0}
+.plot{grid-template-columns:repeat(5,1fr);gap:5px}
+.pick{height:44px;background:var(--tint);border-bottom:3px solid var(--tone)}
+.pick::before,.pick::after,.wide{display:none}.pick span{position:static;font-weight:700}
+.pick small{display:block;margin-top:4px;color:var(--tone);font-size:12px}
+.pick.broken span::after{content:" ×"}
+.pick[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:0}
+.p95{font-size:13px}.plots{padding:14px 12px}.legend{gap:10px}.closing{padding:15px 2px}
+}
+@media(max-width:360px){.metric span,.metric small{font-size:11px}.filter{font-size:12px}.filter output{min-width:48px}.logo svg{display:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#006957"/><path d="M8 16h8m0-8v16m0-16h7m-7 8h7" stroke="white" stroke-width="1.7"/><g fill="#ccf4ad"><circle cx="8" cy="16" r="3"/><circle cx="23" cy="8" r="2"/><circle cx="23" cy="16" r="2"/><circle cx="23" cy="24" r="2"/></g></svg>AI INFRA</div>
+<nav><a href="学习地图.html">学习地图</a><a href="03-经典框架与实战/双副本排障.md">双副本排障课 ↗</a></nav>
+</header>
+<main>
+<div class="title"><div><h1>30条请求都回了200，有几条达标？</h1>
+<p>本机模拟了两个流式服务。每40毫秒计划发一条请求，A、B轮流接收。首段按时到达，整条流也完整结束，才算达标。</p></div></div>
+<div class="summary" aria-live="polite" aria-atomic="true">
+<div class="metric"><strong id="http">30</strong><div><span>HTTP 200</span><small id="phaseName">故障期共30条</small></div></div>
+<div class="metric"><strong id="ok">27</strong><div><span>完整结束</span><small id="failed">3条缺少结束符</small></div></div>
+<div class="metric"><strong id="good">15</strong><div><span>按时且完整</span><small id="late">12条完整但慢</small></div></div>
+</div>
+<div class="tools">
+<div class="tabs" role="group" aria-label="选择阶段">
+<button data-phase="baseline" aria-pressed="false">正常</button>
+<button data-phase="incident" aria-pressed="true">故障</button>
+<button data-phase="recovery" aria-pressed="false">恢复</button>
+</div>
+<div class="filter"><label for="limit">首段时限</label><input type="range" id="limit" min="10" max="200" step="1" value="120"><output for="limit" id="ms">120ms</output><button id="reset">重置</button></div>
+</div>
+<section class="board" aria-label="请求分布与明细">
+<div class="plots">
+<div class="head"><h2>每条请求等了多久</h2><div class="legend">
+<span class="on"><i></i>按时且完整</span><span class="late"><i></i>完整但慢</span><span class="broken"><i></i>缺少结束符</span>
+</div></div>
+<div id="replicas"></div>
+<div class="foot"><span class="wide">柱高为首段耗时，满格200ms。虚线为首段时限。</span><span>点编号查看请求，耗时单位为毫秒。</span></div>
+</div>
+<aside id="detail" aria-labelledby="request">
+<div class="selection"><h2 id="request"></h2><div><button id="prev" aria-label="上一条请求">←</button> <button id="next" aria-label="下一条请求">→</button></div></div>
+<div aria-live="polite">
+<span id="state"></span>
+<dl>
+<div class="value"><dt>计划发出</dt><dd id="schedule"></dd></div>
+<div class="value"><dt>客户端晚发</dt><dd id="lag"></dd></div>
+<div class="value"><dt>首段耗时</dt><dd id="first"></dd></div>
+<div class="value"><dt>读流总耗时</dt><dd id="total"></dd></div>
+<div class="value"><dt>HTTP</dt><dd id="code"></dd></div>
+<div class="value"><dt>finish</dt><dd id="finish"></dd></div>
+<div class="value"><dt>[DONE]</dt><dd id="done"></dd></div>
+<div class="value"><dt>status</dt><dd id="status"></dd></div>
+</dl>
+<p id="note"></p>
+</div>
+</aside>
+</section>
+<div class="closing">
+<div><h2>为什么改了时限，P95没变？</h2><p>只取完整成功的请求，把首段耗时从小到大排，取第⌈0.95×成功数⌉项。拖动滑块只会改变达标数。计划时刻从每个阶段开始算，首段和总耗时从客户端实际发起请求算。</p></div>
+<div><h2>试试把时限放宽到180ms</h2><p>选故障期的09号请求。它已经返回了stop，为什么还算失败？切到恢复阶段，比较同一编号收到的最后一个事件。每轮都会重新发请求，编号只代表这轮的发送顺序。</p></div>
+</div>
+</main>
+<footer>本页内嵌<a href="03-经典框架与实战/实验/双副本样本.jsonl">90条本机合成流采样记录</a>。计时包含本机调度和模拟等待，不能用来估算真实模型性能。</footer>
+<script id="data" type="application/json">
+[
+{"phase":"baseline","index":0,"replica":"A","scheduled_ms":0,"lag_ms":0.045,"http":200,"status":"ok","finish":"stop","first_ms":19.28,"total_ms":25.581},
+{"phase":"baseline","index":1,"replica":"B","scheduled_ms":40,"lag_ms":0.912,"http":200,"status":"ok","finish":"stop","first_ms":16.031,"total_ms":22.266},
+{"phase":"baseline","index":2,"replica":"A","scheduled_ms":80,"lag_ms":3.291,"http":200,"status":"ok","finish":"stop","first_ms":16.305,"total_ms":22.615},
+{"phase":"baseline","index":3,"replica":"B","scheduled_ms":120,"lag_ms":5.099,"http":200,"status":"ok","finish":"stop","first_ms":17.191,"total_ms":23.46},
+{"phase":"baseline","index":4,"replica":"A","scheduled_ms":160,"lag_ms":1.399,"http":200,"status":"ok","finish":"stop","first_ms":18.358,"total_ms":24.606},
+{"phase":"baseline","index":5,"replica":"B","scheduled_ms":200,"lag_ms":0.984,"http":200,"status":"ok","finish":"stop","first_ms":18.38,"total_ms":24.779},
+{"phase":"baseline","index":6,"replica":"A","scheduled_ms":240,"lag_ms":5.111,"http":200,"status":"ok","finish":"stop","first_ms":20.34,"total_ms":26.75},
+{"phase":"baseline","index":7,"replica":"B","scheduled_ms":280,"lag_ms":4.045,"http":200,"status":"ok","finish":"stop","first_ms":20.047,"total_ms":26.527},
+{"phase":"baseline","index":8,"replica":"A","scheduled_ms":320,"lag_ms":5.223,"http":200,"status":"ok","finish":"stop","first_ms":16.243,"total_ms":21.656},
+{"phase":"baseline","index":9,"replica":"B","scheduled_ms":360,"lag_ms":0.61,"http":200,"status":"ok","finish":"stop","first_ms":16.335,"total_ms":21.928},
+{"phase":"baseline","index":10,"replica":"A","scheduled_ms":400,"lag_ms":3.647,"http":200,"status":"ok","finish":"stop","first_ms":19.832,"total_ms":26.228},
+{"phase":"baseline","index":11,"replica":"B","scheduled_ms":440,"lag_ms":5.198,"http":200,"status":"ok","finish":"stop","first_ms":20.616,"total_ms":26.189},
+{"phase":"baseline","index":12,"replica":"A","scheduled_ms":480,"lag_ms":2.707,"http":200,"status":"ok","finish":"stop","first_ms":16.63,"total_ms":22.994},
+{"phase":"baseline","index":13,"replica":"B","scheduled_ms":520,"lag_ms":4.254,"http":200,"status":"ok","finish":"stop","first_ms":16.725,"total_ms":22.059},
+{"phase":"baseline","index":14,"replica":"A","scheduled_ms":560,"lag_ms":1.853,"http":200,"status":"ok","finish":"stop","first_ms":20.002,"total_ms":25.244},
+{"phase":"baseline","index":15,"replica":"B","scheduled_ms":600,"lag_ms":5.221,"http":200,"status":"ok","finish":"stop","first_ms":19.146,"total_ms":25.913},
+{"phase":"baseline","index":16,"replica":"A","scheduled_ms":640,"lag_ms":5.199,"http":200,"status":"ok","finish":"stop","first_ms":20.588,"total_ms":26.993},
+{"phase":"baseline","index":17,"replica":"B","scheduled_ms":680,"lag_ms":4.049,"http":200,"status":"ok","finish":"stop","first_ms":19.975,"total_ms":25.719},
+{"phase":"baseline","index":18,"replica":"A","scheduled_ms":720,"lag_ms":3.133,"http":200,"status":"ok","finish":"stop","first_ms":16.655,"total_ms":22.264},
+{"phase":"baseline","index":19,"replica":"B","scheduled_ms":760,"lag_ms":4.263,"http":200,"status":"ok","finish":"stop","first_ms":18.455,"total_ms":24.804},
+{"phase":"baseline","index":20,"replica":"A","scheduled_ms":800,"lag_ms":4.298,"http":200,"status":"ok","finish":"stop","first_ms":17.65,"total_ms":24.058},
+{"phase":"baseline","index":21,"replica":"B","scheduled_ms":840,"lag_ms":0.778,"http":200,"status":"ok","finish":"stop","first_ms":20.06,"total_ms":25.989},
+{"phase":"baseline","index":22,"replica":"A","scheduled_ms":880,"lag_ms":2.707,"http":200,"status":"ok","finish":"stop","first_ms":20.062,"total_ms":26.553},
+{"phase":"baseline","index":23,"replica":"B","scheduled_ms":920,"lag_ms":3.7,"http":200,"status":"ok","finish":"stop","first_ms":16.691,"total_ms":22.528},
+{"phase":"baseline","index":24,"replica":"A","scheduled_ms":960,"lag_ms":2.225,"http":200,"status":"ok","finish":"stop","first_ms":20.647,"total_ms":27.019},
+{"phase":"baseline","index":25,"replica":"B","scheduled_ms":1000,"lag_ms":3.706,"http":200,"status":"ok","finish":"stop","first_ms":19.046,"total_ms":25.741},
+{"phase":"baseline","index":26,"replica":"A","scheduled_ms":1040,"lag_ms":3.263,"http":200,"status":"ok","finish":"stop","first_ms":19.209,"total_ms":25.597},
+{"phase":"baseline","index":27,"replica":"B","scheduled_ms":1080,"lag_ms":3.169,"http":200,"status":"ok","finish":"stop","first_ms":16.267,"total_ms":22.122},
+{"phase":"baseline","index":28,"replica":"A","scheduled_ms":1120,"lag_ms":3.951,"http":200,"status":"ok","finish":"stop","first_ms":17.294,"total_ms":22.908},
+{"phase":"baseline","index":29,"replica":"B","scheduled_ms":1160,"lag_ms":2.437,"http":200,"status":"ok","finish":"stop","first_ms":21.052,"total_ms":27.492},
+{"phase":"incident","index":0,"replica":"A","scheduled_ms":0,"lag_ms":0.196,"http":200,"status":"ok","finish":"stop","first_ms":16.828,"total_ms":22.065},
+{"phase":"incident","index":1,"replica":"B","scheduled_ms":40,"lag_ms":5.01,"http":200,"status":"ok","finish":"stop","first_ms":166.658,"total_ms":172.979},
+{"phase":"incident","index":2,"replica":"A","scheduled_ms":80,"lag_ms":5.406,"http":200,"status":"ok","finish":"stop","first_ms":17.526,"total_ms":23.876},
+{"phase":"incident","index":3,"replica":"B","scheduled_ms":120,"lag_ms":4.255,"http":200,"status":"ok","finish":"stop","first_ms":168.15,"total_ms":174.038},
+{"phase":"incident","index":4,"replica":"A","scheduled_ms":160,"lag_ms":1.714,"http":200,"status":"ok","finish":"stop","first_ms":16.73,"total_ms":22.452},
+{"phase":"incident","index":5,"replica":"B","scheduled_ms":200,"lag_ms":3.889,"http":200,"status":"ok","finish":"stop","first_ms":168.115,"total_ms":174.613},
+{"phase":"incident","index":6,"replica":"A","scheduled_ms":240,"lag_ms":5.194,"http":200,"status":"ok","finish":"stop","first_ms":20.201,"total_ms":26.625},
+{"phase":"incident","index":7,"replica":"B","scheduled_ms":280,"lag_ms":4.223,"http":200,"status":"ok","finish":"stop","first_ms":169.207,"total_ms":174.811},
+{"phase":"incident","index":8,"replica":"A","scheduled_ms":320,"lag_ms":3.793,"http":200,"status":"ok","finish":"stop","first_ms":19.901,"total_ms":26.634},
+{"phase":"incident","index":9,"replica":"B","scheduled_ms":360,"lag_ms":5.187,"http":200,"status":"missing_done","finish":"stop","first_ms":167.613,"total_ms":174.049},
+{"phase":"incident","index":10,"replica":"A","scheduled_ms":400,"lag_ms":4.136,"http":200,"status":"ok","finish":"stop","first_ms":18.727,"total_ms":24.316},
+{"phase":"incident","index":11,"replica":"B","scheduled_ms":440,"lag_ms":4.148,"http":200,"status":"ok","finish":"stop","first_ms":167.109,"total_ms":172.998},
+{"phase":"incident","index":12,"replica":"A","scheduled_ms":480,"lag_ms":3.86,"http":200,"status":"ok","finish":"stop","first_ms":19.595,"total_ms":25.949},
+{"phase":"incident","index":13,"replica":"B","scheduled_ms":520,"lag_ms":1.935,"http":200,"status":"ok","finish":"stop","first_ms":170.607,"total_ms":176.379},
+{"phase":"incident","index":14,"replica":"A","scheduled_ms":560,"lag_ms":1.684,"http":200,"status":"ok","finish":"stop","first_ms":16.945,"total_ms":23.377},
+{"phase":"incident","index":15,"replica":"B","scheduled_ms":600,"lag_ms":1.627,"http":200,"status":"ok","finish":"stop","first_ms":168.355,"total_ms":174.733},
+{"phase":"incident","index":16,"replica":"A","scheduled_ms":640,"lag_ms":4.879,"http":200,"status":"ok","finish":"stop","first_ms":16.8,"total_ms":23.215},
+{"phase":"incident","index":17,"replica":"B","scheduled_ms":680,"lag_ms":3.549,"http":200,"status":"ok","finish":"stop","first_ms":169.836,"total_ms":175.725},
+{"phase":"incident","index":18,"replica":"A","scheduled_ms":720,"lag_ms":3.738,"http":200,"status":"ok","finish":"stop","first_ms":19.121,"total_ms":25.534},
+{"phase":"incident","index":19,"replica":"B","scheduled_ms":760,"lag_ms":0.697,"http":200,"status":"missing_done","finish":"stop","first_ms":169.091,"total_ms":175.722},
+{"phase":"incident","index":20,"replica":"A","scheduled_ms":800,"lag_ms":0.369,"http":200,"status":"ok","finish":"stop","first_ms":19.636,"total_ms":25.992},
+{"phase":"incident","index":21,"replica":"B","scheduled_ms":840,"lag_ms":3.433,"http":200,"status":"ok","finish":"stop","first_ms":167.497,"total_ms":173.907},
+{"phase":"incident","index":22,"replica":"A","scheduled_ms":880,"lag_ms":4.173,"http":200,"status":"ok","finish":"stop","first_ms":20.637,"total_ms":26.183},
+{"phase":"incident","index":23,"replica":"B","scheduled_ms":920,"lag_ms":3.004,"http":200,"status":"ok","finish":"stop","first_ms":171.414,"total_ms":177.409},
+{"phase":"incident","index":24,"replica":"A","scheduled_ms":960,"lag_ms":4.868,"http":200,"status":"ok","finish":"stop","first_ms":16.924,"total_ms":22.906},
+{"phase":"incident","index":25,"replica":"B","scheduled_ms":1000,"lag_ms":3.348,"http":200,"status":"ok","finish":"stop","first_ms":170.305,"total_ms":176.648},
+{"phase":"incident","index":26,"replica":"A","scheduled_ms":1040,"lag_ms":2.948,"http":200,"status":"ok","finish":"stop","first_ms":17.726,"total_ms":23.349},
+{"phase":"incident","index":27,"replica":"B","scheduled_ms":1080,"lag_ms":1.365,"http":200,"status":"ok","finish":"stop","first_ms":167.016,"total_ms":173.47},
+{"phase":"incident","index":28,"replica":"A","scheduled_ms":1120,"lag_ms":2.788,"http":200,"status":"ok","finish":"stop","first_ms":19.529,"total_ms":25.848},
+{"phase":"incident","index":29,"replica":"B","scheduled_ms":1160,"lag_ms":5.11,"http":200,"status":"missing_done","finish":"stop","first_ms":168.066,"total_ms":173.924},
+{"phase":"recovery","index":0,"replica":"A","scheduled_ms":0,"lag_ms":0.098,"http":200,"status":"ok","finish":"stop","first_ms":19.455,"total_ms":25.849},
+{"phase":"recovery","index":1,"replica":"B","scheduled_ms":40,"lag_ms":4.859,"http":200,"status":"ok","finish":"stop","first_ms":18.077,"total_ms":24.125},
+{"phase":"recovery","index":2,"replica":"A","scheduled_ms":80,"lag_ms":4.032,"http":200,"status":"ok","finish":"stop","first_ms":18.432,"total_ms":24.757},
+{"phase":"recovery","index":3,"replica":"B","scheduled_ms":120,"lag_ms":5.179,"http":200,"status":"ok","finish":"stop","first_ms":18.542,"total_ms":24.845},
+{"phase":"recovery","index":4,"replica":"A","scheduled_ms":160,"lag_ms":5.194,"http":200,"status":"ok","finish":"stop","first_ms":18.95,"total_ms":25.411},
+{"phase":"recovery","index":5,"replica":"B","scheduled_ms":200,"lag_ms":5.189,"http":200,"status":"ok","finish":"stop","first_ms":19.335,"total_ms":25.708},
+{"phase":"recovery","index":6,"replica":"A","scheduled_ms":240,"lag_ms":4.773,"http":200,"status":"ok","finish":"stop","first_ms":17.555,"total_ms":24.03},
+{"phase":"recovery","index":7,"replica":"B","scheduled_ms":280,"lag_ms":3.875,"http":200,"status":"ok","finish":"stop","first_ms":19.108,"total_ms":25.212},
+{"phase":"recovery","index":8,"replica":"A","scheduled_ms":320,"lag_ms":4.041,"http":200,"status":"ok","finish":"stop","first_ms":18.554,"total_ms":24.934},
+{"phase":"recovery","index":9,"replica":"B","scheduled_ms":360,"lag_ms":5.172,"http":200,"status":"ok","finish":"stop","first_ms":19.463,"total_ms":25.748},
+{"phase":"recovery","index":10,"replica":"A","scheduled_ms":400,"lag_ms":5.065,"http":200,"status":"ok","finish":"stop","first_ms":19.248,"total_ms":25.516},
+{"phase":"recovery","index":11,"replica":"B","scheduled_ms":440,"lag_ms":5.06,"http":200,"status":"ok","finish":"stop","first_ms":17.61,"total_ms":23.937},
+{"phase":"recovery","index":12,"replica":"A","scheduled_ms":480,"lag_ms":0.597,"http":200,"status":"ok","finish":"stop","first_ms":19.24,"total_ms":25.546},
+{"phase":"recovery","index":13,"replica":"B","scheduled_ms":520,"lag_ms":4.146,"http":200,"status":"ok","finish":"stop","first_ms":19.268,"total_ms":25.554},
+{"phase":"recovery","index":14,"replica":"A","scheduled_ms":560,"lag_ms":5.1,"http":200,"status":"ok","finish":"stop","first_ms":16.85,"total_ms":22.612},
+{"phase":"recovery","index":15,"replica":"B","scheduled_ms":600,"lag_ms":5.084,"http":200,"status":"ok","finish":"stop","first_ms":19.14,"total_ms":24.888},
+{"phase":"recovery","index":16,"replica":"A","scheduled_ms":640,"lag_ms":0.864,"http":200,"status":"ok","finish":"stop","first_ms":15.825,"total_ms":22.149},
+{"phase":"recovery","index":17,"replica":"B","scheduled_ms":680,"lag_ms":5.192,"http":200,"status":"ok","finish":"stop","first_ms":16.634,"total_ms":23.465},
+{"phase":"recovery","index":18,"replica":"A","scheduled_ms":720,"lag_ms":4.444,"http":200,"status":"ok","finish":"stop","first_ms":18.549,"total_ms":24.977},
+{"phase":"recovery","index":19,"replica":"B","scheduled_ms":760,"lag_ms":1.186,"http":200,"status":"ok","finish":"stop","first_ms":19.892,"total_ms":26.336},
+{"phase":"recovery","index":20,"replica":"A","scheduled_ms":800,"lag_ms":4.271,"http":200,"status":"ok","finish":"stop","first_ms":20.604,"total_ms":25.972},
+{"phase":"recovery","index":21,"replica":"B","scheduled_ms":840,"lag_ms":3.721,"http":200,"status":"ok","finish":"stop","first_ms":18.65,"total_ms":25.085},
+{"phase":"recovery","index":22,"replica":"A","scheduled_ms":880,"lag_ms":5.203,"http":200,"status":"ok","finish":"stop","first_ms":17.431,"total_ms":23.007},
+{"phase":"recovery","index":23,"replica":"B","scheduled_ms":920,"lag_ms":5.192,"http":200,"status":"ok","finish":"stop","first_ms":18.998,"total_ms":25.372},
+{"phase":"recovery","index":24,"replica":"A","scheduled_ms":960,"lag_ms":2.038,"http":200,"status":"ok","finish":"stop","first_ms":19.892,"total_ms":26.486},
+{"phase":"recovery","index":25,"replica":"B","scheduled_ms":1000,"lag_ms":1.331,"http":200,"status":"ok","finish":"stop","first_ms":20.107,"total_ms":25.854},
+{"phase":"recovery","index":26,"replica":"A","scheduled_ms":1040,"lag_ms":2.309,"http":200,"status":"ok","finish":"stop","first_ms":17.919,"total_ms":24.207},
+{"phase":"recovery","index":27,"replica":"B","scheduled_ms":1080,"lag_ms":2.132,"http":200,"status":"ok","finish":"stop","first_ms":19.638,"total_ms":26.622},
+{"phase":"recovery","index":28,"replica":"A","scheduled_ms":1120,"lag_ms":4.763,"http":200,"status":"ok","finish":"stop","first_ms":18.001,"total_ms":23.318},
+{"phase":"recovery","index":29,"replica":"B","scheduled_ms":1160,"lag_ms":0.623,"http":200,"status":"ok","finish":"stop","first_ms":16.501,"total_ms":22.121}
+]
+</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const rows=JSON.parse(byId("data").textContent);
+const phases={baseline:"正常", incident:"故障", recovery:"恢复"};
+const labels={on:"按时且完整",late:"完整但慢",broken:"缺少结束符"};
+const num=i=>String(i).padStart(2,"0");
+const ms=v=>v.toFixed(3)+"ms";
+const put=(id,text)=>{byId(id).textContent=text};
+let phase="incident",index=9,limit=120;
+const category=r=>r.status!=="ok"?"broken":r.first_ms<=limit?"on":"late";
+function stats(group){
+ const ok=group.filter(r=>r.status==="ok").map(r=>r.first_ms).sort((a,b)=>a-b);
+ return {http:group.filter(r=>r.http===200).length,ok:ok.length,
+    good:ok.filter(t=>t<=limit).length,p95:ok.length?ok[Math.ceil(.95*ok.length)-1]:null};
+}
+function selectRequest(i){
+ index=i;
+ const r=rows.find(r=>r.phase===phase&&r.index===index);
+ document.querySelectorAll(".pick").forEach(btn=>btn.setAttribute("aria-pressed",String(+btn.dataset.id===index)));
+ put("request","副本"+r.replica+" · 请求"+num(r.index));
+ put("state",labels[category(r)]);
+ byId("state").className=category(r);
+ put("schedule","+"+r.scheduled_ms+"ms");
+ put("lag",ms(r.lag_ms));
+ put("first",ms(r.first_ms));
+ put("total",ms(r.total_ms));
+ put("code",r.http);
+ put("finish",r.finish);
+ put("done",r.status==="ok"?"已收到":"未收到");
+ put("status",r.status);
+ byId("prev").disabled=index===0;
+ byId("next").disabled=index===29;
+ put("note",r.status!=="ok"?"客户端读到stop后，流就结束了。即使首段赶上时限，这条也缺少约定的结束事件。":
+    r.first_ms>limit?"整条流读完了，但首段比时限晚了"+ms(r.first_ms-limit)+"。":
+    "第一段有效文本在时限内到达，客户端也收到了完整的结束事件。");
+}
+function render(){
+ const sample=rows.filter(r=>r.phase===phase);
+ const all=stats(sample);
+ put("http",all.http);
+ put("phaseName",phases[phase]+"期共"+sample.length+"条");
+ put("ok",all.ok);
+ put("failed",(sample.length-all.ok)+"条缺少结束符");
+ put("good",all.good);
+ put("late",(all.ok-all.good)+"条完整但慢");
+ put("ms",limit+"ms");
+ byId("limit").setAttribute("aria-valuetext",limit+"毫秒");
+ document.querySelectorAll("[data-phase]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.phase===phase)));
+ const panel=byId("replicas");
+ panel.replaceChildren();
+ panel.style.setProperty("--limit",limit);
+ for(const key of ["A","B"]){
+   const group=sample.filter(r=>r.replica===key);
+   const s=stats(group);
+   const header=document.createElement("div");
+   header.className="p95";
+   header.innerHTML="<strong>副本"+key+"</strong><span>"+group.length+"条 · 完整"+s.ok+" · 达标"+s.good+"</span><span>成功首段P95 <b>"+ms(s.p95)+"</b></span>";
+   panel.appendChild(header);
+   const plot=document.createElement("div");
+   plot.className="plot";
+   for(const r of group){
+     const b=document.createElement("button");
+     b.className="pick "+category(r);
+     b.dataset.id=r.index;
+     b.style.setProperty("--height",r.first_ms);
+     b.title="副本"+key+" · 请求"+num(r.index)+" · 首段"+ms(r.first_ms)+" · "+labels[category(r)];
+     b.setAttribute("aria-label",b.title);
+     b.innerHTML="<span>"+num(r.index)+"</span><small>"+r.first_ms.toFixed(1)+"</small>";
+     b.onclick=()=>{
+       selectRequest(r.index);
+       if(window.matchMedia("(max-width:790px)").matches)
+         byId("detail").scrollIntoView({block:"nearest"});
+     };
+     plot.appendChild(b);
+   }
+   panel.appendChild(plot);
+ }
+ selectRequest(index);
+}
+document.querySelectorAll("[data-phase]").forEach(btn=>btn.onclick=()=>{phase=btn.dataset.phase;render()});
+byId("limit").oninput=e=>{limit=Number(e.target.value);render()};
+byId("reset").onclick=()=>{byId("limit").value=120;limit=120;render()};
+byId("prev").onclick=()=>selectRequest(index-1);
+byId("next").onclick=()=>selectRequest(index+1);
+byId("limit").value=120;
+render();
+</script>
+</body>
+</html>

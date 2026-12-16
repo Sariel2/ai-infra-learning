@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一格输出怎样算出来 · GPU执行实验</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f2e9;--paper:#fffefa;--fg:#142f3a;--ink:#0a6857;--hint:#506470;--line:#d2d9d3;--orange:#ac4b16;--blue:#34588b}
+body{margin:0;color:var(--fg);background:var(--bg);font:16px/1.65 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:20px 4% 42px}
+nav,.flex,.pair,.picks{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav,.pair{justify-content:space-between}
+nav{border-bottom:1px solid #b7c6bf;padding:0 0 12px;font-size:14px}
+nav b{letter-spacing:.06em;font:600 13px monospace}
+h1{font:700 clamp(30px,4.6vw,48px)/1.3 "Songti SC",serif;margin:24px 0 4px}
+h2,h3,p{margin:0 0 .65em}h2{font-size:21px}h3{font-size:17px}
+a{color:var(--ink);text-underline-offset:4px}
+button,select{font:inherit;color:inherit;background:var(--paper);border:1px solid #b1bfbf;border-radius:9px;min-height:40px;padding:5px 12px;cursor:pointer;max-width:100%}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--fg);color:white;border-color:var(--fg)}
+:focus-visible{outline:3px solid #da7e2f;outline-offset:3px}
+.picks{margin:18px 0;gap:8px}
+.picks button{flex:1;font-size:16px;font-weight:600;min-height:48px}
+.picks button[aria-pressed=true]{background:#075e53}
+small,.small,summary{font-size:14px;color:var(--hint)}
+section{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.layout{display:grid;grid-template-columns:1.5fr 1fr}
+article,aside{min-width:0;padding:24px}aside{background:#ebf1ed;border-left:1px solid var(--line)}
+aside h2{font-size:19px}
+input[type=range]{width:100%;margin:10px 0 20px;accent-color:var(--ink);cursor:pointer}
+output,b.strong{font-weight:680;color:var(--ink)} output{font-size:21px}
+.chip{display:inline-block;border-radius:6px;padding:2px 8px;background:#f9e7d4;color:#7f360f}
+.detail{border-top:1px solid #cbd8d2;padding-top:12px;margin-top:14px}
+.line{color:var(--hint);font-size:14px;margin:12px 0}
+.big{font-size:24px;color:var(--ink);line-height:1.4}
+.grid{display:grid;gap:2px;grid-template-columns:repeat(35,1fr);margin:20px 0 9px}
+.grid i{aspect-ratio:1/1.6;background:#e2e7e4;border-radius:2px}
+.grid i.alt{background:#ccd7d6}.grid i.on{background:#0d8171}.grid i.hit{background:#ed7325;outline:1px solid #7d2a04}
+.lanes{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin:12px 0}
+.lanes span{background:#e8ebe9;text-align:center;border-radius:4px;font-size:13px;padding:6px 0}
+.lanes .yes{color:#fff;background:#127465}.lanes .hit{background:#aa4514;color:white}
+.swatch{font-size:14px;color:var(--hint)}
+.swatch i{display:inline-block;width:11px;height:11px;background:var(--ink);margin-right:5px;border-radius:2px}
+.swatch i.o{background:#df691e;margin-left:12px}
+.choices{gap:6px}.choices button{font-size:14px;padding:5px 9px}
+#memoryGrid{grid-template-columns:repeat(8,minmax(0,1fr));margin-top:24px}
+#memoryGrid span{padding:9px 0;font-size:clamp(11px,1.23vw,13px)}
+@media(max-width:510px){#memoryGrid{grid-template-columns:repeat(4,minmax(0,1fr))}#memoryGrid span{padding:5px 0;font-size:13px}}
+#chart{display:block;width:100%;margin:4px 0 12px}
+svg text{font:13px system-ui,sans-serif;fill:var(--hint)}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border:1px solid var(--line);padding:12px;border-radius:9px}
+.box strong{font-size:20px}
+.box p{margin:0;font-size:14px}
+.box select{font-size:14px;padding:4px 7px;width:100%;margin-bottom:7px}
+footer{font-size:14px;color:var(--hint);padding:15px 3px}
+.check{cursor:pointer;display:block;margin:16px 0}
+.check input{accent-color:var(--ink);width:18px;height:18px;vertical-align:middle}
+#eq,#mma,#counts{overflow-wrap:anywhere}
+code{font:15px ui-monospace,monospace}
+@media(max-width:840px){.layout{grid-template-columns:1fr}aside{border-left:none;border-top:1px solid var(--line)}.picks{gap:4px}.picks button{font-size:14px;padding:4px}.grid{gap:1px}}
+@media(max-width:500px){main{padding:12px 12px 26px}nav b{display:none}article,aside{padding:15px}h2{font-size:18px}.lanes{gap:2px}.lanes span{font-size:11px}#cards{gap:6px}.box{padding:6px}.box select{padding:4px 0;font-size:12px}.box strong{font-size:17px}.picks button{line-height:1.3}.box p{font-size:13px}.flex{gap:5px}svg text{font-size:16px}}
+</style>
+<main>
+<nav><a href="学习地图.html#gpu-core">← 学习地图</a><b>AI INFRA　/　K03 + K10</b><a href="推理瓶颈实验.html">看八卡排队 ↗</a></nav>
+<h1>一格输出怎样算出来？</h1>
+<p class="small">跟着一个分数看线程、地址和算力。全部在浏览器内推演，无需连接GPU。</p>
+<div class="picks" role="group" aria-label="切换实验">
+<button id="p0" aria-pressed="true">01　谁来算</button><button id="p1">02　读几次</button><button id="p2">03　等哪边</button>
+</div>
+<section id="s0"><div class="layout">
+<article>
+<h2>5条消息 × 35种原因</h2>
+<p>一行代表一条消息，一列代表一种原因。每个格子存一个分数。拖动行号和列号的滑块，看看谁接下这个格子。</p>
+<div id="outGrid" class="grid" aria-hidden="true"></div>
+<p class="swatch"><i></i>同一线程块负责的有效输出<i class="o"></i>目标格　灰色为其他块</p>
+<div class="detail"><div class="pair"><h3 id="warp"></h3><span id="live" class="chip"></span></div>
+<div class="lanes" id="lanes" aria-hidden="true"></div>
+<p class="small">一个块有16列、4行。一个warp占相邻两行。数字是组内线程编号，灰格对应越界线程。</p></div>
+<div class="detail"><h3>换成矩阵乘加指令，编号会变吗？</h3><p id="mma"></p>
+<p class="small">这里只演示PTX的浮点mma.m16n8k16布局，边界补零。不能把它当作所有内核的固定分工。</p></div>
+</article>
+<aside>
+<div class="pair"><label for="row">行号，从0开始</label><output id="r" for="row"></output></div>
+<input id="row" type="range" min="0" max="4" value="4">
+<div class="pair"><label for="col">列号，从0开始</label><output id="c" for="col"></output></div>
+<input id="col" type="range" min="0" max="34" value="34">
+<div class="flex choices"><button id="zero">看第一格</button><button id="corner">回到右下角</button></div>
+<div class="detail" aria-live="polite"><p class="big" id="cell"></p><p id="eq"></p><p id="owner"></p><p id="bf"></p></div>
+<a href="02-知识点/K03-线程怎样在SM上执行.md">读线程调度 ↗</a> · <a href="02-知识点/K03-TensorCore怎样算矩阵.md">读矩阵指令 ↗</a>
+</aside></div></section>
+<section id="s1" hidden><div class="layout"><article>
+<h2>一次指令，32个线程读FP32</h2>
+<p>先选访问方式。每个数字是一条线程读到的元素下标。相同颜色属于同一组，试着数出有多少个不同的组。</p>
+<div class="flex choices" role="group" aria-label="全局内存"><b>全局</b><button id="m0">连续</button><button id="m1">偏一格</button><button id="m2">跨行</button></div>
+<div class="flex choices" style="margin-top:10px" role="group" aria-label="共享内存"><b>共享</b><button id="m3">宽32</button><button id="m4">宽33</button><button id="m5">广播</button></div>
+<div class="lanes" id="memoryGrid" aria-hidden="true"></div>
+<p id="legend" class="small"></p><p class="line">移动滑块核对某个线程的元素下标、地址和分组。</p>
+<div class="pair"><label for="lane">查看lane</label><output id="laneOut" for="lane"></output></div>
+<input id="lane" type="range" min="0" max="31" value="7">
+<p id="address"></p></article>
+<aside aria-live="polite"><h2 id="which"></h2><p class="big" id="counts"></p><p id="why"></p>
+<p class="detail">全局读按触及的32字节扇区分组。共享内存读按32个bank分组，多个线程读同一个字可以广播。切换场景时，计数规则也要切换。</p>
+<a href="02-知识点/K03-从显存到寄存器.md">手推一轮分块的读写量 ↗</a>
+</aside></div></section>
+<section id="s2" hidden><div class="layout"><article>
+<h2>Roofline · 临界点在哪儿？</h2>
+<p class="small">横轴为每字节浮点运算次数，纵轴为稠密BF16理论算力上限，单位TFLOPS。两轴均为对数刻度，圆点代表当前输入的理论上限。</p>
+<svg id="chart" viewBox="0 0 510 272" role="img" aria-label="A100和H200的Roofline理论上限"></svg>
+<div id="cards">
+<div class="box"><select id="aa" aria-label="A100板型"><option value="0">A100 SXM 80GB</option><option value="1">A100 PCIe 80GB</option></select><div id="ac"></div></div>
+<div class="box"><select id="hh" aria-label="H200板型"><option value="2">H200 SXM</option><option value="3">H200 NVL</option></select><div id="hc"></div></div>
+</div>
+<p class="line">示例规格与真机分开。H200稠密算力按官方稀疏峰值减半近似。两段耗时取较大值，只在给定HBM流量假设下成立。</p>
+</article><aside>
+<div class="pair"><label for="rows">这一轮有多少行输入</label><output id="num" for="rows"></output></div>
+<input type="range" min="1" max="512" value="192" id="rows">
+<div class="flex choices" id="presets"></div>
+<label class="check"><input id="extra" type="checkbox">权重累计从HBM读两遍</label>
+<div class="detail" aria-live="polite"><p class="small">A、B、C均为BF16，K和N均为4096。</p><p id="size"></p><p id="intensity" class="big"></p><p id="explain"></p></div>
+<button id="base">恢复192行例题</button>
+<p class="detail"><a href="02-知识点/K03-用Roofline找性能上限.md">重算交点与耗时 ↗</a></p>
+</aside></div></section>
+<footer>先做5×4乘4×35的小矩阵。第二步单独观察一条内存指令，最后把问题放大到4096列。<a href="02-知识点/K10-用CUDA和Triton写矩阵乘法.md">继续写算子 ↗</a></footer>
+</main>
+<script>
+"use strict";
+const E=id=>document.getElementById(id), val=id=>Number(E(id).value), put=(id,s)=>E(id).textContent=s;
+const press=(id,b)=>E(id).setAttribute("aria-pressed",String(b));
+function select(n){for(let i=0;i<3;i++){E("s"+i).hidden=i!==n;press("p"+i,i===n)}}
+for(let i=0;i<3;i++)E("p"+i).onclick=()=>select(i);
+function tile(r,c){
+ const x=c%16,y=r%4,w=Math.floor(y/2),lane=y%2*16+x;
+ const bx=Math.floor(c/16),by=Math.floor(r/4),mma=4*(r%8)+Math.floor((c%8)/2);
+ const pairs=Array.from({length:4},(_,k)=>[r*4+k+1,c+k+1]);
+ const sum=pairs.reduce((s,[a,b])=>s+a*b,0);
+ const stride=Math.max(1,2**(Math.floor(Math.log2(sum))-7)),q=Math.floor(sum/stride);
+ const rounded=stride*(q+(sum%stride>stride/2||sum%stride===stride/2&&q%2?1:0));
+ const active=Array.from({length:32},(_,l)=>16*bx+l%16<35&&4*by+w*2+Math.floor(l/16)<5);
+ return {x,y,w,lane,bx,by,mma,pairs,sum,rounded,active};
+}
+function drawTile(){
+ const r=val("row"),c=val("col"), t=tile(r,c);
+ put("r",r);put("c",c);
+ E("outGrid").innerHTML=Array.from({length:175},(_,i)=>{
+   const a=Math.floor(i/35/4),b=Math.floor(i%35/16);
+   return '<i class="'+(i===r*35+c?"hit":a===t.by&&b===t.bx?"on":(a+b)%2?"alt":"")+'"></i>'
+ }).join("");
+ E("lanes").innerHTML=t.active.map((ok,l)=>`<span class="${l===t.lane?"hit":ok?"yes":""}">${l}</span>`).join("");
+ put("warp",`块(${t.bx},${t.by}) · warp ${t.w}`);put("live",t.active.filter(Boolean).length+"/32参与写回");
+ put("cell",`C[${r},${c}] ＝ ${t.sum}`);
+ put("eq",t.pairs.map(a=>a.join("×")).join(" ＋ "));
+ put("owner",`按一格一个线程分配，块内坐标是(${t.x},${t.y})。行号乘16加列号得到${t.y*16+t.x}，除以32，商是warp ${t.w}，余数是lane ${t.lane}。`);
+ put("bf",`用FP32累加得${t.sum}。最后按最近偶数舍入写回BF16，读到的是${t.rounded}。`);
+ put("mma",`这格在第${Math.floor(c/8)+1}个8列分块里。按这种矩阵指令，结果由lane ${t.mma}持有。用块内第${r}行乘4，再加上列号${c%8}除以2的整数部分。`);
+}
+function loc(r,c){E("row").value=r;E("col").value=c;drawTile()}
+E("zero").onclick=()=>loc(0,0);E("corner").onclick=()=>loc(4,34);
+E("row").oninput=E("col").oninput=drawTile;
+let mode=0;
+function mem(n){
+ const indices=Array.from({length:32},(_,i)=>[i,i+1,i*4096,i*32,i*33,0][n]);
+ const groups=indices.map(z=>n<3?Math.floor(z/8):z%32), sets=new Map();
+ groups.forEach((g,i)=>{if(!sets.has(g))sets.set(g,new Set());sets.get(g).add(indices[i])});
+ return {indices,groups,count:sets.size,loads:Math.max(...Array.from(sets.values(),a=>a.size))};
+}
+function drawMemory(){
+ const i=val("lane"),d=mem(mode),global=mode<3;
+ for(let k=0;k<6;k++)press("m"+k,k===mode);
+ put("laneOut",i);
+ E("memoryGrid").innerHTML=d.indices.map((a,j)=>`<span style="background:hsl(${d.groups[j]*137.508%360} 46% 85%);${i===j?"outline:2px solid #182f44":""}">${a}</span>`).join("");
+ put("legend",global?"按32字节扇区着色，起始地址按32字节对齐。":"按bank编号着色。列读选择第0列，广播则都读第0个字。");
+ put("address",`lane ${i} 读第${d.indices[i]}个元素（从0计），字节偏移为${d.indices[i]*4}，属于${global?"扇区":"bank"} ${d.groups[i]}。`);
+ put("which",global?"这批地址覆盖多少字节？":"哪个bank最忙？");
+ put("counts",global?`${d.count}个扇区 · ${32*d.count}字节`:`${d.count}个bank · 最多${d.loads}个不同字/库`);
+ put("why",["8个相邻FP32正好填满一个扇区。32个线程一起读，覆盖4个扇区。","所有线程一起右移4字节，最后一个元素跨到第5个扇区。有效数据量依旧是128字节。","相邻线程跨过4096个数，各自落在不同扇区。合计覆盖1024字节，不能据此推断HBM实测流量。","下标都是32的倍数。虽然都落在bank 0，却读不同的字，产生32路冲突。","每行多留一个字，下标对32取余恰好遍历0到31。每个bank只交出一个字。","32个线程同时读bank 0上的同一个字，可以广播。只看使用的bank数会漏掉这个差别。"][mode]);
+}
+for(let i=0;i<6;i++)E("m"+i).onclick=()=>{mode=i;drawMemory()};
+E("lane").oninput=drawMemory;
+const spec=[[312,2.039],[312,1.935],[989.5,4.8],[835.5,4.8]];
+function bound(m,times,idx){
+ const [p,b]=spec[idx],f=2*m*4096**2,d=2*(times*4096**2+2*m*4096),i=f/d;
+ const math=f/p/1e6,load=d/b/1e6;
+ return {p,b,f,d,i,math,load,ridge:p/b,cap:Math.min(p,b*i),side:load>math?"访存":"计算"};
+}
+const examples=[1,128,192,256,512].map(n=>{
+ const b=document.createElement("button");b.textContent=n;b.onclick=()=>{E("rows").value=n;drawRoof()};E("presets").append(b);return b
+});
+function drawRoof(){
+ const m=val("rows"),rep=E("extra").checked?2:1,r=[bound(m,rep,val("aa")),bound(m,rep,val("hh"))];
+ const x=i=>50+438*(Math.log2(i)+2)/12,y=n=>232-215*(Math.log2(n)+1)/12;
+ const colors=["#00745f","#a84813"];
+ const line=(a,b,c,d,s)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}"/>`;
+ let svg="";
+ for(const t of [1,4,16,64,256,1024])svg+=line(x(t),17,x(t),232,"#d9e0dc")+`<text text-anchor="middle" x="${x(t)}" y="254">${t}</text>`;
+ for(const t of [1,10,100,1000])svg+=line(50,y(t),488,y(t),"#d9e0dc")+`<text text-anchor="end" x="44" y="${y(t)+5}">${t}</text>`;
+ svg+=line(x(r[0].i),17,x(r[0].i),232,"#7f8d92");
+ r.forEach((s,j)=>{
+   svg+=`<polyline points="${x(.25)},${y(s.b*.25)} ${x(s.ridge)},${y(s.p)} 488,${y(s.p)}" fill="none" stroke="${colors[j]}" stroke-width="3"/><circle cx="${x(s.i)}" cy="${y(s.cap)}" r="5" fill="${colors[j]}" stroke="white"/>`;
+   E(j?"hc":"ac").innerHTML=`<strong style="color:${colors[j]}">${Math.max(s.load,s.math).toFixed(2)} μs</strong><p>${s.side}项更大</p><p>访存 ${s.load.toFixed(2)} μs<br>计算 ${s.math.toFixed(2)} μs<br>交点 ${s.ridge.toFixed(2)}</p>`;
+ });
+ E("chart").innerHTML=svg;put("num",m+" 行");
+ examples.forEach(b=>b.setAttribute("aria-pressed",String(Number(b.textContent)===m)));
+ put("size",`权重读${32*rep}MiB，加上输入与输出共${r[0].d/2**20}MiB。总运算量为${(r[0].f/1e9).toFixed(3)}GFLOP。`);
+ put("intensity",r[0].i.toFixed(2)+" 次/字节");
+ put("explain",r[0].side!==r[1].side?"同样的算术强度，落在两个交点之间。把板型换掉，结论还成立吗？":r[0].side==="访存"?"两边的访存项都更大。增加行数，让更多行共用同一份权重，再看交点。":"两边的计算项都更大。若权重在HBM上重复读取，交付每个字节能支持的运算会减少。");
+}
+E("rows").oninput=E("aa").onchange=E("hh").onchange=E("extra").onchange=drawRoof;
+E("base").onclick=()=>{E("rows").value=192;E("extra").checked=false;E("aa").value=0;E("hh").value=2;drawRoof()};
+select(0);drawTile();drawMemory();drawRoof();
+</script>
+</html>

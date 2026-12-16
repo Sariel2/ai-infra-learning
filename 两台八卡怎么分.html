@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>两台八卡怎么分？ · AI Infra</title>
+<style>
+:root{--ink:#173d36;--soft:#4e6a62;--paper:#faf9f4;--card:#fffefa;--line:#d4ded6;--green:#006957;--warn:#934810;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1150px,93%);margin:auto}
+header,footer,.row,nav,.logo,.tools,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.row,.tools{justify-content:space-between}
+header,footer{padding:16px 0;font-size:14px}
+header{border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);color:var(--soft)}
+.logo{font-weight:760;letter-spacing:.045em}.logo span{font:13px var(--mono);color:var(--soft);letter-spacing:0;padding-left:12px;border-left:1px solid var(--line)}
+nav{gap:16px}a,summary{color:var(--green);text-underline-offset:4px}nav a{text-decoration:none}nav a:hover,summary:hover{text-decoration:underline}
+button,select,input{color:var(--ink);background:var(--card);font:inherit;border:1px solid #a6bcb1;border-radius:9px;padding:7px 10px;min-height:42px}
+select,input{min-width:0;font-family:var(--mono);font-size:16px}
+button,select,summary{cursor:pointer}button{font-size:14px;font-weight:620;padding-inline:14px}
+button:hover{background:#e6ece5}.primary{background:var(--green);border-color:var(--green);color:white}.primary:hover{background:#114c42}
+input:invalid{border-color:var(--warn);background:#fff3dd}
+:focus-visible{outline:3px solid #d27627;outline-offset:3px}
+h1,h2,h3,p,ol{margin:0}h1{font-size:clamp(25px,3.25vw,39px);line-height:1.32;letter-spacing:-.035em}
+h2{font-size:21px;line-height:1.45}h3{font-size:16px}
+.intro{margin:22px 0 16px}.intro p{margin-top:8px;color:var(--soft)}
+.tools{gap:12px;margin:16px 0 10px}.tools label{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:14px}.tools input{width:7.3em}
+.hint,.row span,.readout p,.guide,details p,footer{font-size:14px}
+.hint,.row span,.guide{color:var(--soft)}
+.hosts,.summary,.practice{display:grid;gap:14px;margin:14px 0}
+.hosts,.practice{grid-template-columns:repeat(2,minmax(0,1fr))}
+article,.summary,details{border:1px solid #cddad2;border-radius:16px;background:var(--card);min-width:0}
+article{overflow:hidden}.panel,.readout{padding:15px 19px}
+.fields{display:grid;grid-template-columns:1fr 1.15fr 1.5fr;gap:10px;margin-top:9px}
+.fields label{font-size:14px;min-width:0}.fields input,.fields select{display:block;width:100%;margin-top:4px}
+.board{background:#153e37;color:#f4fff7;padding:14px 19px}
+.board .row{gap:6px;font-size:14px}.board .row span{color:#c5dbd2;font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:10px}
+.slot{border-radius:7px;text-align:center;line-height:1.4;padding:6px 0;border:1px solid transparent;min-width:0}
+.slot small{font:12px var(--mono);display:block;margin-bottom:4px}.slot b{font-size:15px}
+.out{border:1px dashed #8caea6;color:#d4e8e0}.rest{background:#ffd49c;color:#6b360c}
+.even{background:#88e9b7;color:#084d3a}.odd{background:#bcdffd;color:#143d5d}
+.readout{display:grid;gap:8px}.readout .row{gap:5px}.total{font:700 20px var(--mono)}
+.bar{display:flex;height:12px;border-radius:4px;overflow:hidden;background:#e1e7df}
+.bar i{display:block}.weight{background:#007b66}.kv{background:#598dc3}.overhead{background:#dc9142}
+.legend{display:flex;gap:3px 15px;flex-wrap:wrap;color:var(--soft);font-size:13px}
+.legend i{display:inline-block;margin-right:5px;width:10px;height:10px;border-radius:3px}
+.status{padding-top:9px;border-top:1px solid var(--line);font-weight:620}.warn{color:var(--warn)}
+.summary{padding:14px 19px;background:#eff5e9;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px}
+.summary div+div{border-left:1px solid #c0d1c2;padding-left:18px}.summary h3{font-size:14px;font-weight:520}
+.summary strong{display:block;font-size:22px;margin-top:2px}.summary p{font-size:13px;color:var(--soft)}
+.guide{margin-bottom:22px}.steps{border-top:1px solid var(--line);padding:19px 0}
+ol{padding-left:1.55em}li{margin-top:12px;padding-left:5px}li::marker{font-weight:700;color:var(--green)}
+.calc{font:14px/1.7 var(--mono);overflow-wrap:anywhere;color:#005c4a;display:block;margin-top:4px}
+details{padding:14px 18px}summary{font-weight:620}details p{margin-top:9px}
+.practice button{margin:12px 0 2px}.footnote{margin:10px 0 22px}
+@media(max-width:910px){
+  .panel,.board,.readout{padding:14px}.fields{gap:7px;grid-template-columns:1fr 1.1fr 1.5fr}
+  .fields label{font-size:13px}.slot b{font-size:14px}.summary{padding:14px}.summary strong{font-size:19px}
+}
+@media(max-width:780px){
+  .hosts,.practice,.summary{grid-template-columns:1fr}.summary div+div{border-left:none;padding:9px 0 0;border-top:1px solid #c0d1c2}
+  .summary strong{display:inline;margin:0 0 0 14px}.summary h3{display:inline}
+  .tools .controls:last-child{display:grid;width:100%;gap:6px}.tools label{justify-content:space-between}
+  .controls{gap:7px}.fields{grid-template-columns:1fr 1.15fr 1.8fr}
+  .intro{margin-top:15px}header,footer{padding:12px 0;gap:8px}.row{gap:5px}
+}
+@media(max-width:400px){
+  .fields{grid-template-columns:1fr 1fr}.fields label:last-child{grid-column:1/-1}
+  .slots{gap:2px}.panel,.board,.readout{padding:12px}.slot b{font-size:13px}.slot small{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#006957"/><path d="M8 16h8m0-8v16m0-16h7m-7 8h7" stroke="white" stroke-width="1.7"/><g fill="#ccf4ad"><circle cx="8" cy="16" r="3"/><circle cx="23" cy="8" r="2"/><circle cx="23" cy="16" r="2"/><circle cx="23" cy="24" r="2"/></g></svg>AI INFRA<span>K03 · K06 · K09</span></div>
+  <nav><a href="学习地图.html">学习地图</a><a href="02-知识点/K03-第一次读八卡服务器.md">第一次读八卡服务器</a></nav>
+</header>
+<main>
+<section class="intro">
+  <h1>两台八卡怎么分？掉一台还能留几组？</h1>
+  <p>一台8卡A100，一台8卡H200。网关收到请求，要把它发给能独立完成推理的一组卡。这样的一组叫一个副本。张量并行（TP）让几张卡合算一层，选TP2时，同一条请求要用到组内两张卡。这里只在同一台机器内分组。</p>
+  <p>先载入例题，猜猜哪台掉线会损失更多副本。再把每条请求的缓存长度改成9216，看看分组数和显存判断各有什么变化。</p>
+</section>
+<section aria-label="实验条件">
+  <div class="tools">
+    <div class="controls">
+      <button id="example" class="primary">载入八卡例题</button>
+      <button id="reset">清空资源</button>
+    </div>
+    <div class="controls">
+      <label>每个副本常驻请求数<input id="requests" type="number" min="1" max="1024" step="1" value="4" required></label>
+      <label>每条已缓存位置数<input id="length" type="number" min="1" max="1048576" step="1" value="8192" required></label>
+    </div>
+  </div>
+  <p class="hint">本页不连接服务器。可用卡数初始为0，用自己的数据时，只填本次分配到的整卡数。假如两张卡分别能给实验留出35和18GiB，统一按较小的18GiB填每卡预算。预算含运行开销，未知可留空。例题假设每台都能用8卡，每卡预算分别为38和96GiB，均为练习设定。</p>
+</section>
+<noscript>本页需要JavaScript进行推演，也可以直接阅读<a href="03-经典框架与实战/两台八卡的推理实验.md">两台八卡的推理实验</a>。</noscript>
+<section class="hosts" id="hosts" aria-label="分别给两台机器分组"></section>
+<p class="warn" id="error" role="alert" hidden></p>
+<section class="summary" id="summary" aria-live="polite" aria-label="按卡数分组后再检查显存预算"></section>
+<p class="guide">同一台上的相同组号表示一个副本。图中的序号只标位置，实际设备编号和互连要另查。整机掉线时只数另一台原有的组。即使它们都在预算内，还得看网关能否切走流量、排队多久、丢失的请求能否重试。组数不能换算成每秒处理量。</p>
+<section class="steps" aria-labelledby="work">
+  <h2 id="work">每张卡上的数字怎么算？</h2>
+  <ol>
+    <li><b>先装一份模型。</b>假设稠密模型有32B个参数，B表示十亿。权重用BF16，每个数占2字节。一个副本里的请求共用这份权重，4条请求也只算一次。1GiB等于2³⁰字节。
+      <span class="calc">32,000,000,000 × 2 = 64,000,000,000字节 ≈ 59.6046GiB</span></li>
+    <li><b>再跟着一个位置走过32层。</b>为了生成下一个词元，模型会保留之前每个位置的键（K）和值（V）。每层有8个存放键值的头，每头各存一条128维的键和一条128维的值。每个数也用BF16。式子里的第一个2表示键和值各一份，最后一个2表示每个数占2字节。
+      <span class="calc">32层 × 8头 × 2 × 128个数 × 2字节 = 131,072字节 = 128KiB/位置</span></li>
+    <li><b>每条请求单独领整块。</b>一块能装16个位置。第17个位置就要新领一块，另一条请求不能来用它剩下的15格。假设请求等长、互不共享缓存，先把每条的块数向上取整，再乘常驻请求数。常驻指此刻仍保留缓存的请求，等待入场且还没分配缓存的请求不计入。
+      <span id="blocks" class="calc"></span></li>
+    <li><b>最后才按卡分。</b>这里假设权重和KV缓存都能均分到同组的卡上。每张卡另留6GiB给运行时、临时张量和通信缓冲区。用TP2时，如果把这6GiB也除以2，每张卡就少算了3GiB。先算每卡开销，再和预算比较。页面显示近似值，判断用未舍入的数。
+      <span id="split" class="calc"></span></li>
+  </ol>
+</section>
+<section aria-labelledby="quiz">
+  <h2 id="quiz">先猜结果，再点开核对</h2>
+  <div class="practice">
+    <details>
+      <summary>例题中每条多缓存1024个位置，A100还能保留4组吗？</summary>
+      <p>卡数仍够分4组，4组却都超过了38GiB预算。每条从512块增加到576块，每个副本多了4 × 64块。每块占2MiB，TP2分摊后每卡多出0.25GiB，原来的37.8023GiB变成38.0523GiB。H200按TP1计算，每卡约70.1046GiB，仍低于96GiB。</p>
+      <p>试着只把A100改成TP4。每卡降到约22.0262GiB，但8张卡只能分两组。同样的每副本4条请求，两组合计常驻8条，之前四组是16条。想比较同一批业务，还得固定总请求量再测。</p>
+      <button id="long">载入9216例题并查看分组 ↑</button>
+    </details>
+    <details>
+      <summary>拿到7张A100和1张H200，都设TP2，能分4组吗？</summary>
+      <p>把8张卡合起来除以2，会多算一组。A100能独立凑出3组，还剩1张。H200只有1张，单独凑不出一组。余卡分属两台机器，本题不做跨机并行。此时A100掉线就没有完整的组了。</p>
+      <p>保持例题的每卡预算不变，只把H200改成TP1。它独自承担约69.6046GiB，这才给另一台机器留出1组。能否及时接走全部流量，还要实测。</p>
+      <button id="uneven">载入7加1例题并查看分组 ↑</button>
+    </details>
+  </div>
+</section>
+<p class="hint footnote">这是一道容量估算题。实际模型可能复制部分权重或KV头，框架还可能提前分配缓存池。6GiB只是假设，生成继续时缓存也会增长。如果有一张卡预算偏低，先把它单独列出来，再给其余卡重新分组、核算。上机前要核对模型配置、精度、分片方式、支持的长度和可用块数，再看长请求下每张卡的峰值。</p>
+</main>
+<footer>
+  <div>本地练习 · 所有数字都由输入和教学假设算出</div>
+  <nav><a href="02-知识点/K06-把缓存分成小块.md">K06缓存分块</a><a href="02-知识点/K09.md">K09并行与通信</a><a href="03-经典框架与实战/两台八卡的推理实验.md">两台八卡的推理实验 ↗</a></nav>
+</footer>
+<script id="layout">
+"use strict";
+const GiB = 2 ** 30;
+const weights = 32_000_000_000 * 2 / GiB;
+const perPosition = 32 * 8 * 2 * 128 * 2;
+const blockSize = 16;
+const overhead = 6;
+const presets = {
+  reset:   {requests:4, length:8192, a:[0,2,null], h:[0,1,null]},
+  example: {requests:4, length:8192, a:[8,2,38], h:[8,1,96]},
+  long:    {requests:4, length:9216, a:[8,2,38], h:[8,1,96]},
+  uneven:  {requests:4, length:8192, a:[7,2,38], h:[1,2,96]}
+};
+function workload(requests, length) {
+  const blocks = Math.ceil(length / blockSize);
+  const positions = blocks * blockSize * requests;
+  return {requests, length, blocks, positions, kv: positions * perPosition / GiB};
+}
+function layout(work, [cards, tp, budget]) {
+  const groups = Math.floor(cards / tp);
+  const spare = cards % tp;
+  const weight = weights / tp;
+  const kv = work.kv / tp;
+  const need = weight + kv + overhead;
+  const fits = budget === null ? null : need <= budget;
+  return {cards, tp, budget, groups, spare, weight, kv, need, fits};
+}
+function countGroups(hosts) {
+  let total = 0, within = 0, unknown = 0;
+  for (const host of hosts) {
+    total += host.groups;
+    if (host.fits === null) unknown += host.groups;
+    else if (host.fits) within += host.groups;
+  }
+  return {total, within, unknown, over: total - within - unknown};
+}
+</script>
+<script id="controls">
+"use strict";
+const el = id => document.getElementById(id);
+const names = {a:"A100", h:"H200"};
+const ids = Object.keys(names);
+const number = n => n.toLocaleString("en-US", {maximumFractionDigits:4});
+const options = values => values.map(n => `<option>${n}</option>`).join("");
+function panel(id) {
+  const name = names[id];
+  return `<article aria-label="${name}服务器">
+    <div class="panel">
+      <div class="row"><h2>${name}</h2><span>本机共8卡</span></div>
+      <div class="fields">
+        <label>可用卡数<select aria-label="${name}可用卡数" id="${id}-cards">${options([0,1,2,3,4,5,6,7,8])}</select></label>
+        <label>每组卡数(TP)<select aria-label="${name}每组卡数" id="${id}-tp">${options([1,2,4,8])}</select></label>
+        <label>每卡预算（GiB）<input aria-label="${name}每卡预算（GiB）" type="number" step="any" min="0" max="4096" id="${id}-budget" placeholder="未知"></label>
+      </div>
+    </div>
+    <div id="${id}-result"></div>
+  </article>`;
+}
+function slot(plan, i) {
+  let kind, label;
+  if (i >= plan.cards) {
+    kind = "out"; label = "未用";
+  } else if (i >= plan.groups * plan.tp) {
+    kind = "rest"; label = "余卡";
+  } else {
+    const group = Math.floor(i / plan.tp);
+    kind = group % 2 ? "odd" : "even";
+    label = "组" + (group + 1);
+  }
+  return `<div class="slot ${kind}"><small>#${i+1}</small><b>${label}</b></div>`;
+}
+function result(plan) {
+  const {cards, tp, budget, groups, spare, weight, kv, need, fits} = plan;
+  let status;
+  if (!groups) {
+    status = cards ? `每组需要${tp}张卡，第一组还缺${tp - cards}张。` : "暂按0张卡推演。上方是选定TP下每张卡的预计用量。";
+  } else if (fits === null) {
+    status = `按卡数能分${groups}组。每卡预算未知，显存够不够还不能判断。`;
+  } else {
+    const margin = Math.abs(budget - need);
+    const amount = margin < .0001 && margin > 0 ? "不到0.0001" : number(margin);
+    status = fits ? `${groups}组都在预算内，估算每卡还剩${amount}GiB。`
+                  : `${groups}组都超预算，估算每卡还差${amount}GiB。`;
+  }
+  const parts = [["weight","权重",weight],["kv","KV",kv],["overhead","额外开销",overhead]];
+  return `<div class="board">
+    <div class="row"><b>${groups}组 · 余${spare}卡</b><span>${cards}张可用 ÷ 每组${tp}张</span></div>
+    <div class="slots">${Array.from({length:8}, (_, i) => slot(plan,i)).join("")}</div>
+  </div>
+  <div class="readout">
+    <div class="row"><span>TP${tp} · 单卡估算占用</span><b class="total">${number(need)} GiB</b></div>
+    <div class="bar" aria-hidden="true">${parts.map(([kind, , amount]) => `<i class="${kind}" style="width:${100*amount/need}%"></i>`).join("")}</div>
+    <div class="legend">${parts.map(([kind, label, amount]) => `<span><i class="${kind}"></i>${label} ${number(amount)}GiB</span>`).join("")}</div>
+    <p class="status ${groups && fits === false ? "warn" : ""}">${status}</p>
+  </div>`;
+}
+function summary(label, hosts) {
+  const {total,within,unknown,over} = countGroups(hosts);
+  const value = !total ? "0组" : unknown === total ? "预算待核" : `${within}组在预算内`;
+  const detail = [total ? `卡数够分${total}组` : hosts.some(h => h.cards) ? "卡数不足一组" : "未选可用卡"];
+  if (unknown) detail.push(`${unknown}组待核`);
+  if (over) detail.push(`${over}组超预算`);
+  return `<div><h3>${label}</h3><strong>${value}</strong><p>${detail.join(" · ")}</p></div>`;
+}
+function render() {
+  const error = el("error");
+  const badWork = !el("requests").validity.valid || !el("length").validity.valid;
+  const problems = [];
+  if (badWork) problems.push("常驻请求数请填1到1024的整数，每条位置数请填1到1048576的整数。");
+  const work = workload(el("requests").valueAsNumber, el("length").valueAsNumber);
+  const plans = {};
+  for (const id of ids) {
+    const input = el(id + "-budget");
+    if (!input.validity.valid) problems.push(names[id] + "的每卡预算请填0到4096GiB，未知可留空。");
+    const budget = input.value === "" || !input.validity.valid ? null : input.valueAsNumber;
+    const plan = layout(work, [Number(el(id+"-cards").value),Number(el(id+"-tp").value),budget]);
+    plans[id] = plan;
+    el(id + "-result").innerHTML = badWork ? "" : result(plan);
+  }
+  error.hidden = !problems.length;
+  error.textContent = problems.join("");
+  el("summary").hidden = badWork;
+  el("summary").innerHTML = badWork ? "" :
+    summary("两台都在", [plans.a, plans.h]) +
+    summary("A100掉线，剩H200", [plans.h]) +
+    summary("H200掉线，剩A100", [plans.a]);
+  el("blocks").textContent = badWork ? "" :
+    `每条 ${number(work.length)} ÷ 16，向上取整得${number(work.blocks)}块。共${number(work.requests)}条 × ${number(work.blocks)}块 × 16 = ${number(work.positions)}个分配位置，乘128KiB得${number(work.kv * GiB / 1024)}KiB，约${number(work.kv)}GiB。`;
+  el("split").innerHTML = badWork ? "" : ids.map(id =>
+    `${names[id]}　(${number(weights)} + ${number(work.kv)}) ÷ ${plans[id].tp} + 6 ≈ ${number(plans[id].need)}GiB/卡`
+  ).join("<br>");
+}
+function loadPreset(key) {
+  const selected = presets[key];
+  el("requests").value = selected.requests;
+  el("length").value = selected.length;
+  for (const id of ids) {
+    const [cards, tp, budget] = selected[id];
+    el(id + "-cards").value = cards;
+    el(id + "-tp").value = tp;
+    el(id + "-budget").value = budget ?? "";
+  }
+  render();
+}
+el("hosts").innerHTML = ids.map(panel).join("");
+document.querySelectorAll("input,select").forEach(field => field.addEventListener("input",render));
+for (const key of Object.keys(presets)) {
+  el(key).addEventListener("click",() => {
+    loadPreset(key);
+    if (key === "long" || key === "uneven") {
+      el("a-cards").focus({preventScroll:true});
+      el("hosts").scrollIntoView({block:"start"});
+    }
+  });
+}
+loadPreset("reset");
+</script>
+</body>
+</html>
