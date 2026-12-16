@@ -112,13 +112,13 @@ dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
 <a href="06-智算硬件与系统架构/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/半导体与芯片封装追问.md">面试题</a></div><div id="progress"></div></header>
 <div class="layout">
 <aside id="library">
-<label for="query">课程目录</label><span id="count" aria-live="polite">35节</span>
+<label for="query">课程目录</label><span id="count" aria-live="polite">45节</span>
 <input id="query" type="search" placeholder="搜索标题、正文或器件" aria-label="全文搜索" autocomplete="off">
-<nav aria-label="课程目录"><a href="#unit-0"><b>01</b><span>从硅到晶体管和逻辑门</span></a><a href="#unit-1"><b>02</b><span>晶圆怎样变成可用的GPU</span></a><a href="#unit-2"><b>03</b><span>为什么GA100图上有128个SM，A100却只启用108个</span></a><a href="#unit-3"><b>04</b><span>一条乘加指令占用哪些资源</span></a><a href="#unit-16"><b>05</b><span>从一行CUDA源码找到真正执行的指令</span></a><a href="#unit-17"><b>06</b><span>线程束怎样等到发射机会</span></a><a href="#unit-18"><b>07</b><span>寄存器怎样限制并发</span></a><a href="#unit-19"><b>08</b><span>从FFMA到Tensor Core矩阵指令</span></a><a href="#unit-4"><b>09</b><span>同一份权重为什么要搬好几次</span></a><a href="#unit-20"><b>10</b><span>一次全局加载怎样穿过缓存</span></a><a href="#unit-21"><b>11</b><span>共享内存为什么会排队</span></a><a href="#unit-22"><b>12</b><span>异步搬运怎样和计算重叠</span></a><a href="#unit-23"><b>13</b><span>从L2未命中到HBM取数</span></a><a href="#unit-5"><b>14</b><span>从裸晶到CoWoS封装</span></a><a href="#unit-6"><b>15</b><span>HBM叠了几层，为什么算不出一张卡有多快</span></a><a href="#unit-7"><b>16</b><span>从一颗封装到八卡服务器，一份权重放在哪里</span></a><a href="#unit-8"><b>17</b><span>从晶体管翻转到机柜用电，八张卡的功率该怎样算</span></a><a href="#unit-9"><b>18</b><span>拿到一块板先核对什么</span></a><a href="#unit-10"><b>19</b><span>为什么CPU和网卡也会拖慢GPU</span></a><a href="#unit-25"><b>20</b><span>两颗CPU怎样分管内存和设备</span></a><a href="#unit-26"><b>21</b><span>从整机原图找到GPU最近的网卡</span></a><a href="#unit-11"><b>22</b><span>同是八张H200，哪四张卡应该放在一组</span></a><a href="#unit-27"><b>23</b><span>从一对差分线到PCIe链路</span></a><a href="#unit-28"><b>24</b><span>Root Complex和PCIe交换芯片怎样转发</span></a><a href="#unit-29"><b>25</b><span>NVLink怎样让一张卡访问另一张卡</span></a><a href="#unit-30"><b>26</b><span>八张卡上的NVSwitch怎样分担流量</span></a><a href="#unit-12"><b>27</b><span>跨机多出来的那段路</span></a><a href="#unit-31"><b>28</b><span>网卡怎样执行一条远程写请求</span></a><a href="#unit-32"><b>29</b><span>网卡怎样直接读写GPU显存</span></a><a href="#unit-33"><b>30</b><span>从A100显存到H200显存的64MiB</span></a><a href="#unit-13"><b>31</b><span>八卡服务器怎样放进机柜</span></a><a href="#unit-14"><b>32</b><span>多大的显存才够交付，先固定要服务多少人</span></a><a href="#unit-15"><b>33</b><span>两台八卡服务器实验室，从离线算例到可验证的硬件判断</span></a><a href="#unit-24"><b>34</b><span>顺着一条指令核对两台八卡服务器</span></a><a href="#unit-34"><b>35</b><span>核对两台八卡服务器的跨机路径</span></a></nav>
+<nav aria-label="课程目录"><a href="#unit-0"><b>01</b><span>从硅到晶体管和逻辑门</span></a><a href="#unit-1"><b>02</b><span>晶圆怎样变成可用的GPU</span></a><a href="#unit-2"><b>03</b><span>为什么GA100图上有128个SM，A100却只启用108个</span></a><a href="#unit-3"><b>04</b><span>一条乘加指令占用哪些资源</span></a><a href="#unit-16"><b>05</b><span>从一行CUDA源码找到真正执行的指令</span></a><a href="#unit-17"><b>06</b><span>线程束怎样等到发射机会</span></a><a href="#unit-18"><b>07</b><span>寄存器怎样限制并发</span></a><a href="#unit-19"><b>08</b><span>从FFMA到Tensor Core矩阵指令</span></a><a href="#unit-4"><b>09</b><span>同一份权重为什么要搬好几次</span></a><a href="#unit-20"><b>10</b><span>一次全局加载怎样穿过缓存</span></a><a href="#unit-21"><b>11</b><span>共享内存为什么会排队</span></a><a href="#unit-22"><b>12</b><span>异步搬运怎样和计算重叠</span></a><a href="#unit-23"><b>13</b><span>从L2未命中到HBM取数</span></a><a href="#unit-5"><b>14</b><span>从裸晶到CoWoS封装</span></a><a href="#unit-6"><b>15</b><span>HBM叠了几层，为什么算不出一张卡有多快</span></a><a href="#unit-7"><b>16</b><span>从一颗封装到八卡服务器，一份权重放在哪里</span></a><a href="#unit-8"><b>17</b><span>从晶体管翻转到机柜用电，八张卡的功率该怎样算</span></a><a href="#unit-9"><b>18</b><span>拿到一块板先核对什么</span></a><a href="#unit-10"><b>19</b><span>为什么CPU和网卡也会拖慢GPU</span></a><a href="#unit-25"><b>20</b><span>两颗CPU怎样分管内存和设备</span></a><a href="#unit-26"><b>21</b><span>从整机原图找到GPU最近的网卡</span></a><a href="#unit-11"><b>22</b><span>同是八张H200，哪四张卡应该放在一组</span></a><a href="#unit-27"><b>23</b><span>从一对差分线到PCIe链路</span></a><a href="#unit-28"><b>24</b><span>Root Complex和PCIe交换芯片怎样转发</span></a><a href="#unit-29"><b>25</b><span>NVLink怎样让一张卡访问另一张卡</span></a><a href="#unit-30"><b>26</b><span>八张卡上的NVSwitch怎样分担流量</span></a><a href="#unit-12"><b>27</b><span>跨机多出来的那段路</span></a><a href="#unit-31"><b>28</b><span>网卡怎样执行一条远程写请求</span></a><a href="#unit-32"><b>29</b><span>网卡怎样直接读写GPU显存</span></a><a href="#unit-33"><b>30</b><span>从A100显存到H200显存的64MiB</span></a><a href="#unit-35"><b>31</b><span>InfiniBand怎样逐跳传送一份梯度</span></a><a href="#unit-36"><b>32</b><span>RoCEv2怎样把远程写装进以太网</span></a><a href="#unit-37"><b>33</b><span>交换机里的队列怎样变长</span></a><a href="#unit-38"><b>34</b><span>PFC怎样让上一跳暂停</span></a><a href="#unit-39"><b>35</b><span>从ECN标记到DCQCN降速</span></a><a href="#unit-40"><b>36</b><span>Ring怎样把十六份梯度合成一份</span></a><a href="#unit-41"><b>37</b><span>Tree怎样缩短归约路径</span></a><a href="#unit-42"><b>38</b><span>NCCL怎样选通道和网卡</span></a><a href="#unit-43"><b>39</b><span>从反向传播到十六张卡更新参数</span></a><a href="#unit-13"><b>40</b><span>八卡服务器怎样放进机柜</span></a><a href="#unit-14"><b>41</b><span>多大的显存才够交付，先固定要服务多少人</span></a><a href="#unit-15"><b>42</b><span>两台八卡服务器实验室，从离线算例到可验证的硬件判断</span></a><a href="#unit-24"><b>43</b><span>顺着一条指令核对两台八卡服务器</span></a><a href="#unit-34"><b>44</b><span>核对两台八卡服务器的跨机路径</span></a><a href="#unit-44"><b>45</b><span>还原双机十六卡的一轮梯度同步</span></a></nav>
 <p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
 </aside>
 <main><article id="unit-0" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>01  半导体与芯片制造</span><span>第1节 / 共35节</span></div>
+<div class="meta"><span>01  半导体与芯片制造</span><span>第1节 / 共45节</span></div>
 <h1 tabindex="-1">从硅到晶体管和逻辑门</h1>
 <p>查件助手给一条消息打了35个分，每个分数对应一种可能的异常原因。把结果排成一行，列号从0数到34。<a href="02-知识点/K03-线程怎样在SM上执行.md">K03线程课</a>算过最后一个分数，结果是2706。现在只管把算好的分数写出去。</p>
 <p>在八卡A100和八卡H200服务器上各选一张卡，给它们同一份数据。为了单独观察写入，这里每行安排64个线程，分成两组，每组32个。线程号就是它负责的列号。如果整行有效，第一组都能写，第二组只有32、33、34号能写。如果这一行只是为了凑齐一批数据而补的空行，64个线程都得跳过写入。</p>
@@ -304,7 +304,7 @@ dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
 <p>设第34列的输出初值为0。先处理四行有效、再处理四行无效，只需要一次充电。如果从有效行开始交替处理，就要充四次电。这一个输出点消耗的充电能量相差四倍。整卡还要搬运数据，重排本身也有成本。要决定是否值得改程序，还得比较相同工作量下的运行时间和总能量。</p>
 <footer><span></span><a href="#unit-1">下一节<br><strong>晶圆怎样变成可用的GPU</strong></a></footer></article>
 <article id="unit-1" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>01  半导体与芯片制造</span><span>第2节 / 共35节</span></div>
+<div class="meta"><span>01  半导体与芯片制造</span><span>第2节 / 共45节</span></div>
 <h1 tabindex="-1">晶圆怎样变成可用的GPU</h1>
 <p>一片晶圆上排了60颗完整的芯片。有人看着照片说，挑出56颗，正好能装七台八卡服务器。要是你负责接收这批设备，能按这个数安排上线吗？</p>
 <figure><button class="zoom" aria-label="放大图片，加工后晶圆表面重复排列的电路图案"><img src="https://edge.sitecorecloud.io/asmlnetherlaaea-asmlcom-prd-5369/media/project/asmlcom/asmlcom/asml/images/technology/lithography-elements/47137-wafer-close-up.jpg" alt="加工后晶圆表面重复排列的电路图案" width="1920" height="1282" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ASML晶圆实拍 · 加工后晶圆表面重复排列的电路图案　<a href="https://edge.sitecorecloud.io/asmlnetherlaaea-asmlcom-prd-5369/media/project/asmlcom/asmlcom/asml/images/technology/lithography-elements/47137-wafer-close-up.jpg">看原图</a> · <a href="https://www.asml.com/en/technology/all-about-microchips/how-microchips-are-made">出处</a></figcaption></figure>
@@ -386,7 +386,7 @@ dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
 <p><a href="#unit-2">下节读两代芯片的规格</a>时，先给每个数字标明它描述的对象。晶圆上能排多少颗、单颗芯片设计了多少计算资源、交付产品实际启用了多少，这三个问题各自需要不同的证据。即使两台服务器都报告八张卡，也推不出晶圆厂当时的良率。</p>
 <footer><a href="#unit-0">上一节<br><strong>从硅到晶体管和逻辑门</strong></a><a href="#unit-2">下一节<br><strong>为什么GA100图上有128个SM，A100却只启用108个</strong></a></footer></article>
 <article id="unit-2" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>01  半导体与芯片制造</span><span>第3节 / 共35节</span></div>
+<div class="meta"><span>01  半导体与芯片制造</span><span>第3节 / 共45节</span></div>
 <h1 tabindex="-1">为什么GA100图上有128个SM，A100却只启用108个</h1>
 <p>打开一台八卡A100服务器的产品介绍，里面有一幅密密麻麻的芯片图。按格子一算，八颗芯片共有1024个流式多处理器。换到英伟达实际公布的A100规格，八张完整卡合计只有864个。差了160个，难道这批机器少装了东西？</p>
 <p>先别找故障。这里把四个不同问题混在一起了。芯片能设计成多大，厂家决定开放多少，当前进程看见多少，这个任务实际用上多少。每个问题都要用不同的证据回答。</p>
@@ -428,7 +428,7 @@ for i in range(torch.cuda.device_count()):
 <p><strong>自测</strong>　有人说新机器有更多SM，所以一个小请求必然更快。请他再给出三项信息。这个请求提供了多少线程块，实际读了多少字节，计时是否包含跨卡等待。三项都会改变结论。下一步可以把视线缩到<a href="02-知识点/K03-线程怎样在SM上执行.md">一块SM里的线程束</a>。</p>
 <footer><a href="#unit-1">上一节<br><strong>晶圆怎样变成可用的GPU</strong></a><a href="#unit-3">下一节<br><strong>一条乘加指令占用哪些资源</strong></a></footer></article>
 <article id="unit-3" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>02  GPU微架构</span><span>第4节 / 共35节</span></div>
+<div class="meta"><span>02  GPU微架构</span><span>第4节 / 共45节</span></div>
 <h1 tabindex="-1">一条乘加指令占用哪些资源</h1>
 <p>查件助手的最后一个分数是2706。<a href="#unit-0">晶体管课</a>追过决定它能否写入的那个条件。这次把时间往前拨一点。负责第4行第34列的线程已经算出1946，手里还有输入20和权重38。它只差最后一次乘加。</p>
 <p><code>20 × 38 + 1946 = 2706</code></p>
@@ -489,7 +489,7 @@ for i in range(torch.cuda.device_count()):
 <p>如果等得最久的是R3，下一步就得去找<a href="#unit-4">权重38究竟从哪里来</a>。</p>
 <footer><a href="#unit-2">上一节<br><strong>为什么GA100图上有128个SM，A100却只启用108个</strong></a><a href="#unit-16">下一节<br><strong>从一行CUDA源码找到真正执行的指令</strong></a></footer></article>
 <article id="unit-16" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>02  GPU微架构</span><span>第5节 / 共35节</span></div>
+<div class="meta"><span>02  GPU微架构</span><span>第5节 / 共45节</span></div>
 <h1 tabindex="-1">从一行CUDA源码找到真正执行的指令</h1>
 <p>先猜一道题。你在A100和H200上各运行一次同样的函数。源码只有一行乘法加法，两张卡的最后一个结果都是2706。能据此断定它们各执行了一条FFMA指令吗？</p>
 <p>把“同样”拆开看。两张卡可以计算同一个数学表达式，却加载不同的机器码。即使机器码里只找到一处乘加，循环也可能让它执行多次。我们从上节的<a href="#unit-3">乘加指令</a>往前走，亲手找一次代码在哪里变了样。</p>
@@ -590,7 +590,7 @@ FFMA R8, R2, R3, R8
 <p><strong>合上正文再答。</strong> 如果报告把等待标在乘加那一行，是浮点单元慢吗？发射乘加的前提是输入值都准备好，等待可能来自更早的一条加载。先找迟到的那个输入，再沿着它的生产指令查。</p>
 <footer><a href="#unit-3">上一节<br><strong>一条乘加指令占用哪些资源</strong></a><a href="#unit-17">下一节<br><strong>线程束怎样等到发射机会</strong></a></footer></article>
 <article id="unit-17" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>02  GPU微架构</span><span>第6节 / 共35节</span></div>
+<div class="meta"><span>02  GPU微架构</span><span>第6节 / 共45节</span></div>
 <h1 tabindex="-1">线程束怎样等到发射机会</h1>
 <p>假设你在性能报告里点中了这条乘加指令。</p>
 <p><code>FFMA R8, R2, R3, R8</code></p>
@@ -713,7 +713,7 @@ FFMA R8, R2, R3, R8
 <p>原题总共只有六个线程块，很适合校验条件和答案。研究持续吞吐时要另用有足够多线程块的输入。上面的等待分布都是练习条件，两台机器尚未实测。</p>
 <footer><a href="#unit-16">上一节<br><strong>从一行CUDA源码找到真正执行的指令</strong></a><a href="#unit-18">下一节<br><strong>寄存器怎样限制并发</strong></a></footer></article>
 <article id="unit-18" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>02  GPU微架构</span><span>第7节 / 共35节</span></div>
+<div class="meta"><span>02  GPU微架构</span><span>第7节 / 共45节</span></div>
 <h1 tabindex="-1">寄存器怎样限制并发</h1>
 <p>有两版内核，第一版编译后每个线程用32个寄存器，第二版用了33个。每个线程只多用一个，同一个SM能同时容纳的线程块却可能从8个掉到6个。再把用量从33个提高到40个，能容纳的块数反倒可能不变。</p>
 <p>要解释这两个现象，先回去看看2706算出来之前，有哪些数字必须同时留在手边。稍后再把工作量放大，用A100和H200的硬件表算一次。</p>
@@ -847,7 +847,7 @@ FFMA R8, R2, R3, R8
 <p>41个时两张卡都至多放五块。降到40个，寄存器允许六块，A100仍受共享内存限制，H200可以从五块提高到六块。假如代价是新出现了溢出，仍要看实际耗时再决定是否保留改动。这里复算了离线练习和官方截图，两台机器没有实测。</p>
 <footer><a href="#unit-17">上一节<br><strong>线程束怎样等到发射机会</strong></a><a href="#unit-19">下一节<br><strong>从FFMA到Tensor Core矩阵指令</strong></a></footer></article>
 <article id="unit-19" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>02  GPU微架构</span><span>第8节 / 共35节</span></div>
+<div class="meta"><span>02  GPU微架构</span><span>第8节 / 共45节</span></div>
 <h1 tabindex="-1">从FFMA到Tensor Core矩阵指令</h1>
 <p>还是第4行第34列的2706。沿着<a href="#unit-3">第一节的乘加指令</a>，最后一步是把20、38和1946交给同一个线程。换成矩阵指令后，负责保管2706的线程，手里竟然没有38。这个数在哪里？它能不能自己从寄存器里把四个乘积算出来？</p>
 <p><a href="02-知识点/K03-TensorCore怎样算矩阵.md">K03的矩阵课</a>已经算过结果归17号线程。这次把装入矩阵指令前的寄存器也查一遍。最后留一道故障题，看看只错放一个数，会让多少个答案跟着错。</p>
@@ -926,7 +926,7 @@ FFMA R8, R2, R3, R8
 <p>第4行少了20×38，结果降到1946。B的这一项还要供第0到第3行复用，所以另有四处受影响。对应四行的末项分别是4、8、12、16，少掉的分数依次为152、304、456、608。若看到同一列的五个误差恰好排成这个规律，先查权重38从显存到T9片段的过程，比盯着最后保管2706的T17更有用。</p>
 <footer><a href="#unit-18">上一节<br><strong>寄存器怎样限制并发</strong></a><a href="#unit-4">下一节<br><strong>同一份权重为什么要搬好几次</strong></a></footer></article>
 <article id="unit-4" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>03  存储与显存体系</span><span>第9节 / 共35节</span></div>
+<div class="meta"><span>03  存储与显存体系</span><span>第9节 / 共45节</span></div>
 <h1 tabindex="-1">同一份权重为什么要搬好几次</h1>
 <p>在上一节《一条乘加指令占用哪些资源》里，最后一条乘加等着权重38进入寄存器。现在把视线从一个线程移到五条消息。每条消息都要算第34列的分数，最后一步都用到了这个38。它在显存里只有一个地址，为什么有五个线程要取它？显存真的读了五遍吗？</p>
 <p>先固定题目。输入有5行，每行4个数。权重矩阵B有4行35列，按行连续存放，每个数都是4字节的FP32。A100和H200上都只讨论本卡已经装好权重的情况。想先复算最后一个分数，可以回到<a href="02-知识点/K03-线程怎样在SM上执行.md">五条消息的原题</a>。</p>
@@ -1042,7 +1042,7 @@ FFMA R8, R2, R3, R8
 <p>先查采集方式。<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#cache-control">Nsight Compute默认会在每轮重放前清理缓存</a>。如果要研究前一次运行留下的数据，得保留相同的预热过程，并确认分析工具没有替你清掉缓存。排除这个因素后，再看两次访问之间插入了多少其他数据。仅凭两轮读量相近，还不能确定权重没有被复用。</p>
 <footer><a href="#unit-19">上一节<br><strong>从FFMA到Tensor Core矩阵指令</strong></a><a href="#unit-20">下一节<br><strong>一次全局加载怎样穿过缓存</strong></a></footer></article>
 <article id="unit-20" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>03  存储与显存体系</span><span>第10节 / 共35节</span></div>
+<div class="meta"><span>03  存储与显存体系</span><span>第10节 / 共45节</span></div>
 <h1 tabindex="-1">一次全局加载怎样穿过缓存</h1>
 <p>假如看到一份性能报告，一级缓存命中率87.50%，每次请求却要访问32个扇区。一个同事建议保留现在的写法，因为大多数访问都命中了。另一位坚持要改数据布局，因为每次摸到的地址太分散。两个人看到的是同一行数据。怎么判断谁的建议值得试？</p>
 <p>我们先用纸笔算一条指令需要哪些地址，再看一份真实的英伟达示例报告。最后回到<a href="#unit-4">权重38</a>，把它放回整个内核，看为什么分析工具未必会显示你算出来的数字。</p>
@@ -1178,7 +1178,7 @@ FFMA R8, R2, R3, R8
 <p><strong>回到开头。</strong> 先保留相同的逻辑输入，把散开的数据按访问次序排紧。若扇区数和分批数都下降，但是独立计时没有改善，先去查下一处等待。若布局转换本身也花时间，记得把它算进端到端成本。</p>
 <footer><a href="#unit-4">上一节<br><strong>同一份权重为什么要搬好几次</strong></a><a href="#unit-21">下一节<br><strong>共享内存为什么会排队</strong></a></footer></article>
 <article id="unit-21" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>03  存储与显存体系</span><span>第11节 / 共35节</span></div>
+<div class="meta"><span>03  存储与显存体系</span><span>第11节 / 共45节</span></div>
 <h1 tabindex="-1">共享内存为什么会排队</h1>
 <p>把一个矩阵转置，输入第2行第4列的数要去输出第4行第2列。每个数只搬一次，明明没有复杂计算，内核却可能把大量时间花在等共享内存上。奇怪的是，把每行末尾空出一个位置，等待反而少了。要是空出八个位置呢？</p>
 <p>先做一个预测。32个线程从共享内存里读32个不同的浮点数，另一次只有8个线程读8个不同的数。哪次需要分更多批？还缺一项信息。要把它们的地址列出来，才能判断这些数能否同时取到。</p>
@@ -1242,7 +1242,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p>用<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/">Nsight Compute共享内存统计</a>区分读和写，核对目标指令及其服务批次Wavefronts。若没有出现预期差异，先查编译器是否合并了访问、每条指令有几个线程参与。若批次确实减少而耗时没变，就转查全局内存流量和等待。这里给出的是实验设计，两台机器均未实测。</p>
 <footer><a href="#unit-20">上一节<br><strong>一次全局加载怎样穿过缓存</strong></a><a href="#unit-22">下一节<br><strong>异步搬运怎样和计算重叠</strong></a></footer></article>
 <article id="unit-22" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>03  存储与显存体系</span><span>第12节 / 共35节</span></div>
+<div class="meta"><span>03  存储与显存体系</span><span>第12节 / 共45节</span></div>
 <h1 tabindex="-1">异步搬运怎样和计算重叠</h1>
 <p>把一轮矩阵乘法需要的两块数据搬进共享内存，启动复制以后，线程可以先往下跑。假如下一行马上就要读这两块数据，线程有什么别的活可做？</p>
 <p>看<a href="#unit-4">本章第一课</a>里的复制路径。省掉中转用的寄存器是一项收益，利用等待时间做计算是另一项。要得到第二项收益，得找到一段<strong>不依赖这次复制结果的计算</strong>。矩阵乘法里，最方便的选择就是上一轮还没算完的部分。</p>
@@ -1333,7 +1333,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p>若只有一轮，根本没有下一轮可提前搬。即便更快，也不能归功于轮间重叠。若多轮仍不快，检查复制是否刚提交就被等待、资源占用是否挤掉了其他线程块，再查<a href="#unit-21">共享内存读取有没有冲突</a>。这是待验证的改写方案，两台机器均未实测。</p>
 <footer><a href="#unit-21">上一节<br><strong>共享内存为什么会排队</strong></a><a href="#unit-23">下一节<br><strong>从L2未命中到HBM取数</strong></a></footer></article>
 <article id="unit-23" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>03  存储与显存体系</span><span>第13节 / 共35节</span></div>
+<div class="meta"><span>03  存储与显存体系</span><span>第13节 / 共45节</span></div>
 <h1 tabindex="-1">从L2未命中到HBM取数</h1>
 <p>在<a href="#unit-4">第一节的权重读取</a>里，权重38位于<code>B[3,34]</code>。这节仍用每个数占4字节的版本，B的起点对齐到32字节。38从偏移556字节开始，落在从B起点数的第17号扇区。</p>
 <p>现在补两个条件。这个地址已经映射到本卡的HBM，二级缓存L2也没找到有效数据。能不能拿17除以显存通道数，用余数确定去哪个通道找38？还缺哪些信息，才知道这次要等多久？</p>
@@ -1421,7 +1421,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p>还不能。步长同时改变线程束合并访问、缓存里的位置分布、地址转换和下游并行度。先把这些条件逐项对齐。即使最后仍有稳定的周期差异，也只能记录在哪种输入下复现。没有额外的映射证据，不能把第17号扇区指定给某个物理通道或存储体。</p>
 <footer><a href="#unit-22">上一节<br><strong>异步搬运怎样和计算重叠</strong></a><a href="#unit-5">下一节<br><strong>从裸晶到CoWoS封装</strong></a></footer></article>
 <article id="unit-5" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>04  芯片封装技术</span><span>第14节 / 共35节</span></div>
+<div class="meta"><span>04  芯片封装技术</span><span>第14节 / 共45节</span></div>
 <h1 tabindex="-1">从裸晶到CoWoS封装</h1>
 <p>把模型装进一张A100后，GPU每生成一个词元，都可能要重新读一遍大量权重。假设权重已经在这张卡的显存里，片上缓存里还没有。读到它们之前，数据要经过服务器主板吗？要经过SXM模组底下的连接器吗？</p>
 <p>先在照片里圈出你认为数据会经过的范围。等读完截面图，再回来看看自己圈大了没有。</p>
@@ -1504,7 +1504,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p>若分片已经常驻各卡显存，读本地分片这一步无需经过模组连接器。若后面要让各卡互换计算结果，数据才需要出卡。在SXM系统中会经过模组与底板的连接。至于用哪条链路、是否经过交换芯片，还得读实际拓扑。</p>
 <footer><a href="#unit-23">上一节<br><strong>从L2未命中到HBM取数</strong></a><a href="#unit-6">下一节<br><strong>HBM叠了几层，为什么算不出一张卡有多快</strong></a></footer></article>
 <article id="unit-6" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>04  芯片封装技术</span><span>第15节 / 共35节</span></div>
+<div class="meta"><span>04  芯片封装技术</span><span>第15节 / 共45节</span></div>
 <h1 tabindex="-1">HBM叠了几层，为什么算不出一张卡有多快</h1>
 <p>先做一道看起来很简单的题。一张A100有80GB显存，一张H200有141GB。假设要读一遍已经在本卡显存里的16GB权重，后者能少等多少时间？</p>
 <p>如果把141除以80，得到1.7625。这个数能帮助判断还放不放得下另一份数据。要算时间，缺少的量是每秒能从显存取出多少字节。下面先钻到一颗显存里看，再把单卡和整机的数字逐层分开。</p>
@@ -1578,7 +1578,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p>下一课再看另一道问题。一份96GB的权重放进<a href="#unit-7">八张卡所在的机器</a>，究竟是哪一张卡要为它分配空间？</p>
 <footer><a href="#unit-5">上一节<br><strong>从裸晶到CoWoS封装</strong></a><a href="#unit-7">下一节<br><strong>从一颗封装到八卡服务器，一份权重放在哪里</strong></a></footer></article>
 <article id="unit-7" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>04  芯片封装技术</span><span>第16节 / 共35节</span></div>
+<div class="meta"><span>04  芯片封装技术</span><span>第16节 / 共45节</span></div>
 <h1 tabindex="-1">从一颗封装到八卡服务器，一份权重放在哪里</h1>
 <p>有一份已经打包好的参数，文件里恰好有960亿字节的权重。它能装进一台8卡A100服务器吗？有人把8乘以80，有人说80小于96，还有人提议直接换成H200。先给每个答案补上一个条件。</p>
 <p>假设权重以现在的精度进入显存，不压缩、不卸载，不考虑文件头。这里的96GB按十进制计算。若把它看成一份BF16参数，用每个参数2字节倒推，正好是480亿个参数。我们暂时把其他显存占用单独记账。</p>
@@ -1634,7 +1634,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p><strong>交给下一课的记录</strong>　A100和H200分别留一行，写单卡实际可分配空间、每卡复制量、可切分量、最重分片和同组设备。五项中有一项未核实，就在对应位置写待查。可以用<a href="03-经典框架与实战/两台八卡的推理实验.md">两台八卡的推理实验</a>继续检验这份计划。</p>
 <footer><a href="#unit-6">上一节<br><strong>HBM叠了几层，为什么算不出一张卡有多快</strong></a><a href="#unit-8">下一节<br><strong>从晶体管翻转到机柜用电，八张卡的功率该怎样算</strong></a></footer></article>
 <article id="unit-8" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>05  供电与散热系统</span><span>第17节 / 共35节</span></div>
+<div class="meta"><span>05  供电与散热系统</span><span>第17节 / 共45节</span></div>
 <h1 tabindex="-1">从晶体管翻转到机柜用电，八张卡的功率该怎样算</h1>
 <p>假设两台机器各跑一份推理任务。A100机器每秒交付600个有效输出词元，墙上电表读到4.2kW。H200机器每秒交付1000个，读到6.0kW。哪台更费电？先保留两个答案。机房值班员关心此刻要供多少电，服务负责人关心交付同样多的结果要用多少电。</p>
 <h2>先把电从机箱背面追到GPU</h2>
@@ -1655,7 +1655,7 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 <p><strong>课后判断</strong>　只有GPU的功率读数，能否核准上面的整机能耗？还少整机输入功率、采样区间、其他负载和通过验收的输出量。先明确这一点，再读<a href="03-经典框架与实战/从单卡读数到八卡服务.md">从单卡到八卡服务</a>。</p>
 <footer><a href="#unit-7">上一节<br><strong>从一颗封装到八卡服务器，一份权重放在哪里</strong></a><a href="#unit-9">下一节<br><strong>拿到一块板先核对什么</strong></a></footer></article>
 <article id="unit-9" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>06  智算卡拆解与对比</span><span>第18节 / 共35节</span></div>
+<div class="meta"><span>06  智算卡拆解与对比</span><span>第18节 / 共45节</span></div>
 <h1 tabindex="-1">拿到一块板先核对什么</h1>
 <p>同事发来一张拆下来的板卡照片，备注是“A100，配对后160GB”。他想用现成的单卡推理程序加载一份约97GiB的权重。机器里确实有八张A100，这条备注够你答应吗？</p>
 <p>先把这句话拆开。你要确认的是照片里哪种板、两张卡怎么连、程序会把权重放在哪里。三件事各有各的证据。下面用公开拆机图练习，几张照片来自不同场合，不能拼成一台机器的配置单。</p>
@@ -1687,7 +1687,7 @@ nvidia-smi topo -m
 <p>换到8卡H200时，仍可按这三个问题查证，但桥接规则要重查。<a href="https://developer.nvidia.com/blog/deploying-nvidia-h200-nvl-at-scale-with-new-enterprise-reference-architecture/">H200 NVL参考架构</a>列出了双卡和四卡桥接。示例中的两台服务器的板型、分组和可用预算仍以各自盘点为准。</p>
 <footer><a href="#unit-8">上一节<br><strong>从晶体管翻转到机柜用电，八张卡的功率该怎样算</strong></a><a href="#unit-10">下一节<br><strong>为什么CPU和网卡也会拖慢GPU</strong></a></footer></article>
 <article id="unit-10" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>07  GPU服务器整机架构</span><span>第19节 / 共35节</span></div>
+<div class="meta"><span>07  GPU服务器整机架构</span><span>第19节 / 共45节</span></div>
 <h1 tabindex="-1">为什么CPU和网卡也会拖慢GPU</h1>
 <p>一台八卡服务器跑图像训练。来自远端存储的一批样本解码后占64MiB。换了数据加载进程的启动方式，GPU计算这批样本仍用6毫秒，前后两次计算之间的空白却变长了。先去查网络、换CPU，还是调GPU上的算子？</p>
 <p>先给这段空白找个起点。假设程序按顺序接收样本、用CPU解码、从主机内存复制到GPU，再开始计算。下面是两次教学记录，每列单位都是毫秒，暂时关闭预取和流水线重叠。</p>
@@ -1780,7 +1780,7 @@ done
 <p>对8卡A100和8卡H200分别选一张已分配的卡，重新确认节点和CPU编号。先比较同一台机器里的两种内存位置，再讨论两台主机的差异。上表和页数均为演算，未在两台设备上采样。</p>
 <footer><a href="#unit-9">上一节<br><strong>拿到一块板先核对什么</strong></a><a href="#unit-25">下一节<br><strong>两颗CPU怎样分管内存和设备</strong></a></footer></article>
 <article id="unit-25" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>07  GPU服务器整机架构</span><span>第20节 / 共35节</span></div>
+<div class="meta"><span>07  GPU服务器整机架构</span><span>第20节 / 共45节</span></div>
 <h1 tabindex="-1">两颗CPU怎样分管内存和设备</h1>
 <p>A机有8张A100，H机有8张H200。假设A机向H机发送64MiB数据，H机先把它接到主机内存，再交给一张H200。你把接收线程固定到了这张卡附近的CPU，复制用时却没有下降。下一步要查的，是谁最早把数据写进了这块内存。</p>
 <p><a href="#unit-10">上一节</a>用内存策略比较了同一张卡读取近端页和远端页的区别。这一节把申请内存、初始化、接收和送给GPU拆开。四件事可能发生在不同的线程上。两台机器的主板配置都还没有核实，下面的整机照片、原理图和练习数据要分开看。</p>
@@ -1849,7 +1849,7 @@ PY
 <p>在两台八卡机器上分别保留一个已分配的设备组合。先固定线程和设备，按上一节切换主机页的位置。再固定页分布和设备，只换提交线程所在的核心。若只有前者稳定改变复制时间，就优先查页的位置。若只有后者改变端到端等待，就把提交和完成处理分开计时。上述数字都是推演，未在A机或H机实测。</p>
 <footer><a href="#unit-10">上一节<br><strong>为什么CPU和网卡也会拖慢GPU</strong></a><a href="#unit-26">下一节<br><strong>从整机原图找到GPU最近的网卡</strong></a></footer></article>
 <article id="unit-26" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>07  GPU服务器整机架构</span><span>第21节 / 共35节</span></div>
+<div class="meta"><span>07  GPU服务器整机架构</span><span>第21节 / 共45节</span></div>
 <h1 tabindex="-1">从整机原图找到GPU最近的网卡</h1>
 <p>把A机一张A100上的64MiB数据发给H机的一张H200。两边的程序都只看得到一张GPU，都叫它0号。有人提议把两端的通信设备也都选成<code>mlx5_0</code>。这套选法有个漏洞。程序里排第一的GPU，可能装在机箱里的最后一个位置。即使确定了物理位置，网卡也有自己的编号。</p>
 <p>这一节把“最近”限定为<strong>在已经分给作业、能够互通的端口中，找出到本机目标GPU经过较少PCIe交换层级、尽量不用跨主机桥的一路</strong>。它是第一次对照实验的起点。实际哪一路最快，还要用传输结果判断。</p>
@@ -1976,7 +1976,7 @@ cat "$path/local_cpulist"
 <p>验证时固定远端、消息长度和并发，只在本机换一条同速且可达的路径，先比较主机缓冲区，再比较<a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html">直接访问显存的路径</a>。同时核对端口收发增量与通信库实际选路。若两端口流量都没有对应变化，应先查作业是否走了其他设备。若换口也换了交换网络，就不能把全部差异归给PCIe。具体操作接<a href="03-经典框架与实战/两台八卡的跨机通信.md">两台八卡的跨机通信</a>。本课没有在A机或H机上实测。</p>
 <footer><a href="#unit-25">上一节<br><strong>两颗CPU怎样分管内存和设备</strong></a><a href="#unit-11">下一节<br><strong>同是八张H200，哪四张卡应该放在一组</strong></a></footer></article>
 <article id="unit-11" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>08  PCIe与GPU互连</span><span>第22节 / 共35节</span></div>
+<div class="meta"><span>08  PCIe与GPU互连</span><span>第22节 / 共45节</span></div>
 <h1 tabindex="-1">同是八张H200，哪四张卡应该放在一组</h1>
 <p>一个模型刚好能用四张卡部署。上次用了0、1、2、3号卡，这次调度器分给0、1、4、5号，四张卡的容量和型号相同，延迟却明显上升。先把这两个集合写下来。接下来要验证的只是它们之间的通信路径有没有改变。</p>
 <h2>先认两种接法</h2>
@@ -1995,7 +1995,7 @@ cat "$path/local_cpulist"
 <p><strong>复盘</strong>　如果换组后拓扑标签完全相同，仍然慢了一倍怎么办？先核对作业实际映射到了哪些设备，再对照慢进程、其他任务、CPU亲和性和消息尺寸。拓扑图只能说明路在哪里，不能代替计时。下一步用<a href="02-知识点/K09-测一次多卡通信.md">测一次多卡通信</a>的离线样本练习读数。</p>
 <footer><a href="#unit-26">上一节<br><strong>从整机原图找到GPU最近的网卡</strong></a><a href="#unit-27">下一节<br><strong>从一对差分线到PCIe链路</strong></a></footer></article>
 <article id="unit-27" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>08  PCIe与GPU互连</span><span>第23节 / 共35节</span></div>
+<div class="meta"><span>08  PCIe与GPU互连</span><span>第23节 / 共45节</span></div>
 <h1 tabindex="-1">从一对差分线到PCIe链路</h1>
 <p>A机有八张A100，H机有八张H200。现在从两边各选一张卡，A机要把已经算好的64MiB数据发给H机。有人查到网卡支持400Gb/s，算出大约1.34毫秒就能传完。可发送端还有个问题，网卡能从本机GPU取到这么多数据吗？</p>
 <p>沿用<a href="02-知识点/K17.md">K17的64MiB练习</a>，这次把两端缓冲区都换到显存里。假设已经可以直接访问，先只跟踪A机GPU向网卡交付数据的这段路。400Gb/s是题设。两台机器的板型、网卡、布线和当前速度还没有核实。</p>
@@ -2102,7 +2102,7 @@ lspci -D -vv
 <p>两个结论都不成立。空闲时链路可能节能降速，先在已有任务正常传输时复查。H机这段按当前状态只到Gen5 x8，单向上限约31.51GB/s。还要查另一端能力、平台布线和沿途各段的协商结果。两台机器都没有在本课做实测。</p>
 <footer><a href="#unit-11">上一节<br><strong>同是八张H200，哪四张卡应该放在一组</strong></a><a href="#unit-28">下一节<br><strong>Root Complex和PCIe交换芯片怎样转发</strong></a></footer></article>
 <article id="unit-28" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>08  PCIe与GPU互连</span><span>第24节 / 共35节</span></div>
+<div class="meta"><span>08  PCIe与GPU互连</span><span>第24节 / 共45节</span></div>
 <h1 tabindex="-1">Root Complex和PCIe交换芯片怎样转发</h1>
 <p><a href="#unit-27">上一课</a>算过一段Gen4 x16链路传送64MiB的理想时间。现在把A机的网卡接上去。一张GPU里已经有数据，网卡要把它送到H机。第一条与读取这块数据有关的PCIe请求，是谁发给谁的？</p>
 <p>先把三个方向记在纸上。跨机的业务数据从A到H。A机内部，网卡向GPU提出读请求，GPU把数据交给网卡。H机内部，网卡又要把收到的数据写到GPU。这三个动作有人负责发起，有人负责接收。要在一台八卡机器里找到它们经过的端口，先要读懂设备怎样接在一起。</p>
@@ -2196,7 +2196,7 @@ lspci -D -vv
 <p>还不能。对调方向时，同时更换了源端读路径和目的端写路径。先让两边分别记录GPU与网卡对应的BDF、共同上游桥、每段链路当前速度和宽度，再核对通信库记录的缓冲区类型和实际传输方式。若两端的主机内存测试相近，显存测试才出现差异，就继续区分发送端读取、接收端写入和是否中转。这里没有采集现场数据，英伟达的参考系统也无法代替实际机器的拓扑。</p>
 <footer><a href="#unit-27">上一节<br><strong>从一对差分线到PCIe链路</strong></a><a href="#unit-29">下一节<br><strong>NVLink怎样让一张卡访问另一张卡</strong></a></footer></article>
 <article id="unit-29" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>08  PCIe与GPU互连</span><span>第25节 / 共35节</span></div>
+<div class="meta"><span>08  PCIe与GPU互连</span><span>第25节 / 共45节</span></div>
 <h1 tabindex="-1">NVLink怎样让一张卡访问另一张卡</h1>
 <p><a href="#unit-10">主机供数课</a>把64MiB数据从主机内存送进了一张GPU。这一次，数据已经在GPU 0的显存里。GPU 1要对它做下一步计算。有人提议先把64MiB全部复制过去，另一位同事说只要把指针传过去就行。谁需要在GPU 1上多留64MiB？谁会让每次读取都可能跨卡？</p>
 <p>先限定场景。两张完整的GPU属于同一台服务器，同一个进程可以使用它们。源缓冲区来自GPU 0上的普通设备内存分配。接下来分别看物理连接、地址权限和执行顺序。缺少任何一项，都可能让一个看似简单的读取出错。</p>
@@ -2262,7 +2262,7 @@ nvidia-smi topo -p2p w
 <p>练习记录要区分谁发起、有效数据向哪边走、测的是单向还是双向。跨设备事件可以用来等待，但不能把两张卡各自记录的事件直接交给<code>cudaEventElapsedTime</code>相减。端到端计时可以在主机侧用同一时钟，等两端相关工作完成再停表。两台机器的板型、实际路径与耗时都还要现场核对。</p>
 <footer><a href="#unit-28">上一节<br><strong>Root Complex和PCIe交换芯片怎样转发</strong></a><a href="#unit-30">下一节<br><strong>八张卡上的NVSwitch怎样分担流量</strong></a></footer></article>
 <article id="unit-30" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>08  PCIe与GPU互连</span><span>第26节 / 共35节</span></div>
+<div class="meta"><span>08  PCIe与GPU互连</span><span>第26节 / 共45节</span></div>
 <h1 tabindex="-1">八张卡上的NVSwitch怎样分担流量</h1>
 <p>把<a href="#unit-29">上一节的64MiB</a>保留下来，改成八张GPU同时工作。第一轮，0到3号各给4到7号中的一张发64MiB。第二轮，0到3号全都发给7号，每张仍发64MiB。两轮都是四个发送方，总计256MiB。假设卡间可以任意互访，第二轮为什么仍可能慢很多？</p>
 <p>先别急着比较交换芯片的总带宽。把7号卡单独圈出来。第一轮穿过这个圈的是64MiB，第二轮要穿过的是256MiB。<strong>任意两张卡都有路，不代表所有发送方都能独占同一个接收端。</strong></p>
@@ -2344,7 +2344,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p>两个接收端各收128MiB，各发送端只发64MiB。接收端决定的下界是128×1048576除以每秒3000亿字节，约447.4微秒。前提是任务允许把结果分开放。若下一步还需要把6号的数据全部搬回7号，就要把那次传输也算进去。两台八卡服务器均未进行这组测试。</p>
 <footer><a href="#unit-29">上一节<br><strong>NVLink怎样让一张卡访问另一张卡</strong></a><a href="#unit-12">下一节<br><strong>跨机多出来的那段路</strong></a></footer></article>
 <article id="unit-12" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第27节 / 共35节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第27节 / 共45节</span></div>
 <h1 tabindex="-1">跨机多出来的那段路</h1>
 <p>A机有8张A100，H机有8张H200。假设从A机向H机同时传两块数据，每块100MB。第一块走一对网卡端口，第二块走另一对。单独传一块至少要4毫秒，两块一起传，为什么有时至少得等8毫秒？</p>
 <p>这是一道纸笔题。两台机器是否接入同一张计算网络、有哪些可用端口，都还没核对。我们先借两份英伟达整机手册学会认端口，再给题目补上交换机之间的接线条件。</p>
@@ -2405,7 +2405,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p>共享段的时间下限降到4毫秒，两端每路仍需至少4毫秒。这个改动消除了题设中额外的4毫秒下限，实际能省多少还要测。接着读<a href="02-知识点/K17.md">K17的完成通知</a>、<a href="02-知识点/K17-GPUDirect与集合通信.md">集合通信的流量口径</a>和<a href="03-经典框架与实战/两台八卡的跨机通信.md">两台八卡的跨机通信</a>，分别核对对端何时能读、每条链路承担多少数据、训练步到底等了多久。</p>
 <footer><a href="#unit-30">上一节<br><strong>八张卡上的NVSwitch怎样分担流量</strong></a><a href="#unit-31">下一节<br><strong>网卡怎样执行一条远程写请求</strong></a></footer></article>
 <article id="unit-31" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第28节 / 共35节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第28节 / 共45节</span></div>
 <h1 tabindex="-1">网卡怎样执行一条远程写请求</h1>
 <p>A机有八张A100，H机有八张H200。训练程序准备把第7轮的一块梯度从A送到H。总量64MiB，也就是67,108,864字节。工程师在A端看到一次提交，在网络上却能数到很多个包，H端程序最后只取到一条完成记录。这三个数字为什么都可能对？</p>
 <p>这节先让两端用已经登记好的缓冲区，暂时不限定缓冲区放在主机内存还是GPU显存。我们选一条可靠连接，使用带立即数的远程写。这样能把谁下命令、谁搬数据、谁收到通知分开看。实际通信库也可能使用别的操作。</p>
@@ -2466,7 +2466,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p>先核对实际操作是否带立即数，再核对H端有没有在正确的QP上准备接收请求，最后查轮询的是哪个CQ、记录是否已经被另一个线程取走。若H端已经收到通知，GPU却仍然读到旧值，问题就转到显存写入的可见性和缓冲区复用。前两步也可以用<a href="02-知识点/K17.md">K17的离线练习</a>重演。</p>
 <footer><a href="#unit-12">上一节<br><strong>跨机多出来的那段路</strong></a><a href="#unit-32">下一节<br><strong>网卡怎样直接读写GPU显存</strong></a></footer></article>
 <article id="unit-32" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第29节 / 共35节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第29节 / 共45节</span></div>
 <h1 tabindex="-1">网卡怎样直接读写GPU显存</h1>
 <p>两台服务器都能跑CUDA，网卡也能完成主机内存的RDMA测试。把发端地址换成A100上的指针，再把收端地址换成H200上的指针，就能直接传了吗？</p>
 <p>先做一个反向练习。你是A机的网卡。程序让你从一块显存中取64MiB。你手里有一个进程给出的数值，怎样知道它指向哪张卡、哪些页、这段时间是否还有效？换到H机，网卡还要确认写入的范围与权限。把这两次本机设备访问说清，才真正理解GPUDirect RDMA省掉了哪些复制。</p>
@@ -2537,7 +2537,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p><strong>自测。</strong> H端第7轮偶尔读到第8轮的开头，但旧通知里的轮号仍然正确。先查什么？记录H提交消费、消费结束和A重新获得槽位的顺序。如果H在刚收到通知时就把槽交还，A可以在H的内核运行期间覆盖数据。即使网卡传输毫无错误，程序仍然会混入下一轮。先修正所有权交接，再谈链路性能。</p>
 <footer><a href="#unit-31">上一节<br><strong>网卡怎样执行一条远程写请求</strong></a><a href="#unit-33">下一节<br><strong>从A100显存到H200显存的64MiB</strong></a></footer></article>
 <article id="unit-33" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>09  智算网络与RDMA</span><span>第30节 / 共35节</span></div>
+<div class="meta"><span>09  智算网络与RDMA</span><span>第30节 / 共45节</span></div>
 <h1 tabindex="-1">从A100显存到H200显存的64MiB</h1>
 <p>A机的一个GPU刚算完一块梯度，H机的一个GPU接下来要用它。两个指针都指向显存。拔掉两台机器之间的计算网络，只剩下各自机箱里的NVLink，这份数据还能送到吗？</p>
 <p>在本课讨论的两台独立八卡服务器上，机内NVLink只解决自己那一侧的互连。若要走下面这条RDMA路径，两端必须接入互相可达、传输方式兼容的网络。普通管理口能连通只能证明有一条控制路径，无法证明训练要用的网卡能把这块数据送到对面。</p>
@@ -2632,9 +2632,719 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <h2>最后用一个数字自查</h2>
 <p>假设一条路径上最紧的网络段是单向200Gb/s。只算有效数据，64MiB至少需要2.684毫秒。如果一次完整传输花5毫秒，得到约13.42GB/s的有效带宽。不能把差额直接记到某个器件头上。下一轮先固定卡和端口，分别只换发端或收端的缓冲区，再换方向。若每次更换H端目标为显存才变慢，优先排查H侧网卡到GPU的写入路径和计时中包含的同步。</p>
 <p><strong>自测。</strong> 两台机器上都看到了NVLink流量，能证明数据没走网络吗？不能。先看这次任务是否有本机聚合、PXN中转或并行的其他工作。再对齐任务时间段内两端选中网卡的发收增量、通信库选择和接收结果。只看一个计数器，看不清整段路径。</p>
-<footer><a href="#unit-32">上一节<br><strong>网卡怎样直接读写GPU显存</strong></a><a href="#unit-13">下一节<br><strong>八卡服务器怎样放进机柜</strong></a></footer></article>
+<footer><a href="#unit-32">上一节<br><strong>网卡怎样直接读写GPU显存</strong></a><a href="#unit-35">下一节<br><strong>InfiniBand怎样逐跳传送一份梯度</strong></a></footer></article>
+<article id="unit-35" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
+<div class="meta"><span>09  智算网络与RDMA</span><span>第31节 / 共45节</span></div>
+<h1 tabindex="-1">InfiniBand怎样逐跳传送一份梯度</h1>
+<p>接着看<a href="#unit-33">从A100显存到H200显存的64MiB</a>。A机有8张A100，H机有8张H200。先只跟一条传输，A机GPU0把一块梯度交给H机GPU3。在路上有台交换机，它面前有十几条线。<strong>它怎么知道该把第一包发到哪个口？如果下一台设备来不及接，又该由谁等？</strong></p>
+<p>我们先假设两端的计算端口都工作在InfiniBand模式，简称IB。两端在同一个IB子网里，使用一对可靠连接队列对。例题采用普通单播，沿途不做求和。两台机器究竟用哪张网、端口怎样布线，需要分别查证。</p>
+<h2>从H机背面找正在接收数据的口</h2>
+<figure><button class="zoom" aria-label="放大图片，DGX H200计算、存储和管理网络在后面板上的位置"><img src="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/_images/image6.png" alt="DGX H200计算、存储和管理网络在后面板上的位置" width="833" height="327" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达DGX H200 SuperPOD参考架构图4 · DGX H200计算、存储和管理网络在后面板上的位置　<a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/_images/image6.png">看原图</a> · <a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/network-fabrics.html">出处</a></figcaption></figure>
+<p>先看中间标有Compute的四个开口。图上写着Dual Port，每个位置能引出两个计算端口。再向两侧看，同样是能插线的金属开口，标的却是Storage或In-Band Management。正下方还有独立的带外管理口。</p>
+<p>所以，即使管理网络能登录H机，也还不知道这份梯度会走哪根线。先依据作业分配找到GPU，再核对它实际使用的网卡、网卡上的物理端口和对端交换机口。<a href="#unit-26">整机原图课</a>讲了第一步。现在顺着线离开机箱。</p>
+<figure><button class="zoom" aria-label="放大图片，计算节点、叶交换机与脊交换机之间的连接"><img src="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/_images/image7.png" alt="计算节点、叶交换机与脊交换机之间的连接" width="1376" height="577" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达DGX H200 SuperPOD参考架构图5 · 计算节点、叶交换机与脊交换机之间的连接　<a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/_images/image7.png">看原图</a> · <a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/network-fabrics.html">出处</a></figcaption></figure>
+<p>沿左下方H200-001上面的一根橙线走到Leaf-01-01。再找H200-032通到同一台叶交换机的线。若两端使用这两个口，包从一个入口进，选另一个出口，就能去对端。若目标换到右边H200-097所在的另一组，左边这台叶交换机没有直达那台主机的下行线。沿红线上行到一台脊交换机，再转到右边的叶交换机，才接上最后的橙线。</p>
+<p>图中的每台服务器都可以从不同端口接入网络。图例里橙线代表一条400Gb/s链路，红线代表两条400Gb/s链路。一条红线不意味着单个流会同时用上两条链路。这是全H200参考系统，下面把跨组的走法借给A机和H机，用一个200Gb/s出口算例练习。别把图上的设备数量、速率代入实际机器。</p>
+<h2>训练开始前，谁给三台交换机准备了路</h2>
+<p>假设把两端接到不同的叶交换机。为了便于逐跳检查，这趟先用静态转发，路上依次经过发端叶交换机、一台脊交换机和收端叶交换机。</p>
+<p>IB子网有一个负责管理的角色，叫子网管理器（Subnet Manager，SM）。它发现端口和连接关系，为端口分配本地标识LID，计算路径并配置交换机。这里的SM和GPU内部执行指令的流式多处理器恰好同名。英伟达的<a href="https://networking-docs.nvidia.com/mlnxosum/3126200lts/subnet-manager">子网管理器手册</a>列出了路由、分区和服务质量等职责。</p>
+<p>先只给H机这个目的端口记一个代号“目的H”。每台交换机都有自己的转发表。表里能查到同一个目的，查出来的却是各自的本地出口。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">设备</th>
+<th scope="col">包从哪里来</th>
+<th scope="col">按目的H查到的本机出口</th>
+</tr></thead><tbody>
+<tr>
+<td>发端叶交换机</td>
+<td>接A机的线</td>
+<td>通向所选脊交换机的上行口</td>
+</tr>
+<tr>
+<td>脊交换机</td>
+<td>接发端叶交换机的线</td>
+<td>通向收端叶交换机的下行口</td>
+</tr>
+<tr>
+<td>收端叶交换机</td>
+<td>接脊交换机的线</td>
+<td>直达H机所选端口的下行口</td>
+</tr>
+</tbody></table></div>
+<p>训练中每个普通数据包都可以由交换芯片按配置转发，无需把用户数据交给SM再算一遍路线。开启自适应路由的平台还可能在多条可用路径中选择出口。静态表适合解释路怎么通，现场要区分<a href="https://networking-docs.nvidia.com/ibdiagnetutilityum/2240/routing-validation">静态与自适应路由</a>，不能从一张接线图推断每个包的实际走法。</p>
+<h2>拆开第一包，分清三个目的地</h2>
+<p>假设A端网卡已经从GPU取回最前面4096字节。它还得在前面加一组字段。沿着接收时的逻辑顺序读，先找机器上的端口，再找连接，最后找内存。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">这一步要解决的问题</th>
+<th scope="col">看哪个字段</th>
+<th scope="col">谁主要用它</th>
+</tr></thead><tbody>
+<tr>
+<td>从当前交换机走哪个口</td>
+<td>本地路由头LRH中的目的LID</td>
+<td>子网内的交换机</td>
+</tr>
+<tr>
+<td>这属于H端哪条连接</td>
+<td>基本传输头BTH中的目的队列对编号</td>
+<td>H端网卡</td>
+</tr>
+<tr>
+<td>这次写从H端的什么位置开始</td>
+<td>首包RDMA扩展传输头RETH中的远端地址、访问键和总长度</td>
+<td>H端网卡核对登记区和访问权限</td>
+</tr>
+</tbody></table></div>
+<p>本例在同一子网内使用本地路由，不带可选的全局路由头。交换机选出口时不需要知道“GPU3”，也不需要理解模型有多少层。H端网卡按连接状态和登记信息处理数据，设备内存能否直接写入再由<a href="#unit-32">显存映射与同步条件</a>决定。</p>
+<p>假如一个包在途出了差错怎么办？传统IB包有两种循环冗余校验。逐跳校验VCRC检查这一段传来的包。下一段可能要改写部分字段，转发时重新计算。端到端校验ICRC让两端按约定检查传输中应保持不变的内容。可靠连接还用包序号、确认和重试维护传输顺序。重试也有边界，耗尽后要处理失败。校验与确认都无法证明H200已经用完了这份梯度。参见<a href="https://network.nvidia.com/sites/default/files/related-docs/whitepapers/IB_Intro_WP_180.pdf#page=14">Mellanox的IB架构白皮书第14至16页</a>。</p>
+<h2>一根线上的包，为什么有的能走，有的要等</h2>
+<figure><button class="zoom" aria-label="放大图片，同一组服务器在IB子网上承载多种通信"><img src="https://networking-docs.nvidia.com/mlnxofedswum/__attachments/a_d4bc15d330ead8c6aa30fb992a72da1d804ccc67faab4497b8343ffabbf1154f/image2019-2-28_12-25-37.png?cb=eaa272fd5e461f48355a83b1508efcb8" alt="同一组服务器在IB子网上承载多种通信" width="579" height="454" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达MLNX_OFED服务质量指南原图 · 同一组服务器在IB子网上承载多种通信　<a href="https://networking-docs.nvidia.com/mlnxofedswum/__attachments/a_d4bc15d330ead8c6aa30fb992a72da1d804ccc67faab4497b8343ffabbf1154f/image2019-2-28_12-25-37.png?cb=eaa272fd5e461f48355a83b1508efcb8">看原图</a> · <a href="https://networking-docs.nvidia.com/mlnxofedswum/24040660/qos-quality-of-service">出处</a></figcaption></figure>
+<p>从顶部任一台服务器往下看，先是一段黑色连接，接着分出指向IPC、Storage和Net.的不同颜色。图中画的是业务共用连接，颜色没有给出实际端口号或队列号。现在假设存储流量所去的下游已经挤满，梯度流量还有路可走。怎样让两种包有机会分别前进？</p>
+<p><strong>第一步，给包标出服务级别。</strong> 本地路由头里的SL表示服务级别。它随包穿过这个子网。可以通过策略给两类业务分配不同的SL。只看到两个不同的数字，还不能认为资源已经分开。</p>
+<p><strong>第二步，给这一跳选虚拟通道。</strong> 一条物理链路可以承载多条虚拟通道VL。交换机可根据入口、出口和SL查表，决定下一跳用哪条VL。同一个SL经过两台交换机，先映射到VL1，再映射到VL0也是可能的。两种SL也可能在某个出口映射到同一条VL。经典IB最多有15条数据VL，VL15留给子网管理，具体启用多少要看设备与配置。</p>
+<p><strong>第三步，确认下一跳有接收空间。</strong> 在采用逐跳信用流控的数据VL上，接收方通告能容纳的数据量。发送方考虑已经发走的数据，确认余量足够容纳下一包，才可以发。接收方腾出空间后更新信用。这里说的接收方是紧邻的下一台设备。A机网卡只需跟直连的叶交换机交换这种信息。</p>
+<p><strong>第四步，轮到谁用这根线。</strong> 几条VL都有包、有信用时，端口还要仲裁，按优先级和权重等规则选出接下来发送的包。给业务分出多条VL可以减少彼此阻塞，但大家仍然分同一条线的带宽。映射和仲裁规则见<a href="https://networking-docs.nvidia.com/mlnxofedswum/24040660/qos-quality-of-service">英伟达IB服务质量指南</a>。</p>
+<h2>如果H机收得慢，A机为什么也停了</h2>
+<p>假设几股流量同时汇向收端叶交换机的一个200Gb/s出口。它每微秒最多送出25,000字节。若连续10微秒合计每微秒流入40,000字节，忽略开销、暂停和丢弃，积压就会增加150,000字节，约146.5KiB。</p>
+<p>一开始，收端叶交换机还能靠缓存接着收。它腾出空间的速度跟不上流入，给脊交换机的可用信用逐渐不足。脊交换机发不下去，自己也开始积压。时间够长，等待可以一直传回A机。其他流若共用受阻的队列或缓存，也可能受牵连。这就是为什么A端观察到发送等待，还要往下游继续查。</p>
+<p>有些IB网络还启用端到端拥塞控制。经典机制里，交换机能给受拥塞影响的包做前向标记FECN，目的端通过反向通知BECN把消息传回去，源端据此拉大发包间隔。这里调的是源端持续注入网络的速率。逐跳信用管的是眼前这一包能否交给邻居。两种机制可以同时起作用，具体实现与开关要核对现场。参见<a href="https://www.ieee802.org/1/files/public/docs2006/new-cm-capabilities-of-various-fabrics-0106.pdf#page=10">IEEE 802.1公开技术资料第10页</a>。</p>
+<h2>自测，看到发送等待就能定位故障吗</h2>
+<p>假设八对设备同时通信时，A端一个口的XmitWait增量明显变大，重传却没有明显变化。能断定是H机网卡太慢吗？</p>
+<p>还不能。<a href="https://networking-docs.nvidia.com/ufmsdnappswum/4101/infiniband-port-counters">英伟达端口计数器定义</a>中，这个计数统计有数据待发却因信用不足或没有获得仲裁而整个计时单位都没发出数据的情况。先确认观察的是作业实际使用的端口，再沿前面的三跳比较同一时间段的出口流量、等待和队列。还要确认同一物理口上有没有其他VL在发送。若只有多对并发时同一上行出现积压，先查这些流为何共用了它。单看发端的一个累计值，分不清这些原因。</p>
+<p>下一课让两台服务器改走<a href="#unit-36">RoCEv2以太网</a>。保留同一条远程写，看看包头换了哪些字段，哪些仍然由两端网卡处理。</p>
+<footer><a href="#unit-33">上一节<br><strong>从A100显存到H200显存的64MiB</strong></a><a href="#unit-36">下一节<br><strong>RoCEv2怎样把远程写装进以太网</strong></a></footer></article>
+<article id="unit-36" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
+<div class="meta"><span>09  智算网络与RDMA</span><span>第32节 / 共45节</span></div>
+<h1 tabindex="-1">RoCEv2怎样把远程写装进以太网</h1>
+<p>A机GPU0向H机GPU3送同一块64MiB梯度。上一课把两台八卡服务器接在InfiniBand网络上。这一课换个条件，假设两端选中的网卡都支持RoCEv2，端口工作在以太网模式，中间有可达的IP网络。两种场景分开推演，实际设备先确认端口模式和布线。</p>
+<p>做过后端开发的人看到UDP，往往会追问一件事。<strong>如果中间丢了一包，训练程序是不是得自己补发那4096字节？</strong></p>
+<p>先别急着回答。沿报文从外到内找一遍，看看究竟是谁记住了包的顺序。</p>
+<h2>哪些东西换了，哪些还留在网卡里</h2>
+<figure><button class="zoom" aria-label="放大图片，RoCEv1与RoCEv2的协议分层和应用接口"><img src="https://networking-docs.nvidia.com/doca/__attachments/a_ffd76adeea580b4b8cc634912ef0e5279bf848c0217dc87a50cefb6c4a16dfc2/roce-protocol-stack.png?cb=3caef5eb13ac498c5cd5908f03b009b2" alt="RoCEv1与RoCEv2的协议分层和应用接口" width="1762" height="1004" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达DOCA手册原图 · RoCEv1与RoCEv2的协议分层和应用接口　<a href="https://networking-docs.nvidia.com/doca/__attachments/a_ffd76adeea580b4b8cc634912ef0e5279bf848c0217dc87a50cefb6c4a16dfc2/roce-protocol-stack.png?cb=3caef5eb13ac498c5cd5908f03b009b2">看原图</a> · <a href="https://networking-docs.nvidia.com/doca/archive/3-6-0/rdma-over-converged-ethernet">出处</a></figcaption></figure>
+<p>从图中间的虚线读起。上方是应用和软件栈，它们通过verbs接口提交工作。两列最上方的蓝色块都是IBTA Transport Protocol。上节课讨论的可靠连接、包序号和远程写操作还在这一层工作。</p>
+<p>接着分别往下读。左边的RoCEv1把带全局路由头的报文直接放到以太网里，通常要求两端在同一个二层网络。右边的RoCEv2在传输层下方放入UDP和IP，最下方仍由以太网送到相邻设备。普通IP路由器能按目的IP把它转到另一个网段。</p>
+<p>再和<a href="#unit-35">原生InfiniBand</a>比较。沿途的以太网交换机不需要维护IB子网的目的LID转发表，也没有照搬上一课每条数据VL的信用。保留下来的是两端网卡之间的传输约定。底下的网络换了，排队和应对拥塞的方法也得重新看。</p>
+<h2>从一帧数据里分清物理端口、UDP端口和QP</h2>
+<figure><button class="zoom" aria-label="放大图片，RoCEv2以太网帧中的IP、UDP、传输头、载荷和校验字段"><img src="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/roce-storage-implementation-over-nxos-vxlan-fabrics.docx/_jcr_content/renditions/roce-storage-implementation-over-nxos-vxlan-fabrics_1.jpg" alt="RoCEv2以太网帧中的IP、UDP、传输头、载荷和校验字段" width="1007" height="76" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>思科RoCE存储网络白皮书图2 · RoCEv2以太网帧中的IP、UDP、传输头、载荷和校验字段　<a href="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/roce-storage-implementation-over-nxos-vxlan-fabrics.docx/_jcr_content/renditions/roce-storage-implementation-over-nxos-vxlan-fabrics_1.jpg">看原图</a> · <a href="https://www.cisco.com/c/en/us/td/docs/dcn/whitepapers/roce-storage-implementation-over-nxos-vxlan-fabrics.html">出处</a></figcaption></figure>
+<p>这幅原图来自存储网络资料。我们借用其中的RoCEv2帧格式，数据区换成GPU产生的梯度。本题没有额外的隧道封装。图中最左端先发，沿着颜色变换依次读。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">图中位置</th>
+<th scope="col">当前设备要解决的问题</th>
+<th scope="col">这次怎样用</th>
+</tr></thead><tbody>
+<tr>
+<td>Ethernet L2 Header、Ether Type</td>
+<td>这一段以太网把帧交给谁，里面是什么协议</td>
+<td>同一子网可发给目标主机，跨网段时通常先发给下一跳网关的MAC地址</td>
+</tr>
+<tr>
+<td>IP Header</td>
+<td>最终送往哪个IP地址</td>
+<td>三层设备查目的地址，决定下一跳</td>
+</tr>
+<tr>
+<td>UDP Header</td>
+<td>到达后怎样辨认RoCEv2</td>
+<td>目的端口为4791，源端口还能为网络分流提供信息</td>
+</tr>
+<tr>
+<td>IB BTH与扩展头</td>
+<td>H端由哪个队列对处理，执行什么操作</td>
+<td>网卡看目的队列对编号、操作码和包序号，再按操作解释附加字段</td>
+</tr>
+<tr>
+<td>IB Payload</td>
+<td>交付给目标区的内容是什么</td>
+<td>这一段梯度的字节</td>
+</tr>
+<tr>
+<td>ICRC、FCS</td>
+<td>如何检查传输中的错误</td>
+<td>ICRC按传输协议检查端到端内容，FCS检查以太网帧</td>
+</tr>
+</tbody></table></div>
+<p>这三种编号很容易混在一起。<strong>面板上的口</strong>能接线，归属一台具体设备。<strong>UDP目的端口4791</strong>是报文里的数字，许多条连接都能用同一个值。<strong>QP编号</strong>让接收网卡找到本地的队列对和连接状态。它有时被误当作应用端口号，却无需对应一个监听中的UDP套接字。</p>
+<p>假设A机有八条流，都发往H机同一个IP地址的4791。它们仍然可以分别交给八个不同的目标QP。反过来，换了一个QP也不等于换了一块网卡，更不保证经过不同的交换机上行口。</p>
+<h2>看首包、中间包和末包，写入位置是怎样接上的</h2>
+<p>回到<a href="#unit-31">网卡执行请求的例题</a>。H端登记了一块80MiB的区域，A端从其中偏移8MiB处开始写。我们假设一次带立即数的远程写采用可靠连接RC，每包最多装4096字节有效数据。为了看清顺序，设第一个包序号PSN恰好是100，本例不跨序号回绕点。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">数据包</th>
+<th scope="col">PSN</th>
+<th scope="col">除了基本传输头还带什么</th>
+<th scope="col">数据写到登记区内的哪个偏移</th>
+</tr></thead><tbody>
+<tr>
+<td>第1包</td>
+<td>100</td>
+<td>RETH，给出目标地址、远端访问键和本次总长度</td>
+<td>8MiB开始</td>
+</tr>
+<tr>
+<td>第2包</td>
+<td>101</td>
+<td>中间包省去RETH</td>
+<td>8MiB加4096字节开始</td>
+</tr>
+<tr>
+<td>第8193包</td>
+<td>8292</td>
+<td>仍是中间包</td>
+<td>40MiB开始</td>
+</tr>
+<tr>
+<td>第16,384包</td>
+<td>16,483</td>
+<td>本例末包携带4字节立即数</td>
+<td>72MiB之前的最后4096字节</td>
+</tr>
+</tbody></table></div>
+<p>第一包告诉H端从哪里写，总共要写多少。H端网卡为这次操作维护进度，后续包凭所属连接、操作顺序和包序号继续处理。第8193包前面已经有8192份4096字节，合计32MiB。从登记区的8MiB处再向后数32MiB，就到40MiB。<a href="#unit-33">跨机路径课</a>说它位于32MiB，是从这次写入的起点数，两个数字用的原点不同。</p>
+<p>末包携带第7轮通知，不会多占目标区4字节。若整次操作能塞进一个包，操作码还可以表示只有一包，头部的组合也会跟着变。想核对这个差异，可以打开<a href="https://raw.githubusercontent.com/torvalds/linux/v6.12/drivers/infiniband/sw/rxe/rxe_opcode.c">Linux v6.12软件RoCE的操作码表</a>，依次查找<code>RDMA_WRITE_FIRST</code>、<code>RDMA_WRITE_MIDDLE</code>和<code>RDMA_WRITE_LAST_WITH_IMMEDIATE</code>。这里借软件实现读格式，实际硬件卸载不必经过这段内核代码。</p>
+<h2>为什么以太网MTU写着4096，仍装不下4096字节梯度</h2>
+<p>把图中的IP头至ICRC这一段框起来。在常见的Linux以太网接口上，配置的MTU约束这部分IP包的长度。队列对路径MTU约束的是这里面能放多少RDMA有效数据。两个数字中间还隔着一圈报头和校验字段。</p>
+<p>假设IPv4无选项，不分片，数据按4字节对齐。先算第2包。IP头20字节，UDP头8字节，基本传输头12字节，ICRC占4字节。再加4096字节有效数据，得到4140字节。第1包还要加16字节RETH，总计4156字节。第16,384包另加4字节立即数，得到4144字节。字段大小可对照<a href="https://raw.githubusercontent.com/torvalds/linux/v6.12/drivers/infiniband/sw/rxe/rxe_hdr.h">Linux v6.12的软件RoCE头定义</a>。</p>
+<p>这解释了一个容易误判的现象。若路径只允许4096字节的IP包，连本例中间包都装不下。即使接口支持9000字节，也不能直接用64MiB除以9000来估算数据包数量。还得看两端设备和当前QP选定的路径MTU。把条件换成每包2048字节有效数据，数据包就有32,768个。换成IPv6、增加隧道或者统计整根线的开销，也要重新列出边界。</p>
+<h2>UDP没有重传，第101号包丢了怎么办</h2>
+<p>按本例，H端收到PSN为100的首包，下一个期待101，却先看到了102。UDP层不会替应用记住这个缺口。可靠连接状态保存在两端的RDMA传输实现里。接收端能借包序号发现缺口，发送端能依据否定确认或超时等机制安排重试。到底重发多少、能否暂存乱序包，取决于实现和双方支持的能力。不能预先断言只重传101，也不用让训练进程逐个追踪这16,384个包。</p>
+<p>可靠还有一个容易漏掉的条件。重试耗尽可能让这次操作失败，应用必须处理失败记录。即使H端已收到一部分字节，也不能把这一轮交给H200算下一步。只有按协议完成接收、确认代次并满足<a href="#unit-32">显存可见性要求</a>，目标区才能交给消费内核。这里选的是<a href="https://networking-docs.nvidia.com/doca/archive/3-5-0/rdma-aware-networks-programming-guide">可靠连接服务</a>，换一种队列对类型，可靠性承诺要重新查。</p>
+<h2>为什么有四条上行，八条流还会撞在一起</h2>
+<p>假设前面的叶交换机到H机所在网段有四条开销相同的路。采用等价多路径路由ECMP的设备可以根据一组报文字段计算哈希，再从可用的下一跳中选一条。常见输入包括源和目的IP、传输协议、源和目的端口。RoCEv2的UDP源端口可以给不同的流提供额外区别。若只按目的IP选路，八条流都指向同一个H端地址时，很难分开它们。</p>
+<p>先假设普通按流哈希，路径稳定。即使八条流有八个不同的源端口，也完全可能有四条落到第一条上行，第二、三条各有两条，第四条闲着。若每条流都要发8MiB，四条上行各限200Gb/s，最忙的一条要搬32MiB，光这一段至少需要1.342毫秒。均匀分布时每条只搬16MiB，下限是0.671毫秒。两次网络总量同为64MiB，区别在最忙的出口。</p>
+<p>这只是上行这一段的计算。假如八条流最后还要汇入同一条200Gb/s接收链路，那里仍须传完64MiB，至少2.684毫秒。即使把上行分得完全均匀，接收端的限制也没有消失。实际还可能采用其他哈希字段或动态分流策略，先看每个出口的增量再判断。</p>
+<h2>自测，两台服务器都填同一个GID索引就能通吗</h2>
+<p>不能。全局标识GID的索引是网卡端口本地表里的行号。同一个地址可能对应不同的RoCE版本，同一个行号在A机和H机上也可能对应不同网口。应分别核对设备、物理端口、关联的以太网接口、地址、GID类型和所选IP路径。</p>
+<p>英伟达的<a href="https://networking-docs.nvidia.com/doca/archive/3-6-0/rdma-over-converged-ethernet">RoCE指南</a>列出了GID表及其对应关系。<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/networking_troubleshooting.html">NCCL网络排查手册</a>还指出从2.21开始会动态选择GID索引。不能把旧环境中某个固定行号抄到两台八卡服务器上。</p>
+<p>现在假设版本、路径和包长都核对过了。八条流单独跑都快，同时发却时快时慢。下一课从<a href="#unit-37">交换机里的队列怎样变长</a>开始，看积压是怎么形成的，网络又如何把这个消息传给发送方。</p>
+<footer><a href="#unit-35">上一节<br><strong>InfiniBand怎样逐跳传送一份梯度</strong></a><a href="#unit-37">下一节<br><strong>交换机里的队列怎样变长</strong></a></footer></article>
+<article id="unit-37" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
+<div class="meta"><span>09  智算网络与RDMA</span><span>第33节 / 共45节</span></div>
+<h1 tabindex="-1">交换机里的队列怎样变长</h1>
+<p>两台八卡服务器合起来训练。A机有八张A100，H机有八张H200。只开一对设备时，两端传输都正常。多开一对以后，有时十六张卡都在等最后一小段梯度。网络每秒采一次，最忙的端口看起来也没跑满。先相信哪一边？</p>
+<p>把<a href="#unit-36">上一课的RoCEv2报文</a>放回那一秒里。假如两串报文只在其中20微秒挤向同一个出口，其余时间彼此错开，秒级平均值很难告诉你那20微秒发生了什么。我们先找到交换机上负责等候的位置，再算要等多久。</p>
+<h2>跟着一个包穿过交换机</h2>
+<figure><button class="zoom" aria-label="放大图片，交换芯片与36个前面板端口的对应关系"><img src="https://www.cisco.com/c/dam/en/us/support/docs/switches/nexus-9000-series-switches/217340-understand-the-tahusd-buffer-threshold-e-02.jpeg" alt="交换芯片与36个前面板端口的对应关系" width="999" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>思科Nexus 9000缓存结构原图 · 交换芯片与36个前面板端口的对应关系　<a href="https://www.cisco.com/c/dam/en/us/support/docs/switches/nexus-9000-series-switches/217340-understand-the-tahusd-buffer-threshold-e-02.jpeg">看原图</a> · <a href="https://www.cisco.com/c/en/us/support/docs/switches/nexus-9000-series-switches/217340-understand-the-tahusd-buffer-threshold-e.html">出处</a></figcaption></figure>
+<p>图中左边有颗CPU，中间是一块标着LS3600FX2的交换专用芯片，下面是接入线缆的端口。看右边图例，再回去分辨36个箭头的颜色。两个颜色各自对应芯片内部的一组资源，厂商叫它Slice。图中的交换机使用100G端口，我们借它认识结构。后面的200Gb/s取自教学假设。</p>
+<p>CPU和专用芯片各做什么？举个稳定转发的例子。控制软件已经把路由和下一跳等信息下发到硬件。端口接收光模块或铜缆送来的信号，恢复出以太网帧。芯片解析帧头和IP头，查表确定从哪个口发出去，再根据流量类别确定它要争用哪个发送队列。普通数据帧可以沿硬件流水线处理。如果每个梯度包都交给左边的CPU跑一次软件路由，CPU很快就忙不过来了。</p>
+<p>现在假设出口正在发送另一个包。即使查表已经结束，新包也得等。芯片要保存暂时发不出去的数据，还要记录轮到谁。可以先把队列想成一串等待发送的包编号，编号指向存放具体数据的缓存单元。轮到这个队列时，调度器选取可发的包，端口依次发出，使用完的缓存再腾给别的包。这解释了为什么看队列深度、芯片缓存和端口速率会得到三种不同的数字。</p>
+<figure><button class="zoom" aria-label="放大图片，四种交换芯片的缓存分片与互连"><img src="https://www.cisco.com/c/dam/en/us/support/docs/switches/nexus-9000-series-switches/217340-understand-the-tahusd-buffer-threshold-e-00.jpeg" alt="四种交换芯片的缓存分片与互连" width="999" height="257" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>思科Nexus 9000缓存结构原图 · 四种交换芯片的缓存分片与互连　<a href="https://www.cisco.com/c/dam/en/us/support/docs/switches/nexus-9000-series-switches/217340-understand-the-tahusd-buffer-threshold-e-00.jpeg">看原图</a> · <a href="https://www.cisco.com/c/en/us/support/docs/switches/nexus-9000-series-switches/217340-understand-the-tahusd-buffer-threshold-e.html">出处</a></figcaption></figure>
+<p>看中间两颗芯片。S6400写着4个10.2MB，LS1800FX只画了一个40.8MB。两者总数相同，但在思科这套架构中，端口使用所属分片的缓存。再看右边刚才那颗LS3600FX2，40MB分给两个分片。一个分片内部还要分池、划保留空间，并允许符合条件的队列竞争共享部分。</p>
+<p>于是“这台交换机有40MB缓存，单个热端口能不能再塞进20MB”还缺好几个条件。要先找端口归属，再查哪些队列共用同一个池、别的流量占了多少、这条队列还能申请多少。硬件按固定大小的单元分配，包的最后一部分也可能占一整个单元。按有效字节算出的积压量和硬件实际消耗常有差别。其他芯片也可能在入口排队，或按不同出口维护多条虚拟队列。下文先按等待同一出口的总字节数来算。</p>
+<h2>20微秒能塞进多少数据</h2>
+<p>从一轮64MiB梯度交换中截取一小段。A机两个不同的发送端口各以200Gb/s发包，经过两个入口，同时争用通往H机的同一个200Gb/s出口。假设初始队列为空，缓存足够，出口只服务这两条流，先忽略包头、帧间隔、调度开销和反馈，也不考虑丢包。两条流只重叠20微秒。</p>
+<p>200Gb/s换成字节速率是每秒250亿字节，每微秒25,000字节。两个入口每微秒合计送来50,000字节，出口同一段时间只能发出25,000字节，多出的部分留在交换机。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">经过时间</th>
+<th scope="col">合计到达</th>
+<th scope="col">已经发出</th>
+<th scope="col">仍在等待</th>
+</tr></thead><tbody>
+<tr>
+<td>1微秒</td>
+<td>50,000字节</td>
+<td>25,000字节</td>
+<td>25,000字节</td>
+</tr>
+<tr>
+<td>8微秒</td>
+<td>400,000字节</td>
+<td>200,000字节</td>
+<td>200,000字节</td>
+</tr>
+<tr>
+<td>20微秒</td>
+<td>1,000,000字节</td>
+<td>500,000字节</td>
+<td>500,000字节</td>
+</tr>
+</tbody></table></div>
+<p><strong>此时排在这500,000字节后面的包要等多久？</strong> 如果前面的包先走、服务速率保持不变，500,000除以25,000，约等20微秒。这里还没有加上它自己的发送时间。若有更高优先级的包插进来，留给这批数据的速率还会降低。</p>
+<p>再问一个容易混淆的问题。20微秒后撤掉一条流，队列要多久才会清空？剩下一条仍按200Gb/s发送时，每出一个字节就来一个，队列维持原来的长度。先前等着的包能走，新到的包会接着排。两条都停才会在约20微秒后排空。若合计还送100Gb/s，剩下的100Gb/s用于消化积压，约需40微秒。<strong>想让等待缩短，得让到达速率低于这个队列实际分到的发送速率。</strong></p>
+<h2>有空闲链路，为什么用不上</h2>
+<figure><button class="zoom" aria-label="放大图片，四条流经过等价多路径时落到三条上行"><img src="https://www.cisco.com/c/dam/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-wp.docx/_jcr_content/renditions/nexus-9000-ai-networking-wp_15.png" alt="四条流经过等价多路径时落到三条上行" width="1206" height="984" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>思科Nexus 9000白皮书图16 · 四条流经过等价多路径时落到三条上行　<a href="https://www.cisco.com/c/dam/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-wp.docx/_jcr_content/renditions/nexus-9000-ai-networking-wp_15.png">看原图</a> · <a href="https://www.cisco.com/c/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-wp.html">出处</a></figcaption></figure>
+<p>从下方中间的叶交换机数出去，能到四台脊交换机。蓝色和绿色各用一条，橙色和红色却都在最右边，右数第二条上行空着。原图演示按五元组做等价多路径转发，即ECMP。常见做法是把源和目的IP、源和目的端口、协议号交给哈希函数，把结果映射到一个下一跳。固定条件下同一条流通常持续走同一条路，有利于保持包的顺序。两条不同的流可能恰巧选中同一个出口。</p>
+<p>把刚才的计算放在两个地方想一次。</p>
+<ul>
+<li>如果最挤的是叶交换机向上的一条链路，其他上行可到达同一目的地，流量分配就值得查。需要看到各条上行同一时段的字节增量与实际路径，单看交换机总吞吐会漏掉这件事。</li>
+<li>如果最终都得从同一个物理口进H机，即使前面分到四条路，最后一跳也得重新汇合。此时应查训练作业实际使用了H机几个端口，以及为什么都要发给同一个接收端。</li>
+</ul>
+<p>八张GPU有八个编号，并不能保证同时走八个独立的出口。把<a href="#unit-26">GPU与网卡对照表</a>继续往外补一列，写下每个网卡端口接到哪台交换机、哪个入口，再从那个入口找本轮的出口。</p>
+<h2>秒级曲线里消失的20微秒</h2>
+<figure><button class="zoom" aria-label="放大图片，交换机按队列记录的一次次微突发"><img src="https://www.cisco.com/c/dam/en/us/td/i/500001-600000/500001-510000/501001-502000/501159.jpg" alt="交换机按队列记录的一次次微突发" width="720" height="343" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>思科NX-OS微突发监测文档原图 · 交换机按队列记录的一次次微突发　<a href="https://www.cisco.com/c/dam/en/us/td/i/500001-600000/500001-510000/501001-502000/501159.jpg">看原图</a> · <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/qos/cisco-nexus-9000-series-nx-os-quality-of-service-configuration-guide-106x/m-configuring-microburst-monitoring.html">出处</a></figcaption></figure>
+<p>放大读第一行。接口Eth1/36，队列U0，峰值310,128字节，持续约93微秒。起始深度已经很高，因为这套监测在超过上升阈值时才记起点，回落到下降阈值以下才结束。这里记录的是交换机上的一段队列事件，无法从持续时间直接读出某一个包等了多久。图里的接口和读数只属于原厂示例。</p>
+<p>回到算例。若两条流都在20微秒时停下，这个出口收尾后总共发出1,000,000字节。一整秒只发生一次，折算平均速率只有8Mb/s。20微秒的排队和这张很低的平均利用率图可以同时成立。</p>
+<p>要判断一次联合训练是否真受影响，先从最晚完成的那一轮找起。核对各卡何时备好同一份梯度，再对齐实际收发端口、交换队列的峰值和事件时间、标记与丢弃增量。跨设备对时精度不足时，用轮次和多轮重复关系缩小范围。只有秒级曲线就保留疑问。如果A机最后一张卡在所有网络事件结束后才算完，先解释它为什么晚到。</p>
+<p><strong>自测。</strong> 缓存再多给500,000字节，两路持续满速汇入一路时能撑多久？按每微秒净增25,000字节，只多撑20微秒。要让上一跳先停一停，接下来看看<a href="#unit-38">PFC怎样工作</a>。</p>
+<footer><a href="#unit-36">上一节<br><strong>RoCEv2怎样把远程写装进以太网</strong></a><a href="#unit-38">下一节<br><strong>PFC怎样让上一跳暂停</strong></a></footer></article>
+<article id="unit-38" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
+<div class="meta"><span>09  智算网络与RDMA</span><span>第34节 / 共45节</span></div>
+<h1 tabindex="-1">PFC怎样让上一跳暂停</h1>
+<p><a href="#unit-37">上一课</a>有两条200Gb/s的流一起挤向一个200Gb/s出口。20微秒后，已经积压了500,000字节。如果缓存只剩最后一小片空间，交换机能不能告诉发包的人，先等等？</p>
+<p>先站到H200服务器旁的叶交换机上。它看到的是一根根连着邻居的线。最近的发包者可能是一台脊交换机，真正生产梯度的A100还隔着好几跳。<strong>优先级流量控制（PFC）先解决眼前这根线的问题。</strong> 接收端发送一帧控制消息，请直连邻居暂时停发某些优先级的数据。等缓存有了余量，再让它继续。</p>
+<h2>先把“谁暂停谁”读对</h2>
+<figure><button class="zoom" aria-label="放大图片，叶交换机LX向脊交换机S1发出暂停请求"><img src="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_7.jpg" alt="叶交换机LX向脊交换机S1发出暂停请求" width="480" height="323" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>思科AI与机器学习数据中心网络白皮书图7 · 叶交换机LX向脊交换机S1发出暂停请求　<a href="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_7.jpg">看原图</a> · <a href="https://www.cisco.com/c/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.html">出处</a></figcaption></figure>
+<p>先认底部的三个端点。Host A和Host B在左边发送，Host X在右边接收。中上方的S1把流量送到右侧LX，再由LX发给X。注意标着PFC的小箭头，它从LX指向S1。数据沿着这根线往右下方走，暂停请求往左上方走。</p>
+<p>假设S1收到了对优先级3的有效暂停请求，而且它在这个方向上支持并响应PFC。接下来S1暂时不向LX发送这个优先级的新数据帧。LX仍可往Host X发送已积压的数据，这正是让缓存空出来的机会。反向从LX到S1的普通数据也不会因为这一个请求自动停止。其他优先级仍有机会使用该链路，能拿到多少带宽还取决于调度。</p>
+<p>原图把端点画成三台主机，适合辨认控制帧的方向。把它换成两台八卡服务器时，可以让两个发送端点对应A机上的两个端口，让X对应H机上的一个端口。留意原图里S1到LX只有一条线。如果它和LX到X一样快，且没有其他流量汇入，这一条线本身不能持续送来两倍的数据。要复现上节的算例，需有两个入口在LX汇合，或让上游链路更快。只看两条流的名字会把拥塞位置猜错。</p>
+<h2>一个优先级里可能装着许多份梯度</h2>
+<p>以太网整条链路暂停时，旁边一个只发几百字节的小请求也得等。PFC把可暂停的范围细分为8个优先级，编号0到7。假设一批训练数据归到3，管理流量归到0。请求暂停3时，0可以继续发。如果另一份独立训练的梯度也在同一条链路上使用3，它就会一起受影响。</p>
+<p>优先级从哪里来？带VLAN标签的帧有3位PCP字段，能表示8种取值。IP报文头还有6位DSCP字段，能表示64种取值。设备可以按自己的分类规则信任某个字段，再映射到内部流量类别、接收侧的优先级组和发送队列。<a href="https://www.juniper.net/documentation/us/en/software/junos/traffic-mgmt-qfx/topics/concept/cos-qfx-series-congestion-notification-understanding.html">Juniper的流控说明</a>给出了按链路分优先级的实例。</p>
+<p>一条DSCP值为某个数字的流，到下一跳究竟落在哪个队列，要逐端口核对映射。图里写Q3，无法据此指定现场用哪个DSCP值。控制帧里也没有GPU编号和训练任务号。交换机不能按第几张卡、哪个梯度桶来暂停。</p>
+<h2>暂停请求里到底写了多久</h2>
+<p>读<a href="https://docs.amd.com/r/en-US/pg051-tri-mode-eth-mac/Priority-Based-Flow-Control-Frames">AMD以太网MAC文档中的PFC帧格式</a>，先找两组字段。第一组是16位的使能向量，其中8位分别决定是否更新对应优先级的暂停计时器。第二组是8个16位的时间值，每个优先级一个。</p>
+<p>假设只选中优先级3。把它的时间值写成1,000，代表1,000份时间，每份等于以该链路速率传输512比特所用的时间。用200Gb/s计算，一份为2.56纳秒，1,000份就是2.56微秒。换成100Gb/s，同一个数字要等5.12微秒。它表达的是时间，不能解释成允许再发1,000个包。</p>
+<p>暂停期间又收到有效请求，计时可以更新。仍缺空间时，接收端能继续请求暂停。若提前腾出空间，可以选中3并把对应时间设为0，允许它恢复发送。若没有刷新，计时结束也可恢复。注意“这次没选中3”和“选中3并给0”会产生不同结果。前者不更新3原有的计时器。</p>
+<h2>为什么要在缓存填满之前发</h2>
+<figure><button class="zoom" aria-label="放大图片，暂停阈值、恢复阈值与预留缓冲空间"><img src="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_6.jpg" alt="暂停阈值、恢复阈值与预留缓冲空间" width="480" height="373" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>思科AI与机器学习数据中心网络白皮书图6 · 暂停阈值、恢复阈值与预留缓冲空间　<a href="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_6.jpg">看原图</a> · <a href="https://www.cisco.com/c/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.html">出处</a></figcaption></figure>
+<p>从底往上读，先看到绿色的xON，再看到红色的xOFF，最后是Headroom。占用上升到暂停阈值时，就得向上游发出请求。请求还要等发送机会、沿线传播、被上游识别。上游可能正在发一帧，链路中还有已经发出的数据。在最后一段抵达之前，接收端仍要给它留位置，这部分余量叫Headroom。</p>
+<p>只算一个持续按200Gb/s到达的入口。假设从触发暂停到最后的在途数据抵达一共4微秒，期间没有数据排走，就还要接纳约100,000字节。这个假设已经把最后一帧的抵达算在4微秒里。换成实机，还要核对线长、端口速率、帧长、设备反应时间、缓存单元和多入口的预留方式。直接照抄100,000字节可能留少了，也可能挤掉本可给其他队列用的空间。</p>
+<p>为什么恢复线低一些？假设刚腾出一帧就恢复，一帧进来又得暂停。等占用回落到更低的xON再恢复，留出一段可连续接收的空间。图中两条线用来说明这个过程。以<a href="https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-42/Layer-1-and-Switch-Ports/Buffer-and-Queue-Management/">英伟达Cumulus的实现说明</a>为例，发出PFC依据入口缓存占用。上节算出的500,000字节是争用同一出口的总积压，分到各入口的量还未知，不能直接拿来和某个入口的xOFF比。</p>
+<h2>为什么远处没有拥塞的流也会停</h2>
+<figure><button class="zoom" aria-label="放大图片，S1接着向L1和L2分别发出暂停请求"><img src="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_8.jpg" alt="S1接着向L1和L2分别发出暂停请求" width="480" height="324" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>思科AI与机器学习数据中心网络白皮书图8 · S1接着向L1和L2分别发出暂停请求　<a href="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_8.jpg">看原图</a> · <a href="https://www.cisco.com/c/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.html">出处</a></figcaption></figure>
+<p>比较前两台交换机的水位。S1暂时不能把这个优先级的数据发给LX，可是左下方L1、L2还在给S1送。等到S1自己的入口也开始吃紧，它可能分别给L1、L2发送新的暂停请求。每一跳都是本地条件触发的一次新决定。LX最初发出的控制帧到S1就结束了。</p>
+<p>再给L1加一条发往别处的流。如果它也要经L1到S1这根线，且使用同一个被暂停的优先级，即使它的最终出口空着，它也过不去。如果被阻塞的包排在共享先进先出队列前面，后面本可前进的包也会等，这就是队头阻塞。把包分到独立队列有助于减少共同排队，但同一链路同一优先级被整体暂停时，该优先级里的流仍会一起停。</p>
+<p>八卡联合训练里，一个慢分块可能使其他卡迟迟拿不到完整结果。排查时先核对本轮传输方向。假设A机网卡向交换机发梯度，网卡上对应优先级的<strong>接收暂停</strong>增加，说明邻居请求它停发。网卡的<strong>发送暂停</strong>增加，则要看A机接收方向。再对照邻居另一端的计数和暂停时长。<a href="https://docs.nvidia.com/networking/display/nvidia-mlnx-ofed-documentation-v24-07-0-6-1-0.0.pdf#page=187">英伟达网卡优先级计数器</a>列出了这些统计。多次刷新可能只是一次持续的停顿，控制帧数量不能直接换算成训练损失。</p>
+<p><strong>自测。</strong> 收到暂停后缓冲区没有溢出，训练为什么还越来越慢？持续送进来的数据仍多于能发出的数据，等待只是移到了上游。下一课看<a href="#unit-39">怎样把拥塞消息送回源网卡</a>，让它减少后续发送量。这里的PFC属于以太网，原生InfiniBand的数据虚拟通道另有链路信用机制。</p>
+<footer><a href="#unit-37">上一节<br><strong>交换机里的队列怎样变长</strong></a><a href="#unit-39">下一节<br><strong>从ECN标记到DCQCN降速</strong></a></footer></article>
+<article id="unit-39" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
+<div class="meta"><span>09  智算网络与RDMA</span><span>第35节 / 共45节</span></div>
+<h1 tabindex="-1">从ECN标记到DCQCN降速</h1>
+<p>交换机发现拥塞时，最知道原因的是正在排队的那个出口，最能改变后续流量的却是远处的发送网卡。两个设备可能隔着好几跳。它们怎样配合？</p>
+<p>继续看A机八张A100和H机八张H200联合训练的一轮。A机两条流同时给H机传梯度，出口积压正在增加。假设暂时还有空间让包通过。交换机可以在将要发出的包上留个标记。包到了H机，H机网卡把消息传回A机。A机网卡据此调整接下来的发包间隔。把这三个动作分开，就能看懂ECN、CNP和DCQCN各解决哪一段问题。</p>
+<h2>第一个动作，交换机标记一个仍要转发的包</h2>
+<figure><button class="zoom" aria-label="放大图片，两条流经过LX后，IP头的拥塞标记发生变化"><img src="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_4.jpg" alt="两条流经过LX后，IP头的拥塞标记发生变化" width="480" height="273" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>思科AI与机器学习数据中心网络白皮书图4 · 两条流经过LX后，IP头的拥塞标记发生变化　<a href="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_4.jpg">看原图</a> · <a href="https://www.cisco.com/c/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.html">出处</a></figcaption></figure>
+<p>沿绿色的数据包从Host A看到Host X。经过上方S1时，标签里ECN末尾是10，经过右边LX以后变成11。灰白色那条流也发生了同样的变化。先观察两位数字，原图在前面印了0x，容易让人当成完整的十六进制字节。按<a href="https://www.rfc-editor.org/rfc/rfc3168.html">IP的ECN字段定义</a>，这里要读的是<strong>两个二进制位</strong>。</p>
+<p>在IPv4的差分服务字段或IPv6的流量类别字段中，高6位DSCP可以用于选择服务类别，低2位用于显式拥塞通知，简称ECN。即使这8位在一起，也得分开解读。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">低两位</th>
+<th scope="col">含义</th>
+<th scope="col">这一跳能读出什么</th>
+</tr></thead><tbody>
+<tr>
+<td>00</td>
+<td>Not-ECT</td>
+<td>发送方未声明支持这种拥塞通知</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ECT(0)</td>
+<td>这个包允许网络施加拥塞标记</td>
+</tr>
+<tr>
+<td>01</td>
+<td>ECT(1)</td>
+<td>另一种具备ECN能力的编码，本例只使用10</td>
+</tr>
+<tr>
+<td>11</td>
+<td>CE</td>
+<td>沿途已经有设备标记拥塞</td>
+</tr>
+</tbody></table></div>
+<p>假设一个包的DSCP是26，低两位原来为10。整个字节的十进制数为26乘4再加2，得到106。标记后变为107。用107除以4取整数部分，结果仍然是26。这样，接收端能读出发生过拥塞，原先的服务类别也保留了下来。这里选26只是为了练习拆字段。</p>
+<p>为什么图中LX要改这个包？看它旁边的Q3，蓝色部分已经超过橙色线。在一种常见实现里，交换机在出口队列上设置开始标记的下限和更积极标记的上限。两者之间按概率选择可标记的包，让部分发送者先减速。<a href="https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-42/Layer-1-and-Switch-Ports/Buffer-and-Queue-Management/">英伟达的缓存与队列说明</a>描述了按平均队列长度处理的例子。具体硬件可能按不同的占用统计或策略判定。无论哪一种，CE只表达已经遇到拥塞。它没有记录拥塞发生在哪台交换机、排了多少字节、源端该降到多少。</p>
+<h2>第二个动作，收到数据的网卡另外发一条消息</h2>
+<figure><button class="zoom" aria-label="放大图片，接收端Host X向两个发送端返回拥塞通知包"><img src="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_5.jpg" alt="接收端Host X向两个发送端返回拥塞通知包" width="480" height="277" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>思科AI与机器学习数据中心网络白皮书图5 · 接收端Host X向两个发送端返回拥塞通知包　<a href="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_5.jpg">看原图</a> · <a href="https://www.cisco.com/c/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.html">出处</a></figcaption></figure>
+<p>这次先看右下角的Host X。绿色标签里的源IP变成X，目的IP变成A。另一条返回B。接收网卡看到了带CE的RoCEv2包，根据相关连接信息生成拥塞通知包，简称CNP。把原图里的A和B当作A100服务器的两个发送端点，X当作H200服务器的接收端点，就能顺着返回方向找到该减速的一侧。</p>
+<p>先区分两件容易混淆的事。收到CNP，发端知道相关流在路上遇到了拥塞。要知道某次工作请求已经完成，仍需看传输和完成队列的语义。H200什么时候可以读这份梯度，还要按<a href="#unit-32">显存可见性与缓冲区交接</a>处理。CNP里没有这样的交付承诺。</p>
+<p>假设H端短时间收到同一条流的40个带标记包。逐个回报会使反向链路和网卡都多一批工作。<a href="https://www.microsoft.com/en-us/research/publication/congestion-control-for-large-scale-rdma-deployments/">Zhu等人在2015年发表的DCQCN论文</a>中，接收端按流限制CNP发送频率。论文部署用的间隔是50微秒。若此前足够长时间没有发过，第一份标记可以触发立即反馈，随后一小段时间的标记可以合并。因此CE计数和CNP计数不必相等。现场要查网卡实现和配置，不能把50微秒套给所有机器。</p>
+<h2>第三个动作，源端决定减多少、何时加回来</h2>
+<p>DCQCN是为数据中心设计的量化拥塞通知算法。读原论文第3节时，把交换机记作拥塞点CP，H端网卡记作通知点NP，A端网卡记作反应点RP。前两步一直在传递信息，真正调整发送节奏的是RP。它要保存几项状态。</p>
+<ul>
+<li><strong>当前速率</strong>决定这条流此刻允许按多快的节奏发。网卡可以拉开发包间隔，物理端口仍按原来的链路速率发送每一帧。</li>
+<li><strong>目标速率</strong>记住降速以前的位置，供后面恢复时参考。</li>
+<li><strong>降速因子α</strong>记录近期反馈的影响。连续收到反馈时它向1靠近，经历无反馈的更新周期时逐渐减小。</li>
+</ul>
+<p>拿论文里的一个更新步骤做算术。假设某条流已经运行一阵，当前速率为200Gb/s，更新前α为0.4。收到一次有效反馈，先记住目标200，再按当前速率乘以“1减去α的一半”降到160Gb/s。若示例权重g取0.1，本轮更新后α等于0.9乘0.4再加0.1，得到0.46。下个无反馈更新周期按0.9乘0.46衰减到0.414。原论文初始化α为1，0.4只代表这里挑出的一个中间时刻。</p>
+<p>假如没有新的降速事件，进入快速恢复时，每次把当前值和目标值取平均。160先到180，再到190，接着到195。恢复可以由计时器或累计发出的字节数推进。为何两个条件都需要？高速流很快就能发够一批字节。低速流若只能等凑够字节，恢复时间会拖得很长，计时器给了它另一次机会。之后还可逐步增加目标，试探空闲带宽。论文还描述了更快的增速阶段。具体网卡的首次降速、最小速率和增速规则要以该实现为准。</p>
+<h2>已经降速，为什么还会收到PFC</h2>
+<p>回到<a href="#unit-37">20微秒的双流例题</a>。先假设反馈尚未改变流量，两条流都按200Gb/s发往同一个200Gb/s出口。8微秒时积压200,000字节。这一刻若恰好标记一个包，从它排队、抵达H端、触发CNP，到A端减速后的数据抵达这里，假设又经过12微秒。积压还会增加300,000字节，到20微秒时正好500,000字节。这里的12微秒是算例给定的完整反馈延迟。</p>
+<p>现在单独延长这次突发，假设两条流都降到160Gb/s，合计仍有320Gb/s。排队速度从每微秒25,000字节降到15,000字节，队列依旧变长。哪怕两个发送端都已响应，也可能触发<a href="#unit-38">上一跳暂停</a>。在原来20微秒就结束的短突发里，反馈甚至赶不上这一批数据。</p>
+<p>这也解释了为什么不能直接拿两个阈值相减来求反应时间。ECN常看某个出口队列，PFC常看某个入口优先级组，二者可能共用缓存，又分别计算占用。调低一个出口的标记阈值，不能保证所有入口都不再触发PFC。</p>
+<h2>把证据按发收方向摆好</h2>
+<figure><button class="zoom" aria-label="放大图片，同一交换端口的流量、暂停发送、暂停接收和ECN统计"><img src="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_16.png" alt="同一交换端口的流量、暂停发送、暂停接收和ECN统计" width="485" height="317" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>思科AI与机器学习数据中心网络白皮书图16 · 同一交换端口的流量、暂停发送、暂停接收和ECN统计　<a href="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_16.png">看原图</a> · <a href="https://www.cisco.com/c/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.html">出处</a></figcaption></figure>
+<p>把原图下半部放大。PFC Transmit与PFC Receive分成两行，下面才是ECN。先核对方向、单位和采样窗口，再读曲线。图里是交换端口，源网卡是否响应还要到主机侧找。按同一轮梯度交换查以下三处。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">已观察到</th>
+<th scope="col">接下来补什么证据</th>
+</tr></thead><tbody>
+<tr>
+<td>交换出口标记增加</td>
+<td>对应H端是否收到带CE的包，是否发出CNP</td>
+</tr>
+<tr>
+<td>H端发出CNP</td>
+<td>对应A端是否收到并处理，相关流的速率怎样变化</td>
+</tr>
+<tr>
+<td>A端已经减速</td>
+<td>其他流还送来多少，队列是否回落，哪一跳仍在暂停</td>
+</tr>
+</tbody></table></div>
+<p><strong>自测。</strong> 十六张卡里只有一张完成得晚，同时某个端口出现大量标记，能直接认定这个端口拖慢全局吗？先查晚到的那一块梯度是否在走这个端口，它在等待上游计算还是等待传输。下一课跟着<a href="#unit-40">环上的同一块梯度</a>走完一圈，看看局部的一次等待怎样传到别的卡上。</p>
+<footer><a href="#unit-38">上一节<br><strong>PFC怎样让上一跳暂停</strong></a><a href="#unit-40">下一节<br><strong>Ring怎样把十六份梯度合成一份</strong></a></footer></article>
+<article id="unit-40" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
+<div class="meta"><span>09  智算网络与RDMA</span><span>第36节 / 共45节</span></div>
+<h1 tabindex="-1">Ring怎样把十六份梯度合成一份</h1>
+<p>A机的第8张卡刚把一个数36送到H机。H机的第1张卡在同一位置算出来的是9。上次学<a href="#unit-33">从A100显存到H200显存</a>，只要确保H机能读到36，传输就完成了。这次H机还得算出45，把它继续往后传。为什么下一张卡只需要45，前面八张卡各自的数字就不用再发了？</p>
+<h2>十六张卡究竟在等什么</h2>
+<p>设两台机器一起做数据并行训练，每个进程独占一张GPU，拥有同一份模型参数。进程在通信组里的编号叫rank。A机八张A100依次分到0至7，H机八张H200依次分到8至15。下文说“7号”就是rank 7。这里的顺序为了方便手算，现场需要查进程和设备的对应关系。</p>
+<p>每个进程处理4条样本，总共64条。反向传播会算出每个参数的梯度。<a href="02-知识点/K13-DDP怎样同步梯度.md">DDP的归约器</a>把几个参数的梯度排到连续的缓冲区里，合成一个桶。每台机器上的计算可以有快慢，但大家必须对桶内第一个数代表哪个参数达成一致。即使字节数完全对得上，若一边把权重放在开头，另一边却先放偏置，加完照样会出错。</p>
+<figure><button class="zoom" aria-label="放大图片，四个rank各自提供输入并各自取得完整的求和结果"><img src="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/_images/allreduce.png" alt="四个rank各自提供输入并各自取得完整的求和结果" width="650" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL用户指南原图 · 四个rank各自提供输入并各自取得完整的求和结果　<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/_images/allreduce.png">看原图</a> · <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">出处</a></figcaption></figure>
+<p>先读英伟达图下方的<code>out[i]</code>。左侧四个彩色框代表四份输入。拿同一个下标i，分别从蓝、红、绿、黄四个框取一个数相加。右侧四个框在位置i都写入这个和。把这件事对所有下标做完，就是求和形式的AllReduce。把四个输入顺次拼起来会得到四倍长度，和图中要求的输出不一样。</p>
+<p>本课让每个rank都准备一个64MiB的桶。这次用FP32，每个数占4字节，桶里有16,777,216个数。第04节同样大的BF16缓冲区能装两倍的元素。暂时只盯住第一个数，让0号填1，1号填2，一直填到15号的16。每个进程最后都该看到<code>1 + 2 + ... + 16 = 136</code>。</p>
+<p>在每个进程各算本地均值、样本等权且有效分母相同的条件下，训练要的全局均值是<code>136 ÷ 16 = 8.5</code>。这里把求和与除法拆开演算。实际训练框架也可以先缩放再归约。看到求和操作就手工再除一次，可能会重复缩放。</p>
+<h2>第一轮，十六个进程能否一起发</h2>
+<p>如果让0号负责求和，其他15个进程都交给它完整的桶，光是收就有960MiB，接下来还要把答案送出去。现在把这份工作分散给所有进程。让每个进程只给环里的下一位发送数据，最后一位接回第一位。这个环叫Ring，指发送顺序。两台机器之间不需要按环形去布线。</p>
+<figure><button class="zoom" aria-label="放大图片，五张GPU在归约第一轮分别发送不同位置的数据"><img src="https://andrew.gibiansky.com/blog/machine-learning/baidu-allreduce/images/scatter-reduce-iteration-1.png" alt="五张GPU在归约第一轮分别发送不同位置的数据" width="856" height="597" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Andrew Gibiansky技术博客原图 · 五张GPU在归约第一轮分别发送不同位置的数据　<a href="https://andrew.gibiansky.com/blog/machine-learning/baidu-allreduce/images/scatter-reduce-iteration-1.png">看原图</a> · <a href="https://andrew.gibiansky.com/blog/machine-learning/baidu-allreduce/">出处</a></figcaption></figure>
+<p>这张原图用了五张卡。每行是一份输入，每列是其中一段，字母表示位置，下标表示输入来自谁。沿a列看，GPU 0把a₀发给GPU 1，GPU 1能将它加到自己的a₁上。同一轮，GPU 1发出的却是b₁。两件事访问的列不同，GPU 1不用等a₀到达才能发b₁。最下方e列的箭头从上方绕回GPU 0。</p>
+<p>回到16张卡。把每份桶沿相同边界切成16块，编号0至15。每块4MiB，含1,048,576个FP32数。第0块在16份桶里对应完全相同的一段参数。每张卡都先有全部16块，只是每块里暂时只有自己的贡献。</p>
+<p><strong>第一轮，r号发第r块给下一位。</strong> 同时从上一位接收第<code>(r − 1) mod 16</code>块，加上自己同一块里的数。这里的取模负责绕回环首，0号的上一位是15号。第二轮，r号把刚算好的部分和继续往后传。这样每传一站，块的长度保持4MiB，包含的贡献多一份。跟着第0块的第一个数走几站。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">归约轮次</th>
+<th scope="col">哪两个rank交接</th>
+<th scope="col">接收方算出的数</th>
+</tr></thead><tbody>
+<tr>
+<td>第1轮</td>
+<td>0号交给1号</td>
+<td>1 + 2 = 3</td>
+</tr>
+<tr>
+<td>第2轮</td>
+<td>1号交给2号</td>
+<td>3 + 3 = 6</td>
+</tr>
+<tr>
+<td>第7轮</td>
+<td>6号交给7号</td>
+<td>28 + 8 = 36</td>
+</tr>
+<tr>
+<td>第8轮</td>
+<td>7号跨机交给8号</td>
+<td>36 + 9 = 45</td>
+</tr>
+<tr>
+<td>第14轮</td>
+<td>13号交给14号</td>
+<td>105 + 15 = 120</td>
+</tr>
+<tr>
+<td>第15轮</td>
+<td>14号交给15号</td>
+<td>120 + 16 = 136</td>
+</tr>
+</tbody></table></div>
+<p>这就是开头的36。假设7号和8号都能用本机网卡直访显存，A端网卡读出包含36的那段数据，跨机传送，H端网卡把它写到通信缓冲区。传输与可见性条件满足后，8号GPU把36与本地的9相加。在这个例子里，网卡负责搬运，GPU负责求和。若现场用了网络内归约卸载，还要另查参与运算的设备。</p>
+<h2>第15轮，谁已经有了完整答案</h2>
+<figure><button class="zoom" aria-label="放大图片，归约结束时每行只有一块包含全部五份输入"><img src="https://andrew.gibiansky.com/blog/machine-learning/baidu-allreduce/images/scatter-reduce-iteration-done.png" alt="归约结束时每行只有一块包含全部五份输入" width="833" height="469" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Andrew Gibiansky技术博客原图 · 归约结束时每行只有一块包含全部五份输入　<a href="https://andrew.gibiansky.com/blog/machine-learning/baidu-allreduce/images/scatter-reduce-iteration-done.png">看原图</a> · <a href="https://andrew.gibiansky.com/blog/machine-learning/baidu-allreduce/">出处</a></figcaption></figure>
+<p>看五卡原图左下角的金框。GPU 4的a列已有五个加数，GPU 3同一列还少一个。再看GPU 0，它手里的完整结果落在b列。每一行、每一列恰好各有一个金框。所有位置的和都算完了，任何一张卡单独拿出来却只能交付其中一部分。这一段称为ReduceScatter。</p>
+<p>按本课起点，第0块从0号走15步到15号，第1块从1号走15步回到0号。于是r号握有第<code>(r + 1) mod 16</code>块的完整和。<strong>再多归约一轮会怎样？</strong> 第0块会回到0号，若再加一次它的1，136就变成137。</p>
+<p>这里说的是AllReduce的中间状态。<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html#reducescatter">单独调用NCCL的ReduceScatter</a>时，r号应收到第r块。上面故意沿用<a href="02-知识点/K17-GPUDirect与集合通信.md">四卡手算课</a>的起点，便于一直追踪第0块。单独交付分块时可以相应调整起点，让每块结束在规定的进程上。</p>
+<h2>接下来15轮，为什么只能复制</h2>
+<figure><button class="zoom" aria-label="放大图片，收集第一轮把已经求完和的数据交给下一张卡"><img src="https://andrew.gibiansky.com/blog/machine-learning/baidu-allreduce/images/allgather-iteration-1.png" alt="收集第一轮把已经求完和的数据交给下一张卡" width="855" height="601" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Andrew Gibiansky技术博客原图 · 收集第一轮把已经求完和的数据交给下一张卡　<a href="https://andrew.gibiansky.com/blog/machine-learning/baidu-allreduce/images/allgather-iteration-1.png">看原图</a> · <a href="https://andrew.gibiansky.com/blog/machine-learning/baidu-allreduce/">出处</a></figcaption></figure>
+<p>五卡图中GPU 4的a列沿箭头回到GPU 0。那里原先只有a₀，直接用完整的和覆盖它。GPU 0已贡献过a₀，这次不能再加。其他四个金框也在做相同的事。这个收齐各块的过程称为AllGather。</p>
+<p>16卡的第0块从H机15号出发。收集第1轮跨机回到A机0号，第8轮到达A机7号，第9轮从7号再传到H机8号，第15轮到14号。算上最早持有136的15号，正好16份。其他块同时从各自的持有者出发。现在每人都有完整的64MiB结果，可以按训练约定更新参数了。</p>
+<p>去读<a href="https://github.com/NVIDIA/nccl/blob/v2.27.7-1/src/device/all_reduce.h#L13-L82">NCCL v2.27.7-1的runRing</a>，先找<code>ringIx</code>，它表示通道内的环位置。源码第一步从前一块发起，当前位置完成本块的和。再看<code>directRecvReduceCopyDirectSend</code>，最后一次加法、保存答案和向后发送能连起来做。手算中的30轮描述数据依赖，实际可以切小片、分通道，让前面的片开始分发时后面的片仍在归约。不能据此推断有30次全体同步或30次内核启动。</p>
+<h2>同样的120MiB，哪一部分出了机箱</h2>
+<p>每个rank每轮发4MiB，两个阶段各15轮，一共发120MiB，也收120MiB。16个rank合计发1,920MiB。一次传送在发端和收端各记一遍，统计全局传输量时只取发端。下面两种排法只改变下一位是谁。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">单环的排法</th>
+<th scope="col">A到H每轮有几条边</th>
+<th scope="col">A到H合计有效数据</th>
+</tr></thead><tbody>
+<tr>
+<td>先排0至7，再排8至15</td>
+<td>1条，7号发给8号</td>
+<td>120MiB</td>
+</tr>
+<tr>
+<td>按0、8、1、9依次交错，直到7、15</td>
+<td>8条，A机每张卡都跨机</td>
+<td>960MiB</td>
+</tr>
+</tbody></table></div>
+<p>第一种排法里，反向只有15号发给0号。总共240MiB跨机，其余1,680MiB在两机各自内部流动。第二种排法中，相邻两位总在不同机器上，全部1,920MiB都得走网络。每卡工作量没变，跨机量却扩大到八倍。</p>
+<p>若所有跨机流量共享同一条全双工200Gb/s链路，每方向上限25GB/s。按单方向算，第一种至少要<code>120 × 1,048,576 ÷ 25,000,000,000</code>秒，约5.033毫秒，第二种约40.265毫秒。反向流量能同时通过，不能简单把两个方向的时间相加。这些下限忽略了协议、等待、片间依赖和机内传输。</p>
+<h2>怎样发现块的位置放错了</h2>
+<p>若每个rank把桶内所有位置都填成自己的编号加一，算完每个数都是136。这能查出许多漏加的情况，整块错位却可能通过检查。给每一块的开头留一个容易核对的数。编号r的进程在第b块开头填入<code>r + 1 + 100 × b</code>。第0块不用改，第1块的16个输入则都多了100。</p>
+<p>验收时，任何进程上第b块开头都应等于<code>136 + 1,600 × b</code>。若第1块读到136，第0块读到1,736，先检查写回偏移和块号，再查算术过程。这个小练习只验证每块开头，不能代替整桶校验。</p>
+<p><strong>自测。</strong> 记录到7号发往8号的第0块，前一次里面是36，后一次是136。链路重传了吗？先找它们各自对应的轮次。归约第8轮送的是部分和，收集第9轮送的是完成值。同一块经过同一条边两次，正是这个排法应有的行为。</p>
+<footer><a href="#unit-39">上一节<br><strong>从ECN标记到DCQCN降速</strong></a><a href="#unit-41">下一节<br><strong>Tree怎样缩短归约路径</strong></a></footer></article>
+<article id="unit-41" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
+<div class="meta"><span>09  智算网络与RDMA</span><span>第37节 / 共45节</span></div>
+<h1 tabindex="-1">Tree怎样缩短归约路径</h1>
+<p><a href="#unit-40">上一课的环</a>把第0块送到第15号进程，一路上每到一张卡就多加一个数。看着最后一张H200手里的16，想一想，它非得等前面十五张卡算出120，才能参与加法吗？</p>
+<p>如果它先跟附近的卡算出一个部分和，等A机的结果过来时，H机的八个数可能已经加完了。树形归约利用的就是这些可以同时进行的加法。它也带来一个新问题。有人一次要收两三份数据，有人只发一份，怎样避免让少数几张卡忙不过来？</p>
+<h2>先让四个进程算一次</h2>
+<p>0号到3号各有一个数，分别为1、2、3、4。先让0号做根，1号把2交给0号，3号把4交给2号。这两次传输之间没有依赖。第一轮结束时，0号得到3，2号得到7。第二轮，2号把7交给0号，0号得到10。</p>
+<p>此时只有0号能用10。要让大家都拿到答案，0号先给2号一份，接着0号给1号，2号给3号。前两轮往根汇合，叫归约，后两轮把结果送到各个分支，叫广播。每个进程最后都有同一份和，就满足了<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">AllReduce的约定</a>。</p>
+<p>为什么刚才两轮加法能凑齐四份输入？第一轮结束，两个小组各处理了两份。第二轮，两个小组的结果合并，覆盖的输入数量翻倍。照这样平衡地分组，8份需要3轮，16份需要4轮。这个<code>log₂N</code>描述理想情况下连续依赖的层数。它没有告诉我们每层要发几字节，也没有保证几个孩子能同时把数据送到父节点。</p>
+<figure><button class="zoom" aria-label="放大图片，三十二个参与者按二的幂次组织成归约树"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2019/02/Btree.png" alt="三十二个参与者按二的幂次组织成归约树" width="600" height="497" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL技术博客图1 · 三十二个参与者按二的幂次组织成归约树　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2019/02/Btree.png">看原图</a> · <a href="https://developer.nvidia.com/blog/massively-scale-deep-learning-training-nccl-2-4/">出处</a></figcaption></figure>
+<p>看图左下角的1和3，它们都有一条边接到2。2收到两个孩子的值，还要把自己的值加进去，才能把三份贡献一起交给4。向上依次找到8、16、0。与此同时，右侧的24可以独立收集20和28的结果。0只有一个直接相连的孩子16，却能拿到所有输入的和。关键在于每个分支覆盖哪些成员，同一份输入只能出现一次。</p>
+<p>这张图上每个方框都代表一个参与者，内部节点也贡献自己的数。后面用两台服务器演算时，我们换一套便于按本机卡号查找的连接关系。</p>
+<h2>八张A100与八张H200分别先算什么</h2>
+<p>继续用16个进程，每个进程一个64MiB的FP32梯度桶。A机的本机编号0至7对应全局rank 0至7，H机的本机编号0至7对应全局rank 8至15。因此H0指全局8号，H7指全局15号。桶的第一个数仍等于全局编号加一。下文的A0和H0是教学上指定的根，真实树需要从通信库记录里查。</p>
+<p>在两机上分别按同一条规则找父节点。本机编号i大于0时，父节点编号为<code>(i − 1) // 2</code>，双斜线表示整数除法。7号交给3号，3号和4号交给1号，5号和6号交给2号，1号和2号交给0号。最后单独接一条跨机边，H0向A0归约，A0作为全局根。两棵机内二叉树接好后，A0共有三个孩子，两个在机内，一个来自H机。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">谁完成合并</th>
+<th scope="col">A机第一个数</th>
+<th scope="col">H机第一个数</th>
+</tr></thead><tbody>
+<tr>
+<td>本机3号，先收7号</td>
+<td>4 + 8 = 12</td>
+<td>12 + 16 = 28</td>
+</tr>
+<tr>
+<td>本机1号，收3号和4号</td>
+<td>2 + 12 + 5 = 19</td>
+<td>10 + 28 + 13 = 51</td>
+</tr>
+<tr>
+<td>本机2号，收5号和6号</td>
+<td>3 + 6 + 7 = 16</td>
+<td>11 + 14 + 15 = 40</td>
+</tr>
+<tr>
+<td>本机0号，收1号和2号</td>
+<td>1 + 19 + 16 = 36</td>
+<td>9 + 51 + 40 = 100</td>
+</tr>
+</tbody></table></div>
+<p>表格为了手算把2号列在了1号后面。实际上，2号只等5号和6号。即使7号还没开始传，2号也能算完。现在从H7走到H3、H1、H0，再到A0，最长的一条上行依赖经过四条边。A机内部也在做自己的归约。</p>
+<p>H0把首元素为100的本机总和送到A0。A0加上36，得到136。它把136交给A1、A2和H0，各分支继续把结果送下去，直到H7也拿到136。在上一课等权条件下，训练需要的均值仍是8.5。这里把整桶都按同一顺序处理，只有第一格的数写进了表里。</p>
+<p><strong>把刚才的过程说给网卡听。</strong> 假设两端支持显存直传，H侧网卡读取由H0准备好的部分和，A侧网卡写入收到的数据。A0还得保留自己的36，直到相加完成。若直接用100覆盖保存36的唯一位置，就丢掉了A机的贡献。广播时H0拿到完整结果，反而要防止把保留的100再加进去。哪一步要保留旧值、哪一步允许覆盖，取决于这次收的是部分和还是最终值。</p>
+<h2>每方向只传64MiB，为什么未必比环快</h2>
+<p>这棵树有14条机内边和1条跨机边。上行每条边传64MiB，下行每条边再传64MiB。全体发送量为<code>15 × 2 × 64 = 1,920MiB</code>，与上一课的环恰好相等。但跨机每方向从120MiB降到64MiB。另一面是A0在广播时要给三个孩子各发64MiB，单算发出就有192MiB。环上每个进程都只发120MiB。</p>
+<p>沿用一条全双工200Gb/s链路，单方向上限25GB/s。暂时把两端所有机内计算和拷贝时间都设为零，单独看这一条跨机边。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">发送安排</th>
+<th scope="col">两个方向何时能重叠</th>
+<th scope="col">仅按跨机数据推算的时间下限</th>
+</tr></thead><tbody>
+<tr>
+<td>上节按机器连续排列的单环</td>
+<td>每轮两个方向都能发不同的块</td>
+<td>120MiB除以25GB/s，约5.033毫秒</td>
+</tr>
+<tr>
+<td>单树整桶传完再返回</td>
+<td>必须等64MiB全部到根，再发回64MiB</td>
+<td>128MiB除以25GB/s，约5.369毫秒</td>
+</tr>
+<tr>
+<td>单树切成16片，每片收齐即可返回</td>
+<td>第2片上行时，第1片已经可以下行</td>
+<td>17个4MiB的传输时段，约2.852毫秒</td>
+</tr>
+</tbody></table></div>
+<p>第三行怎么来的？第一个时段只上行。接下来15个时段各有一片上行和前一片下行。最后还剩一片要发回去。两方向总量仍各为64MiB，17个时段合计相当于以单向线速传68MiB的时间。<strong>有两条同时可用的方向，还得有两份同时就绪的数据。</strong></p>
+<p>这也解释了它与<a href="02-知识点/K17-GPUDirect与集合通信.md">K17里两台机器互换本机总和</a>的区别。互换时A端能发36，H端能发100，两边各自做最后一次加法。这里单树以A0为根，A端必须先收到对应区间的100，才有136可以返回。同样的字节数，先后关系就能改变时间下限。</p>
+<h2>双二叉树把哪部分工作分给了谁</h2>
+<figure><button class="zoom" aria-label="放大图片，同一组三十二个参与者在两棵互补二叉树中的位置"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2019/02/DBtree.png" alt="同一组三十二个参与者在两棵互补二叉树中的位置" width="800" height="443" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL技术博客图2 · 同一组三十二个参与者在两棵互补二叉树中的位置　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2019/02/DBtree.png">看原图</a> · <a href="https://developer.nvidia.com/blog/massively-scale-deep-learning-training-nccl-2-4/">出处</a></figcaption></figure>
+<p>把左图的2号圈在视线里。它连接1号和3号两个孩子。右图里2号来到最底下一排，变成1号的孩子。再找左图的1号，到了右图恰好承担中间转发。左树的根是0，右树的根是31。两棵树共享同一批参与者，却让负责接收、合并和转发的人轮换。</p>
+<p>设64MiB分给两棵树各32MiB，前半段走左树，后半段走右树。每棵树上所有参与者都要贡献自己负责传输的那一半数据。2号在左树上为前半段接收两个孩子的输入，在右树上处理后半段时就不用等孩子。两边都结束后，每个人按原偏移拿到完整的64MiB。若两棵树各做完整64MiB，工作量反而会翻倍。</p>
+<p>假设第一棵树在A机汇合，第二棵在H机汇合，并且两棵树各只有一条跨机边。机内准备好后，H机可以向A机送前32MiB的部分和，同时A机向H机送后32MiB的部分和。发回答案时方向对调。上节的切片利用前后两片错开时间，这里还可以让两个根各自负责一段。</p>
+<p>读NCCL v2.27.7-1源码时，有三处容易跟图混淆。</p>
+<ul>
+<li><a href="https://github.com/NVIDIA/nccl/blob/v2.27.7-1/src/graph/trees.cc#L88-L111">构造两棵树</a>时，<code>ncclGetDtree</code>会按参与者数量选择镜像或循环移位，形成另一组父子关系。</li>
+<li><a href="https://github.com/NVIDIA/nccl/blob/v2.27.7-1/src/graph/connect.cc#L40-L60">机内连接</a>先沿通道的本机顺序连接相邻GPU。<a href="https://github.com/NVIDIA/nccl/blob/v2.27.7-1/src/graph/connect.cc#L136-L171">跨机连接</a>调用<code>ncclGetDtree</code>时传入的是节点数。两台八卡服务器在这里传入2，随后才把跨机关系接到各通道的具体rank上。不能把图里的32个方框换成16个，直接当作真实的GPU连线。</li>
+<li><a href="https://github.com/NVIDIA/nccl/blob/v2.27.7-1/src/device/all_reduce.h#L149-L229">执行归约和广播</a>时，<code>runTreeSplit</code>在非根节点把线程分给两个方向，根可以接收、归约并继续发出。这里分的是线程，上文两棵树各分32MiB说的是数据。实际每个通道分到多少，仍需看本次任务。</li>
+</ul>
+<h2>两张性能图分别回答什么</h2>
+<figure><button class="zoom" aria-label="放大图片，Summit上用8字节消息测得的AllReduce延迟"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2019/02/Summit-Latency.png" alt="Summit上用8字节消息测得的AllReduce延迟" width="597" height="512" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL技术博客图3 · Summit上用8字节消息测得的AllReduce延迟　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2019/02/Summit-Latency.png">看原图</a> · <a href="https://developer.nvidia.com/blog/massively-scale-deep-learning-training-nccl-2-4/">出处</a></figcaption></figure>
+<p>先看副标题，只有8字节。横轴从96张GPU开始，纵轴以微秒计，刻度按倍数增长。灰线对应NCCL 2.3的环，绿线对应NCCL 2.4的树。消息这么短，光把字节送上链路用不了多久。参与者增多时，等待消息沿一层又一层传递的开销就显出来了。</p>
+<figure><button class="zoom" aria-label="放大图片，Summit上用64MB消息测得的AllReduce总线带宽"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2019/02/Summit-BW.png" alt="Summit上用64MB消息测得的AllReduce总线带宽" width="646" height="501" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL技术博客图4 · Summit上用64MB消息测得的AllReduce总线带宽　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2019/02/Summit-BW.png">看原图</a> · <a href="https://developer.nvidia.com/blog/massively-scale-deep-learning-training-nccl-2-4/">出处</a></figcaption></figure>
+<p>这里纵轴变成MB/s，越高越好。看192张GPU处，灰线高于绿线，再往右两条线交叉。对长消息，还得问一条路径能否持续有数据可发，中间节点有没有足够的收发能力。原图比较了不同版本，平台是Summit，消息标为64MB，横轴甚至没有16卡。图上的交点无法替这两台机器决定切换算法的阈值。</p>
+<h2>结果相差一点，是传错了吗</h2>
+<p>前面的小整数在FP32里可以精确表示，怎么分组都能得到136。换一组数试试。设<code>x = 16,777,216</code>，按FP32逐次加法、就近舍入且中点取偶数。<code>x + 1</code>恰好落在x与下一个可表示数之间，舍入后回到x。于是<code>(x + 1) + (−x)</code>得到0。若先算<code>(x + (−x)) + 1</code>，结果却是1。详见<a href="https://docs.nvidia.com/cuda/floating-point/index.html">英伟达浮点运算说明</a>。</p>
+<p><strong>自测。</strong> 两次换算法得到略有差别的训练梯度，和同一次AllReduce里不同rank看到不同结果，能用同一个理由解释吗？前者可先核对加法顺序、精度和误差范围。后者先确认操作已完成、比较的是同一轮同一位置、缓冲区未被覆盖，再查参与进程和数据类型。若连前面的整数样本也得不到136，就该先查正确性。</p>
+<footer><a href="#unit-40">上一节<br><strong>Ring怎样把十六份梯度合成一份</strong></a><a href="#unit-42">下一节<br><strong>NCCL怎样选通道和网卡</strong></a></footer></article>
+<article id="unit-42" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
+<div class="meta"><span>09  智算网络与RDMA</span><span>第38节 / 共45节</span></div>
+<h1 tabindex="-1">NCCL怎样选通道和网卡</h1>
+<p>假设把16个进程排成一个环。A机用八张A100，编号0到7，H机用八张H200，编号8到15。rank 7接下来要把数据交给rank 8。7号进程一定从7号网卡出去吗？对端在H机上排第一，就一定从0号网卡接收吗？</p>
+<p>先把这两个猜测写在纸上。读完这节课，你会知道该找哪几份证据，才能填出这条边实际用的两块网卡。要是只拿到一份<code>nvidia-smi topo -m</code>，请先把答案留空。</p>
+<h2>先把进程、卡、端口分开</h2>
+<p>rank是进程在某个通信组里的编号。这里用一进程一卡。假如启动器给H机第一个进程只开放物理卡5，它在进程里可能只看得见<code>cuda:0</code>。它在全局组里是rank 8，进到一个只有H机参加的子组里还可能叫rank 0。驱动按PCI位置识别设备，交换机又按实际接线识别端口。这几个数字没有相等的义务。</p>
+<p>先用<a href="#unit-26">整机原图与设备核对</a>里的方法定位每个进程。给两台机器各留八行。每行先填通信组、组内rank、主机内编号、作业所见CUDA序号和对应的物理GPU，再把可用网卡、端口和线缆去向填在后面。同一GPU可能有几条出路。哪条在用，要按通道和收发方向另记。</p>
+<figure><button class="zoom" aria-label="放大图片，双路CPU下的八张GPU与四块网卡"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2022/02/high-bandwidth-NVLink-connections.png" alt="双路CPU下的八张GPU与四块网卡" width="899" height="813" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL技术博客原图 · 双路CPU下的八张GPU与四块网卡　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2022/02/high-bandwidth-NVLink-connections.png">看原图</a> · <a href="https://developer.nvidia.com/blog/doubling-all2all-performance-with-nvidia-collective-communication-library-2-12/">出处</a></figcaption></figure>
+<p>先遮住绿色连线，只看紫色PCIe。图上有四块橙色网卡，每侧CPU下有两个PCIe交换芯片，GPU编号却有八个。再把绿色线放回来，GPU之间又多出可以绕开部分PCIe路径的连接。最上方灰线标了QPI。这是较早平台的教学图，不能据此推断八卡A100或H200的网卡数量和连法。</p>
+<h2>初始化时，先找哪些设备能搭配</h2>
+<p>把NCCL看成帮一组进程安排数据交换的库。它必须先回答三个实际问题。哪些GPU能彼此直接访问？哪些网卡能直接读写这块显存？选了某条路以后，别的通道还剩多少可用带宽？</p>
+<p>沿着公开源码看一遍。这里把版本固定为NCCL v2.27.7-1，用函数名定位，方便对照自己的安装版本。下表按问题分组，实际初始化可能重复计算或裁剪拓扑。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要查的事</th>
+<th scope="col">源码入口</th>
+<th scope="col">读到什么才算有收获</th>
+</tr></thead><tbody>
+<tr>
+<td>程序眼中的这台机器长什么样</td>
+<td><a href="https://github.com/NVIDIA/nccl/blob/v2.27.7-1/src/graph/topo.cc">topo.cc</a>的<code>ncclTopoGetSystem</code></td>
+<td>查它如何把系统发现的信息、网络设备和拓扑描述组织成设备及连接。容器里的可见范围会影响结果</td>
+</tr>
+<tr>
+<td>两点之间有哪些限制</td>
+<td><a href="https://github.com/NVIDIA/nccl/blob/v2.27.7-1/src/graph/paths.cc">paths.cc</a>的<code>ncclTopoComputePaths</code></td>
+<td>找到GPU对等访问及显存直传检查，区分物理上连得通、软件允许和需要中转</td>
+</tr>
+<tr>
+<td>用哪些边组成环或树</td>
+<td><a href="https://github.com/NVIDIA/nccl/blob/v2.27.7-1/src/graph/search.cc">search.cc</a>的<code>ncclTopoCompute</code></td>
+<td>看搜索如何尝试不同通道数、链路带宽与路径限制。两条边共用一个上行时，不能分别都按独占上行来安排</td>
+</tr>
+<tr>
+<td>这次从谁的网卡出去</td>
+<td>同一文件的<code>ncclTopoGetNetDev</code></td>
+<td>普通图路径下，查看通道索引、两端网络设备和中转rank。注意它还有无通信图等分支</td>
+</tr>
+</tbody></table></div>
+<p>这里得到的是通信库能看到的连接关系。它未必知道机房内某个交换端口此刻积了多少包。即使同一份初始化结果重复使用，网络上的其他作业也能改变这一步的耗时。</p>
+<h2>为什么远一点的网卡有时更合适</h2>
+<figure><button class="zoom" aria-label="放大图片，同编号网卡接到同一台叶交换机的两个八卡节点"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2022/02/rail-optimized-network-topology.png" alt="同编号网卡接到同一台叶交换机的两个八卡节点" width="1652" height="783" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL技术博客图1 · 同编号网卡接到同一台叶交换机的两个八卡节点　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2022/02/rail-optimized-network-topology.png">看原图</a> · <a href="https://developer.nvidia.com/blog/doubling-all2all-performance-with-nvidia-collective-communication-library-2-12/">出处</a></figcaption></figure>
+<p>图中左右各有八张GPU。先找左边NIC0和右边NIC0，两条线都到L0。再试左边NIC0到右边NIC3，右侧落到L3，按图示布线就得借上方某个S交换机转接。图中只展开了部分上行，别凭空补齐底部四块网卡的接线。</p>
+<p>像这样把不同节点某一组端口接到同一组交换设备，便于让流量沿对应的网络平面走。NCCL文档把这类路径称作rail。两端口名字相同只是一条线索，必须核对布线。再想想开头那条边。如果H侧接收GPU更靠近通往L0的端口，而A侧发送GPU更靠近通往L3的端口，可以比较三种代价。</p>
+<ol>
+<li>各用本地较近的端口。在这幅图上，流量需要经过上层交换机，可能与其他作业争用出口。</li>
+<li>在A机内先经NVLink把数据交给更靠近L0的另一块GPU，再从它附近的网卡发。这样可能省去一段跨平面流量，也多了一次机内搬运和协调。回看<a href="#unit-33">PXN原图与完整路径</a>。</li>
+<li>如果实际两机的端口都接到同一台无额外跨平面代价的交换机，第二条路的好处可能消失。还得问哪条PCIe上行更忙。</li>
+</ol>
+<p><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html#nccl-cross-nic">官方环境变量说明</a>中，<code>NCCL_CROSS_NIC</code>约束同一个环或树跨节点时怎样配对网络设备。0倾向严格保持对应平面，通信组成员不对称等情形仍需看实际图。1允许使用不同网卡。2尽量对应，另有更合适的路径时允许跨平面。它不指定某台交换机的出端口，也不会替两台主机接好第二条线。</p>
+<h2>两个通道为什么未必带来两倍速度</h2>
+<p>一个通道可以理解为一套独立推进分块传输的安排。环形通道里，每个rank知道自己的前驱和后继。多个通道能按不同次序搬同一次集合操作的不同部分。通信库还要决定每块交给多少线程、切成多细以及怎样让下一块跟上。通道、物理网口、RDMA队列对和交换机路径之间都没有固定的一一对应关系。</p>
+<p>沿用<a href="#unit-40">单环例题</a>，每方向过机箱边界120MiB。现在假设两个通道平分64MiB，每个通道的环仍各只有一条A到H的边。每个通道每方向传60MiB。先只看A到H。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">出口条件</th>
+<th scope="col">需要在最忙资源上发送多少</th>
+<th scope="col">只按线速的时间下限</th>
+</tr></thead><tbody>
+<tr>
+<td>两通道共用一个200Gb/s出口</td>
+<td>120MiB</td>
+<td>5.033毫秒</td>
+</tr>
+<tr>
+<td>两个独立200Gb/s出口，后续全程也独立</td>
+<td>每个60MiB</td>
+<td>2.517毫秒</td>
+</tr>
+<tr>
+<td>起点分开，最后汇入同一个200Gb/s出口</td>
+<td>汇合后120MiB</td>
+<td>5.033毫秒</td>
+</tr>
+</tbody></table></div>
+<p>两张网卡的发送计数都增加，只能排除第一种假设中的单一发送端口。排除第三种还得看交换网络和接收侧。就算第二种成立，额外的通信线程块也可能与反向计算争用GPU执行资源。训练要比较整步时间。</p>
+<h2>提交一个桶以后，为什么有时用环，有时用树</h2>
+<figure><button class="zoom" aria-label="放大图片，消息逐渐变大时AllReduce的归一化带宽曲线"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/07/nccl-s-curve-plot-1.png" alt="消息逐渐变大时AllReduce的归一化带宽曲线" width="1161" height="704" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL调优文章原图 · 消息逐渐变大时AllReduce的归一化带宽曲线　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/07/nccl-s-curve-plot-1.png">看原图</a> · <a href="https://developer.nvidia.com/blog/understanding-nccl-tuning-to-accelerate-gpu-to-gpu-communication/">出处</a></figcaption></figure>
+<p>横轴每一步消息大小翻倍。靠左端，启动、同步和传递小块的时间占比很高。走到中间，同一笔启动开销可以分给更多数据。右端逐渐变平，链路、GPU或其他资源开始限制吞吐。纵轴是BusBW，读法见<a href="02-知识点/K17-GPUDirect与集合通信.md">K17算例</a>。曲线上的转折本身不能证明发生了算法切换，也不能用它预测这两台机器的数值。</p>
+<ul>
+<li><strong>算法</strong>决定数据依赖关系。Ring逐块沿环推进，Tree分支归约再分发。有些系统还能用其他算法，受设备、操作和软件支持限制。</li>
+<li><strong>协议</strong>规定相邻参与者如何组织分块、表示数据已就绪。Simple、LL和LL128用于权衡搬运效率与同步等待。它们和网卡使用InfiniBand还是RoCEv2是两个层次。</li>
+<li><strong>通道数</strong>影响能够同时推进的工作量，也影响所占的GPU资源。</li>
+</ul>
+<p>在<a href="https://github.com/NVIDIA/nccl/blob/v2.27.7-1/src/graph/tuning.cc">tuning.cc</a>里找<code>ncclTopoGetAlgoTime</code>。把公式简化成“延迟项加上传输量除以有效带宽”。例如假想两种方案分别要20微秒加每GB用50毫秒、70微秒加每GB用25毫秒。传1MB时分别需要70和95微秒，传8MB时变为420和270微秒。这是十进制单位的手算。真正的模型还会按拓扑、操作和管线等修正，插件可以影响选择。继续读<a href="https://github.com/NVIDIA/nccl/blob/v2.27.7-1/src/enqueue.cc">enqueue.cc</a>的<code>getAlgoInfo</code>，找出哪一步把消息大小以及可用能力带进选择过程。</p>
+<h2>在两台八卡机器上，哪份证据能回答开头的问题</h2>
+<p>先记录任务使用的NCCL版本、网络插件和通信组。若已有获准的短测试，可仅给这次测试的各进程附加下面两项日志设置。不要改全局配置。详细日志可能包含设备地址与拓扑，只留在实验环境。</p>
+<pre tabindex="0"><code>export NCCL_DEBUG=INFO
+export NCCL_DEBUG_SUBSYS=INIT,GRAPH,NET,TUNING
+</code></pre>
+<p>先看INIT与GRAPH，找通道里的参与者次序。接着对照两边NET连接记录，区分网络后端、具体设备、方向和是否经中转。针对这里锁定版本的常规调度路径，在<code>enqueue.cc</code>中搜索<code>channel{Lo..Hi}</code>，可以看到由通信组rank 0记录本次操作大小、算法、协议和通道范围的代码。实现分支、版本和日志输出都有差异。若只拿到初始化时列出的多个环和树，保留“本次使用哪个尚未确认”。</p>
+<p>最后把发送侧设备和接收侧设备分别还原到现场端口，看同一测试窗口的发送、接收增量及沿途端口的竞争。写下“哪一个桶、哪一个通道、哪一对rank、哪两块端口”，再检查能否逐项给出依据。即使四项都齐了，要判断交换机中间选了哪根上行，仍需现场转发或计数证据。</p>
+<p><strong>自测。</strong> 日志里有八个通道，只有一个端口在传，能直接判为配置错误吗？先查这个通信组可见的网卡、桶的实际通道范围和通道到网卡的映射。多个通道共用同一出口完全可能。只有把另外的可用路径、正确性和整步时间一并比较，才知道有没有必要改。</p>
+<footer><a href="#unit-41">上一节<br><strong>Tree怎样缩短归约路径</strong></a><a href="#unit-43">下一节<br><strong>从反向传播到十六张卡更新参数</strong></a></footer></article>
+<article id="unit-43" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
+<div class="meta"><span>09  智算网络与RDMA</span><span>第39节 / 共45节</span></div>
+<h1 tabindex="-1">从反向传播到十六张卡更新参数</h1>
+<p>上一节讲过怎样找出rank 7和rank 8使用的网卡。现在把训练程序停在一次反向传播中间。假设A机7号卡上的某个梯度是8，H机第一张卡上的同一位置是9。两边都要用这个梯度更新模型。谁该用8，谁该用9？</p>
+<p>答案是两边都还得等。把其余14张卡算进去，在下面的例子里，每张卡最终都该用8.5。跟着这个数走一趟，比只看一个带宽数字更容易理解联合训练。</p>
+<h2>十六个进程各自拥有什么</h2>
+<p>本课用PyTorch的分布式数据并行DDP。两台主机各运行八个进程，每个进程使用一张GPU，共同组成一个16人通信组。假设模型和训练状态在每张卡上都放得下。开始时模型参数一致，优化器状态与超参数也一致。通信组已经建好，这一轮没有跳步、梯度累积、自定义通信钩子或参数分片。实际模型若必须分片，回到<a href="02-知识点/K13-训练状态分片.md">K13训练状态分片</a>重新确定哪些张量要交换。</p>
+<p>先给每张卡4个不同样本。数据加载器负责分配，包一层DDP不会替你划分输入。A机处理32个样本，H机也处理32个。它们各自前向算损失，再各自反向算参数梯度。每人按相同的本地样本数求平均，方向相同的参数对应同一个梯度位置。这里一次更新覆盖64个样本。</p>
+<p>假设某个位置的局部梯度刚好等于全局rank加1。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">位置</th>
+<th scope="col">该位置的八个输入</th>
+<th scope="col">小计</th>
+</tr></thead><tbody>
+<tr>
+<td>A机，rank 0到7</td>
+<td>1、2、3、4、5、6、7、8</td>
+<td>36</td>
+</tr>
+<tr>
+<td>H机，rank 8到15</td>
+<td>9、10、11、12、13、14、15、16</td>
+<td>100</td>
+</tr>
+</tbody></table></div>
+<p>全局总和136除以16，得到8.5。本课用整数先追踪求和，最后再解释平均。默认DDP在这些条件下提供平均后的梯度，具体实现可以在归约前做缩放。单独调用求和型AllReduce只承诺求和。拿到DDP已平均的梯度又除以16，会把更新缩小16倍。</p>
+<h2>梯度什么时候上网</h2>
+<figure><button class="zoom" aria-label="放大图片，两个进程按参数位置把梯度装入相同的桶"><img src="https://user-images.githubusercontent.com/16999635/72401724-d296d880-371a-11ea-90ab-737f86543df9.png" alt="两个进程按参数位置把梯度装入相同的桶" width="1458" height="688" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch分布式数据并行设计说明原图 · 两个进程按参数位置把梯度装入相同的桶　<a href="https://user-images.githubusercontent.com/16999635/72401724-d296d880-371a-11ea-90ab-737f86543df9.png">看原图</a> · <a href="https://docs.pytorch.org/docs/stable/notes/ddp.html">出处</a></figcaption></figure>
+<p>先看左边，蓝色是参数，橙色是它的梯度。下方灰色bucket0里放了grad2和grad3。假设grad3先算完，grad2还在等前一项计算。这一刻，bucket0仍缺一块。等这两个梯度都准备好，进程就有机会先把这个桶交给通信库，同时继续反向计算上面那组参数。</p>
+<p>再看右边。两边的同一个桶必须对应相同的参数片段。若一边把两个同样长的梯度调了顺序，形状甚至可以完全相同，加出来的数却没有训练意义。DDP的归约器按约定的桶顺序发起通信。一个进程不能因为下一个桶先准备好，就自己决定把它插到别人前面。原图是机制示例，具体桶还可能重建。详见<a href="https://docs.pytorch.org/docs/stable/notes/ddp.html">DDP设计说明</a>与<a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html">当前接口约定</a>。</p>
+<p>把第04节的64MiB改作每个进程都持有的一桶FP32梯度。每个元素4字节，桶里有16,777,216个位置。前面单向远程写课传的是BF16，同样多的字节能装两倍元素。这里特意指定了桶大小，实际训练请读本次操作的元素个数和类型，不能把配置里的分桶上限直接当成每个桶的实长。</p>
+<h2>沿着第0块走出A机，再回到A机</h2>
+<p>这次先选<a href="#unit-40">单通道连续环</a>作推演。把每个桶平分16块，每块4MiB。只观察第0块的第一个数。机内假定相邻GPU能经NVLink与NVSwitch直接访问，跨机两侧都已验证显存直传。真实环境要按<a href="#unit-42">选路课</a>核对。</p>
+<ol>
+<li><strong>第1轮。</strong> A机rank 0把第0块发给rank 1。收方把收到的1与本地2相加得到3。其余15个进程也在处理各自那条边上的块。</li>
+<li><strong>第7轮结束。</strong> rank 7已经把1到8合成36。这时36只包含A机的贡献。若此刻拿它更新模型，来自H机的一半样本还没有被计入。</li>
+<li><strong>第8轮。</strong> rank 7把包含36的4MiB交给跨机路径。假设直接发送，A侧网卡分段读显存，交换网络转发，H侧网卡写入接收区。H机rank 8等到这段数据可用，把自己的9加进去得到45。普通RDMA传输只负责送数据，加法由这条教学路径里的GPU执行。</li>
+<li><strong>第15轮结束。</strong> rank 15得到136。它现在知道第0块的完整答案，其他rank分别负责别的块。此时若要直接更新整个模型，每张卡都还缺15块结果。</li>
+<li><strong>收集第1轮和第9轮。</strong> rank 15先把答案送回A机rank 0。它沿A机向前传递，第9轮又从rank 7跨到rank 8。这一趟传的是已经算好的136，再加一次9就错了。最后到rank 14，16个进程都有第0块。</li>
+</ol>
+<p>一个容易漏掉的细节是，第0块总共跨机三次，其中两次从A到H，一次从H到A。不能把这条轨迹乘16来算每个方向的总量。其他块的起点不同。回到物理边计数，整个环每轮在两个方向各送一块，30轮每方向120MiB。</p>
+<h2>如果能把八个出口都用起来</h2>
+<p>试另一种可以手算的实现。假设每机有八组独立可用的GPU与网络出口，先把桶切成八段，每段8MiB。先在每台机器内做ReduceScatter，让本机编号相同的进程负责同一段。下图用四个参与者示范，放到本例时每台机器内换成八个。</p>
+<figure><button class="zoom" aria-label="放大图片，ReduceScatter之后每个参与者只保留一段归约结果"><img src="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/_images/reducescatter.png" alt="ReduceScatter之后每个参与者只保留一段归约结果" width="650" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL集合操作指南原图 · ReduceScatter之后每个参与者只保留一段归约结果　<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/_images/reducescatter.png">看原图</a> · <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">出处</a></figcaption></figure>
+<p>原图左边每种颜色代表一个参与者，横向虚线划分位置。右侧的out0是四个输入同一段的和。回到两台八卡，A机本地0号拿到包含36的第一段，H机本地0号拿到包含100的第一段。1号负责第二段，依次类推。</p>
+<ul>
+<li><strong>跨机只交换各自负责的一段。</strong> 八对进程同时各向对面发送本地的8MiB局部和。双方都保留自己那份，收到对面的再相加。第一对在两端都得到136。每方向八份各8MiB，共64MiB。</li>
+<li><strong>机内再收集完整结果。</strong> 每张卡将自己负责的完整段交给本机其余七张卡，同时收齐它们负责的七段。段号决定放回原桶的位置。</li>
+</ul>
+<figure><button class="zoom" aria-label="放大图片，AllGather把不同参与者手里的片段按序放回每份结果"><img src="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/_images/allgather.png" alt="AllGather把不同参与者手里的片段按序放回每份结果" width="650" height="205" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL集合操作指南原图 · AllGather把不同参与者手里的片段按序放回每份结果　<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/_images/allgather.png">看原图</a> · <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">出处</a></figcaption></figure>
+<p>从右侧随便选一列，里面都依次有蓝、红、绿、黄四段。把原图四段换成八段，就能看出最后一步为什么不再做加法。每台主机只靠机内互连补全自己的各份结果。</p>
+<p>这是一种分层算法的推演。它与<a href="#unit-41">单树归约和广播</a>每方向都能算出64MiB，时间安排却不同。这里对端的局部和准备好就可以双向互发。单树中根要先收到另一台机器的贡献，算出结果才能往回发这个分块。单看端口累计字节，区分不了这两种算法。普通DDP调用也没有承诺一定按上述三步执行。</p>
+<h2>为什么H机早算完八毫秒，整步却未必少八毫秒</h2>
+<p>给三桶梯度各记一次时间。以下是合成的毫秒数，从反向开始计时。为便于复算，假设每桶等最晚的进程就绪才开始整体服务，三个桶顺序使用同一通信资源，每桶服务6毫秒，计算不受通信干扰。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">桶</th>
+<th scope="col">A机最后就绪</th>
+<th scope="col">H机最后就绪</th>
+<th scope="col">这次从什么时候开始</th>
+<th scope="col">什么时候结束</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>10</td>
+<td>6</td>
+<td>10</td>
+<td>16</td>
+</tr>
+<tr>
+<td>1</td>
+<td>16</td>
+<td>11</td>
+<td>16</td>
+<td>22</td>
+</tr>
+<tr>
+<td>2</td>
+<td>22</td>
+<td>14</td>
+<td>22</td>
+<td>28</td>
+</tr>
+</tbody></table></div>
+<p>H机最后一桶在14毫秒就绪，要到28毫秒才完成全部同步。A机最后一桶在22毫秒才就绪。用全组最后的反向计算结束作为分界，只有6毫秒留在计算之后。把三次通信耗时相加得到18毫秒，里面有12毫秒已经与反向计算重叠。在H机上看到的14毫秒等待也不能全算给交换机。</p>
+<p>现在只让第1桶的服务时间从6变成9。它会在25毫秒结束，第2桶虽然在22毫秒就齐了，也得排到25毫秒才开始，最后到31毫秒。比较两次记录，最后一桶多等了3毫秒，但它自己的网络服务时间没有改变。真实通信允许分块先推进，等待会混在内核执行时间里。把表格当成可被实测推翻的简化预测。</p>
+<h2>最后一次参数更新在谁手里</h2>
+<p>通信工作提交到CUDA流后，CPU能继续向前执行。<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html">NCCL的流语义</a>要求按流上的依赖判断结果何时可用。DDP负责正常路径的梯度同步，使用自定义钩子或额外流时还要保证后续读取依赖已经满足。</p>
+<p>用最简单的无动量SGD收尾。假设这项权重原值为2，学习率为0.01，不做权重衰减。16个进程都在本地算出<code>2 − 0.01 × 8.5 = 1.915</code>。正常这一步无需再把16份完整参数发送给rank 0集中更新。浮点归约顺序、混合精度和未同步的优化器状态都可能影响一致性，训练排查要先确认比较的是同一轮、同一参数和同一更新阶段。</p>
+<p><strong>自测。</strong> 若想让H机多做些工作，每张A卡仍用4个样本，每张H卡改成8个，直接平均16份本地均值还对吗？按上面的局部均值，96个样本的平均应为<code>(36 × 4 + 100 × 8) ÷ 96 = 9.8333...</code>。直接平均仍给8.5。若目标真是所有样本等权，可以先按各自样本数加权，再按总数归一化，注意把DDP已有的平均因子算进去。语言模型若按有效词元计算损失，就要换成相应的有效词元计数。</p>
+<footer><a href="#unit-42">上一节<br><strong>NCCL怎样选通道和网卡</strong></a><a href="#unit-13">下一节<br><strong>八卡服务器怎样放进机柜</strong></a></footer></article>
 <article id="unit-13" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>10  智算集群与数据中心</span><span>第31节 / 共35节</span></div>
+<div class="meta"><span>10  智算集群与数据中心</span><span>第40节 / 共45节</span></div>
 <h1 tabindex="-1">八卡服务器怎样放进机柜</h1>
 <p>机房给了两个选择。甲柜有两段各8U的空位，乙柜只剩一段7U。想把一台八卡A100和一台八卡H200放到同一柜，甲柜看起来正合适。负责排期的人还想知道，两台能不能同时跑满一夜。</p>
 <p>先拿<a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/introduction-to-dgxa100.html">DGX A100用户手册</a>和<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html">DGX H100与H200用户手册</a>做一次纸面规划。两台实际服务器只知道GPU类型和卡数，整机厂商、型号和机房条件都待核实。这道题只使用参考机型，不能把算出的余量当作现场上架许可。</p>
@@ -2708,9 +3418,9 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p><strong>把两台拆到两个柜，怎样放？</strong> 乙柜只有连续7U，先排除8U的DGX H200。它留在甲柜，6U的DGX A100放乙柜。乙柜剩下1U、16.84千克、0.5kW和1,821BTU/h。甲柜在放入H200后，热输出这一栏还余19,443BTU/h，确实接不下另一台所需的22,179BTU/h。</p>
 <p><strong>两柜都通过了，能把16张卡交给同一个训练作业吗？</strong> 设备放得下只回答了机房容量问题。先查两柜可用的计算网络，确认端口能互通，两条路径有没有争用同一条上行。还要核对两台机器的调度归属和作业分配。即使都具备条件，同步训练也可能在等较慢的一端。回到<a href="#unit-12">跨机收发路径</a>、<a href="02-知识点/K15.md">K15的分配台账</a>和<a href="03-经典框架与实战/两台八卡的跨机通信.md">两台八卡的训练计时</a>，分别给出这三项证据。</p>
 <p><strong>加一道变式。</strong> 甲柜的散热额度提高到62,000BTU/h，又被已有设备分走1kW功率。能合柜吗？新的散热余量有1,264BTU/h，但可用功率降成16.5kW，比两台的合计需求少0.2kW。按相同标准重算，仍应保留分柜方案。</p>
-<footer><a href="#unit-33">上一节<br><strong>从A100显存到H200显存的64MiB</strong></a><a href="#unit-14">下一节<br><strong>多大的显存才够交付，先固定要服务多少人</strong></a></footer></article>
+<footer><a href="#unit-43">上一节<br><strong>从反向传播到十六张卡更新参数</strong></a><a href="#unit-14">下一节<br><strong>多大的显存才够交付，先固定要服务多少人</strong></a></footer></article>
 <article id="unit-14" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>11  硬件性能分析与选型</span><span>第32节 / 共35节</span></div>
+<div class="meta"><span>11  硬件性能分析与选型</span><span>第41节 / 共45节</span></div>
 <h1 tabindex="-1">多大的显存才够交付，先固定要服务多少人</h1>
 <p>工程师甲说A100机器能部署四份模型，乙说H200机器能部署八份。两个人都能把权重装进去。运营同事又补了一句，高峰时有64条同时生成的请求，每条最多保留8192个词元。现在要重新算一遍。</p>
 <h2>把文件大小改成设备账本</h2>
@@ -2780,7 +3490,7 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p><strong>小测</strong>　两次测试显存余量相同，能推断每分钟达标请求数相同吗？不能。首个词元可能受排队和提示词计算影响，后续生成可能等待显存或集合通信。下一节在<a href="#unit-15">八卡实验室</a>里分别改变预算、KV布局和并发。</p>
 <footer><a href="#unit-13">上一节<br><strong>八卡服务器怎样放进机柜</strong></a><a href="#unit-15">下一节<br><strong>两台八卡服务器实验室，从离线算例到可验证的硬件判断</strong></a></footer></article>
 <article id="unit-15" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
-<div class="meta"><span>12  A100与H200实战实验室</span><span>第33节 / 共35节</span></div>
+<div class="meta"><span>12  A100与H200实战实验室</span><span>第42节 / 共45节</span></div>
 <h1 tabindex="-1">两台八卡服务器实验室，从离线算例到可验证的硬件判断</h1>
 <p>本实验的目标是交出两张能被别人复查的记录。第一张说明一份模型需要几张卡，第二张说明数据最可能在哪一段等待。每次只改变一个条件。手边没有GPU也能做完前两轮，真机结果另留空。</p>
 <h2>热身，用原始截面核对存储层数</h2>
@@ -2892,7 +3602,7 @@ python3 -B 02-知识点/实验/collective_probe.py --cards 4 --samples
 <p><strong>最后一道题</strong>　H200的有效带宽比A100高，服务总延迟为什么几乎没变？先把一次请求按排队、计算、访问显存和通信拆开。若慢在排队，这次硬件比较只排除了一种猜测。若慢在固定卡组的归约，检查通信路径。只有看到同一负载下瓶颈所在的时间段随变量一起变化，才有理由把两个现象连起来。</p>
 <footer><a href="#unit-14">上一节<br><strong>多大的显存才够交付，先固定要服务多少人</strong></a><a href="#unit-24">下一节<br><strong>顺着一条指令核对两台八卡服务器</strong></a></footer></article>
 <article id="unit-24" data-quiz="05-面试题收集/从指令到显存的追问.md">
-<div class="meta"><span>12  A100与H200实战实验室</span><span>第34节 / 共35节</span></div>
+<div class="meta"><span>12  A100与H200实战实验室</span><span>第43节 / 共45节</span></div>
 <h1 tabindex="-1">顺着一条指令核对两台八卡服务器</h1>
 <p>假设有人交给你一份测试记录。“把权重重新排了一次，访存少了五倍，换H200还能再快一倍。”你拿到的证据却只有两个结果文件，里面都是2706。</p>
 <p>要核实这句话，先把问题拆开。重排后所有输出都对吗？实际发出的加载指令变了吗？请求从哪一级开始减少？最后，减少的工作原本占了多少时间？前两个数字相同，只有第一个问题得到了一小部分回答。</p>
@@ -3088,7 +3798,7 @@ done
 <p><strong>最后再看那句“五倍”。</strong> 目前能证明的是一个指定地址模型里B的扇区数相差约5.19倍。能否减少HBM读量、缩短内核耗时、改善整机服务，都有各自要补的证据。</p>
 <footer><a href="#unit-15">上一节<br><strong>两台八卡服务器实验室，从离线算例到可验证的硬件判断</strong></a><a href="#unit-34">下一节<br><strong>核对两台八卡服务器的跨机路径</strong></a></footer></article>
 <article id="unit-34" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
-<div class="meta"><span>12  A100与H200实战实验室</span><span>第35节 / 共35节</span></div>
+<div class="meta"><span>12  A100与H200实战实验室</span><span>第44节 / 共45节</span></div>
 <h1 tabindex="-1">核对两台八卡服务器的跨机路径</h1>
 <p>假设A机的一张A100把64MiB交给H机的一张H200，端到端花了5毫秒。把方向反过来却只用3.5毫秒。两边传的大小相同，交换网络也没有换。应该先查哪一头？</p>
 <p>先写清楚这5毫秒从什么时候算到什么时候。如果A机从提交时就开始计时，等H机计算完再回一个确认，里面已经包含接收后的计算。拿它去和单向写带宽除出来的时间比较，会把计算误当成网络延迟。本课用三组离线推演和一组实机记录表，逐项缩小范围。</p>
@@ -3235,7 +3945,165 @@ ib_write_bw --help
 <p>假设同一方向四行分别测到21、12、20、12GB/s，全部通过内容检查。第二行和第四行一起慢，它们共同的条件是发送端使用A100显存。先拿同一张A100配另一块可用的网卡，核对是否改变了PCIe读取路径以及经过的网络出口。若端口也变了，就保留相同端口下换GPU的另一组对照，避免把网络差异算给显卡。</p>
 <p>单对验证通过以后，在已分配的资源内逐步增加到两对、四对、八对。每轮保留各对速度、总量和最慢一对的时间。若单对都快、并发后总吞吐不再增加，查多对第一次汇合的PCIe上行、交换机出口和主机暂存资源。最后再回到模型任务，核对这段等待是否落在训练步或请求的关键路径上。</p>
 <p><strong>回到开头。</strong> 5毫秒与3.5毫秒能说明方向可能有差异。要定位到A端读取，至少还需要一组固定方向、只改变源缓冲区的证据。没有这组证据时，结论就写到方向差异为止。</p>
-<footer><a href="#unit-24">上一节<br><strong>顺着一条指令核对两台八卡服务器</strong></a><a href="05-面试题收集/从PCIe到跨机显存传输的追问.md">课后练习<br><strong>从PCIe到跨机显存传输的追问</strong></a></footer></article></main>
+<footer><a href="#unit-24">上一节<br><strong>顺着一条指令核对两台八卡服务器</strong></a><a href="#unit-44">下一节<br><strong>还原双机十六卡的一轮梯度同步</strong></a></footer></article>
+<article id="unit-44" data-quiz="05-面试题收集/从网络拥塞到集合通信的追问.md">
+<div class="meta"><span>12  A100与H200实战实验室</span><span>第45节 / 共45节</span></div>
+<h1 tabindex="-1">还原双机十六卡的一轮梯度同步</h1>
+<p>两次训练都在第31毫秒完成梯度同步。第一位同事说网络变慢了，第二位说A机最后一张卡晚到了。两个人都可能说对。只要把第1桶和第2桶的时刻补齐，就有办法把两种解释分开。</p>
+<p>先用普通电脑推演，再决定上两台八卡机器需要记录什么。课程的<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/collective_step.py">离线程序</a>只处理整数、计时和消息大小，不访问网络或GPU。下文也给出了手算方法。</p>
+<h2>实验一，抓住一个分块，检查有没有多加一次</h2>
+<p>在项目根目录进入实验室，先运行默认例子。</p>
+<pre tabindex="0"><code>cd 06-智算硬件与系统架构/12-A100与H200实战实验室
+python3 -B collective_step.py
+python3 -B collective_step.py --block 8
+python3 -B -m unittest test_collective_step
+</code></pre>
+<p>每张卡一份64MiB桶。程序不分配这16份大数组。它选取每块的一个位置，用一个16位整数记录“哪些进程的值已经在里面”。比如0号的贡献用最低位表示，1号用相邻一位表示。把两份部分和合并前先比较这些位。只要有一位重合，就说明同一张卡被算了两遍。这样即使两类错误恰好在数值上抵消，也能发现来源不对。</p>
+<p>把<a href="#unit-40">连续环的第0块</a>和相隔半圈的第8块放在一起。每轮的发送方都先读取轮次开始时的状态。若一个循环刚写完下一张卡，就让它使用新值继续发，程序会在一轮里多走好几跳。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">出现跨机传输的轮次</th>
+<th scope="col">第0块</th>
+<th scope="col">第8块</th>
+</tr></thead><tbody>
+<tr>
+<td>归约第8轮</td>
+<td>7发给8，36加9得到45</td>
+<td>15发给0，100加1得到101</td>
+</tr>
+<tr>
+<td>收集第1轮</td>
+<td>15发给0，交付136</td>
+<td>7发给8，交付136</td>
+</tr>
+<tr>
+<td>收集第9轮</td>
+<td>7发给8，交付136</td>
+<td>15发给0，交付136</td>
+</tr>
+</tbody></table></div>
+<p>最后检查16个进程各16块，共256个代表位置的贡献者是否齐全。对应每个位置的和是136，等权平均是8.5。这里验证的是传递与计算规则。真机还要单独查全量数据内容、浮点误差和设备间同步。</p>
+<h2>实验二，同样的答案，为什么网卡多传八倍</h2>
+<p>这次不追一个分块，改为站在两台主机的边界数包里装的有效数据。只看A发给H，同一链路的反向流量另记。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">教学安排</th>
+<th scope="col">A到H的计数方法</th>
+<th scope="col">H到A</th>
+<th scope="col">第一个应该核实的条件</th>
+</tr></thead><tbody>
+<tr>
+<td>连续单环</td>
+<td>每轮1条跨机边，30轮乘4MiB，共120MiB</td>
+<td>120MiB</td>
+<td>每个通道的实际rank顺序</td>
+</tr>
+<tr>
+<td>两机交错单环</td>
+<td>每轮8条跨机边，30轮各4MiB，共960MiB</td>
+<td>960MiB</td>
+<td>八条边是否有独立出口</td>
+</tr>
+<tr>
+<td>两棵本地树用一条边接成单树</td>
+<td>归约或广播其中一次传整桶，共64MiB</td>
+<td>64MiB</td>
+<td>同一片先向上，再向下</td>
+</tr>
+<tr>
+<td>机内先分段归约，八对互换</td>
+<td>8对各发8MiB，共64MiB</td>
+<td>64MiB</td>
+<td>各段谁负责，哪几对能同时工作</td>
+</tr>
+</tbody></table></div>
+<p>先假设A到H无论哪条边都要走同一段200Gb/s链路。连续环只按这段线速就要5.033毫秒，交错环要40.265毫秒。若交错环的八条路径从发到收全程独立，各有200Gb/s，最忙的单条又只需承载120MiB。<strong>总量多八倍并不保证整步慢八倍。</strong> 对<a href="#unit-41">树</a>还得核对先后依赖，不能把两个方向一律当成能完全重叠。</p>
+<p>端口原始计数可能包含报头、重传、其他业务以及多个桶。先读清计数器单位，再核对测量窗口内有多少轮、多少次正确性检查、是否同时测了原地和非原地。只给一个端口的字节差就要求猜是哪种算法，证据不足。</p>
+<h2>实验三，拆开两次相同的31毫秒</h2>
+<p>沿用<a href="#unit-43">三桶时间表</a>。A和H分别记录每个桶在本机八个进程中最晚准备好的时刻。为方便推演，所有数字已放在同一个时间基准上。每桶开始时刻取两台就绪时刻和上一桶结束时刻三者中的最大值。</p>
+<p>先在实验室目录分别运行下面两条命令。第二条只改A机最后一桶的就绪时间。</p>
+<pre tabindex="0"><code>python3 -B collective_step.py --middle-ms 9
+python3 -B -c "from collective_step import schedule; print(schedule(a=(10,16,25)))"
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">条件</th>
+<th scope="col">第0桶起止</th>
+<th scope="col">第1桶起止</th>
+<th scope="col">第2桶起止</th>
+<th scope="col">所有梯度就绪后仍需等待</th>
+</tr></thead><tbody>
+<tr>
+<td>基线</td>
+<td>10到16</td>
+<td>16到22</td>
+<td>22到28</td>
+<td>6毫秒</td>
+</tr>
+<tr>
+<td>第1桶服务多用3毫秒</td>
+<td>10到16</td>
+<td>16到25</td>
+<td>25到31</td>
+<td>9毫秒</td>
+</tr>
+<tr>
+<td>A机第2桶晚到3毫秒</td>
+<td>10到16</td>
+<td>16到22</td>
+<td>25到31</td>
+<td>6毫秒</td>
+</tr>
+</tbody></table></div>
+<p>第二行从22到25毫秒，通信资源还在处理第1桶。第三行同一时段，第1桶已经结束，A机的最后一份梯度还没准备好。第一种情形要查第1桶期间的传输和资源争用，第二种要查哪个进程在做什么计算、是否有数据依赖或主机停顿。服务时间增加的原因还需要证据，不能直接认定是网络拥塞。</p>
+<p>另开一个独立的排队例子，运行<code>python3 -B collective_step.py --burst-us 40</code>。保持两路各200Gb/s、共同出口200Gb/s，不丢包也不减速。净增长每微秒25,000字节，40微秒就积压1,000,000字节。双流同时停止后还要40微秒排空。若仍有一路按200Gb/s继续发，原积压量就不会下降。这个例子没有把排队时间自动加进上表，真实两者之间要用同一传输窗口的证据连接起来。</p>
+<h2>实验四，决定在两台机器上测什么</h2>
+<p>先看两张官方原图。它们能帮你决定保留哪一行数据。</p>
+<figure><button class="zoom" aria-label="放大图片，同一类AllReduce在两种调优条件下的带宽曲线"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/07/well-tuned-s-curve-suboptimally-tuned-s-curve-plot-comparison-1.png" alt="同一类AllReduce在两种调优条件下的带宽曲线" width="1253" height="755" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL调优文章原图 · 同一类AllReduce在两种调优条件下的带宽曲线　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/07/well-tuned-s-curve-suboptimally-tuned-s-curve-plot-comparison-1.png">看原图</a> · <a href="https://developer.nvidia.com/blog/understanding-nccl-tuning-to-accelerate-gpu-to-gpu-communication/">出处</a></figcaption></figure>
+<p>在最右边，两条线几乎重合。向左移到横轴的8,388,608字节附近，橙色线已经明显落后。若训练里多数通信只有8MiB，只测最大消息会漏掉真正影响训练的那段。也要反过来查，训练里有没有这么多8MiB的调用。</p>
+<figure><button class="zoom" aria-label="放大图片，按集合操作序号观察不同消息组的ReduceScatter带宽"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/12/per-collective-type-performance-nvlink.jpg" alt="按集合操作序号观察不同消息组的ReduceScatter带宽" width="840" height="610" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达NCCL Inspector文章原图 · 按集合操作序号观察不同消息组的ReduceScatter带宽　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/12/per-collective-type-performance-nvlink.jpg">看原图</a> · <a href="https://developer.nvidia.com/blog/enhancing-communication-observability-of-ai-workloads-with-nccl-inspector/">出处</a></figcaption></figure>
+<p>先看上方的ReduceScatter，再看横轴的操作序号。绿色、蓝色和红色分属不同消息组。图中标出的参与规模为32，只用来练习读图。拿蓝线早期与晚期比较，可以问同一组操作是否越来越慢。拿红线和绿线的高度直接比较，操作规模也变了。这里没有提供两台八卡机器的任何实测证据。</p>
+<h3>先确认可以比较，再启动</h3>
+<p>在获准的独立测试资源上，先完成<a href="#unit-34">前一节的显存路径检查</a>。分别核对作业分配、实际GPU、网卡位置、端口模式与速率、MPI和NCCL版本。若一端用原生InfiniBand、另一端只有RoCEv2，没有已验证的互通路径就停在这里。先做两台各自的八卡基线，再做跨机每台一卡。只有进程映射和内容校验都通过，才扩到每台八卡。</p>
+<p>下面是只测64MiB的<a href="https://github.com/NVIDIA/nccl-tests">官方nccl-tests</a>练习。沿用<a href="03-经典框架与实战/两台八卡的跨机通信.md">双机通信实战</a>的Open MPI 5环境。<code>LAB_HOSTFILE</code>只列这两台已分配机器，<code>LAB_AR</code>指向两机同路径的MPI版测试程序。这里假设每个本地进程都能按相同顺序看到获配的卡，工具按本地进程号选设备。若平台逐进程只暴露一张卡，需按平台与测试版本核对映射。没有上述环境只做前三题。</p>
+<pre tabindex="0"><code>(
+  set -eu
+  P=1
+  mpirun --hostfile "${LAB_HOSTFILE:?}" --timeout 120 \
+    -np "$((2 * P))" --map-by "ppr:${P}:node" \
+    -x NCCL_DEBUG=INFO -x NCCL_DEBUG_SUBSYS=INIT,GRAPH,NET,TUNING \
+    "${LAB_AR:?}" -g 1 -b 64M -e 64M -d float -o sum -w 2 -n 5 -c 1
+)
+</code></pre>
+<p>先在输出中核对两端各一人、每人一张不同的卡、元素数16,777,216、类型float和求和操作。检查正确性列和最终错误计数，确认校验确实开启。出现错误、超时、重复设备或实际走了未经计划的网络就先停下。满足扩展条件后，只把<code>P=1</code>改成<code>P=8</code>，核对全组16个rank和每台八张各不相同的卡。保留两次各自的输出。五轮只用于快速核对，不能描述长尾和稳定表现。</p>
+<h3>把同一次操作的四份记录对上</h3>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">记录</th>
+<th scope="col">具体抄什么</th>
+<th scope="col">能排除什么误判</th>
+</tr></thead><tbody>
+<tr>
+<td>测试工具</td>
+<td>精确字节数、原地或非原地、时间单位、错误数</td>
+<td>把两个缓冲区模式或多行平均混为一谈</td>
+</tr>
+<tr>
+<td>通信库</td>
+<td>同一组的算法、协议、通道、端点与网络后端</td>
+<td>把初始化时发现的拓扑当成实际选路</td>
+</tr>
+<tr>
+<td>网络</td>
+<td>两端端口的方向与增量、共享上行、队列水位、时间窗口</td>
+<td>把其他作业流量算进当前桶</td>
+</tr>
+<tr>
+<td>训练时间线</td>
+<td>各进程梯度就绪、通信内核起止、后续计算依赖和整步时长</td>
+<td>把提前进入通信的等待全部算成线上的传输时间</td>
+</tr>
+</tbody></table></div>
+<p>若使用RoCEv2，把<a href="#unit-39">ECN和CNP</a>与<a href="#unit-38">PFC</a>分别按方向核对。使用原生InfiniBand时，回看<a href="#unit-35">虚拟通道与信用</a>，不要照搬以太网的暂停统计。未经时钟校准，先按步号、桶号和操作顺序对齐，在各机上分别计算持续时间。</p>
+<p>最后手算一行。假设16个进程的64MiB非原地AllReduce用6291.456微秒。每人输入字节数除以时间得到10.667GB/s。按<a href="https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md">nccl-tests定义</a>，乘以<code>2 × 15 ÷ 16</code>得到20GB/s的busbw。换成两人时乘数变为1。这个指标本身没告诉你交换机哪根线发了多少。</p>
+<p><strong>交卷标准。</strong> 把双机16卡与两台各自8卡分开列出。用一句话指出哪一项记录能解释那3毫秒，再给一项可能推翻你的判断的观察。若只有集合通信测试，真实训练的等待和吞吐仍留空。</p>
+<footer><a href="#unit-34">上一节<br><strong>核对两台八卡服务器的跨机路径</strong></a><a href="05-面试题收集/从网络拥塞到集合通信的追问.md">课后练习<br><strong>从网络拥塞到集合通信的追问</strong></a></footer></article></main>
 <aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
 </div>
 <dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
