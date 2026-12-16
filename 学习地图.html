@@ -281,6 +281,27 @@ dd button:hover,.path button:hover{box-shadow:inset 0 0 0 1px currentColor}
    </article>
   </div>
  </section>
+ <section class="tracks" id="fabric" aria-labelledby="fabric-title">
+  <div class="routeheader"><h2 id="fabric-title">从A100显存到H200显存</h2><a href="硬件课程.html#unit-33">跟着64MiB走完全程 ↗</a><a href="05-面试题收集/从PCIe到跨机显存传输的追问.md">十二道面试追问 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#006957">
+    <h3><a href="硬件课程.html#unit-27">从PCIe差分线开始 ↗</a></h3>
+    <p>算出每条通道能送多少，再沿<a href="硬件课程.html#unit-28">根端口和交换芯片</a>分别追踪请求与返回的数据。</p>
+   </article>
+   <article class="route" style="--tone:#654697">
+    <h3><a href="硬件课程.html#unit-25">双路CPU与NUMA ↗</a></h3>
+    <p>在<a href="硬件课程.html#unit-26">原厂整机图</a>上找到网卡，区分主机桥转发和主机内存暂存。</p>
+   </article>
+   <article class="route" style="--tone:#8c4d16">
+    <h3><a href="硬件课程.html#unit-29">NVLink与NVSwitch ↗</a></h3>
+    <p>四张卡同时发给同一个接收方，<a href="硬件课程.html#unit-30">交换芯片</a>能让四张卡都跑满吗？</p>
+   </article>
+   <article class="route" style="--tone:#2b5d8f">
+    <h3><a href="硬件课程.html#unit-31">从工作队列到GPU显存 ↗</a></h3>
+    <p>查清<a href="硬件课程.html#unit-32">显存写入的可见性</a>，再用<a href="硬件课程.html#unit-34">双机对照</a>定位读端、写端和共享上行。</p>
+   </article>
+  </div>
+ </section>
  <section class="tracks" id="cards" aria-labelledby="cards-title">
   <div class="routeheader"><h2 id="cards-title">K03 · 从硬件实物到选型</h2><a href="智算卡结构图.html">实物图册与器件特写 ↗</a><a href="智算卡对照.html">对照40种型号和配置 ↗</a></div>
   <div class="routes">
@@ -302,8 +323,8 @@ dd button:hover,.path button:hover{box-shadow:inset 0 0 0 1px currentColor}
    </article>
   </div>
  </section>
- <section class="tracks" id="hardware" aria-labelledby="hardware-title">
-  <div class="routeheader"><h2 id="hardware-title">两台八卡服务器能接多少请求？</h2><a href="两台八卡怎么分.html">给A100和H200分卡 ↗</a></div>
+ <section class="tracks" id="capacity" aria-labelledby="capacity-title">
+  <div class="routeheader"><h2 id="capacity-title">两台八卡服务器能接多少请求？</h2><a href="两台八卡怎么分.html">给A100和H200分卡 ↗</a></div>
   <div class="routes">
    <article class="route" style="--tone:#006957">
     <h3><a href="02-知识点/K03-智算有哪些种类.md">K03 · 智算有哪些种类 ↗</a></h3>
