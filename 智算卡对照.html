@@ -44,7 +44,7 @@ details{border-top:1px solid var(--line);padding:13px 0}details p{margin-top:10p
 </style></head>
 <body>
 <header><div class="caption">AI INFRA　/　K03　智算卡</div>
-<nav><a href="学习地图.html#cards">学习地图</a><a href="02-知识点/K03-如何比较智算卡.md">选卡第一课</a><a href="两台八卡怎么分.html">八卡分组</a></nav></header>
+<nav><a href="学习地图.html#cards">学习地图</a><a href="智算卡结构图.html">结构图</a><a href="02-知识点/K03-如何比较智算卡.md">选卡第一课</a><a href="两台八卡怎么分.html">八卡分组</a></nav></header>
 <main>
 <h1>读同一批数据，换张卡要多久？</h1>
 <p>从40种型号和配置中选两项。先看容量和架构，再算读一遍数据至少要多久。例题里的板型只用于对照，示例中的两台服务器仍需分别盘点。</p>
@@ -55,6 +55,7 @@ details{border-top:1px solid var(--line);padding:13px 0}details p{margin-top:10p
 <section class="panel"><label for="cardA">甲　/　选择配置</label><select id="cardA"></select><div id="factsA"></div></section>
 <section class="panel"><label for="cardB">乙　/　选择配置</label><select id="cardB"></select><div id="factsB"></div></section>
 </div>
+<p><a id="diagram" href="智算卡结构图.html#8-16">用结构图对照当前两款设备 ↗</a></p>
 <noscript>请启用JavaScript或到选卡第一课手算。</noscript>
 <section class="lab">
 <div class="controls"><h2>只算设备内存的读取时间</h2><label for="load">读取量<input type="number" id="load" min="0.01" max="10000" step="0.01" value="16" required>GB</label></div>
@@ -146,6 +147,7 @@ function facts(id,c){
 }
 function refresh(){
  const data=['A','B'].map(k=>cards[Number(byId('card'+k).value)]);
+ byId('diagram').href='智算卡结构图.html#'+(1+cards.indexOf(data[0]))+'-'+(1+cards.indexOf(data[1]));
  const amount=load.validity.valid?load.valueAsNumber:NaN;
  const times=data.map(c=>readTime(amount,c.bw));
  const both=times.every(t=>t!==null);

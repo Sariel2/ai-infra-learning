@@ -9,7 +9,7 @@
 - **R01 · 5 / 5**　[Datawhale × RadixArk 中文推理课](https://github.com/datawhalechina/zero-to-sglang) · [教材发布页](https://github.com/datawhalechina/zero-to-sglang/releases/tag/pdf-2026-11-12) · K01～K11。先看第一部分的推理、GPU 与 KV，再跳到第二部分的 HTTP 服务与并发。画出客户端取消后调度器还要回收的资源。第一次遇到矩阵运算时回看 K02。
 - **R02 · 5 / 3**　[GitHub · minGPT](https://github.com/karpathy/minGPT) · [模型代码](https://github.com/karpathy/minGPT/blob/37baab71b9abea1b76ab957409a1cc2fbfba8a26/mingpt/model.py) · K02、K04、K05。第 52～66 行可逐步推导注意力矩阵的形状，再到第 283 行看生成循环。找出每次预测如何重新输入上下文，作为理解缓存的起点。
 - **R03 · 4 / 4**　[GitHub · llama2.c](https://github.com/karpathy/llama2.c) · [ run.c](https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/run.c) · K05、K06、K10。把第 79～87 行的缓存分配和第 255～262 行的写入地址对上。再比较 [量化实现](https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/runq.c) 中的分组、缩放因子和矩阵乘。
-- **R04 · 4 / 3**　[知乎 · 腾讯技术工程，AI Infra 源码入门](https://zhuanlan.zhihu.com/p/2042276135682192774) · K02、K05、K10。跟着 Llama 3 的推理过程检查张量维度，思考为何分块注意力可以减少显存读写。
+- **R04 · 4 / 3**　[知乎 · 腾讯技术工程，AI Infra 源码入门](https://zhuanlan.zhihu.com/p/2042276135682192774) · [同日公众号版](https://mp.weixin.qq.com/s/gCRMjGry2EmBmv1CFfCzVQ) · K02、K05、K10。两版合用R04。跟着 Llama 3 的推理过程检查张量维度，思考为何分块注意力可以减少显存读写。
 
 ## 再看多请求如何共用显存
 
@@ -24,6 +24,16 @@
 - **R10 · 3 / 5**　[LMSYS 博客 · Llama 3 服务压测](https://www.lmsys.org/blog/2024-07-25-sglang-llama3/) · K03、K09～K11。记录在线请求速率、端到端延迟中位数和离线输出吞吐各自的分母。留意数据生成勘误和前缀缓存关闭条件，旧版横评只用于学习实验设计。
 - **R11 · 2 / 2**　[X · vLLM 谈 kvcached](https://x.com/vllm_project/status/1980776841129701411) · K06、K11、K12。多个模型可利用闲置 KV 容量。先判断哪些内存可回收，再设计同时出现流量峰值的对照实验。短帖没有给出性能承诺。
 - **R12 · 4 / 2**　[公众号 · SGLang 中文课程导读](https://mp.weixin.qq.com/s/0q40q3WLGpPv-sjBSFwl2w) · K01、K07～K09。介绍从概念到实现、再到读正式项目的路径。公众号要求验证，按公开转述和课程仓库交叉核对，未存公众号全文。与 R01 指向同一课程，复习时只算一次。
+
+## binnnliu系列，下一篇该从哪里读
+
+腾讯技术工程的六篇文章里，推理入门与前面的R04讲的是同一次推理。先用它认清请求、位置和词表的维度。下面按要解决的问题选读，评分仍按入门、工程排列。
+
+- **R24 · 5 / 4**　[GPU怎样工作](https://mp.weixin.qq.com/s/XS7ZGI9NRoq97Ef8majOuA)。跟着一个CUDA程序看CPU提交工作、线程块分配和线程束执行。读[K03线程课](../02-知识点/K03-线程怎样在SM上执行.md)时，试着指出哪一步需要同组线程交换数据。
+- **R25 · 4 / 5**　[模型数学与Infra优化](https://mp.weixin.qq.com/s/V727TpGvRjo5RvYRGZl6oA)。同样沿最后一维求和，RMSNorm处理的是隐藏分量，注意力的softmax处理的是可见位置。到[K10](../02-知识点/K10-一行分数怎样交给GPU.md)把一行分给两组线程。
+- **R26 · 3 / 5**　[如何让大模型输出确定的结果](https://mp.weixin.qq.com/s/YRwGxVsO93M0-2bupN-bqQ)。围绕混批引起的算子切换，对照矩阵乘法、归一化和注意力的累加顺序。[K12](../02-知识点/K12-贪心解码为什么还会变.md)用标准库复现分数接近时的选词变化，并核对课程采用的vLLM版本。
+- **R27 · 2 / 5**　[深入理解线性注意力](https://mp.weixin.qq.com/s/O0_v8wz4iHxbkDLENy7EPg)。从历史加权和走到残差写入和遗忘门，再看共享前缀与推测解码怎样恢复状态。先做[K06分叉题](../02-知识点/K06-线性注意力怎样记住前文.md)，再读分块递推。
+- **R28 · 3 / 5**　[百万上下文难在哪里](https://mp.weixin.qq.com/s/TGCA8sBQ_qIC9ZlO8gD-aQ)。逐项区分每个位置存多少、本轮选多少和跨层能复用什么。先读[K05稀疏注意力](../02-知识点/K05-全注意力与稀疏注意力.md)，再查[模型配置](../04-经典模型分析/百万上下文怎样读配置.md)。两篇进阶文里的Kimi版本不同，按对应模型卡判断。
 
 ## 拿着一个问题读正式代码
 

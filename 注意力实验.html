@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K05与K06 · 注意力实验</title>
+<style>
+:root{--ink:#162f32;--muted:#4f686a;--line:#d7e0dc;--teal:#006859;--mint:#e0f3ea;--violet:#62529a;--lav:#eeebfa;--soft:#f3f7f5;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f5f5ee;font:16px/1.7 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1130px,93%);margin:auto;padding-bottom:42px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,44px);letter-spacing:-.03em;line-height:1.3;margin:7px 0 12px}h2{font-size:clamp(21px,3vw,26px);line-height:1.45}h3{font-size:16px}
+nav,footer,.row,.tools,.links{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}nav,footer,.row{justify-content:space-between}
+nav{min-height:72px;padding:13px 0;border-bottom:1px solid var(--line)}header{padding:29px 0 5px}section{padding:clamp(15px,2.5vw,29px);background:white;border:1px solid var(--line);border-radius:18px;margin:18px 0;scroll-margin:16px}
+a{color:var(--teal);font-size:14px;text-decoration:none;text-underline-offset:4px}a:hover{text-decoration:underline}
+header p,.sub,small{color:var(--muted)}small,.sub{font-size:14px}p{max-width:82ch}
+.k{font:700 13px var(--mono);color:var(--teal);letter-spacing:.09em;margin:0 0 8px}
+.row+p{margin-top:8px}.tools{gap:7px;margin:14px 0}
+button,input{font:inherit;accent-color:var(--teal);color:var(--ink);min-width:0}
+button,input[type=number]{font-size:15px;padding:7px 12px;border:1px solid #b7cac5;background:white;border-radius:8px}button,label,input[type=checkbox]{cursor:pointer}
+input[type=checkbox]{width:17px;height:17px;margin:0;vertical-align:-3px}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:disabled{cursor:default;opacity:.45}button:hover:not(:disabled){border-color:var(--teal)}
+:focus-visible{outline:3px solid #e5954e;outline-offset:3px}
+.grid{display:grid;grid-template-columns:1.23fr 1fr;gap:22px;margin-top:16px}.grid>*{min-width:0}
+.panel{background:var(--soft);padding:18px;border-radius:12px;display:flex;flex-direction:column;gap:13px}
+.big{color:var(--teal);font:700 30px/1.2 var(--mono);letter-spacing:-.04em;overflow-wrap:anywhere}
+.mono{font:15px/1.55 var(--mono);overflow-wrap:anywhere}.hint{font-size:15px;border-left:3px solid #cd8051;padding:3px 0 3px 13px;margin-top:16px}
+.four,.three,.pair{display:grid;gap:9px}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slot{background:#f6f7f6;border:1px solid var(--line);padding:10px 4px;border-radius:10px;text-align:center;color:#667374}
+.slot small,.slot b,.slot span{display:block;color:inherit}.slot b{font:700 25px/1.6 var(--mono)}
+.slot.chosen,.slot.chosen[aria-pressed=true]{background:var(--mint);color:var(--teal);border-color:#95c7b6}
+.slot span{font-size:13px}.slot small{font-size:13px}.slot.chosen .check{font-weight:bold}
+#customNote{min-height:24px;margin-top:8px}
+.barline{display:grid;grid-template-columns:54px minmax(24px,1fr) 92px;gap:9px;align-items:center;margin-top:7px;font-size:14px}
+.rail{background:#dfe9e5;height:14px;border-radius:4px;overflow:hidden}
+.fill{display:block;height:100%;background:var(--teal);border-radius:4px}
+.barline b{text-align:right;font:600 14px var(--mono)}
+.label{padding:3px 9px;border-radius:6px;font-size:14px;background:var(--mint);color:var(--teal)}
+#indices{margin:8px 0}.line{border-top:1px solid var(--line);padding-top:12px}
+#steps button{padding:10px 3px;line-height:1.8}
+#steps small,#steps b,#steps span{display:block;color:inherit}#steps b{font-size:18px}#steps span{font:13px/1.5 var(--mono)}
+#steps button.done{background:var(--mint);color:var(--teal);border-color:#a3c9bb}
+#steps button:nth-child(even).done{background:var(--lav);color:var(--violet);border-color:#c4bde6}
+#steps button.done[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.history{margin-top:13px;display:grid;gap:4px;grid-template-columns:3.2em repeat(4,minmax(0,1fr));font-size:14px;align-items:center;text-align:center}
+.history span{font:600 14px/2 var(--mono);background:var(--soft);border-radius:5px}
+.history .early{background:#fff0df;color:#8b4614}.history .same{background:var(--mint);color:var(--teal)}
+.history .later{background:transparent;color:#7c8987}
+@media(max-width:450px){.history{grid-template-columns:2.5em repeat(4,minmax(0,1fr));font-size:13px}.history span{font-size:12px}}
+.mini{display:flex;gap:3px;margin:10px 0}.mini i{flex:1;height:10px;background:#cfded9;border-radius:2px}.mini i.used{background:var(--teal)}.amount:nth-child(2) .mini i.used{background:var(--violet)}
+.cell{padding:12px;background:var(--mint);border-radius:9px;color:var(--teal)}.cell:nth-child(even){background:var(--lav);color:var(--violet)}
+.cell b,.cell small{display:block;color:inherit}.cell b{font:700 21px/1.7 var(--mono)}
+#length{width:143px;font:600 16px var(--mono);line-height:1.6}
+#distance{width:100%;margin:14px 0 0;cursor:pointer}
+.amount{padding:15px;background:var(--soft);border-radius:10px}
+.amount strong{font:700 clamp(19px,2.2vw,25px)/1.45 var(--mono);color:var(--teal);display:block;margin:7px 0;overflow-wrap:anywhere}
+.amount:nth-child(2) strong{color:var(--violet)}
+#alerts{color:#943c26}.three{margin-top:14px}.amount small{display:block}
+@media(max-width:775px){.grid{grid-template-columns:1fr;gap:15px}.three{grid-template-columns:1fr}.amount strong{margin:3px 0}.amount{padding:12px 15px}.panel{padding:14px}section{border-radius:13px}nav{min-height:54px}.links{order:3;width:100%}header{padding:20px 0 0}.four{gap:5px}.tools button,button{font-size:14px;padding:7px 10px}.slot small,.slot span,#steps small,#steps span{font-size:12px}.slot{padding:9px 1px}.row .tools{margin:8px 0 0}.row{gap:8px}.cell{padding:10px}.big{font-size:26px}.cell b{font-size:18px}.barline{grid-template-columns:43px 1fr 80px}.panel,.amount{overflow-wrap:anywhere}}
+@media(max-width:365px){main{width:95%}section{padding:12px}.four{gap:3px}.tools{gap:5px}.links{gap:10px}#steps span{font-size:11px}.cell{padding:8px}.cell b{font-size:16px}}
+</style>
+</head>
+<body><main>
+<nav><a href="学习地图.html#K05">← AI Infra 学习地图</a><div class="links"><a href="#sparse">选位置</a><a href="#linear">写状态</a><a href="#memory">算显存</a></div><button id="reset">恢复初始值</button></nav>
+<header><div class="k">K05　/　K06　　注意力实验</div>
+<h1>四个位置，为什么有时算出7，有时算出9？</h1>
+<p>先选出这一次要读的值，再试着把历史压进四个数。最后把输入拉到百万词元，看看每张卡还要留多少缓存。</p></header>
+<section id="sparse">
+<div class="k">01　/　全注意力与稀疏注意力</div>
+<div class="row"><h2>删掉两项，剩下的各占多少？</h2><a href="02-知识点/K05-全注意力与稀疏注意力.md">回到K05推导 ↗</a></div>
+<p>只看第4个位置的查询。主分数取指数后是[1, 1, 2, 2]。卡片上的大字是值V。先切到“末两项”，看分母从6变到几。</p>
+<div class="grid">
+<div>
+<div class="tools" id="modes"><button>全量</button><button>末两项</button><button>按索引选两项</button><button>自选</button></div>
+<div id="slots" class="four"><button class="slot"></button><button class="slot"></button><button class="slot"></button><button class="slot"></button></div>
+<div class="sub" id="customNote" aria-live="polite"></div>
+<label><input type="checkbox" id="large"> 把位置1的值从2改到62</label>
+<p class="sub" id="indices">索引分数为[9, 1, 2, 7]。它决定选谁，选中后仍用主分数算权重。</p>
+</div>
+<div class="panel" aria-live="polite">
+<div class="row"><h3>本轮输出</h3><strong class="big" id="out"></strong></div>
+<div id="expr" class="mono"></div>
+<div><h3>每项对输出的贡献</h3><div id="bars"></div></div>
+<div class="sub">贡献等于权重乘以V。条长按本轮最大贡献缩放，右侧显示近似值。</div>
+<div class="line row"><span id="full"></span><b class="label" id="diff"></b></div>
+</div></div>
+<p class="hint" id="why"></p>
+</section>
+<section id="linear">
+<div class="k">02　/　线性注意力</div>
+<div class="row"><h2>交换两个值，还能找出第一个吗？</h2><a href="02-知识点/K06-线性注意力怎样记住前文.md">回到K06推导 ↗</a></div>
+<p>这里重新从[2, 4, 8, 10]开始，改用键和查询的点积作权重。键[1, 0]把值写入第一格，键[0, 1]写入第二格。S记各格的值之和，Z记各格写了几次。</p>
+<div class="grid">
+<div>
+<div class="row"><div class="tools"><button id="prev">上一步</button><button id="next">下一步</button></div><span class="label" id="progress"></span></div>
+<div class="four" id="steps"><button></button><button></button><button></button><button></button></div>
+<div class="tools"><label><input id="swap" type="checkbox"> 交换位置1和3的值，键保持不动</label></div>
+<p class="sub">点任意位置，查看写完这一步的状态。先在第1步交换一次，再到第4步交换一次。</p>
+<div class="history" id="history" aria-label="两种写入顺序在每一步的读数"></div>
+</div>
+<div class="panel" aria-live="polite">
+<div id="write" class="mono"></div>
+<div class="pair"><div class="cell"><small>第一格 · 查询权重1</small><b id="one"></b></div><div class="cell"><small>第二格 · 查询权重2</small><b id="two"></b></div></div>
+<div class="row"><h3>用查询[1, 2]读出</h3><strong id="readout" class="big"></strong></div>
+<div id="readmath" class="mono"></div>
+<div id="compare" class="sub line"></div>
+</div></div>
+<p id="lost" class="hint"></p>
+</section>
+<section id="memory">
+<div class="k">03　/　每卡KV预算</div>
+<div class="row"><h2>读2048个位置，需要存多少？</h2><a href="02-知识点/K06.md">查看KV容量公式 ↗</a></div>
+<p>回到普通的分组查询注意力。32层，每层8个KV头，头维128。键和值各一份，每个数2字节。每个位置占32 × 8 × 128 × 2 × 2字节，合计128 KiB。</p>
+<div class="tools" id="sizes"><button>1,024</button><button>2,048</button><button>4,096</button><button>8,192</button><button>16,384</button><button>1,000,000</button><button>1,048,576</button></div>
+<div class="row"><label for="length">已缓存的位置数</label><input id="length" type="number" min="1" max="1048576" step="1" value="4096"></div>
+<input id="distance" aria-label="按2的整数次幂调整长度" type="range" min="0" max="20" value="12">
+<div class="row sub"><span>1</span><span>每一档长度翻倍</span><span>1,048,576</span></div>
+<p id="alerts" role="status"></p>
+<div class="three" aria-live="polite">
+<div class="amount"><h3>单卡完整副本</h3><strong id="allKV"></strong><div class="mini" id="replicas" aria-hidden="true"></div><small id="whole"></small></div>
+<div class="amount"><h3>8卡理想均分，每卡</h3><strong id="splitKV"></strong><div class="mini" id="sharding" aria-hidden="true"></div><small>8个KV头每卡各存1个，无复制。一条请求由8张卡共同处理。</small></div>
+<div class="amount"><h3>单卡滑窗，宽度2048</h3><strong id="windowKV"></strong><div class="mini" id="windowHeads" aria-hidden="true"></div><small id="tail"></small></div>
+</div>
+<p class="sub" style="margin-top:9px">每格表示一个KV头，着色的格子由这张卡保存。滑窗保留全部8个头，缩短的是每个头要存的历史。</p><p class="hint" id="saving"></p>
+<p class="sub" style="margin-top:12px">以上只算一条请求的有效KV。8卡A100和8卡H200分别按实际布局核对，权重、对齐、空块和工作区另计。有效KV减少后，预分配的显存池仍可能一样大。百万长度用于课堂推演，未读取设备，也不说明模型支持该长度。</p>
+</section>
+<footer><a href="02-知识点/K05-分块注意力.md">复习两块怎样合并 ↗</a><a href="02-知识点/K06-把缓存分成小块.md">观察缓存页怎样复用 ↗</a></footer>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id), set=(id,v)=>el(id).textContent=v;
+const fmt=x=>String(Number(x.toFixed(4))), integer=n=>n.toLocaleString("en-US");
+const buttons=id=>Array.from(el(id).children);
+const pressed=(b,yes)=>b.setAttribute("aria-pressed",String(yes));
+const base=[2,4,8,10], exp=[1,1,2,2], indexScores=[9,1,2,7];
+const indexed=indexScores.map((_,i)=>i).sort((a,b)=>indexScores[b]-indexScores[a]).slice(0,2);
+const masks=[15,12,indexed.reduce((m,i)=>m|(1<<i),0)];
+const sum=a=>a.reduce((s,x)=>s+x,0);
+let mode=0, mask=15, step=1;
+function scores(m,big){
+ const v=[big?62:2,4,8,10], weights=exp.map((w,i)=>m&(1<<i)?w:0);
+ const d=sum(weights), parts=v.map((x,i)=>x*weights[i]), n=sum(parts);
+ return {v,weights,d,n,parts,out:n/d,c:parts.map(x=>x/d)};
+}
+function showScores(blocked=false){
+ const big=el("large").checked;
+ const a=scores(mask,big), full=scores(15,big).out;
+ buttons("modes").forEach((b,i)=>pressed(b,i===mode));
+ buttons("slots").forEach((b,i)=>{
+  const on=!!a.weights[i];pressed(b,on);b.className="slot"+(on?" chosen":"");
+  b.innerHTML='<small>位置'+(i+1)+'</small><b>'+a.v[i]+'</b><span>指数 '+exp[i]+'</span><span class="check">'+(on?'权重 '+exp[i]+'/'+a.d:'未选')+'</span>';
+ });
+ set("customNote",blocked?"至少留一个位置，先点亮另一项再取消。":(mode===3?"点卡片增减位置。":"点卡片进入自选。")+"当前读位置"+a.weights.flatMap((w,i)=>w?[i+1]:[]).join("、")+"。");
+ set("out",fmt(a.out));
+ set("expr","("+a.parts.filter(Boolean).join(" + ")+") ÷ ("+a.weights.filter(Boolean).join(" + ")+") = "+a.n+"/"+a.d);
+ el("bars").innerHTML=a.c.map((x,i)=>'<div class="barline"><span>位置'+(i+1)+'</span><div class="rail"><i class="fill" style="width:'+100*x/Math.max(...a.c)+'%"></i></div><b>'+fmt(x)+'</b></div>').join("");
+ set("full","全量输出 "+full);
+ set("diff","本轮减全量 "+(a.out>full?"+":"")+fmt(a.out-full));
+ const tip=mask===15?"四项的指数合计6。分成两块读完，只要用每块的指数之和给块内输出加权，仍得到"+full+"。":mask===12?"只读位置3和4，分母也从6减到4。若沿用6，就会错算成6。位置1即使改到62，这次也读不到它。":mask===9?"索引最高的是位置1和4。它们的主分数取指数后分别是1和2，归一化后占三分之一和三分之二。":"把位置1的值换一次。"+((mask&1)?"它的权重为1/"+a.d+"，所以把2改到62，答案会增加"+fmt(60/a.d)+"。":"它不在本次选择里，输出保持不变。");
+ set("why",tip);
+}
+function selectMode(i){mode=i;if(i<3)mask=masks[i];showScores()}
+function toggle(i){
+ const m=mask^(1<<i);
+ if(!m){showScores(true);return}
+ mode=3;mask=m;showScores();
+}
+function state(n,swap){
+ const v=swap?[8,4,2,10]:base,S=[0,0],Z=[0,0];
+ for(let i=0;i<n;i++){S[i%2]+=v[i];Z[i%2]++}
+ const num=S[0]+2*S[1],den=Z[0]+2*Z[1];
+ return {v,S,Z,num,den,out:den?num/den:null};
+}
+function showStep(n){
+ step=Math.max(0,Math.min(4,n));
+ const swap=el("swap").checked,a=state(step,swap),b=state(step,!swap);
+ buttons("steps").forEach((btn,i)=>{
+  btn.innerHTML="<small>位置"+(i+1)+"</small><b>V "+a.v[i]+"</b><span>"+(i%2?"[0, 1]":"[1, 0]")+"</span>";
+  btn.className=i<step?"done":"";pressed(btn,step===i+1);
+ });
+ el("prev").disabled=step===0;el("next").disabled=step===4;
+ set("progress","已写 "+step+" / 4");
+ const history=["原序","交换"].map((label,j)=>{
+  const values=[1,2,3,4].map(i=>{
+   if(i>step)return '<span class="later">·</span>';
+   const value=state(i,!!j).out, same=value===state(i,!j).out;
+   return '<span class="'+(same?'same':'early')+'">'+fmt(value)+'</span>';
+  });
+  return '<b>'+label+'</b>'+values.join("");
+ });
+ el("history").innerHTML='<b>读数</b>'+[1,2,3,4].map(i=>"<small>第"+i+"步</small>").join("")+history.join("");
+ const k=(step-1)%2;
+ set("write",step?"第"+(k+1)+"格的S加"+a.v[step-1]+"，Z加1。":"还没有写入，S和Z的两格都为0。");
+ ["one","two"].forEach((id,i)=>set(id,"S "+a.S[i]+" · Z "+a.Z[i]));
+ set("readout",step?fmt(a.out):"待写入");
+ set("readmath",step?"("+a.S[0]+" + 2 × "+a.S[1]+") ÷ ("+a.Z[0]+" + 2 × "+a.Z[1]+") = "+a.num+"/"+a.den:"分母为0，先读一个位置。");
+ set("compare",step?"这一步再交换一次位置1和3的值，读数"+(a.out===b.out?"仍是":"变为")+fmt(b.out)+"。":"点“下一步”，看第一个值写进哪一格。");
+ set("lost",step<3?"第1和第3个键相同。等两个值都写进第一格，S里只留下它们的和。":"第1和第3项合计10，写入次数是2。仅凭此刻的S和Z，已经分不出先写的是2还是8。这个例子用相加更新状态，其他更新规则可能保留顺序信息。");
+}
+function capacity(n){return [n*128,n*16,Math.min(n,2048)*128]}
+function size(k){
+ const scale=k>=1048576?1048576:k>=1024?1024:1, x=k/scale;
+ return (x===Number(x.toFixed(2))?"":"约")+String(Number(x.toFixed(2)))+(scale===1048576?" GiB":scale===1024?" MiB":" KiB");
+}
+function lengthView(n){
+ const valid=Number.isInteger(n)&&n>=1&&n<=1048576;
+ set("alerts",valid?"":"请填入1至1,048,576之间的整数。");
+ el("length").setAttribute("aria-invalid",String(!valid));
+ buttons("sizes").forEach(b=>pressed(b,n===Number(b.textContent.replaceAll(",",""))));
+ const values=capacity(n);
+ ["replicas","sharding","windowHeads"].forEach((id,i)=>{
+  el(id).innerHTML=Array.from({length:8},(_,j)=>'<i class="'+(valid&&(i!==1||j===0)?"used":"")+'"></i>').join("");
+ });
+ ["allKV","splitKV","windowKV"].forEach((id,i)=>set(id,valid?size(values[i]):"待输入"));
+ if(!valid){["whole","tail","saving"].forEach(id=>set(id,""));return}
+ el("distance").value=Math.round(Math.log2(n));
+ set("whole",integer(n)+" × 128 KiB"+(n===4096?" = 0.5 GiB":"")+"。即使有8个独立副本，接下这条请求的那张卡也要存整份。");
+ set("tail","所有层都允许淘汰旧位置，滚动保存最近"+integer(Math.min(n,2048))+"个。");
+ set("saving",n<=2048?"输入还没超过窗口，滑窗要保留的KV和完整副本一样多。试试4,096个位置。":"按内容只选2048项精读，下一轮仍可能选到别的位置。若要保留全部原始KV，单卡仍需"+size(values[0])+"。只在旧位置能淘汰时，滑窗才可少留"+integer(n-2048)+"个位置。");
+}
+function chooseLength(n){el("length").value=n;lengthView(n)}
+buttons("modes").forEach((b,i)=>b.onclick=()=>selectMode(i));
+buttons("slots").forEach((b,i)=>b.onclick=()=>toggle(i));
+buttons("steps").forEach((b,i)=>b.onclick=()=>showStep(i+1));
+buttons("sizes").forEach(b=>b.onclick=()=>chooseLength(Number(b.textContent.replaceAll(",",""))));
+el("large").onchange=()=>showScores();
+el("prev").onclick=()=>showStep(step-1);
+el("next").onclick=()=>showStep(step+1);
+el("swap").onchange=()=>showStep(step);
+el("length").oninput=()=>lengthView(Number(el("length").value));
+el("distance").oninput=()=>chooseLength(2**Number(el("distance").value));
+function reset(){el("large").checked=false;el("swap").checked=false;selectMode(0);showStep(1);chooseLength(4096)}
+el("reset").onclick=reset;
+reset();
+</script>
+</body></html>

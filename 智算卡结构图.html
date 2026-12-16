@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智算卡结构图 · 从显存追到计算单元</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#193532;font:16px/1.65 system-ui,sans-serif}header,main{width:min(1200px,94%);margin:auto}header,nav,.row,.tabs,.smallnav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between;padding:19px 0;border-bottom:1px solid #c6d3cd}header strong,small,.eyebrow{font:600 12px/1.7 ui-monospace,monospace;letter-spacing:1.3px;color:#31655a}a{color:#086555;text-underline-offset:4px}nav{font-size:14px}h1{font-size:clamp(25px,3.4vw,43px);line-height:1.35;margin:24px 0 6px}p{margin:8px 0 14px}.row{justify-content:space-between}.tabs{margin:17px 0 14px}button,select{font:inherit;color:inherit;border:1px solid #c6d2cb;background:white;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:14px}button:hover{border-color:#37685d}button[aria-pressed=true]{color:white;background:#163f39;border-color:#163f39}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #bf5d21;outline-offset:3px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}section{background:white;border-radius:16px;padding:19px;border:1px solid #d5ded9;min-width:0}section:nth-child(2){--deep:#334570;--lite:#e6edfb;--stroke:#96abd4}section{--deep:#085c50;--lite:#d9f2e9;--stroke:#75ad9f}select{width:100%;font-weight:650;font-size:16px;padding:10px;background:#fafbf9}label{font-size:13px}.spec{margin:12px 0 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;flex-wrap:wrap}.spec b{color:var(--deep)}.board{border:1px solid #cbd7d3;border-radius:11px;background:radial-gradient(#b5c8c381 .8px,transparent .9px) 0 0/12px 12px,#f8faf9;padding:16px 12px}.band,.hub,.path,.split{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;font-size:14px}.band{background:#fff4dc;border:1px solid #e0be77;border-radius:7px;padding:8px;color:#724009;flex-wrap:wrap}.band b{font-size:17px}.path{min-height:32px;font-size:12px;color:#48615c}.path b{font-size:18px;line-height:1}.hub,.split{color:var(--deep)}.hub{border-radius:8px;border:1px solid var(--stroke);background:var(--lite);padding:6px;font-size:14px;font-weight:650}.chip{padding:10px;border:1px dashed var(--stroke);border-radius:9px;background:#ffffffbd}.split{display:grid;grid-template-columns:1fr 1fr;gap:9px}.split span{border-radius:7px;background:var(--deep);color:white;min-height:55px;padding:7px 5px;display:grid;place-content:center;font-size:14px}.duo .split{grid-template-columns:1fr auto 1fr}.duo .split i{font-style:normal;font-size:12px;max-width:86px}.duo .split span{min-height:77px}.duo .split span:before{content:'▥ ▥';opacity:.7;letter-spacing:3px}.port{border:1px solid #bec9c6;padding:7px;background:#fff;border-radius:7px;font-size:14px;text-align:center}.tip{min-height:5.1em;margin:13px 0;font-size:15px}.links{border-top:1px solid #dce4df;font-size:14px;padding-top:8px;display:flex;gap:6px 13px;flex-wrap:wrap}.links a{overflow-wrap:anywhere}.badge{font-size:12px;font-weight:600;color:#70511d;background:#fff0ce;padding:2px 6px;border-radius:4px}.stats{display:grid;grid-template-columns:1fr 1fr;margin:12px 0;gap:14px}.stats div{padding:8px 10px;background:#f3f6f5;border-radius:7px;font-size:12px}.stats b{display:block;color:var(--deep);font-size:18px}footer{color:#526862;font-size:14px;margin:19px 0 48px}summary{cursor:pointer}details{font-size:14px;margin-top:9px}li{margin:5px 0}.note{font-size:14px;color:#4b625f}.focus .chip{box-shadow:0 0 0 3px #b55121}.focus .path b{color:#b55121}.smallnav{margin-bottom:12px}.smallnav a{font-size:13px}input{accent-color:#146455}#question{font-weight:600;font-size:16px;margin:0 0 12px}.row label{margin-bottom:9px}
+@media(max-width:780px){.pair{grid-template-columns:1fr}section{padding:12px}.tip{min-height:0}.tabs{gap:6px}button{padding:6px 8px}.board{padding:11px 8px}select{font-size:15px}.split span{font-size:13px}h1{margin-top:14px}header{padding:13px 0}}
+.topology{font-size:13px;color:#36534e;border-top:1px solid #d4dfda;margin:12px 0;padding-top:10px}.topology svg{display:block;width:100%;height:auto;margin:6px 0}.topology b{color:var(--deep)}.topology text{font:600 13px system-ui,sans-serif}.topology line{stroke:var(--stroke);stroke-width:2}.topology .g{fill:var(--deep)}.topology .fabric{fill:var(--lite);stroke:var(--stroke)}.topology .n{fill:white}.topology .d{fill:var(--deep)}.topology .wire{stroke:#ba5314;stroke-width:3}.topology .hot{fill:#ae4b12}
+</style></head><body>
+<header><strong>AI INFRA　/　K03　硬件读图</strong><nav><a href="学习地图.html#cards">课程地图</a><a href="智算卡对照.html">规格与带宽</a><a href="GPU执行实验.html">GPU执行实验</a></nav></header>
+<main><h1>一块权重从哪里读，交给谁算？</h1>
+<p class="note">选两款设备，沿图从上往下读。黄框表示本地存储，深色框标出计算资源或芯片分工。每张图按公开资料重绘，只说明逻辑关系。框的大小、个数和位置不代表实际版图。</p>
+<div class="tabs" id="presets"></div>
+<div class="row"><div id="question" aria-live="polite"></div><label><input type="checkbox" id="chip"> 突出芯片内部结构</label></div>
+<div class="pair">
+<section><label for="a">甲　选择型号和板型</label><select id="a"></select><div id="aa" aria-live="polite"></div></section>
+<section><label for="b">乙　选择型号和板型</label><select id="b"></select><div id="bb" aria-live="polite"></div></section>
+</div>
+<footer>下界按从本地显存读取16GB一次计算，1GB按十进制换算。双芯整板按整板带宽计算，假设数据已合理分布且能用满带宽。表中“待核”不参与计算。图示略去控制、写回及其他路径。硬件事实以每项下方标明的图号、规格表和实现记录为准。<br>想边看边算，可回到<a href="02-知识点/K03-怎样读一张智算卡的结构图.md">读图课</a>。离线使用时，结构图和算例仍可切换，原厂链接需联网。</footer>
+</main>
+<script id="cards" type="application/json">[
+ {
+  "id": 1,
+  "name": "P100 SXM2 16GB",
+  "arch": "Pascal",
+  "vendor": "NVIDIA",
+  "size": 16,
+  "bw": 732,
+  "level": "产品规格与结构",
+  "desc": [
+   "HBM2 × 4",
+   "512位控制器 × 8",
+   "56个SM",
+   "FP16成对运算",
+   "第一代NVLink",
+   "GP100完整图有60个SM。这款启用56个，还没有专门的Tensor Core。"
+  ],
+  "src": [
+   [
+    "Pascal白皮书图7",
+    "https://images.nvidia.com/content/pdf/tesla/whitepaper/pascal-architecture-whitepaper-v1.2.pdf#page=10"
+   ],
+   [
+    "图8中的SM",
+    "https://images.nvidia.com/content/pdf/tesla/whitepaper/pascal-architecture-whitepaper-v1.2.pdf#page=13"
+   ],
+   [
+    "Pascal技术博客的NVLink连线图",
+    "https://developer.nvidia.com/blog/inside-pascal/#nvlink_high_speed_interconnect"
+   ],
+   [
+    "P100 SXM2产品表第1页",
+    "https://images.nvidia.com/content/tesla/pdf/nvidia-tesla-p100-datasheet.pdf#page=1"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#01-p100-sxm2-16gb"
+ },
+ {
+  "id": 2,
+  "name": "V100 SXM2 32GB",
+  "arch": "Volta",
+  "vendor": "NVIDIA",
+  "size": 32,
+  "bw": 900,
+  "level": "产品规格与结构",
+  "desc": [
+   "HBM2 × 4",
+   "分片L2",
+   "80个SM",
+   "640个Tensor Core",
+   "第二代NVLink",
+   "一个线程束合算矩阵块。640等于80个SM各配8个矩阵单元。"
+  ],
+  "src": [
+   [
+    "Volta白皮书图4",
+    "https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf#page=14"
+   ],
+   [
+    "图5的单个SM",
+    "https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf#page=18"
+   ],
+   [
+    "V100产品表",
+    "https://images.nvidia.com/content/technologies/volta/pdf/tesla-volta-v100-datasheet.pdf#page=1"
+   ],
+   [
+    "NVIDIA的Tensor Core编程文章",
+    "https://developer.nvidia.com/blog/programming-tensor-cores-cuda-9/#what_are_tensor_cores"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#02-v100-sxm2-32gb"
+ },
+ {
+  "id": 3,
+  "name": "T4",
+  "arch": "Turing",
+  "vendor": "NVIDIA",
+  "size": 16,
+  "bw": 320,
+  "level": "产品与家族图",
+  "desc": [
+   "GDDR6",
+   "4 MiB L2",
+   "TU104 · 40个SM",
+   "矩阵与整数计算",
+   "PCIe插卡",
+   "借用Turing的SM示意，芯片型号要按T4核对。别照搬TU102全图。"
+  ],
+  "src": [
+   [
+    "T4产品简报第5至8页",
+    "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-product-literature/T4%20Product%20Brief.pdf#page=5"
+   ],
+   [
+    "Turing技术博客",
+    "https://developer.nvidia.com/blog/nvidia-turing-architecture-in-depth/#turing_streaming_multiprocessor_sm_architecture"
+   ],
+   [
+    "T4和L4对照表5",
+    "https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf#page=39"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#03-t4"
+ },
+ {
+  "id": 4,
+  "name": "A10",
+  "arch": "Ampere",
+  "vendor": "NVIDIA",
+  "size": 24,
+  "bw": 600,
+  "level": "产品与家族图",
+  "desc": [
+   "GDDR6",
+   "片上缓存",
+   "GA10x家族",
+   "矩阵与图形单元",
+   "PCIe插卡",
+   "两路解码器和一路编码器承担视频工作，文本推理要另找执行矩阵乘法的单元。"
+  ],
+  "src": [
+   [
+    "官方规格",
+    "https://www.nvidia.com/en-us/data-center/products/a10-gpu/"
+   ],
+   [
+    "GA10x家族白皮书图3",
+    "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf#page=12"
+   ],
+   [
+    "联想A10规格表",
+    "https://lenovopress.lenovo.com/lp1816.pdf#page=3"
+   ],
+   [
+    "NVIDIA的MLPerf推理博客图1",
+    "https://developer.nvidia.com/blog/extending-nvidia-performance-leadership-with-mlperf-inference-1-0-results/#mlperf_10_results"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#04-a10"
+ },
+ {
+  "id": 5,
+  "name": "A30",
+  "arch": "Ampere",
+  "vendor": "NVIDIA",
+  "size": 24,
+  "bw": 933,
+  "level": "产品规格与结构",
+  "desc": [
+   "HBM2",
+   "可分配的L2份额",
+   "MIG实例",
+   "计算与媒体资源",
+   "PCIe插卡",
+   "两种6GB实例可分到相同容量，只有带媒体扩展的那一档含硬件解码器。"
+  ],
+  "src": [
+   [
+    "A30产品页",
+    "https://www.nvidia.com/en-us/data-center/products/a30-gpu/"
+   ],
+   [
+    "NVIDIA的A30分区文章表2和图1",
+    "https://developer.nvidia.com/blog/dividing-nvidia-a30-gpus-and-conquering-multiple-workloads/"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#05-a30"
+ },
+ {
+  "id": 6,
+  "name": "A100 PCIe 40GB",
+  "arch": "Ampere",
+  "vendor": "NVIDIA",
+  "size": 40,
+  "bw": 1555,
+  "level": "产品规格与结构",
+  "desc": [
+   "HBM2",
+   "40 MB L2",
+   "108个SM",
+   "432个Tensor Core",
+   "PCIe 4.0",
+   "同一设计图中，完整GA100的SM数量更大。先找产品启用的计算簇。"
+  ],
+  "src": [
+   [
+    "A100架构图4和图5",
+    "https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/#a100_sm_architecture"
+   ],
+   [
+    "40GB PCIe产品简报图4",
+    "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/A100-PCIE-Prduct-Brief.pdf#page=12"
+   ],
+   [
+    "40GB版本表",
+    "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf#page=1"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#06-a100-pcie-40gb"
+ },
+ {
+  "id": 7,
+  "name": "A100 PCIe 80GB",
+  "arch": "Ampere",
+  "vendor": "NVIDIA",
+  "size": 80,
+  "bw": 1935,
+  "level": "产品规格与结构",
+  "desc": [
+   "HBM2e",
+   "5120位接口",
+   "Ampere计算型SM",
+   "矩阵乘加",
+   "PCIe与双卡桥",
+   "容量从40GB翻倍，按标称值计算，显存带宽约增24.4%。"
+  ],
+  "src": [
+   [
+    "80GB PCIe简报表2",
+    "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/PB-10577-001_v02.pdf#page=8"
+   ],
+   [
+    "产品表的PCIe一列",
+    "https://www.nvidia.com/en-us/data-center/a100/#specifications"
+   ],
+   [
+    "HGX博客表1",
+    "https://developer.nvidia.com/blog/?p=22799"
+   ],
+   [
+    "简报图4",
+    "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/PB-10577-001_v02.pdf#page=12"
+   ],
+   [
+    "A100架构图4和图5",
+    "https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/#a100_sm_architecture"
+   ]
+  ],
+  "pin": 3,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#07-a100-pcie-80gb"
+ },
+ {
+  "id": 8,
+  "name": "A100 SXM 80GB",
+  "arch": "Ampere",
+  "vendor": "NVIDIA",
+  "size": 80,
+  "bw": 2039,
+  "level": "DGX整机示例",
+  "desc": [
+   "HBM2e",
+   "40 MB L2",
+   "108个SM",
+   "第三代Tensor Core",
+   "NVLink → NVSwitch",
+   "DGX A100示例用六颗交换芯片连接八张卡。600GB/s是单GPU全部NVLink端口双向合计。"
+  ],
+  "src": [
+   [
+    "规格表右列",
+    "https://www.nvidia.com/en-us/data-center/a100/#specifications"
+   ],
+   [
+    "DGX A100整机拓扑图",
+    "https://docs.nvidia.com/dgx/dgxa100-user-guide/introduction-to-dgxa100.html#dgx-a100-system-topology"
+   ],
+   [
+    "第三代NVLink一节",
+    "https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/#third-generation_nvidia_nvlink"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#08-a100-sxm-80gb"
+ },
+ {
+  "id": 9,
+  "name": "A800 40GB Active",
+  "arch": "Ampere",
+  "vendor": "NVIDIA",
+  "size": 40,
+  "bw": 1555.2,
+  "level": "产品与家族图",
+  "desc": [
+   "HBM2",
+   "5120位接口",
+   "108个SM（反算）",
+   "432个Tensor Core",
+   "主动散热 · PCIe",
+   "Active指板卡散热。无显示输出，核对数据时把工作站用于显示的卡单独列出。"
+  ],
+  "src": [
+   [
+    "工作站版A800规格表",
+    "https://www.nvidia.com/en-us/products/workstations/a800/"
+   ],
+   [
+    "Ampere博客图5",
+    "https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/#a100_sm_architecture"
+   ],
+   [
+    "产品简报第2页的显示输出脚注",
+    "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/a800/proviz-a800-40gb-datasheet-nvidia-2819988-r5-web.pdf#page=2"
+   ],
+   [
+    "A100架构图4和图5",
+    "https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/#a100_sm_architecture"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#09-a800-40gb-active"
+ },
+ {
+  "id": 10,
+  "name": "A800 PCIe 80GB · ThinkSystem",
+  "arch": "Ampere",
+  "vendor": "NVIDIA",
+  "size": 80,
+  "bw": 1935,
+  "level": "部分规格待核",
+  "desc": [
+   "设备显存",
+   "片上缓存",
+   "Ampere家族",
+   "启用规模待核",
+   "双卡可选NVLink桥",
+   "这款联想PCIe卡的启用数量未核实。容量和互连用对应部件表。"
+  ],
+  "src": [
+   [
+    "联想产品指南图1和第2页",
+    "https://lenovopress.lenovo.com/lp1813.pdf#page=1"
+   ],
+   [
+    "联想表2",
+    "https://lenovopress.lenovo.com/lp1813.pdf#page=4"
+   ],
+   [
+    "GA100架构文章图4",
+    "https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/#a100_sm_architecture"
+   ],
+   [
+    "多处理器数量字段",
+    "https://docs.nvidia.com/cuda/cuda-runtime-api/structcudaDeviceProp.html"
+   ],
+   [
+    "A100架构图4和图5",
+    "https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/#a100_sm_architecture"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#10-a800-pcie-80gb--thinksystem"
+ },
+ {
+  "id": 11,
+  "name": "L4",
+  "arch": "Ada Lovelace",
+  "vendor": "NVIDIA",
+  "size": 24,
+  "bw": 300,
+  "level": "产品规格与结构",
+  "desc": [
+   "GDDR6",
+   "48 MiB L2",
+   "AD104 · 58个SM",
+   "第四代Tensor Core",
+   "低矮型PCIe卡",
+   "如果一块权重在片上反复命中，只按外部带宽排序会漏掉这部分复用。"
+  ],
+  "src": [
+   [
+    "Ada白皮书表5",
+    "https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf#page=39"
+   ],
+   [
+    "产品页",
+    "https://www.nvidia.com/en-us/data-center/l4/"
+   ],
+   [
+    "技术博客图2",
+    "https://developer.nvidia.com/blog/supercharging-ai-video-and-ai-inference-performance-with-nvidia-l4-gpus/#real-time_ai_video_pipeline_performance"
+   ],
+   [
+    "Ada白皮书图1",
+    "https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf#page=7"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#11-l4"
+ },
+ {
+  "id": 12,
+  "name": "L40",
+  "arch": "Ada Lovelace",
+  "vendor": "NVIDIA",
+  "size": 48,
+  "bw": 864,
+  "level": "产品规格与结构",
+  "desc": [
+   "GDDR6",
+   "共享L2",
+   "142个SM",
+   "矩阵与光追单元",
+   "PCIe插卡",
+   "AD102完整设计为144个SM。此处按L40的产品表填入142个。"
+  ],
+  "src": [
+   [
+    "Ada白皮书图1",
+    "https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf#page=7"
+   ],
+   [
+    "附录C表4",
+    "https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf#page=36"
+   ],
+   [
+    "L40产品表",
+    "https://images.nvidia.com/content/Solutions/data-center/vgpu-L40-datasheet.pdf#page=2"
+   ],
+   [
+    "NVIDIA的云图形技术博客",
+    "https://developer.nvidia.com/blog/revolutionizing-cloud-gaming-and-graphics-rendering-with-nvidia-gdn/"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#12-l40"
+ },
+ {
+  "id": 13,
+  "name": "L40S",
+  "arch": "Ada Lovelace",
+  "vendor": "NVIDIA",
+  "size": 48,
+  "bw": 864,
+  "level": "产品与家族图",
+  "desc": [
+   "GDDR6",
+   "共享L2",
+   "Ada架构",
+   "568个Tensor Core",
+   "PCIe插卡",
+   "与L40的可见核心计数接近。矩阵峰值要看这款产品的精度与稀疏条件。"
+  ],
+  "src": [
+   [
+    "L40S的规格表",
+    "https://www.nvidia.com/en-us/data-center/l40s/"
+   ],
+   [
+    "Ada单个SM结构图5",
+    "https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf#page=11"
+   ],
+   [
+    "同一篇GDN技术博客",
+    "https://developer.nvidia.com/blog/revolutionizing-cloud-gaming-and-graphics-rendering-with-nvidia-gdn/"
+   ],
+   [
+    "Ada白皮书图1",
+    "https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf#page=7"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-从P100到L40S的卡内结构.md#13-l40s"
+ },
+ {
+  "id": 14,
+  "name": "H100 SXM",
+  "arch": "Hopper",
+  "vendor": "NVIDIA",
+  "size": 80,
+  "bw": 3350,
+  "level": "产品规格与结构",
+  "desc": [
+   "HBM3 × 5",
+   "50 MB L2",
+   "132个SM",
+   "528个Tensor Core",
+   "第四代NVLink",
+   "GH100全图画144个SM，SXM5版本启用132个。TMA能按描述符异步搬运多维数据。"
+  ],
+  "src": [
+   [
+    "Hopper架构博客图3和图4",
+    "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/"
+   ],
+   [
+    "H100产品表",
+    "https://www.nvidia.com/en-us/data-center/h100/"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#14-h100-sxm"
+ },
+ {
+  "id": 15,
+  "name": "H100 NVL",
+  "arch": "Hopper",
+  "vendor": "NVIDIA",
+  "size": 94,
+  "bw": 3900,
+  "level": "产品规格与结构",
+  "desc": [
+   "HBM3",
+   "片上缓存",
+   "Hopper SM",
+   "第四代Tensor Core",
+   "双卡NVLink桥",
+   "两张卡各有94GB。桥接让数据可以跨卡交换，120GB权重仍需显式分片或其他存储方案。"
+  ],
+  "src": [
+   [
+    "H100 NVL产品简报的图1、图3",
+    "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/h100/PB-11773-001_v01.pdf"
+   ],
+   [
+    "双卡对照表",
+    "https://developer.nvidia.com/blog/deploying-nvidia-h200-nvl-at-scale-with-new-enterprise-reference-architecture/"
+   ],
+   [
+    "H100官方型号表",
+    "https://www.nvidia.com/en-us/data-center/h100.html"
+   ],
+   [
+    "联想对应板卡规格",
+    "https://lenovopress.lenovo.com/lp1732-thinksystem-nvidia-h100-pcie-gen5-gpu"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#15-h100-nvl"
+ },
+ {
+  "id": 16,
+  "name": "H200 SXM",
+  "arch": "Hopper",
+  "vendor": "NVIDIA",
+  "size": 141,
+  "bw": 4800,
+  "level": "DGX整机示例",
+  "desc": [
+   "HBM3e",
+   "L2与共享内存",
+   "Hopper SM",
+   "TMA与矩阵单元",
+   "NVLink → NVSwitch",
+   "DGX H200示例把八个GPU接入交换网络。4.8TB/s描述单GPU读取本地显存的路径。"
+  ],
+  "src": [
+   [
+    "HGX参考架构",
+    "https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components"
+   ],
+   [
+    "DGX H100与H200用户手册",
+    "https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html"
+   ],
+   [
+    "H200推理实验博客",
+    "https://developer.nvidia.com/blog/nvidia-h200-tensor-core-gpus-and-nvidia-tensorrt-llm-set-mlperf-llm-inference-records/"
+   ],
+   [
+    "Hopper架构博客图3和图4",
+    "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#16-h200-sxm"
+ },
+ {
+  "id": 17,
+  "name": "H200 NVL",
+  "arch": "Hopper",
+  "vendor": "NVIDIA",
+  "size": 141,
+  "bw": 4800,
+  "level": "产品与家族图",
+  "desc": [
+   "HBM3e",
+   "L2与共享内存",
+   "Hopper SM",
+   "TMA与矩阵单元",
+   "二卡或四卡桥接",
+   "八卡参考机型可以有两个四卡组。跨组通信需要核对额外路径。"
+  ],
+  "src": [
+   [
+    "产品表的互连与板型两行",
+    "https://www.nvidia.com/en-us/data-center/h200/"
+   ],
+   [
+    "参考架构博客图1至图3",
+    "https://developer.nvidia.com/blog/deploying-nvidia-h200-nvl-at-scale-with-new-enterprise-reference-architecture/"
+   ],
+   [
+    "Hopper架构博客图3和图4",
+    "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#17-h200-nvl"
+ },
+ {
+  "id": 18,
+  "name": "H800 PCIe 80GB · ThinkSystem",
+  "arch": "Hopper",
+  "vendor": "NVIDIA",
+  "size": 80,
+  "bw": 2000,
+  "level": "产品与家族图",
+  "desc": [
+   "HBM2e",
+   "片上缓存",
+   "Hopper SM",
+   "第四代Tensor Core",
+   "PCIe 5.0 ×16",
+   "联想80GB版的本地带宽是2TB/s。主机传输应当单独计时。"
+  ],
+  "src": [
+   [
+    "联想产品指南图1与第4页",
+    "https://lenovopress.lenovo.com/lp1814.pdf#page=4"
+   ],
+   [
+    "Hopper的SM图",
+    "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#18-h800-pcie-80gb--thinksystem"
+ },
+ {
+  "id": 19,
+  "name": "H800 SXM5 80GB",
+  "arch": "Hopper",
+  "vendor": "NVIDIA",
+  "size": 80,
+  "bw": null,
+  "level": "部分规格待核",
+  "desc": [
+   "设备显存",
+   "片上缓存",
+   "Hopper家族",
+   "SXM5模组",
+   "示例节点用NVSwitch",
+   "技术报告给出八卡节点互连实例。不能用PCIe版的2TB/s填写本模组。"
+  ],
+  "src": [
+   [
+    "英伟达虚拟化支持表",
+    "https://docs.nvidia.com/ai-enterprise/release-9/latest/infra-software/vgpu/features/multi-vgpu-support.html"
+   ],
+   [
+    "英伟达平台清单第5页",
+    "https://docs.nvidia.com/595trd1-trusted-computing-solutions-release-notes.pdf#page=5"
+   ],
+   [
+    "同代芯片结构图",
+    "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/"
+   ],
+   [
+    "DeepSeek-V3技术报告第3.1节",
+    "https://arxiv.org/html/2412.19437v1"
+   ]
+  ],
+  "pin": 2,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#19-h800-sxm5-80gb"
+ },
+ {
+  "id": 20,
+  "name": "H800 NVL 94GB PCIe · ThinkSystem",
+  "arch": "Hopper",
+  "vendor": "NVIDIA",
+  "size": 94,
+  "bw": 3900,
+  "level": "产品与家族图",
+  "desc": [
+   "HBM3",
+   "片上缓存",
+   "Hopper SM",
+   "第四代Tensor Core",
+   "可选NVLink桥",
+   "94GB NVL比80GB PCIe的本地带宽高。联想的表中两者NVLink都为400GB/s。"
+  ],
+  "src": [
+   [
+    "同一份OEM表的右列",
+    "https://lenovopress.lenovo.com/lp1814.pdf#page=4"
+   ],
+   [
+    "Hopper博客中SM与显存的分工",
+    "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#20-h800-nvl-94gb-pcie--thinksystem"
+ },
+ {
+  "id": 21,
+  "name": "H20 SXM5 96GB",
+  "arch": "Hopper",
+  "vendor": "NVIDIA",
+  "size": 96,
+  "bw": null,
+  "level": "部分规格待核",
+  "desc": [
+   "设备显存",
+   "L2资源",
+   "GH100家族",
+   "可划分MIG",
+   "SXM5模组",
+   "最多7个实例。可用内存看具体实例模板，不能把96GB平均分成七份。"
+  ],
+  "src": [
+   [
+    "英伟达MIG设备表",
+    "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html"
+   ],
+   [
+    "GH100完整芯片图",
+    "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/"
+   ],
+   [
+    "英伟达平台清单",
+    "https://docs.nvidia.com/595trd1-trusted-computing-solutions-release-notes.pdf#page=5"
+   ],
+   [
+    "第三方对照",
+    "https://www.hcit.com.cn/hardware/gpu/h20-141g/"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#21-h20-sxm5-96gb"
+ },
+ {
+  "id": 22,
+  "name": "H20 SXM5 141GB",
+  "arch": "Hopper",
+  "vendor": "NVIDIA",
+  "size": 141,
+  "bw": null,
+  "level": "部分规格待核",
+  "desc": [
+   "HBM3e",
+   "片上缓存",
+   "Hopper家族",
+   "启用规模待核",
+   "HGX平台示例",
+   "平台清单能查到141GB。带宽不套用同容量H200的数据。"
+  ],
+  "src": [
+   [
+    "同一张产品支持表",
+    "https://docs.nvidia.com/ai-enterprise/release-9/latest/infra-software/vgpu/features/multi-vgpu-support.html"
+   ],
+   [
+    "平台清单",
+    "https://docs.nvidia.com/595trd1-trusted-computing-solutions-release-notes.pdf#page=5"
+   ],
+   [
+    "第三方文章",
+    "https://www.hcit.com.cn/hardware/gpu/h20-141g/"
+   ],
+   [
+    "Hopper架构博客图3和图4",
+    "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#22-h20-sxm5-141gb"
+ },
+ {
+  "id": 23,
+  "name": "B200 SXM",
+  "arch": "Blackwell",
+  "vendor": "NVIDIA",
+  "size": 180,
+  "bw": 8000,
+  "level": "产品规格与结构",
+  "desc": [
+   "HBM3e",
+   "裸晶间 NV-HBI",
+   "计算裸晶甲",
+   "计算裸晶乙",
+   "第五代NVLink",
+   "两片裸晶对程序呈现为一颗GPU。矩阵累加可使用片上TMEM。"
+  ],
+  "src": [
+   [
+    "Blackwell架构页",
+    "https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/"
+   ],
+   [
+    "HGX配置表",
+    "https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components"
+   ],
+   [
+    "CUTLASS的SM100说明",
+    "https://docs.nvidia.com/cutlass/latest/media/docs/cpp/blackwell_functionality.html"
+   ],
+   [
+    "PTX手册第9.7.18.1节",
+    "https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#tensor-memory"
+   ],
+   [
+    "英伟达对比图2和图3",
+    "https://developer.nvidia.com/blog/making-softmax-more-efficient-with-nvidia-blackwell-ultra/"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#23-b200-sxm"
+ },
+ {
+  "id": 24,
+  "name": "B300 SXM",
+  "arch": "Blackwell Ultra",
+  "vendor": "NVIDIA",
+  "size": 288,
+  "bw": 8000,
+  "level": "产品规格与结构",
+  "desc": [
+   "HBM3e",
+   "裸晶间 NV-HBI",
+   "计算裸晶甲",
+   "计算裸晶乙",
+   "第五代NVLink",
+   "两片裸晶组成一颗GPU。特殊函数单元的指数吞吐提高，关注两次矩阵乘法之间的等待。"
+  ],
+  "src": [
+   [
+    "Blackwell Ultra架构博客图1和图2",
+    "https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/"
+   ],
+   [
+    "HGX B300表",
+    "https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components"
+   ],
+   [
+    "英伟达对比图2和图3",
+    "https://developer.nvidia.com/blog/making-softmax-more-efficient-with-nvidia-blackwell-ultra/"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#24-b300-sxm"
+ },
+ {
+  "id": 25,
+  "name": "RTX PRO 6000 Server Edition",
+  "arch": "Blackwell",
+  "vendor": "NVIDIA",
+  "size": 96,
+  "bw": 1597,
+  "level": "产品与家族图",
+  "desc": [
+   "GDDR7",
+   "512位接口",
+   "矩阵与光追单元",
+   "视频编解码",
+   "服务器PCIe插卡",
+   "输入若已是图像帧，NVDEC无须重复解码。跨CPU往返会增加PCIe传输。"
+  ],
+  "src": [
+   [
+    "服务器版参数表",
+    "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/"
+   ],
+   [
+    "英伟达RTX注意力博客",
+    "https://developer.nvidia.com/blog/how-to-optimize-nvfp4-attention-on-nvidia-rtx-blackwell-through-register-recycling/"
+   ],
+   [
+    "RTX Blackwell专业卡白皮书",
+    "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf#page=8"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#25-rtx-pro-6000-server-edition"
+ },
+ {
+  "id": 26,
+  "name": "RTX PRO 6000 Workstation Edition",
+  "arch": "Blackwell",
+  "vendor": "NVIDIA",
+  "size": 96,
+  "bw": 1792,
+  "level": "产品规格与结构",
+  "desc": [
+   "GDDR7",
+   "128 MB L2",
+   "188个SM",
+   "752个Tensor Core",
+   "工作站PCIe插卡",
+   "完整GB202图画了192个SM。白皮书表1给出工作站版的188个。"
+  ],
+  "src": [
+   [
+    "RTX Blackwell专业卡白皮书",
+    "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1.0.pdf#page=8"
+   ],
+   [
+    "工作站产品简报第3页",
+    "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-6000-blackwell-workstation-edition/workstation-blackwell-rtx-pro-6000-workstation-edition-nvidia-us-3519208-web.pdf#page=3"
+   ],
+   [
+    "RTX优化博客",
+    "https://developer.nvidia.com/blog/how-to-optimize-nvfp4-attention-on-nvidia-rtx-blackwell-through-register-recycling/"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-从H100到Blackwell的卡内结构.md#26-rtx-pro-6000-workstation-edition"
+ },
+ {
+  "id": 27,
+  "name": "Atlas 300I Pro",
+  "arch": "昇腾",
+  "vendor": "华为",
+  "size": 24,
+  "bw": 204.8,
+  "level": "产品规格与结构",
+  "desc": [
+   "设备内存",
+   "图像帧缓冲",
+   "310P · 视频解码",
+   "AI Core",
+   "主机接口",
+   "从压缩码流到图像帧，再进入模型。预处理和矩阵计算需要不同资源。"
+  ],
+  "src": [
+   [
+    "华为硬件手册的外观图和处理器说明",
+    "https://www.hiascend.com/doc_center/source/zh/Atlas%20300I%20Pro%20Inference%20Card/Atlas%20300I%20Pro%20Inference%20Card/300Ipro_002.html"
+   ],
+   [
+    "产品规格",
+    "https://e.huawei.com/cn/products/computing/ascend/atlas-300-ai"
+   ],
+   [
+    "华为云社区的视频解码与同步推理示例",
+    "https://bbs.huaweicloud.com/blogs/429796"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-昇腾思元昆仑芯海光与燧原的卡内结构.md#27-atlas-300i-pro"
+ },
+ {
+  "id": 28,
+  "name": "Atlas 300I A2 32GB",
+  "arch": "昇腾",
+  "vendor": "华为",
+  "size": 32,
+  "bw": 800,
+  "level": "产品与家族图",
+  "desc": [
+   "设备内存",
+   "切分模板",
+   "20个AI Core",
+   "媒体引擎",
+   "PCIe 5.0",
+   "分到10个AI Core和16GB，未必同时分到JPEG解码资源。"
+  ],
+  "src": [
+   [
+    "华为A2产品表",
+    "https://e.huawei.com/cn/products/computing/ascend/atlas-300i-a2"
+   ],
+   [
+    "昇腾社区针对300I A2的问答",
+    "https://www.hiascend.com/developer/techArticles/20261117-1?envFlag=1"
+   ],
+   [
+    "昇腾的基本架构图",
+    "https://www.hiascend.com/doc_center/source/zh/canncommercial/80RC2/developmentguide/opdevg/Ascendcopdevg/atlas_ascendc_10_0008.html"
+   ],
+   [
+    "昇腾社区的切分实践",
+    "https://www.hiascend.com/developer/techArticles/20251212-1"
+   ]
+  ],
+  "pin": 2,
+  "lesson": "02-知识点/K03-昇腾思元昆仑芯海光与燧原的卡内结构.md#28-atlas-300i-a2-32gb"
+ },
+ {
+  "id": 29,
+  "name": "Atlas 300I A2 64GB",
+  "arch": "昇腾",
+  "vendor": "华为",
+  "size": 64,
+  "bw": 1600,
+  "level": "产品与家族图",
+  "desc": [
+   "设备内存",
+   "切分模板",
+   "20个AI Core",
+   "媒体引擎",
+   "PCIe 5.0",
+   "同系列的64GB档与32GB档，整卡AI Core数量相同。内存翻倍不代表解码资源翻倍。"
+  ],
+  "src": [
+   [
+    "64GB档",
+    "https://e.huawei.com/cn/products/computing/ascend/atlas-300i-a2"
+   ],
+   [
+    "同一篇官方实践中两张规格表",
+    "https://www.hiascend.com/developer/techArticles/20251212-1"
+   ],
+   [
+    "昇腾社区针对300I A2的问答",
+    "https://www.hiascend.com/developer/techArticles/20261117-1?envFlag=1"
+   ],
+   [
+    "昇腾的基本架构图",
+    "https://www.hiascend.com/doc_center/source/zh/canncommercial/80RC2/developmentguide/opdevg/Ascendcopdevg/atlas_ascendc_10_0008.html"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-昇腾思元昆仑芯海光与燧原的卡内结构.md#29-atlas-300i-a2-64gb"
+ },
+ {
+  "id": 30,
+  "name": "MLU370-X4",
+  "arch": "思元370",
+  "vendor": "寒武纪",
+  "size": 24,
+  "bw": 307.2,
+  "level": "产品与家族图",
+  "desc": [
+   "LPDDR5",
+   "共享SRAM",
+   "搬运核",
+   "计算核与本地存储",
+   "PCIe 4.0 ×16",
+   "放大到MLU03的一个簇。多核复用同一块权重时，可先搬到簇内共享区。"
+  ],
+  "src": [
+   [
+    "寒武纪X4规格表",
+    "https://cambricon.com/index.php?a=lists&c=index&catid=371&m=content"
+   ],
+   [
+    "腾讯云开发者社区的MLU03核心架构图",
+    "https://developer.cloud.tencent.com/article/2476000"
+   ],
+   [
+    "寒武纪开源算子",
+    "https://github.com/Cambricon/mlu-ops"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-昇腾思元昆仑芯海光与燧原的卡内结构.md#30-mlu370-x4"
+ },
+ {
+  "id": 31,
+  "name": "MLU370-X8",
+  "arch": "思元370",
+  "vendor": "寒武纪",
+  "size": 48,
+  "bw": 614.4,
+  "level": "整板或模组口径",
+  "desc": [
+   "板上内存",
+   "MLU-Link",
+   "思元370甲",
+   "思元370乙",
+   "整板PCIe 4.0 ×16",
+   "两颗芯片合计48GB。要先验证程序怎样访问各自的内存。"
+  ],
+  "src": [
+   [
+    "寒武纪X8",
+    "https://www.cambricon.com/index.php?a=lists&c=index&catid=406&m=content"
+   ],
+   [
+    "板上互联和多卡示意",
+    "https://developer.cloud.tencent.com/article/2476000"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-昇腾思元昆仑芯海光与燧原的卡内结构.md#31-mlu370-x8"
+ },
+ {
+  "id": 32,
+  "name": "R200",
+  "arch": "XPU-R",
+  "vendor": "昆仑芯",
+  "size": 16,
+  "bw": 512,
+  "level": "产品与家族图",
+  "desc": [
+   "GDDR6",
+   "XPU-R",
+   "通用计算簇",
+   "SDNN矩阵引擎",
+   "PCIe 4.0 ×16",
+   "先用专用引擎算矩阵，再看向量处理能否与上一步融合，省去中间结果的往返。"
+  ],
+  "src": [
+   [
+    "昆仑芯R200系列产品表",
+    "https://www.kunlunxin.com/product/274.html"
+   ],
+   [
+    "第二代芯片说明",
+    "https://www.kunlunxin.com/product/2873.html"
+   ],
+   [
+    "智源大会报告",
+    "https://ticket-assets.baai.ac.cn/uploads/2022%E6%99%BA%E6%BA%90%E5%A4%A7%E4%BC%9A%E8%A7%82%E7%82%B9%E6%8A%A5%E5%91%8A.pdf#page=44"
+   ]
+  ],
+  "pin": 2,
+  "lesson": "02-知识点/K03-昇腾思元昆仑芯海光与燧原的卡内结构.md#32-r200"
+ },
+ {
+  "id": 33,
+  "name": "R200-8F",
+  "arch": "XPU-R",
+  "vendor": "昆仑芯",
+  "size": 32,
+  "bw": 512,
+  "level": "产品与家族图",
+  "desc": [
+   "GDDR6",
+   "XPU-R",
+   "通用计算簇",
+   "SDNN矩阵引擎",
+   "PCIe 4.0 ×16",
+   "比R200多16GB。两款都按512GB/s算，单读8GB的下界一样。"
+  ],
+  "src": [
+   [
+    "官网同一张表的右列",
+    "https://www.kunlunxin.com/product/274.html"
+   ],
+   [
+    "百度开发者中心的部署文章",
+    "https://developer.baidu.com/article/detail.html?id=3641246"
+   ],
+   [
+    "智源大会报告",
+    "https://ticket-assets.baai.ac.cn/uploads/2022%E6%99%BA%E6%BA%90%E5%A4%A7%E4%BC%9A%E8%A7%82%E7%82%B9%E6%8A%A5%E5%91%8A.pdf#page=44"
+   ]
+  ],
+  "pin": 2,
+  "lesson": "02-知识点/K03-昇腾思元昆仑芯海光与燧原的卡内结构.md#33-r200-8f"
+ },
+ {
+  "id": 34,
+  "name": "K100_AI",
+  "arch": "DCU",
+  "vendor": "海光",
+  "size": 64,
+  "bw": null,
+  "level": "部分规格待核",
+  "desc": [
+   "平台实例显存",
+   "片上网络",
+   "CU阵列",
+   "缓存与内存通路",
+   "DCU家族图",
+   "64GB来自高校公开配置。片上网络表示同族分工，计算单元数与外部带宽待核。"
+  ],
+  "src": [
+   [
+    "光合开发者社区",
+    "https://developer.sourcefind.cn/"
+   ],
+   [
+    "海光发布的DCU基本组成架构图",
+    "https://static.sse.com.cn/stock/disclosure/announcement/c/202203/001043_20220304_7DDI.pdf#page=134"
+   ],
+   [
+    "南京航空航天大学的配置表",
+    "https://hpc.nuaa.edu.cn/2026/0128/c11757a392914/page.htm"
+   ],
+   [
+    "一份K100双卡部署记录",
+    "https://www.cnblogs.com/aidoll/p/19664133"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-昇腾思元昆仑芯海光与燧原的卡内结构.md#34-k100_ai"
+ },
+ {
+  "id": 35,
+  "name": "S60",
+  "arch": "GCU",
+  "vendor": "燧原",
+  "size": 48,
+  "bw": null,
+  "level": "部分规格待核",
+  "desc": [
+   "实例显存",
+   "邃思320",
+   "GCU-CARE",
+   "可编程矩阵计算",
+   "PCIe板卡",
+   "S60采用GCU-CARA架构，GCU-CARE指其中的计算单元。48GB来自软件仓库示例。"
+  ],
+  "src": [
+   [
+    "燧原向上交所提交的产品对应表",
+    "https://static.sse.com.cn/stock/disclosure/announcement/c/202601/002175_20260122_HQ9H.pdf#page=128"
+   ],
+   [
+    "公司对硬件结构的描述",
+    "https://static.sse.com.cn/stock/disclosure/announcement/c/202606/002175_20260618_55YX.pdf#page=154"
+   ],
+   [
+    "腾讯云社区的产品介绍",
+    "https://cloud.tencent.com/developer/news/4115698"
+   ],
+   [
+    "燧原维护的Candle运行样例",
+    "https://github.com/EnflameTechnology/candle-vllm-gcu/blob/main/README-CN.md"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-昇腾思元昆仑芯海光与燧原的卡内结构.md#35-s60"
+ },
+ {
+  "id": 36,
+  "name": "MTT S4000",
+  "arch": "曲院",
+  "vendor": "摩尔线程",
+  "size": 48,
+  "bw": 768,
+  "level": "产品与家族图",
+  "desc": [
+   "GDDR6",
+   "曲院 · MP",
+   "共享内存",
+   "张量单元",
+   "PCIe 5.0 ×16",
+   "按MUSA SDK 5.2的执行模型，一束128线程。256个线程分为2束。"
+  ],
+  "src": [
+   [
+    "摩尔线程S4000规格书",
+    "https://docs.mthreads.com/s4000/s4000-doc-online/product_specifications/"
+   ],
+   [
+    "官方产品页的集群扩展说明",
+    "https://www.mthreads.com/product/S4000"
+   ],
+   [
+    "MUSA SDK 5.2.0的SIMT执行模型",
+    "https://docs.mthreads.com/musa-sdk/version-5.2.0/programming_guide/what_is_musa/gpu_parallel_basics/"
+   ],
+   [
+    "摩尔线程开发者关于TileLang-MUSA的说明",
+    "https://developer.mthreads.com/news/99"
+   ]
+  ],
+  "pin": 2,
+  "lesson": "02-知识点/K03-国产通用GPU的卡内结构.md#36-mtt-s4000"
+ },
+ {
+  "id": 37,
+  "name": "MTT S5000",
+  "arch": "平湖",
+  "vendor": "摩尔线程",
+  "size": 80,
+  "bw": 1600,
+  "level": "产品与家族图",
+  "desc": [
+   "设备显存",
+   "平湖 · MP",
+   "TME搬运",
+   "TCE矩阵运算",
+   "第二代MTLink",
+   "同样256个线程，这里分成8束。使用共享内存的数据前，要等搬运完成。"
+  ],
+  "src": [
+   [
+    "S5000产品页",
+    "https://www.mthreads.com/product/S5000"
+   ],
+   [
+    "平湖架构页",
+    "https://www.mthreads.com/architecture/pinghu"
+   ],
+   [
+    "官方Tensor编程指南",
+    "https://docs.mthreads.com/musa-sdk/version-5.2.0/programming_guide/musa_cpp_syntax/tensor_programming/"
+   ],
+   [
+    "摩尔线程的ProtCell训练案例",
+    "https://developer.mthreads.com/news/116"
+   ]
+  ],
+  "pin": 1,
+  "lesson": "02-知识点/K03-国产通用GPU的卡内结构.md#37-mtt-s5000"
+ },
+ {
+  "id": 38,
+  "name": "曦云 C500",
+  "arch": "XCORE 1.0",
+  "vendor": "沐曦",
+  "size": 64,
+  "bw": null,
+  "level": "产品与家族图",
+  "desc": [
+   "HBM2e",
+   "二级缓存",
+   "标量和矢量路径",
+   "张量计算",
+   "MetaXLink",
+   "芯片支持的接口数量与板卡实际连通的邻居数量要分开查。"
+  ],
+  "src": [
+   [
+    "沐曦披露文件PDF第129页",
+    "https://static.sse.com.cn/stock/disclosure/announcement/c/202510/002078_20251017_QMON.pdf#page=129"
+   ],
+   [
+    "C500板卡页",
+    "https://www.metax-tech.com/prod.html?cid=107&id=21"
+   ],
+   [
+    "沐曦开发者的C500系统架构图与Add算子分析",
+    "https://developer.metax-tech.com/blog/ety3li6iwtgqhzjlb1g11ct2"
+   ],
+   [
+    "同一系列的编译分析",
+    "https://developer.metax-tech.com/blog/w41wptpgwba1x7twjctj8kk8"
+   ]
+  ],
+  "pin": 0,
+  "lesson": "02-知识点/K03-国产通用GPU的卡内结构.md#38-曦云-c500"
+ },
+ {
+  "id": 39,
+  "name": "壁砺 166M",
+  "arch": "BR166（双裸晶）",
+  "vendor": "壁仞",
+  "size": 64,
+  "bw": 1600,
+  "level": "整板或模组口径",
+  "desc": [
+   "模组内存",
+   "封装内 D2D",
+   "BR106裸晶甲",
+   "BR106裸晶乙",
+   "OAM模组互连",
+   "一份BR166封装含两颗BR106裸晶。D2D与跨模组通信走不同路径，设备数仍需查驱动。"
+  ],
+  "src": [
+   [
+    "壁砺166M产品页",
+    "https://www.birentech.com/product/hardware/166m/"
+   ],
+   [
+    "壁仞公开披露PDF第228至229页",
+    "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1222/2025122200020_c.pdf#page=228"
+   ],
+   [
+    "同一文件第238至239页的全芯片结构图与SPC结构图",
+    "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1222/2025122200020_c.pdf#page=238"
+   ],
+   [
+    "厂商九天35B适配文章",
+    "https://www.birentech.com/news/id6rz98v3obczy77cmxzfgk3/"
+   ]
+  ],
+  "pin": 2,
+  "lesson": "02-知识点/K03-国产通用GPU的卡内结构.md#39-壁砺-166m"
+ },
+ {
+  "id": 40,
+  "name": "天垓 150",
+  "arch": "通用GPU",
+  "vendor": "天数智芯",
+  "size": 64,
+  "bw": null,
+  "level": "部署实例",
+  "desc": [
+   "HBM",
+   "板内互联待核",
+   "逻辑设备甲",
+   "逻辑设备乙",
+   "双裸晶部署示例",
+   "示例里驱动报告每个设备32768MiB。整板64GB不能直接当成一个设备可分配的容量。"
+  ],
+  "src": [
+   [
+    "天数智芯的产品页",
+    "https://www.iluvatar.com/productDetails?fullCode=cpjs-yj-xlxl-tg150"
+   ],
+   [
+    "上海市公开目录第3页",
+    "https://www.sheitc.sh.gov.cn/cmsres/c4/c4bdc16802a74dbba61cefdfb1deac73/693d7998c4b3bf4045f91c3d427091c1.pdf#page=3"
+   ],
+   [
+    "llm-d的Iluvatar部署记录",
+    "https://github.com/llm-d/llm-d/blob/main/docs/getting-started/accelerators.md#iluvatar"
+   ],
+   [
+    "飞桨的天垓150适配记录",
+    "https://github.com/PaddlePaddle/PaddleNLP/blob/develop/llm/devices/iluvatar/llama/README.md"
+   ],
+   [
+    "无问芯穹和天数智芯的联合训练文章",
+    "https://www.infinigence-ai.com/en/duoyuanyigou/26.html"
+   ]
+  ],
+  "pin": 2,
+  "lesson": "02-知识点/K03-国产通用GPU的卡内结构.md#40-天垓-150"
+ }
+]</script>
+<script>
+const el=k=>document.getElementById(k);
+const rows=JSON.parse(el('cards').textContent);
+const pairs=[[8,16,'八卡服务器','本地显存读得更快，跨卡通信也按同一倍数提速吗？'],[16,17,'同为H200','两张卡的显存相同，能直接画出相同的八卡拓扑吗？'],[23,40,'两颗裸晶','两颗裸晶在程序里各自对应几个设备？'],[28,29,'A2切分','显存容量翻倍，为什么还要单查解码资源？'],[31,39,'双芯与双裸晶','板卡内的两颗芯片和封装内的两颗裸晶，分别靠什么交换数据？'],[36,37,'两代线程束','一个线程块有256个线程，两款设备各要合并几份部分和？']];
+const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function wiring(id){
+ if(![8,16,17].includes(id))return '';
+ const bridge=id===17,n=id===8?6:4;
+ const title=bridge?'H200 NVL · 两组四卡桥接示例':(id===8?'DGX A100':'DGX H200')+' · 八卡交换网络示例';
+ const note=bridge?'0号和7号分属两个桥接组。两组之间的实际路径要查整机拓扑，不能直接沿组内桥接估算。':'0号和7号连入同一交换网络。交换芯片并行工作，数据不需要串行穿过每一颗。';
+ const x=i=>28+i*56;
+ let graph='';
+ for(let i=0;i<8;i++){
+  const active=i===0||i===7;
+  graph+='<line class="'+(active?'wire':'')+'" x1="'+x(i)+'" x2="'+x(i)+'" y1="36" y2="63"/><rect class="'+(active?'hot':'g')+'" x="'+(x(i)-23)+'" y="4" width="46" height="32" rx="6"/><text class="n" x="'+x(i)+'" y="25">'+i+'</text>';
+ }
+ for(let j=0;j<(bridge?2:1);j++){
+  const w=bridge?211:438;
+  graph+='<rect class="fabric" x="'+(5+227*j)+'" y="63" width="'+w+'" height="35" rx="6"/><text class="d" x="'+(5+227*j+w/2)+'" y="85">'+(bridge?'NVLink 桥接组'+(j?'乙':'甲'):'NVSwitch 交换网络 · '+n+'颗交换芯片')+'</text>';
+ }
+ return '<div class="topology"><b>'+title+'</b><svg viewBox="0 0 448 103" role="img" aria-label="'+title+'" text-anchor="middle">'+graph+'</svg>'+note+' 图中一根线只表示接入关系，编号仅用于练习。</div>';
+}
+function figure(r){
+ const [mem,via,x,y,link,why]=r.desc.map(safe);
+ const dual=[23,24,31,39,40].includes(r.id);
+ const shape=dual?'<div class="chip duo"><div class="split"><span>'+x+'</span><i>↔<br>'+via+'<br>↔</i><span>'+y+'</span></div></div>':'<div class="chip"><div class="hub">'+via+'</div><div class="path"><b>↕</b> 同一计算结构中的分工</div><div class="split"><span>'+x+'</span><span>'+y+'</span></div></div>';
+ const refs=r.src.map(([label,url])=>'<a href=\''+safe(url)+'\' rel="noopener noreferrer" target="_blank">'+safe(label)+' ↗</a>');
+ const bw=r.bw;
+ return '<div class="spec"><b>'+safe(r.vendor)+' · '+safe(r.arch)+'</b><span class="badge">'+safe(r.level)+'</span></div>'+
+ '<div class="board"><div class="band"><b>'+r.size+' GB</b><span>· '+mem+'</span></div><div class="path"><b>↕</b> 本地访问</div>'+shape+'<div class="path"><b>↕</b> 板卡或系统边界</div><div class="port">'+link+'</div></div>'+
+ '<div class="stats"><div>标称带宽<b>'+(bw?bw+' GB/s':'待核')+'</b></div><div>读16GB的理论下界<b>'+(bw?(16000/bw).toFixed(2)+' ms':'待核')+'</b></div></div>'+
+ '<p class="tip">'+why+'</p>'+wiring(r.id)+'<div class="links"><a href=\''+safe(r.lesson)+'\'>第'+String(r.id).padStart(2,'0')+'节详解</a>'+refs[r.pin]+'</div><details><summary>查阅本节全部资料（'+refs.length+'）</summary><ul>'+refs.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>';
+}
+function show(id1,id2){
+ let i=Number(id1),j=Number(id2);
+ if(!Number.isInteger(i)||!rows[i-1])i=8;
+ if(!Number.isInteger(j)||!rows[j-1])j=16;
+ el('a').value=String(i);el('b').value=String(j);
+ el('aa').innerHTML=figure(rows[i-1]);el('bb').innerHTML=figure(rows[j-1]);
+ let label='先看容量按什么单位统计，再核对图里的计算结构和通信边界。';
+ pairs.forEach(([a,b,title,q],idx)=>{let on=a===i&&b===j;el('pair'+idx).setAttribute('aria-pressed',String(on));if(on)label=q});
+ el('question').textContent=label;
+}
+function choose(a,b){let h='#'+a+'-'+b;if(location.hash!==h)location.hash=h;else show(a,b)}
+function refresh(){const [x,y]=location.hash.slice(1).split('-');show(x,y)}
+for(const id of ['a','b']){
+ let group,prev;
+ for(const r of rows){
+  if(prev!==r.vendor){group=document.createElement('optgroup');group.label=r.vendor;el(id).append(group);prev=r.vendor}
+  group.append(new Option(String(r.id).padStart(2,'0')+'　'+r.name,r.id))
+ }
+ el(id).onchange=()=>choose(el('a').value,el('b').value);
+}
+pairs.forEach(([a,b,title],i)=>{let btn=document.createElement('button');btn.id='pair'+i;btn.textContent=title;btn.onclick=()=>choose(a,b);el('presets').append(btn)});
+el('chip').onchange=()=>document.body.classList.toggle('focus',el('chip').checked);
+window.addEventListener('hashchange',refresh);refresh();
+</script></body></html>
