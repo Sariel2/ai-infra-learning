@@ -1,0 +1,1436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>智算硬件与系统架构 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-0" class="brand"><span>AI Infra</span> 智算硬件与系统架构</a>
+<a href="06-智算硬件与系统架构/README.md">课程总纲</a><a href="05-面试题收集/半导体与芯片封装追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">16节</span>
+<input id="query" type="search" placeholder="搜索标题、正文或器件" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-0"><b>01</b><span>从硅到晶体管和逻辑门</span></a><a href="#unit-1"><b>02</b><span>晶圆怎样变成可用的GPU</span></a><a href="#unit-2"><b>03</b><span>为什么GA100图上有128个SM，A100却只启用108个</span></a><a href="#unit-3"><b>04</b><span>一条乘加指令占用哪些资源</span></a><a href="#unit-4"><b>05</b><span>同一份权重为什么要搬好几次</span></a><a href="#unit-5"><b>06</b><span>从裸晶到CoWoS封装</span></a><a href="#unit-6"><b>07</b><span>HBM叠了几层，为什么算不出一张卡有多快</span></a><a href="#unit-7"><b>08</b><span>从一颗封装到八卡服务器，一份权重放在哪里</span></a><a href="#unit-8"><b>09</b><span>从晶体管翻转到机柜用电，八张卡的功率该怎样算</span></a><a href="#unit-9"><b>10</b><span>拿到一块板先核对什么</span></a><a href="#unit-10"><b>11</b><span>为什么CPU和网卡也会拖慢GPU</span></a><a href="#unit-11"><b>12</b><span>同是八张H200，哪四张卡应该放在一组</span></a><a href="#unit-12"><b>13</b><span>跨机多出来的那段路</span></a><a href="#unit-13"><b>14</b><span>八卡服务器怎样放进机柜</span></a><a href="#unit-14"><b>15</b><span>多大的显存才够交付，先固定要服务多少人</span></a><a href="#unit-15"><b>16</b><span>两台八卡服务器实验室，从离线算例到可验证的硬件判断</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-0">
+<div class="meta"><span>01  半导体与芯片制造</span><span>第1节 / 共16节</span></div>
+<h1 tabindex="-1">从硅到晶体管和逻辑门</h1>
+<p>查件助手给一条消息打了35个分，每个分数对应一种可能的异常原因。把结果排成一行，列号从0数到34。<a href="02-知识点/K03-线程怎样在SM上执行.md">K03线程课</a>算过最后一个分数，结果是2706。现在只管把算好的分数写出去。</p>
+<p>在八卡A100和八卡H200服务器上各选一张卡，给它们同一份数据。为了单独观察写入，这里每行安排64个线程，分成两组，每组32个。线程号就是它负责的列号。如果整行有效，第一组都能写，第二组只有32、33、34号能写。如果这一行只是为了凑齐一批数据而补的空行，64个线程都得跳过写入。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">写入前的两个判断</th>
+<th scope="col">34号线程</th>
+<th scope="col">35号线程</th>
+</tr></thead><tbody>
+<tr>
+<td>A，这一行有效吗</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B，列号小于35吗</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>允许写入，A和B都为真</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p>表里的1表示真，0表示假。先假设前面的电路已经算出A和B。导线怎样表达这两个条件？谁把两个答案合成一个？同样是判断能不能写，为什么耗电多少还和上次的答案有关？</p>
+<h2>硅里究竟有什么在移动</h2>
+<p>先看一小块纯净的单晶硅。原子按规则重复排列，每个硅原子最外层有四个电子，周围有四个最近的邻居。它和每位邻居各拿出一个电子，共用一对电子，形成一根共价键。靠着这些键，原子牢牢连在一起。</p>
+<p>电子这么多，接上电源后，纯硅导电为什么还远不如铜？</p>
+<p>得看电子能去哪里。孤立原子中的电子只能取某些能量，这些允许的能量值叫能级。大量原子靠近组成晶体，原先的能级分裂，许多间距极小的能级密密排在一起，形成<strong>能带</strong>。</p>
+<p>参与成键的电子主要占据价带。假如一个能带已经填满，里面的电子就找不到相邻的空位来改变运动状态。即使加上一个弱电场，满带也不能贡献净电流。</p>
+<p>再往上有一段能量范围，电子一旦进入，就有许多可去的空位，能在电场作用下形成电流。这一段叫导带。两带之间隔着一段没有允许能级的区域，叫禁带。它的宽度叫带隙。室温下<a href="https://toshiba.semicon-storage.com/ap-en/semiconductor/knowledge/faq/diode_sic-sbd/sic-sbd001.html">硅的带隙约为1.12电子伏</a>。电子伏是能量单位。这个数字不能用来给GPU选供电电压。</p>
+<p>室温下，热运动足以使少数电子从价带进入导带。每上去一个电子，价带里就空出一个位置。左边的电子过来填它，空位留在了左边。再左边的电子跟过来，空位又往左移了一步。沿途的电子往右走，我们却能追踪到一个向左移动、作用相当于正电荷的<strong>空穴</strong>。晶体中没有少掉一个硅原子。</p>
+<h2>多一个电子和少一个电子，能做出什么差别</h2>
+<figure><button class="zoom" aria-label="放大图片，硅晶体中掺磷多出的电子与掺硼留下的空穴"><img src="https://www.allaboutcircuits.com/uploads/articles/semiconductor-impurities.png" alt="硅晶体中掺磷多出的电子与掺硼留下的空穴" width="1999" height="724" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>All About Circuits教学图 · 硅晶体中掺磷多出的电子与掺硼留下的空穴　<a href="https://www.allaboutcircuits.com/uploads/articles/semiconductor-impurities.png">看原图</a> · <a href="https://www.allaboutcircuits.com/textbook/semiconductors/chpt-2/electrons-and-holes/">出处</a></figcaption></figure>
+<p>先数左图三个大圆边上的点。硼B有三个价电子，硅Si有四个，磷P有五个。再看中图绿色的磷。磷替代了一个硅原子，和四位邻居成键后还多一个电子。它受到的束缚较弱，室温下很容易进入导带。掺入少量磷，就能让电子成为主要的导电载体，这块硅称为n型硅。</p>
+<p>右图红色的硼少一个价电子。它容易从附近接受一个电子，给价带留下一个能移动的空穴。空穴占多数的材料叫p型硅。图中把四个邻居摊在纸面上，真实晶体里的四根键伸向四面体的四个顶点。</p>
+<p>这个有意加入少量其他元素的过程叫<strong>掺杂</strong>。磷送出电子后留下固定的正离子，硼接受电子后留下固定的负离子。在远离交界面的均匀区域，移动电荷与固定电荷大体抵消。n型和p型只告诉我们哪种电荷在导电时占主导。两块材料都可以保持电中性。</p>
+<h2>栅极隔着绝缘层，怎样让电流通过</h2>
+<figure><button class="zoom" aria-label="放大图片，平面NMOS的栅极、绝缘层与源漏之间的沟道"><img src="https://static.righto.com/images/soviet-cmos/mosfet-n.jpg" alt="平面NMOS的栅极、绝缘层与源漏之间的沟道" width="1020" height="584" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Ken Shirriff器件结构图 · 平面NMOS的栅极、绝缘层与源漏之间的沟道　<a href="https://static.righto.com/images/soviet-cmos/mosfet-n.jpg">看原图</a> · <a href="https://www.righto.com/2024/01/reverse-engineering-cmos.html">出处</a></figcaption></figure>
+<p>从左往右读。两块紫红色区域分别是源极和漏极，标注N+，加号表示这两处的n型掺杂很重。它们之间隔着一段浅绿色的p型硅。上方灰色的是栅极，下面的黑色薄层是绝缘层。图中写着Channel的地方，正是要观察的那一小片硅表面。</p>
+<p>这是一只平面的n沟道金属氧化物半导体场效应晶体管，简称NMOS。长名字里的“场效应”，指的是用电场改变材料的导电能力。</p>
+<p>我们约定地的电压为零。把源极和下方的大块硅体，也就是衬底，都接地。让漏极的电压略高于零，试着只改变栅极电压。</p>
+<ol>
+<li>栅极也接地。源极和漏极之间没有一条连续、富含电子的表面通路。虽然漏极电压高一点，流过的电流仍然很小。</li>
+<li>提高栅极电压。隔着绝缘层，电场把带正电的空穴推离表面，又把电子吸引到表面。电场能越过这层绝缘材料发挥作用，电子无需从栅极穿过去。</li>
+<li>继续升高栅极电压。原本以空穴导电的硅，表面出现了一层以电子导电的区域，叫反型层。它把源极和漏极连成了沟道。电子从源极移向漏极，按正电荷定义的电流方向恰好相反。</li>
+</ol>
+<p>把两件事分开想就容易了。栅极相对源极的电压决定沟道容不容易导电，漏极和源极之间的电压差推动电荷定向运动。哪怕沟道已经形成，把源漏电压差降到零，稳态下也不会有净的源漏电流。<a href="https://computationstructures.org/lectures/cmos/cmos.html">MIT计算机结构课程的器件讲解</a>还展示了漏极电压升高后，沟道沿途的形状怎样变化。</p>
+<h3>开关这个比喻在哪里失效</h3>
+<p>看电路连接时，可以把NMOS想成一只受电压控制的开关。这个比喻省掉了两件影响GPU功耗和速度的事。</p>
+<p><strong>关着仍有电流。</strong> 要让源极里的电子进入沟道，需要跨过一段能量较高的区域，叫势垒。栅极电压升高，势垒随之降低。我们常用阈值电压来标记表面形成强反型层时的栅源电压。低于这个值，仍有少量电子能越过势垒，产生亚阈值漏电。</p>
+<p>在相同的供电电压下，降低阈值通常能让导通时的电流更大，但关断时也会漏得更多。即使计算结果始终不变，这一小块电路也可能一直耗电。</p>
+<p><strong>开了也要等。</strong> 导通的沟道有电阻，连在输出上的金属线和下一级栅极能储存电荷。要把输出从低电压抬到高电压，需要用有限的电流给它们充电。同一条线多接几个接收端，就往往要搬运更多电荷，后面的电路也得多等一会儿。</p>
+<figure><button class="zoom" aria-label="放大图片，FinFET的栅极包住硅鳍的三个面"><img src="https://edge.sitecorecloud.io/asmlnetherlaaea-asmlcom-prd-5369/media/project/asmlcom/asmlcom/asml/images/news/stories/2022/transistor/asml_what-is-a-gate-all-around-transistor_finfet-transistor-new.jpg" alt="FinFET的栅极包住硅鳍的三个面" width="575" height="470" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ASML器件结构图 · FinFET的栅极包住硅鳍的三个面　<a href="https://edge.sitecorecloud.io/asmlnetherlaaea-asmlcom-prd-5369/media/project/asmlcom/asmlcom/asml/images/news/stories/2022/transistor/asml_what-is-a-gate-all-around-transistor_finfet-transistor-new.jpg">看原图</a> · <a href="https://www.asml.com/news/stories/2022/what-is-a-gate-all-around-transistor">出处</a></figcaption></figure>
+<p>比较前一张图。把绿色硅体的一部分抬高成窄鳍，让红色栅极从顶面和两个侧面包住它，这就是鳍式场效应晶体管FinFET。平面结构中，硅里的电子离顶面越远，栅极对它的控制就越弱。把硅鳍做窄，两侧的栅极就能更贴近沟道，关断时更容易压低漏电。ASML用颜色区分结构，省去了许多薄层和接线，不能据此量出A100或H200的器件尺寸。</p>
+<h2>两只管子怎样把1变成0</h2>
+<p>还需要一只擅长给输出充电的管子。把刚才结构中的掺杂类型对调，在n型区域做出p型源极和漏极，就能构成PMOS。在下面的接法里，PMOS的源极接电源。栅极降到比源极低得足够多时，表面就能形成以空穴导电的沟道。栅极和源极一样高时，这只管子基本关断。</p>
+<p>把PMOS放上面，NMOS放下面。两只管子的栅极共用一个输入，两只管子的漏极接到同一个输出点。这种让两类管子互相配合的做法叫互补金属氧化物半导体技术，简称CMOS。用它按照固定规则把输入的0和1变成一个输出，就做出了逻辑门。</p>
+<figure><button class="zoom" aria-label="放大图片，CMOS反相器的两条导通路径"><img src="https://static.righto.com/images/soviet-cmos/inverter-active.png" alt="CMOS反相器的两条导通路径" width="1455" height="749" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Ken Shirriff电路原理图 · CMOS反相器的两条导通路径　<a href="https://static.righto.com/images/soviet-cmos/inverter-active.png">看原图</a> · <a href="https://www.righto.com/2024/01/reverse-engineering-cmos.html">出处</a></figcaption></figure>
+<p>先读右半图。输入为0，上管导通，下管关断。电源经上管给输出充电，输出升高到接近电源电压，下一级就读到1。再读左半图。输入变为1，上管关断，下管导通，输出经下管放电到接近地电位，下一级就读到0。把输入翻过来，得到的正是反相器的功能。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">输入</th>
+<th scope="col">上面的PMOS</th>
+<th scope="col">下面的NMOS</th>
+<th scope="col">稳定后的输出</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>导通</td>
+<td>关断</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>关断</td>
+<td>导通</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p>图里的箭头指示充放电路径。等输出充好电，理想电路中就不用一直向地输送电流来维持1。切换过程中却可能有一小段时间上下管同时导通，产生额外电流。</p>
+<p>这里的0和1各自对应一段电压范围。假设某级电路保证输出低电平最高为0.08伏，而下一级把不高于0.20伏的输入都认成0。线上即使叠加了0.05伏干扰，最坏也只有0.13伏，仍然能读对。两级之间留下的0.12伏就是低电平噪声容限。这个例子描述两级门怎样传递信号，和上一节单只晶体管的阈值电压是两个问题。</p>
+<figure><button class="zoom" aria-label="放大图片，四位计数器裸片上的一对互补晶体管"><img src="https://static.righto.com/images/soviet-cmos/inverter-die.jpg" alt="四位计数器裸片上的一对互补晶体管" width="1125" height="1312" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Ken Shirriff裸片显微照片及标注 · 四位计数器裸片上的一对互补晶体管　<a href="https://static.righto.com/images/soviet-cmos/inverter-die.jpg">看原图</a> · <a href="https://www.righto.com/2024/01/reverse-engineering-cmos.html">出处</a></figcaption></figure>
+<p>把这张照片和原理图对起来。沿顶部的输入往下看，中间的金属条先后经过两个红框，控制两只管子的栅极。右侧标为contacts的接触点又把两个漏极接到同一条输出线上。左侧上方接电源，下方接地。这里能直接看见“共用输入、共用输出”在硅片上是什么样。照片来自一颗老式四位计数器，金属层少，适合认线。现代GPU有多层布线，单从表面很难这样读出一只门。</p>
+<h2>回到第34列，为什么两个条件都满足才能写</h2>
+<figure><button class="zoom" aria-label="放大图片，两只PMOS并联和两只NMOS串联构成的与非门"><img src="https://www.allaboutcircuits.com/uploads/articles/CMOS-NAND-gate-schematic-diagram.jpg" alt="两只PMOS并联和两只NMOS串联构成的与非门" width="457" height="437" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>All About Circuits电路原理图 · 两只PMOS并联和两只NMOS串联构成的与非门　<a href="https://www.allaboutcircuits.com/uploads/articles/CMOS-NAND-gate-schematic-diagram.jpg">看原图</a> · <a href="https://www.allaboutcircuits.com/textbook/digital/chpt-3/cmos-gate-circuitry/">出处</a></figcaption></figure>
+<p>先遮住上半张图，看输出到地的路。Q3受A控制，Q4受B控制，两只NMOS串联。必须A和B同时为1，电荷才能从输出经过两只管子流到地。再看上半张图，Q1和Q2是并联的PMOS。只要有一个输入为0，就有一条路能把输出充到高电平。右侧竖线跨过输出线时画了个小弯，表示交叉处没有相连。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">A</th>
+<th scope="col">B</th>
+<th scope="col">导通的上管</th>
+<th scope="col">下方到地的路</th>
+<th scope="col">输出Y</th>
+<th scope="col">把Y反相后允许写入吗</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>Q1和Q2</td>
+<td>断</td>
+<td>1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>Q1</td>
+<td>断</td>
+<td>1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>Q2</td>
+<td>断</td>
+<td>1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>无</td>
+<td>通</td>
+<td>0</td>
+<td>是</td>
+</tr>
+</tbody></table></div>
+<p>这个输出和我们要的恰好相反，所以叫<strong>与非门</strong>，英文是NAND。给Y再接刚才的反相器，就得到逻辑与。有效行的34号线程对应表格最后一行，35号线程对应倒数第二行，Q3虽然导通，Q4却断开了，输出Y仍然是1，反相后就禁止写入。</p>
+<p>这样，六只管子就能完成一次逻辑与。比较列号、生成地址、把数据写进显存还需要其他电路。<a href="https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#predicated-execution">英伟达PTX文档</a>把决定指令是否执行的真假值叫作谓词。编译器可以用谓词控制写入，也可以安排分支。读懂这六只管子，能解释条件如何组合，无法据此确定两款GPU实际用了几只管子或几条指令。</p>
+<h2>答案什么时候才算数</h2>
+<p>假设同一段逻辑先处理有效行的第35列，再处理无效行的第34列。输入从A为1、B为0换到A为0、B为1。两次都应该禁止写入。</p>
+<p>可如果B先升高，A稍后才降低呢？中间会短暂出现两个1。只要这段时间够长，允许写入的信号就会冒出一个短脉冲。</p>
+<p>所以，接收方要知道<strong>何时取值</strong>。让两个反相器首尾相接，沿着环路走一圈，1变成0又变回1。只要供电正常，这对反相器就能在反馈作用下维持一高一低，换过来也一样。再加受控开关，写入时让新数据进入，保持时接回反馈，就有了能保存一位的锁存器。</p>
+<p>再引入一个周期性在高低电平之间切换的信号，叫时钟。把两级锁存器串起来，让它们在相反的时钟电平接收数据。时钟低时，前一级跟随输入，后一级保持旧值。时钟由低变高的瞬间，前一级关住输入，后一级接收前一级留下的值。这样就能做出上升沿触发器。</p>
+<p>许多位一起保存，就能组成寄存器。这里用它隔开两段计算，程序员看到的<a href="02-知识点/K03-从显存到寄存器.md">GPU线程寄存器</a>还涉及大批数据的寻址、存储和读写端口。</p>
+<p>取值也需要时间。输入必须在时钟边沿到来前稳定一段时间，称为建立时间，边沿过后还要再稳定一段时间，称为保持时间。假设发送和接收用同一时钟，给一条示例路径分配时间。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从第一个上升沿开始</th>
+<th scope="col">用时</th>
+</tr></thead><tbody>
+<tr>
+<td>发送寄存器输出新值</td>
+<td>0.10纳秒</td>
+</tr>
+<tr>
+<td>判断逻辑和连线最迟稳定</td>
+<td>0.62纳秒</td>
+</tr>
+<tr>
+<td>接收寄存器要求提前稳定</td>
+<td>0.12纳秒</td>
+</tr>
+<tr>
+<td>给时钟到达时间的差异等留余量</td>
+<td>0.06纳秒</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>0.90纳秒</td>
+</tr>
+</tbody></table></div>
+<p>1GHz时，两个上升沿相隔1纳秒，这条路径还有0.10纳秒余量。换成1.25GHz，间隔只剩0.80纳秒，最慢的结果可能赶不上。另一方面，新数据如果沿很短的路径过早抵达，也可能破坏接收方刚采下的旧值。检查保持时间要看最快的路径，光把下一拍推迟帮不上忙。可以对照<a href="https://computationstructures.org/lectures/sequential/sequential.html">MIT时序逻辑课</a>里的两个寄存器，分别找出这两种限制。</p>
+<h2>只翻转一位，电源付出了多少能量</h2>
+<p>现在让负责第34列的那一路连续处理多行。前一行无效，这一行有效，允许写入从0变成1。最后一级反相器的上管导通，电源需要给这条线和下一级的输入充电。把它们合在一起看作电容C，供电电压记为V。</p>
+<p>电容从0充到V，需要电荷量<code>Q = CV</code>。电源每送出一单位电荷就提供V这么多能量，所以这次共送出了<code>VQ = CV²</code>的能量。为什么有些书写的是<code>½CV²</code>？充电时电容两端的电压从0慢慢升到V，按充入的电荷平均，电压只有V的一半。因此电容最终存了一半能量，另一半在充电路径上变成热。等输出从1落到0，储存的那一半也会在放电路径上变成热。</p>
+<p>按这个简化模型，从0充到1再放回0，电源总共付出一次<code>CV²</code>。现在给出同一个输出点的初值，后面每个数隔一个时钟周期。</p>
+<p><code>0，1，1，0，0，1，1，0，0</code></p>
+<p>八个周期里一共变了四次，其中只有两次从0升到1。假定两次读数之间没有额外脉冲，每周期平均充电次数就是<code>α = 2 ÷ 8 = 0.25</code>。时钟频率f表示每秒有多少个周期，乘起来便得到每秒消耗的能量。</p>
+<p><strong>只看电容充放电，动态功耗为<code>P = αCV²f</code>。</strong></p>
+<p>假设负载电容为1飞法，也就是10⁻¹⁵法，供电0.8伏，时钟1GHz。每次充电从电源取走0.64飞焦，每秒充电2.5亿次，平均功率是<code>0.25 × 10⁻¹⁵ × 0.8² × 10⁹ = 1.6 × 10⁻⁷</code>瓦，即0.16微瓦。</p>
+<p>现在可以解释上一次的答案为什么重要。连续两次都允许写入时，这个输出点不必再充一次电。至于计算列号的电路、时钟线和显存，仍可能在工作。刚才那个短脉冲即使没有被寄存器采到，也可能多消耗能量。只看每拍最终的0和1会漏算它。推导见<a href="https://computationstructures.org/lectures/tradeoffs/tradeoffs.html">MIT的CMOS功耗课</a>和<a href="https://people.eecs.berkeley.edu/~kubitron/courses/cs152-S01/lectures/low_power.pdf#page=9">伯克利课程第9页的充电次数定义</a>。</p>
+<h2>在两台八卡服务器上，能验证到哪一步</h2>
+<p>如果两台机器分别跑这道35列的题，先核对输出。让每行实际占64个位置，前35个存分数，后29个留作保护。把整个目标数组预填为这批正整数分数里不会出现的−1，再让程序处理一行有效数据和一行无效数据。</p>
+<p>有效行的前35个位置都应更新，最后一个分数应是2706，后29个位置仍为−1。无效行的64个位置都应保持−1。这样即使越界写落在已经分配的内存里，也能从结果中发现。</p>
+<p>读功耗时，很容易把同一张表里两个相邻字段混在一起。查<a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">英伟达功率读数说明</a>时注意，<code>Instantaneous Power Draw</code>指最近一次测量的整板功率，<code>Average Power Draw</code>覆盖过去一秒。<a href="https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/">A100采用的GA100</a>恰好被排除在该秒均值功能之外。<a href="https://www.nvidia.com/en-us/data-center/h200/">H200属于Hopper架构</a>，仍要以实际驱动能提供的字段为准。两边都支持瞬时读数时，可以在同样长的稳定负载区间按相同间隔采样，再各自求平均。</p>
+<p>一次35列的小计算很容易被采样错过。即使反复运行，整板功率也混合了许多电路的开销。上面的数字都是教学假设，两台服务器尚未实测，不能拿0.16微瓦乘以晶体管总数来估算整卡功耗。</p>
+<h2>自测与详解</h2>
+<p><strong>假设第35列对应的B始终为0，A从0变成1。哪些管子变了？</strong></p>
+<p>Q1从通变断，Q3从断变通。Q2仍导通，Q4仍关断，所以Y一直有充电路径，接地路径却不通。最后输出仍是0。输入端已经发生了充放电，观察最后一位看不出来。</p>
+<p><strong>保持电容、每周期平均充电次数和频率不变，把示例电压从0.8伏降到0.7伏，功率降多少？</strong></p>
+<p>新功率是<code>0.16 × (0.7 ÷ 0.8)² = 0.1225</code>微瓦，下降约23.4%。如果降压后逻辑和连线的延迟从0.62增加到0.76纳秒，总用时就变成1.04纳秒。原先的1GHz已经无法保证结果按时到达。算出节电比例之后，还得重新检查时序。</p>
+<p><strong>同样有四行有效、四行无效，换个排列能省电吗？</strong></p>
+<p>设第34列的输出初值为0。先处理四行有效、再处理四行无效，只需要一次充电。如果从有效行开始交替处理，就要充四次电。这一个输出点消耗的充电能量相差四倍。整卡还要搬运数据，重排本身也有成本。要决定是否值得改程序，还得比较相同工作量下的运行时间和总能量。</p>
+<footer><span></span><a href="#unit-1">下一节<br><strong>晶圆怎样变成可用的GPU</strong></a></footer></article>
+<article id="unit-1">
+<div class="meta"><span>01  半导体与芯片制造</span><span>第2节 / 共16节</span></div>
+<h1 tabindex="-1">晶圆怎样变成可用的GPU</h1>
+<p>一片晶圆上排了60颗完整的芯片。有人看着照片说，挑出56颗，正好能装七台八卡服务器。要是你负责接收这批设备，能按这个数安排上线吗？</p>
+<figure><button class="zoom" aria-label="放大图片，加工后晶圆表面重复排列的电路图案"><img src="https://edge.sitecorecloud.io/asmlnetherlaaea-asmlcom-prd-5369/media/project/asmlcom/asmlcom/asml/images/technology/lithography-elements/47137-wafer-close-up.jpg" alt="加工后晶圆表面重复排列的电路图案" width="1920" height="1282" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ASML晶圆实拍 · 加工后晶圆表面重复排列的电路图案　<a href="https://edge.sitecorecloud.io/asmlnetherlaaea-asmlcom-prd-5369/media/project/asmlcom/asmlcom/asml/images/technology/lithography-elements/47137-wafer-close-up.jpg">看原图</a> · <a href="https://www.asml.com/en/technology/all-about-microchips/how-microchips-are-made">出处</a></figcaption></figure>
+<p>先选中图里一块带小方格的长条，向下看，过一段距离还能找到相似的排列。加工时，同一套电路图案会在硅片上重复出现。照片里的颜色随位置变化，不能把绿色当成通过、红色当成失效。图里也没有标出每颗芯片的边界。开头的60颗是练习给定的数，光靠这张局部照片数不出来。</p>
+<p><a href="#unit-0">上节</a>里，第34列的两个写入条件都满足，与非门的输出Y变成低电平。后面的反相器收到这个低电平，才会把允许写入的信号拉高。这节只跟踪从Y到反相器的这一段。先要在硅里把开关做出来，再把前一级的输出接到后一级的输入，最后还得量一量，信号能不能在约定的时间内到达。</p>
+<h2>先把硅锭切成圆片，为什么最后还要切一遍</h2>
+<p>工厂从高纯度的多晶硅开始。多晶硅里有很多小块晶体，各自内部的原子排得很整齐，相邻两块的排列方向却可能不同。如果一排相同的晶体管有的落在晶粒内部，有的跨过晶粒的边界，就很难让它们表现得一样。做这类逻辑芯片时，希望整片硅都有一致的晶体取向。</p>
+<figure><button class="zoom" aria-label="放大图片，直拉法生长单晶硅锭与拉晶炉剖面"><img src="https://www.sumcosi.com/english/images/products/process/step_01-img_02.webp" alt="直拉法生长单晶硅锭与拉晶炉剖面" width="621" height="589" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SUMCO工艺原图与实拍 · 直拉法生长单晶硅锭与拉晶炉剖面　<a href="https://www.sumcosi.com/english/images/products/process/step_01-img_02.webp">看原图</a> · <a href="https://www.sumcosi.com/english/products/process/">出处</a></figcaption></figure>
+<p>看下半幅的炉子。橙色区域是熔化的硅，上面细杆的下端带着一小块取向已知的单晶硅，叫籽晶。让籽晶接触熔体，控制温度，边旋转边缓慢向上提。交界处的硅逐渐凝固，新加入的原子沿已有晶体的排列继续生长。这个过程叫直拉法。右上角那些长圆柱就是得到的单晶硅锭。</p>
+<p>第一道切割沿硅锭的横截面进行。把外径磨匀，用线锯切出一片片圆片。锯过的表面有起伏，还有机械损伤。研磨先修正厚度和形状，化学处理去掉受损表层，抛光让表面更平，最后清洗并检查颗粒和平整度。这样的圆片叫<strong>晶圆</strong>。到这里，晶圆上还没有反相器。</p>
+<p>为什么要把平整度查得这么细？下一步要把极小的图案投到表面。光学系统对准一个高度后，能保持清晰的上下范围很小。表面上有些地方高、有些地方低，同一条线在不同位置就可能宽窄不一。等电路全做好，才会沿着芯片间预留的通道再切一次，把一片晶圆分成许多颗独立的<strong>裸片</strong>。</p>
+<h2>怎样把一张电路图做进硅片</h2>
+<p>假设下面已经有一个金属接点，现在盖着绝缘薄膜。只有在接点正上方开一个小孔，后面填进去的金属才能接通它。这个孔最初只存在于设计文件里。先看工厂怎样把它的位置定下来。</p>
+<h3>先沉积材料，再给光刻胶曝光</h3>
+<p>在表面添一层材料叫沉积。比如用化学气相沉积，向反应腔送入选定的气体，利用表面反应留下一层固体薄膜。这个例子要沉积的是绝缘材料，它能让上下两层导线在交叉的地方仍然彼此隔开。以后只在需要接通的位置开孔。</p>
+<p>接着给晶圆滴上液态<a href="https://www.asml.com/en/company/stories/2021/semiconductor-manufacturing-process-steps">光刻胶</a>，旋转晶圆使胶铺开，再按工艺要求烘烤。胶遇到一定剂量的光，后续在显影液中的溶解性会改变。要给哪个位置开孔，就要让光按照这一层的设计照到相应的位置。</p>
+<figure><button class="zoom" aria-label="放大图片，ASML与imec联合实验室的高数值孔径极紫外光刻设备"><img src="https://www.imec-int.com/sites/default/files/2024-06/ASML_HighNA_cleanroom_Veldhoven_025.jpg" alt="ASML与imec联合实验室的高数值孔径极紫外光刻设备" width="2323" height="1639" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>imec实拍 · ASML与imec联合实验室的高数值孔径极紫外光刻设备　<a href="https://www.imec-int.com/sites/default/files/2024-06/ASML_HighNA_cleanroom_Veldhoven_025.jpg">看原图</a> · <a href="https://www.imec-int.com/en/press/asml-and-imec-open-joint-high-na-euv-lithography-lab-offering-early-development-platform">出处</a></figcaption></figure>
+<p>左上方吊起的组件、下方机架和右侧成排的管线，都是在洁净室里装配的设备。照片来自ASML与imec的联合实验室。这里研究的是高数值孔径极紫外光刻，数值孔径描述光学系统收集光的能力。照片能帮你认识设备规模，不能拿来认定A100或H200用过这台机器。</p>
+<figure><button class="zoom" aria-label="放大图片，NXE系列光刻机的反射镜与晶圆位置"><img src="https://edge.sitecorecloud.io/asmlnetherlaaea-asmlcom-prd-5369/media/project/asmlcom/asmlcom/asml/images/products/euv-lithography-systems/nxe3400.jpg" alt="NXE系列光刻机的反射镜与晶圆位置" width="1920" height="1080" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ASML光路示意原图 · NXE系列光刻机的反射镜与晶圆位置　<a href="https://edge.sitecorecloud.io/asmlnetherlaaea-asmlcom-prd-5369/media/project/asmlcom/asmlcom/asml/images/products/euv-lithography-systems/nxe3400.jpg">看原图</a> · <a href="https://www.asml.com/en/products/euv-lithography-systems">出处</a></figcaption></figure>
+<p>换一张图看内部。ASML用紫色标出另一款NXE系统中肉眼不可见的光路。先找底部偏左的圆形晶圆，再沿光束往上追，会经过几面反射镜。带有这一层图案的版叫掩模版，光学系统把版上的图案缩小、聚焦到胶上。深紫外光刻常用透镜，极紫外光容易被材料吸收，系统用反射镜成像。两张图展示的设备代际不同。</p>
+<p>光刻机每次处理有限的区域。晶圆台换位置后，同一套图案可以重复曝光。换到下一层，机器还要参考已有的对准标记，让新图案落到上一层应有的位置。孔的直径即使完全合格，只要中心偏得够远，孔底也可能只碰到金属接点的一角。这类上下层图案之间的位置偏差叫<strong>套刻误差</strong>。</p>
+<h3>显影后已经有孔，为什么还要刻蚀</h3>
+<figure><button class="zoom" aria-label="放大图片，显影后光刻胶中的开口"><img src="https://hdjp-corporateweb-files-spe.screen.co.jp/7117/1446/2374/process_6.png" alt="显影后光刻胶中的开口" width="301" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SCREEN工艺示意原图 · 显影后光刻胶中的开口　<a href="https://hdjp-corporateweb-files-spe.screen.co.jp/7117/1446/2374/process_6.png">看原图</a> · <a href="https://www.screen.co.jp/spe/en/process">出处</a></figcaption></figure>
+<p>看右侧红圈里的剖面。上方蓝色的小块之间已经有了空隙，下面金黄色的薄膜仍然连续。以图里采用的正性光刻胶为例，曝光区域更容易被显影液溶掉，留下的胶负责保护其他位置。换用负性胶，曝光区域反而更难溶解。同一张版换了胶，必须重新判断哪边会留下来。</p>
+<figure><button class="zoom" aria-label="放大图片，刻蚀后薄膜中的凹槽"><img src="https://hdjp-corporateweb-files-spe.screen.co.jp/8717/1446/3274/process_7.png" alt="刻蚀后薄膜中的凹槽" width="301" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SCREEN工艺示意原图 · 刻蚀后薄膜中的凹槽　<a href="https://hdjp-corporateweb-files-spe.screen.co.jp/8717/1446/3274/process_7.png">看原图</a> · <a href="https://www.screen.co.jp/spe/en/process">出处</a></figcaption></figure>
+<p>再看红圈，蓝色开口下方的金黄色薄膜现在也缺了一段。<strong>显影改变的是胶的形状，刻蚀把图案转移到下面的材料里。</strong> 这两张图只示范图案转移，实际接点、金属和膜厚比例都未画出。</p>
+<p>湿法刻蚀借助液体反应去除材料。若它在各方向上的去除速度接近，向下挖的同时也会向侧面扩宽。做窄而深的孔时，常用等离子体干法刻蚀，借助有方向的离子轰击和化学反应，让孔底比侧壁更快地被去掉。工程师还要比较两种材料被去掉的速度。绝缘膜刻穿后，下方的接点最好能经得住短时间的继续刻蚀。</p>
+<p>回看那个小孔。刻得太浅，残留的绝缘膜会挡住电流。开得太宽，后面填入金属就有可能碰上旁边的导线。开孔合格后，再去掉承担保护作用的胶。后续工序要处理的是已经成形的薄膜。</p>
+<h2>在硅里做开关，在开关上方接线</h2>
+<p>开孔的例子讲的是做连线。实际制造时，要先在晶圆表面附近做出晶体管。此时也要选择位置，但有时选定一个区域，是为了改变这块硅本身的导电性质。</p>
+<h3>掺杂怎样让不同区域承担不同作用</h3>
+<p>上节的晶体管剖面图中，两个标着N+的区域分列在沟道两边。磷能让电子成为主要的导电载流子，硼能让空穴成为主要的导电载流子。既然要在同一片硅上做出差别这么大的区域，能不能在拉晶时把需要的掺杂剂都加好？</p>
+<p>拉晶时加入微量掺杂剂，可以设定整片材料的电学起点。要决定哪一小块成为N+区，还得回到晶圆上进行局部<strong>掺杂</strong>。例如，先保护不想改变的区域，再把选定元素的离子加速后注入露出的硅里。注入量影响有多少杂质原子进入，离子能量影响它们主要停在多深的位置。后续退火有助于修复晶格损伤，让更多掺杂原子占据能发挥电学作用的位置。</p>
+<p>把这个过程放回上节的开关。以简化的n型场效应晶体管为例，源极和漏极需要容易输送电子，中间的沟道是否容易导电则受栅极电压控制。掺杂帮助设定这些区域的电学性质，栅极和沟道之间还要有绝缘层。真正做成器件要多次形成薄膜、选区加工和测量。<a href="https://www.screen.co.jp/spe/en/process">SCREEN工序表</a>的第8、9步把离子注入和热处理分开，能看出把原子送进去和让它们开始发挥作用是两件事。</p>
+<h3>一条铜线怎样把与非门和反相器接起来</h3>
+<p>从与非门的输出端Y往上，先用金属接触结构把器件端子引出来。在同一层里，导线横向延伸。要跨过别的线，可以换到上一层，再通过填有导体的小孔回到目标层。相邻金属层之间的这种垂直连接叫通孔，英文资料里常写作via。最后一段分别接到反相器中两只晶体管的栅极。</p>
+<p><a href="https://www.imec-int.com/en/imec-magazine/imec-magazine-september-2017/how-to-solve-the-back-end-of-line-rc-delay-problem">imec的铜互连工艺说明</a>展示了一种常用做法，叫双镶嵌。先在绝缘层里刻出横向的沟槽和纵向的通孔。沿内壁覆盖阻挡层，减少铜向绝缘材料扩散，再铺一层很薄的导电种子层，方便电镀把铜填进孔和槽。横线和竖直连接可以一起填好。</p>
+<p>电镀时要确保凹槽填满，表面通常也会多出一层铜。假如这层铜连成一片，两条本来要隔开的线就接在了一起。<a href="https://news.skhynix.com/en/creating-defectless-wafers-a-look-at-clean-cmp-technology/">化学机械平坦化</a>简称CMP。晶圆表面压在运动的抛光垫上，抛光液里的化学成分和磨粒共同去除多余材料。清除槽外多余的铜及阻挡层后，槽里的铜各自保留，表面也重新变平，便于做下一层。磨得太多又会削薄导线，增大电阻。</p>
+<figure><button class="zoom" aria-label="放大图片，低介电常数材料中的铜线和预留断点"><img src="https://drupal.imec-int.com/sites/default/files/imported/Figure_1_-_5nm_tris_0.JPG" alt="低介电常数材料中的铜线和预留断点" width="1018" height="635" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>imec显微原图 · 低介电常数材料中的铜线和预留断点　<a href="https://drupal.imec-int.com/sites/default/files/imported/Figure_1_-_5nm_tris_0.JPG">看原图</a> · <a href="https://www.imec-int.com/en/imec-magazine/imec-magazine-september-2017/how-to-solve-the-back-end-of-line-rc-delay-problem">出处</a></figcaption></figure>
+<p>顺着写有copper的横线往右看，亮条中间会有深色间隔。白箭头指的是工艺特意留下的隔断，让同一排上的两段金属分别接不同的信号。底部标尺是400纳米。图中是imec的研究样品，不能用来量A100或H200的线宽。</p>
+<p>这条线接通了，信号还需要时间才能到达。导线有电阻，相邻导体隔着绝缘层会形成电容。前一级改变输出电压时，需要给这段连线和后一级的输入电容充电或放电。导线更细、接触面积更小，电阻可能变大。两条线靠得更近，彼此之间的电容也可能变大。于是，同一个逻辑功能在低速测试时能通过，提到目标频率后却可能来不及稳定。</p>
+<h2>从晶圆上挑出能用的裸片</h2>
+<p>整片电路完成后，还没切开，怎么给其中一颗通电？<a href="https://www.advantest.com/en/semiconductor-basics/wafer-inspection/">爱德万测试的晶圆检测说明</a>把设备分成两部分。探针台定位晶圆，让探针卡上的细小触点接触待测电路的电极。测试机提供电源和测试信号，再把读回的结果与预期比较。测试可以借助芯片内预留的测试电路，不需要给每个反相器单独扎一根针。</p>
+<p>例如，给一小段逻辑送入约定的输入，等到指定的时刻读取输出。如果结果一直不对，和过一会儿才对，排查的方向就不同。前者可能有开路或短路，后者可能是某条路径的延迟太大。若一批相邻位置同时失败，还要复核探针的接触情况，不能只凭一次失败就认定硅片有缺陷。</p>
+<p>把<a href="https://semiconductor.samsung.com/support/tools-resources/fabrication-process/eight-essential-semiconductor-fabrication-processes-part-8-eds-electrical-die-sorting-for-the-perfect-chips/">晶圆电测</a>的结果按坐标记录下来，就知道哪些位置适合继续加工。有些设计给存储阵列留了备用行或列，发现少数单元有问题，可以启用备用资源再测一次。图案相同的两个位置，复测后的结果仍可能不同。</p>
+<h3>手算一片晶圆能交出多少颗</h3>
+<p>回到开头。下面是同一片虚构晶圆的记录，专门练习选择分母。圆周边缘不完整的图案已经剔除。这里把通过晶圆阶段电测的完整裸片比例称为本阶段良率。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">检查到哪一步</th>
+<th scope="col">记录</th>
+<th scope="col">能算出的结果</th>
+</tr></thead><tbody>
+<tr>
+<td>首次探测</td>
+<td>60颗完整裸片，45颗通过</td>
+<td>初测良率为45÷60，得到75%</td>
+</tr>
+<tr>
+<td>修复后复测</td>
+<td>15颗未通过的裸片中有3颗修复并通过</td>
+<td>合计48颗，复测后良率为48÷60，得到80%</td>
+</tr>
+<tr>
+<td>按两档要求初筛</td>
+<td>48颗中有36颗满足较高要求，12颗仅满足另一档</td>
+<td>高档占合格裸片的75%，占全部完整裸片的60%</td>
+</tr>
+</tbody></table></div>
+<p>多出来的3颗原本就在60颗里，分母仍是60。两次良率相差5个百分点。若只收较高一档，每台机器需要八颗，36颗最多凑四组，还剩四颗。这个上限假设每个模组只用一颗这样的计算裸片，后续全部通过，其他部件也齐全。即使48颗都能用，也只够六台，七台的排期得重新算。</p>
+<h3>为什么切开后还得测</h3>
+<p>工厂沿预留的切割道把晶圆分开，根据电测记录挑出可用裸片。后续封装时还要建立裸片与外界的供电、信号和散热连接。切割可能带来边缘损伤，封装连接也可能有缺陷。前面测得的80%只说明晶圆阶段的情况。</p>
+<p><strong>分档</strong>是把满足不同条件的芯片分开。频率、功耗和可用功能都可能参与判定。上表在晶圆阶段做了假设性的初筛。<a href="https://download.intel.com/newsroom/kits/ml50/pdfs/Sand-to-Silicon_22nm-April2015.pdf#page=17">英特尔的制造图解第17页</a>还展示了封装后测试功能、性能和功耗再分档的例子。各家流程会变，不能把练习中的两档直接对应到两款商用GPU。</p>
+<h2>把制造数据带回两台八卡服务器</h2>
+<p><a href="https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/">英伟达的Ampere技术文章</a>给出A100所用GA100计算裸片的工艺为台积电7nm N7，面积826平方毫米。<a href="https://www.nvidia.com/en-us/data-center/technologies/hopper-architecture/">Hopper架构页</a>将H200和H100列在采用台积电4N工艺的Hopper家族里。工艺节点指一整套制造技术和设计规则。看到4N，无法据此断定某根线宽4纳米，更不能拿7除以4预测两台机器的请求速度。</p>
+<p><strong>读图题。</strong> 铜线图中两支箭头指向的都是断点。有人说这颗芯片至少坏了两处。你还要查什么？</p>
+<p>先查原图注和版图。图注明确说这里刻意把线分开，若把间隔填满反倒可能造成短路。要判定真正的断路，得先确认版图要求哪两个端点连通，再查电测结果。显微图告诉你材料在哪里，设计和电测才能说明这个形状是否符合预期。</p>
+<p><strong>换一道算题。</strong> 直径300毫米的晶圆面积约70686平方毫米。用它除以826，取整得到85。若借用上题80%的良率，能否断言每片晶圆能交出68颗A100？</p>
+<p>不能。85只是在不留间隔、只按面积算时的上限。矩形裸片铺到圆周附近会留下放不下整颗的空白，还要预留边缘和切割道。<a href="https://www.intel.com/content/www/us/en/newsroom/tech101/explaining-common-chip-terms.html">英特尔对裸片面积与良率的说明</a>还指出，同样的缺陷密度下，面积更大的裸片遇到缺陷的机会通常更高。上题的80%来自虚构记录，和A100没有对应关系。</p>
+<p><a href="#unit-2">下节读两代芯片的规格</a>时，先给每个数字标明它描述的对象。晶圆上能排多少颗、单颗芯片设计了多少计算资源、交付产品实际启用了多少，这三个问题各自需要不同的证据。即使两台服务器都报告八张卡，也推不出晶圆厂当时的良率。</p>
+<footer><a href="#unit-0">上一节<br><strong>从硅到晶体管和逻辑门</strong></a><a href="#unit-2">下一节<br><strong>为什么GA100图上有128个SM，A100却只启用108个</strong></a></footer></article>
+<article id="unit-2">
+<div class="meta"><span>01  半导体与芯片制造</span><span>第3节 / 共16节</span></div>
+<h1 tabindex="-1">为什么GA100图上有128个SM，A100却只启用108个</h1>
+<p>打开一台八卡A100服务器的产品介绍，里面有一幅密密麻麻的芯片图。按格子一算，八颗芯片共有1024个流式多处理器。换到英伟达实际公布的A100规格，八张完整卡合计只有864个。差了160个，难道这批机器少装了东西？</p>
+<p>先别找故障。这里把四个不同问题混在一起了。芯片能设计成多大，厂家决定开放多少，当前进程看见多少，这个任务实际用上多少。每个问题都要用不同的证据回答。</p>
+<h2>拿照片和全芯片图对一次位置</h2>
+<figure><button class="zoom" aria-label="放大图片，装在SXM4模组上的A100"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2020/05/nvidia-a100-gpu-on-sxm4-1024x576.jpg" alt="装在SXM4模组上的A100" width="1024" height="576" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达产品图 · 装在SXM4模组上的A100　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2020/05/nvidia-a100-gpu-on-sxm4-1024x576.jpg">看原图</a> · <a href="https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/">出处</a></figcaption></figure>
+<p>看中央有英伟达标志的区域。它旁边那些较小的矩形和更外围的一排排电路，所处的层次不同。封装里的计算裸晶通过内部互连访问旁边的高带宽显存。模组外围还得提供电源和信号。照片里找不到128个小方块，下面这张图才适合数计算单元。</p>
+<figure><button class="zoom" aria-label="放大图片，GA100完整设计中的计算集群与两块L2缓存区域"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2021/guc/gaEfOQD6l3q8p4TzybT7gMVZc8YQkni-0-9ClI9Ei4epE4aHSLjg9-3ON8bkRFZxvm1G-nOCZ9CPy_zqw-EmBWje-sOiSem0oFWA4J7HnhdVdF5RUbrLB7n5-XGKDGznfh6R3xna.png" alt="GA100完整设计中的计算集群与两块L2缓存区域" width="1600" height="802" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Ampere架构原图，图4 · GA100完整设计中的计算集群与两块L2缓存区域　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2021/guc/gaEfOQD6l3q8p4TzybT7gMVZc8YQkni-0-9ClI9Ei4epE4aHSLjg9-3ON8bkRFZxvm1G-nOCZ9CPy_zqw-EmBWje-sOiSem0oFWA4J7HnhdVdF5RUbrLB7n5-XGKDGznfh6R3xna.png">看原图</a> · <a href="https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/">出处</a></figcaption></figure>
+<p>点开原图。先找横贯中间的两块浅蓝区域，它们标的是二级缓存。上下两侧有密集的绿色单元。最外缘还有主机接口、存储控制器和跨GPU的连接。颜色和矩形尺寸是作者用来表达功能分组的画法，不能用尺子量出电路面积。</p>
+<h3>第一次放大，找计算分组</h3>
+<p>全图按8个GPC组织。GPC是较大的硬件分组，内部再把一对对执行单元归到TPC。沿用英伟达的命名，一个TPC里包含两个SM。SM是流式多处理器，线程块实际在这一级取得寄存器和共享内存等资源，线程束在这里等候和发射指令。</p>
+<p>在这幅完整设计中，每个GPC有8个TPC，每个TPC有2个SM。计算得到8乘8乘2，共128个。这里的8不是服务器的卡数。哪怕机箱里只有一张卡，读这一张全图也会算出128。</p>
+<h3>第二次放大，从设计数回到启用数</h3>
+<p>回到<a href="https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/">英伟达Ampere架构说明的图4与图前清单</a>。作者先列完整设计，再列A100实际配置。第二组有7个GPC，每个有7或8个TPC，合计108个SM。如果直接把7、8和2相乘，会得到112。问题出在每组并没有统一启用8个TPC。</p>
+<p>反过来算一次。108除以2，得到54个TPC。若每组都配满8个，7组就是56个。按每组只能是7个或8个这个约束，符合总数的是五组各8个、两组各7个。这个推导能告诉你数量，不能告诉你哪两组少一个，更不能从中反推出哪一片硅在测试中出了问题。</p>
+<p>上一课讲到晶圆测试和分档。即使厂商能制造出一片完整合格的裸晶，也可能按产品定义只启用其中一部分。仅凭规格差额，无法计算晶圆良率。拿108除以128得到的84.375%，分子分母数的是同一设计里的SM，良率关心的却是一批样品中有多少符合要求。</p>
+<h2>从芯片中间看向边缘</h2>
+<p>全图里另有12个512位存储控制器，实际介绍的A100配置启用10个。为什么还要特意说位宽？想象有10组并行数据线，每组一次传512位。全部同时传输时，合计5120位，除以8得到640字节。这个量描述一次等效的全宽传输。它既没有时间单位，也没有说明总共存得下多少数据。</p>
+<p>如果只让你看照片中HBM所在的轮廓，能算出5120位吗？不能。外观只能提示封装中预留的位置。控制器开放了多少、实际接通哪些通道，要从配置和手册确认。继续看<a href="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf#page=1">同一代A100的容量与带宽表</a>，40GB和80GB两种产品的容量翻倍，带宽并没有翻倍。后面的HBM课会从堆栈和引脚速率解释这件事。</p>
+<h2>把A100换成H200，哪些数字可以继续用</h2>
+<figure><button class="zoom" aria-label="放大图片，GH100完整设计的144个SM及两侧存储控制器"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2022/03/Full-H100-GPU-with-144-SMs.png" alt="GH100完整设计的144个SM及两侧存储控制器" width="1999" height="893" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Hopper架构原图，图3 · GH100完整设计的144个SM及两侧存储控制器　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2022/03/Full-H100-GPU-with-144-SMs.png">看原图</a> · <a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">出处</a></figcaption></figure>
+<p>先找图题里的GH100。它是芯片代号。查<a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/supported-gpus.html">英伟达MIG支持型号表</a>，H200 SXM和H200 NVL都列在Hopper、GH100这一组。你因此可以用这幅图理解H200的主要组织方式。</p>
+<p>把第一幅图的算法搬过来，但要换数字。这里是8组，每组9个TPC，每个TPC里2个SM，合计144。再读<a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">Hopper架构说明图3上方的三组清单</a>。文中H100 SXM5示例启用132个SM，H100 PCIe示例启用114个。两个数都有出处，对应的产品也写得很清楚。它们本身都不足以证明任意一台H200服务器能给作业分配多少个SM。</p>
+<p>看<a href="https://www.nvidia.com/en-us/data-center/h200/">H200产品表</a>可以确认141GB HBM3e和4.8TB/s的产品口径。知道了显存规格依然推不出进程可见的SM数。原因有两个。一个产品能调整内存子系统而保留同一套计算架构，同一颗芯片也可能通过多实例GPU功能只给作业分配一部分硬件。</p>
+<h2>晶体管多了多少，为什么不能直接换成词元速度</h2>
+<p>英伟达给GA100的数字是约542亿个晶体管、826平方毫米。GH100约800亿个、814平方毫米。用总数除面积，平均每平方毫米分别约6562万和9828万个，后者约为前者的1.50倍。前面两篇架构说明给出了原始数据。</p>
+<p>这个除法把缓存、控制逻辑、矩阵计算单元和接口都算在一起。缓存里的晶体管可以把数据留在离计算更近的地方，通信控制电路会影响设备交换数据的方式。没有一条规则说新增的晶体管都会在每一轮解码里做乘加。假如这一轮花了大部分时间等权重，计算单元即便再多也要等同一批数据到达。</p>
+<p>一个有用的反例是只发射一个普通线程块。它通常由一个SM执行，哪怕这个SM上的所有线程都很忙，整张GPU的其余SM也不能接管这个线程块的另一半。多张卡更不会自动瓜分这一次发射。决定任务能否铺开的第一件事，是程序究竟提供了多少可并行的工作。</p>
+<h2>在两台八卡机器上怎样验证</h2>
+<p>分两轮记录。第一轮使用<a href="02-知识点/K03-第一次读八卡服务器.md">八卡盘点</a>确认型号、每卡显存和MIG状态，只保留脱敏结果。第二轮只在已经分配的独立实验进程里执行下面的查询。它会初始化CUDA运行时，不能当作纯离线命令。手边没有GPU时，先做下一段纸笔题。</p>
+<pre tabindex="0"><code>import torch
+
+for i in range(torch.cuda.device_count()):
+    device = torch.cuda.get_device_properties(i)
+    print(i, device.name, device.multi_processor_count)
+</code></pre>
+<p>这段程序按当前进程能看见的逻辑设备逐项打印。可以对照<a href="https://docs.nvidia.com/cuda/cuda-runtime-api/structcudaDeviceProp.html">CUDA设备属性中的multiProcessorCount</a>理解计数。输出0行只说明当前进程没有枚举到可用CUDA设备，不能直接得出机箱里没有GPU的结论。</p>
+<p><strong>纸笔检查一</strong>　假设A100服务器八张整卡都可见，每张报告108个SM，合计是多少？八乘108得到864个。这是整机可以分配的计算资源的一种计数。单个只使用一个设备的进程不会自动拿到864个SM。即使启动了八个进程，也要检查它们有没有重复选择同一张卡。</p>
+<p><strong>纸笔检查二</strong>　H200机器的一次作业只打印出两行，两行显示相同数量。能否把这个数量乘以8写入资产记录？还不能。先确认两行各自对应整卡还是实例，核实作业分配和设备可见范围。还需要其余六张卡的证据。把这两个问题分别记成“整机有哪些设备”和“作业拿到了哪些设备”，下次就不会把少分卡误判成硅片损坏。</p>
+<p><strong>自测</strong>　有人说新机器有更多SM，所以一个小请求必然更快。请他再给出三项信息。这个请求提供了多少线程块，实际读了多少字节，计时是否包含跨卡等待。三项都会改变结论。下一步可以把视线缩到<a href="02-知识点/K03-线程怎样在SM上执行.md">一块SM里的线程束</a>。</p>
+<footer><a href="#unit-1">上一节<br><strong>晶圆怎样变成可用的GPU</strong></a><a href="#unit-3">下一节<br><strong>一条乘加指令占用哪些资源</strong></a></footer></article>
+<article id="unit-3">
+<div class="meta"><span>02  GPU微架构</span><span>第4节 / 共16节</span></div>
+<h1 tabindex="-1">一条乘加指令占用哪些资源</h1>
+<p>查件助手的最后一个分数是2706。<a href="#unit-0">晶体管课</a>追过决定它能否写入的那个条件。这次把时间往前拨一点。负责第4行第34列的线程已经算出1946，手里还有输入20和权重38。它只差最后一次乘加。</p>
+<p><code>20 × 38 + 1946 = 2706</code></p>
+<p>在<a href="#unit-2">全芯片图</a>上随便挑一个正在做这道题的流式多处理器，也就是SM。放大之后，试着找到三件东西。谁决定现在可以开始，三个数放在哪儿，最后谁来做算术？</p>
+<h2>先遮住图的右半边和下半边</h2>
+<figure><button class="zoom" aria-label="放大图片，GA100一个SM里的四组调度和执行资源"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2021/guc/raD52-V3yZtQ3WzOE0Cvzvt8icgGHKXPpN2PS_5MMyZLJrVxgMtLN4r2S2kp5jYI9zrA2e0Y8vAfpZia669pbIog2U9ZKdJmQ8oSBjof6gc4IrhmorT2Rr-YopMlOf1aoU3tbn5Q.png" alt="GA100一个SM里的四组调度和执行资源" width="1212" height="1600" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Ampere架构图5 · GA100一个SM里的四组调度和执行资源　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2021/guc/raD52-V3yZtQ3WzOE0Cvzvt8icgGHKXPpN2PS_5MMyZLJrVxgMtLN4r2S2kp5jYI9zrA2e0Y8vAfpZia669pbIog2U9ZKdJmQ8oSBjof6gc4IrhmorT2Rr-YopMlOf1aoU3tbn5Q.png">看原图</a> · <a href="https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/">出处</a></figcaption></figure>
+<p>只读左上角的一组。最上面两条浅蓝色横条都写着Instruction Cache。贴着图顶的是整个SM共用的一级指令缓存，下面那条是这一组自己的零级指令缓存。它们缓存的是接下来要执行的指令。要找权重38，得往别处看。</p>
+<p>再往下，橙色的Warp Scheduler负责从一批线程束里挑出能发射下一条指令的那一个。一个线程束有32个线程，通常叫warp。调度器底下的Dispatch Unit负责把选中的指令送往相应的执行单元。</p>
+<p>假设这里采用普通的32位浮点数，编译器生成了一条融合乘加指令。读<a href="https://docs.nvidia.com/cuda/cuda-binary-utilities/index.html">英伟达反汇编示例</a>时会遇到助记符<code>FFMA</code>。为了练习，给这条指令的操作数编几个寄存器号。</p>
+<p><code>FFMA R8, R2, R3, R8</code></p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从左到右</th>
+<th scope="col">这一条指令里做什么</th>
+<th scope="col">负责最后一个分数的线程</th>
+</tr></thead><tbody>
+<tr>
+<td>第一个R8</td>
+<td>接收新结果</td>
+<td>2706</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>第一个乘数</td>
+<td>20</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>第二个乘数</td>
+<td>38</td>
+</tr>
+<tr>
+<td>末尾的R8</td>
+<td>提供上一步的累加值</td>
+<td>1946</td>
+</tr>
+</tbody></table></div>
+<p>同一个R8出现两次，是因为要先用旧值，再把新结果放回去。另一个线程即使执行同一条指令，用的也是它自己的R8。这里的寄存器号只为说明读写关系，实际分配要看编译结果。</p>
+<p>图中深蓝色的Register File就是寄存器组。每个分区有16384个32位位置，四组合计65536个，折成容量是256KiB。你在图底部还能看到192KB的字样，那是数据缓存和共享内存合用的空间，算寄存器时别加进去。</p>
+<h2>同一条指令为什么可能等两次</h2>
+<p>先看权重38。假设它还在从缓存返回的路上。红色的LD/ST负责执行加载和存储指令，读取权重的指令已经发了出去，R3里的新值却还不能用。这时就算绿色的FP32计算单元空着，这条乘加也得等。</p>
+<p>再假设38已经到了，前一步加上<code>19 × 37</code>的结果还没出来。读R8就会拿到错误的累加值。硬件要跟踪这种依赖，直到这条乘加可以安全地使用上一步的结果。把两次等待分开想，才容易看出优化的差别。</p>
+<ul>
+<li>晚到的是38。若后续地址早就能算出来，可以尝试把读取提前。代价是先拿到的数据要多占一段时间的寄存器。</li>
+<li>晚到的是1946。提前读权重帮不上忙。如果同一个线程还负责另一列，那一列有自己独立的累加值，编译器就有机会在两条计算之间穿插指令。另一列也会占用寄存器。</li>
+</ul>
+<p>还可以先发射别的warp的指令。这要看当前分区里有没有其他准备好的warp。即使数据都齐了，所需的执行单元暂时接不了新工作，也得排队。</p>
+<h2>哪个绿色方块会接这条指令</h2>
+<p>在A100那张图里，每个分区有两列浅绿色FP32方块，每列8个。普通单精度融合乘加走这类计算单元。<a href="https://docs.nvidia.com/cuda/floating-point/index.html">融合</a>指乘积和加数合起来之后才舍入一次。对本题的小整数，分开算也得到2706。换成精度有限的小数，两种写法就可能得到不同结果。</p>
+<p>那块很大的Tensor Core这次可以闲着。源代码里的确在做矩阵乘法，但我们跟踪的是单个线程对单个累加值的一次更新。换用矩阵指令后，线程要合作维护一块结果，连2706归哪个线程保管都可能改变。可以对照<a href="02-知识点/K03-TensorCore怎样算矩阵.md">K03的矩阵指令算例</a>。</p>
+<figure><button class="zoom" aria-label="放大图片，GH100每个分区里的FP32单元和第四代Tensor Core"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2022/03/H100-Streaming-Multiprocessor-SM.png" alt="GH100每个分区里的FP32单元和第四代Tensor Core" width="1437" height="1999" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Hopper架构图4 · GH100每个分区里的FP32单元和第四代Tensor Core　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2022/03/H100-Streaming-Multiprocessor-SM.png">看原图</a> · <a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">出处</a></figcaption></figure>
+<p>这张是英伟达在H100架构文章中给出的GH100原图。<a href="https://www.nvidia.com/en-us/data-center/h200/">H200同属Hopper架构</a>，借图看SM的组织方式。再数左上角的两列FP32，每列增加到16个。四组加起来，从A100的64个变成128个。抬头看寄存器组，数字却没有翻倍。</p>
+<p>这个差别会影响刚才的选择。假设一个线程原来占用32个寄存器，改成同时算几列后占用64个。只按寄存器总量算，一个SM能容纳的线程数上限就从2048降到1024。实际还要看分配粒度、每块线程数和共享内存用量。单个线程手头多了独立的乘加，调度器能挑选的warp却可能减少。比较程序的两个版本时，这两项值得一起查。</p>
+<p><strong>更多的算术单元能同时接手更多独立计算，前后相依的两次累加仍有先后之分。</strong> 图上调度器旁的每拍32个线程，说的是发射宽度。由此读不出1946从上条指令传到这条指令需要几拍。</p>
+<h2>在A100和H200上，先核对这道题究竟有多小</h2>
+<p>沿用<a href="02-知识点/K03-线程怎样在SM上执行.md">K03逐格计算</a>的安排，一个块有16列、4行线程。这和晶体管课单独演示写回时每行安排64个线程是两个步骤。负责最后一个分数的是块<code>(2,1)</code>中第一个warp的2号位置。这个warp只有三个位置对应有效输出。</p>
+<p>假设编译结果让这三个位置执行最后一条FFMA，其他位置都不参与。有多少有效浮点运算？每个位置做一次乘法、一次加法，总共只有6次。换成32个位置全部参与，同一条warp指令就对应64次。两者都只发射了一条乘加。</p>
+<p>在两台八卡服务器上各取一张卡，对照同一份程序的反汇编和<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">Nsight Compute调度统计</a>。先找实际指令，再看每条指令参与的线程数、准备好发射的warp数和寄存器用量。整道题只有六个线程块，远不足以让整卡忙起来。两台机器还没有实测，不能把方块数量的变化当成加速比。</p>
+<p>如果等得最久的是R3，下一步就得去找<a href="#unit-4">权重38究竟从哪里来</a>。</p>
+<footer><a href="#unit-2">上一节<br><strong>为什么GA100图上有128个SM，A100却只启用108个</strong></a><a href="#unit-4">下一节<br><strong>同一份权重为什么要搬好几次</strong></a></footer></article>
+<article id="unit-4">
+<div class="meta"><span>03  存储与显存体系</span><span>第5节 / 共16节</span></div>
+<h1 tabindex="-1">同一份权重为什么要搬好几次</h1>
+<p>在上一节《一条乘加指令占用哪些资源》里，最后一条乘加等着权重38进入寄存器。现在把视线从一个线程移到五条消息。每条消息都要算第34列的分数，最后一步都用到了这个38。它在显存里只有一个地址，为什么有五个线程要取它？显存真的读了五遍吗？</p>
+<p>先固定题目。输入有5行，每行4个数。权重矩阵B有4行35列，按行连续存放，每个数都是4字节的FP32。A100和H200上都只讨论本卡已经装好权重的情况。想先复算最后一个分数，可以回到<a href="02-知识点/K03-线程怎样在SM上执行.md">五条消息的原题</a>。</p>
+<h2>先看一张报告，同一个内核里有三种计数</h2>
+<figure><button class="zoom" aria-label="放大图片，Nsight Compute记录的A100内核访存流量"><img src="https://docs.nvidia.com/nsight-compute/_images/memory-chart-a100.png" alt="Nsight Compute记录的A100内核访存流量" width="1513" height="740" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Compute官方示例图 · Nsight Compute记录的A100内核访存流量　<a href="https://docs.nvidia.com/nsight-compute/_images/memory-chart-a100.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#memory-chart">出处</a></figcaption></figure>
+<p>这张图来自英伟达的A100分析示例。图里跑的是另一段程序，我们借它学会找数。绿色方框表示程序使用哪一类内存操作，蓝色方框表示实际承担工作的硬件。先沿左上方的Global往右走。</p>
+<ul>
+<li>左边的<code>80.00 K Inst</code>数指令。每条指令可以有多个线程参与，不能直接把这个数当成读了多少个浮点数。</li>
+<li>紧接着的<code>80.00 K Req</code>数请求。这里和指令数相等，但每次请求触及的地址范围可以相差很大。</li>
+<li>蓝色框之间的箭头开始用字节计量。找到右侧Device Memory，从它指向L2 Cache的箭头标着19.53 MB，反方向是2.99 MB。前者是读，后者是写。</li>
+</ul>
+<p>再把手指移到左下方的Shared Memory。指向它的箭头上标着1.91 GB，这次内核在片内搬了大量数据。右侧设备显存并没有按同样的规模供数。图中L2命中率为98.06%，说明许多访问到这一层就能得到满足。几条箭头统计的操作范围不同，不能拿1.91 GB除以19.53 MB，断言某个权重恰好复用了多少次。</p>
+<h2>追踪地址，先给38找几位邻居</h2>
+<p>权重38在<code>B[3,34]</code>。跨过三行，再向右走34个元素，便到了<code>3 × 35 + 34 = 139</code>号位置。换成字节，它在B的起点之后556字节，占用偏移556到559。</p>
+<p>现在假设B的起点按32字节对齐。<a href="https://developer.nvidia.com/blog/unlock-gpu-performance-global-memory-access-in-cuda/">英伟达的访存讲解</a>用32字节为单位，数同一个线程束的一条读取指令覆盖了哪些地址段。每段叫一个扇区。把556除以32，商17，余12。于是38处在第17号扇区里，前面还有12个字节。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">B中行号为3的权重</th>
+<th scope="col">线性下标</th>
+<th scope="col">字节偏移</th>
+<th scope="col">所在扇区</th>
+</tr></thead><tbody>
+<tr>
+<td>第31列的35</td>
+<td>136</td>
+<td>544到547</td>
+<td>17</td>
+</tr>
+<tr>
+<td>第32列的36</td>
+<td>137</td>
+<td>548到551</td>
+<td>17</td>
+</tr>
+<tr>
+<td>第33列的37</td>
+<td>138</td>
+<td>552到555</td>
+<td>17</td>
+</tr>
+<tr>
+<td>第34列的38</td>
+<td>139</td>
+<td>556到559</td>
+<td>17</td>
+</tr>
+</tbody></table></div>
+<p>只用38这一个数，也要看它落在哪段地址里。如果旁边两个线程恰好读取36和37，三个线程的访问仍只涉及这一个扇区。扇区描述这一级怎样合并访问，不能当成显存芯片每次搬运的固定大小。</p>
+<h2>五行输入怎样变成三次扇区访问</h2>
+<p>延续上节的线程块安排，每块16列、4行，一个线程束覆盖相邻两行。只看最后三列，假设每个参与线程执行一次普通的4字节权重加载。把用到38的线程束逐个列出来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">线程块</th>
+<th scope="col">块内线程束</th>
+<th scope="col">要算的行</th>
+<th scope="col">取38的线程数</th>
+<th scope="col">同时取36、37、38的线程总数</th>
+</tr></thead><tbody>
+<tr>
+<td>(2,0)</td>
+<td>0</td>
+<td>0和1</td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr>
+<td>(2,0)</td>
+<td>1</td>
+<td>2和3</td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr>
+<td>(2,1)</td>
+<td>0</td>
+<td>4</td>
+<td>1</td>
+<td>3</td>
+</tr>
+</tbody></table></div>
+<p>第一行里，两个线程都要38，另外四个线程各要36或37。六个线程合起来只碰到三个地址，全部落在17号扇区。第二行、第三行各自也只涉及这个扇区。不同线程束的指令要分开计数，即使它们碰巧使用同一组地址。</p>
+<p>现在有人说这几次加载总共读了60字节，另一个人算出了96字节。他们分别数了什么？</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">问的是什么</th>
+<th scope="col">只算表中这一步</th>
+</tr></thead><tbody>
+<tr>
+<td>有多少次乘加用到38</td>
+<td>5次</td>
+</tr>
+<tr>
+<td>三个权重合计给线程提供多少数据</td>
+<td>15个数，60字节</td>
+</tr>
+<tr>
+<td>三个不同的权重本身占多少空间</td>
+<td>3个数，12字节</td>
+</tr>
+<tr>
+<td>三次加载在合并访问后覆盖多少扇区</td>
+<td>每次1个，合计3个，按扇区计96字节</td>
+</tr>
+</tbody></table></div>
+<p>还缺显存读了多少字节。假设第一组已经取到了这一段，第二组在同一个SM上执行时，可能直接从一级缓存L1取到。最后一组属于另一个线程块，即使被安排到不同的SM，也可能命中同一张卡共享的二级缓存L2。反过来，如果中间插入大量其他数据，等下一组来读时，原来的副本可能早已被替换。</p>
+<p>还有个容易漏掉的邻居。第31列属于另一个线程块，它用到的35也落在17号扇区。若这个块先执行，表里的第一组就可能已经命中缓存。单靠线程下标推不出执行顺序，也推不出设备显存的真实读量。</p>
+<h2>想让下一次读取有把握，可以把数据留在哪里</h2>
+<figure><button class="zoom" aria-label="放大图片，从全局内存复制到共享内存的同步和异步路径"><img src="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/_images/sync-vs-async.png" alt="从全局内存复制到共享内存的同步和异步路径" width="1106" height="128" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达CUDA最佳实践指南原理图 · 从全局内存复制到共享内存的同步和异步路径　<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/_images/sync-vs-async.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#asynchronous-copy-from-global-memory-to-shared-memory">出处</a></figcaption></figure>
+<p>从右往左读图。上面一行把全局内存里的数据搬进共享内存，途中先放进寄存器组RF，再由另一条指令存进共享内存SMEM。这里出现了两次RF，表示同一份临时数据先写入寄存器，再从寄存器读出。</p>
+<p>下面一行展示异步复制。搬运这一步可以省掉中途暂存数据的寄存器。图中长箭头跨过L1，实际是否绕过L1还取决于复制指令和访问方式。等到计算要用这份数据时，线程仍然得确认复制已经完成，再从共享内存读到自己能用的位置。</p>
+<p>回到表中前两个线程束。它们同属一个块，可以约定由一组线程把三个权重搬进共享内存，等数据到齐，另一组也来取。最后一个线程束属于另一个块，按普通线程块的写法，得另作安排。倘若缓存本来就能满足第二次读取，为了三个数添加同步反而可能拖慢程序。更大的分块怎样算，见<a href="02-知识点/K03-从显存到寄存器.md">K03的16×16练习</a>。</p>
+<h2>在两台八卡机器上怎样验算</h2>
+<p>A100和H200各选一张卡，固定输入、数据类型和线程块形状，先检查五行结果，再对照Nsight Compute里的请求数、扇区数、L2命中率和设备显存读字节。整段内核还会读取输入和其他权重，报告覆盖整个内核，无法单独显示这三次加载的流量。以上是纸面推演，两台机器都没有实测。</p>
+<p>如果两边覆盖的扇区数接近，设备显存读量却相差很大，先沿第一张图往右找，看看差别从L1还是L2开始出现。要是到L1时扇区数就不同，先对照两边实际发出的加载指令和数据地址。只比较显存的标称带宽，解释不了这两种差异。</p>
+<p><strong>自测。</strong> 连续运行第二次，为什么报告里的读量没有下降？</p>
+<p>先查采集方式。<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#cache-control">Nsight Compute默认会在每轮重放前清理缓存</a>。如果要研究前一次运行留下的数据，得保留相同的预热过程，并确认分析工具没有替你清掉缓存。排除这个因素后，再看两次访问之间插入了多少其他数据。仅凭两轮读量相近，还不能确定权重没有被复用。</p>
+<footer><a href="#unit-3">上一节<br><strong>一条乘加指令占用哪些资源</strong></a><a href="#unit-5">下一节<br><strong>从裸晶到CoWoS封装</strong></a></footer></article>
+<article id="unit-5">
+<div class="meta"><span>04  芯片封装技术</span><span>第6节 / 共16节</span></div>
+<h1 tabindex="-1">从裸晶到CoWoS封装</h1>
+<p>把模型装进一张A100后，GPU每生成一个词元，都可能要重新读一遍大量权重。假设权重已经在这张卡的显存里，片上缓存里还没有。读到它们之前，数据要经过服务器主板吗？要经过SXM模组底下的连接器吗？</p>
+<p>先在照片里圈出你认为数据会经过的范围。等读完截面图，再回来看看自己圈大了没有。</p>
+<figure><button class="zoom" aria-label="放大图片，A100封装与SXM4模组正面"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2020/05/nvidia-a100-gpu-on-sxm4.jpg" alt="A100封装与SXM4模组正面" width="1920" height="1080" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达产品图 · A100封装与SXM4模组正面　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2020/05/nvidia-a100-gpu-on-sxm4.jpg">看原图</a> · <a href="https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/">出处</a></figcaption></figure>
+<p>从外向里看。最外面有安装孔、供电元件的黑色电路板是模组的一部分。中间有一圈绿色边缘的方形组件是封装。中央带标志的区域对应计算芯片，两侧是放置高带宽显存HBM的位置。<strong>这次读权重所需的数据传输，在中央这个封装里就能完成。</strong> 电源还得从板上来，电能和权重数据走的是两条不同的路径。</p>
+<p>这里有个容易踩的坑。图中两侧画出了六个位置，<a href="https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/">英伟达介绍40GB版A100时</a>却明确写了五叠HBM2参与工作。厂商产品图能帮你定位，启用规模要看对应型号的说明。至于金属亮面下面的连接，要换个角度看。</p>
+<h2>从一片裸晶开始，先看电路朝哪边</h2>
+<p>一片晶圆上会重复制造许多份电路。沿预留的切割道分开，每一小片叫裸晶，英文是die。裸晶的一面有晶体管、层层金属布线，以及给外部连接预留的金属接触区。这些接触区叫焊盘。靠近裸晶边缘的电路可以就近引出，靠近中央的电路要怎样接到外面？</p>
+<figure><button class="zoom" aria-label="放大图片，引线键合与倒装连接的截面对照"><img src="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27164516/SK-hynix_%EB%B0%98%EB%8F%84%EC%B2%B4-%ED%9B%84%EA%B3%B5%EC%A0%95-3%ED%8E%B8_07.png" alt="引线键合与倒装连接的截面对照" width="1000" height="525" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SK海力士技术原图，Hanol Publishing供图 · 引线键合与倒装连接的截面对照　<a href="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27164516/SK-hynix_%EB%B0%98%EB%8F%84%EC%B2%B4-%ED%9B%84%EA%B3%B5%EC%A0%95-3%ED%8E%B8_07.png">看原图</a> · <a href="https://news.skhynix.com/en/semiconductor-back-end-process-episode-3-understanding-the-different-types-of-semiconductor-packages/">出处</a></figcaption></figure>
+<p>先用手指沿左图的红线走。电路面朝上，信号先沿芯片走向边缘，经过拱起来的细金属线，落到下方绿色的封装基板上。再沿基板里的导线向内走，最后从下方的大焊球引出。这个做法叫引线键合。芯片四周能容纳的引线数量会受周长和线间距限制。</p>
+<p>右图把电路面翻到下方，这就是倒装。芯片下方一排小接点把各处的焊盘接到承接它的那一层。靠近中央的信号可以就地下去，电源和地也能分布到用电的区域附近。上方露出来的平面可能是裸晶背面，拆开散热器看到一块光亮的硅，依然看不见这些接点。</p>
+<p><strong>倒装说的是电路面的朝向。</strong> 这张简图里芯片直接接基板，后面会看到GPU和HBM先接到一层布线更密的中介层。两者都能采用倒装。</p>
+<h2>焊点缩小以后，接点之间的空隙怎么办</h2>
+<p>在焊盘上做出略微凸起的导电结构，再同对面的接点对准并连接，这个凸起叫凸点。可以用焊料，也可以做成顶端带焊料的铜柱。用在高密度连接处、尺寸和间距都更小的一类通常叫微凸点。</p>
+<figure><button class="zoom" aria-label="放大图片，焊料凸点、微凸点和铜对铜混合键合的间距示例"><img src="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/07/31101519/Tech-Note-EP2_Hybrid-Bonding_01_ect_info_2026.png" alt="焊料凸点、微凸点和铜对铜混合键合的间距示例" width="1600" height="900" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SK海力士技术原图 · 焊料凸点、微凸点和铜对铜混合键合的间距示例　<a href="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/07/31101519/Tech-Note-EP2_Hybrid-Bonding_01_ect_info_2026.png">看原图</a> · <a href="https://news.skhynix.com/en/tech-note-series-ep2/">出处</a></figcaption></figure>
+<p>图中标出的pitch是相邻接点中心之间的距离。左边的焊料凸点以100微米为例，中间的微凸点以20微米为例。想象一块边长1毫米的正方形，也就是每边1000微米。按方格等距排列，不留边缘空白，前者每行约放10个，后者约放50个。两边都缩小间距，同一面积里可排的位置就从约100个增到约2500个。</p>
+<p>能否因此把显存带宽乘以25？还差好几步。接点要分给供电、地、时钟、命令和数据。即使有足够的数据接点，中介层上也要能把线接出去，连接两端的电路还得以约定的速度可靠收发。这里算出来的25倍只描述理想的几何密度，三个间距都是图中的技术示例。</p>
+<p>再看右边。铜对铜混合键合让对齐的金属接触区直接相连，周围绝缘材料的表面也一起结合，省去了凸起的焊料。它可以进一步缩小间距，也对表面平整度、洁净度和对准精度提出更高要求。不能从这张对照图认定示例中的A100或H200用了最右侧工艺。</p>
+<p>回到有凸点的结构。芯片发热时，硅片和下方材料膨胀的幅度可能不同。想象把两片材料的中心对齐，升温后越靠边缘，两者想要移动的距离差越大。夹在中间的焊点会受到横向拉扯，反复升温降温就可能让接点疲劳。</p>
+<p><a href="https://news.skhynix.com/en/semiconductor-back-end-process-episode-10-roles-of-materials-in-wafer-level-packaging/">底填料的作用</a>是填满接点之间的缝隙，固化后把两面粘在一起，让更大的面积共同承受应力。有的工艺先接好凸点，再从边缘利用毛细作用让材料流入，也有先放薄膜再接合的工艺。它和散热器下的导热材料位置不同。找底填料要看芯片与下层之间，找导热材料要看热量怎样从芯片传到散热器。</p>
+<h2>跟着一次读取，找到中介层里横向的那几根线</h2>
+<figure><button class="zoom" aria-label="放大图片，处理器与HBM共用硅中介层的截面"><img src="https://www.servethehome.com/wp-content/uploads/2026/08/sk-hynix-hbm-packaging-slide-02.jpg" alt="处理器与HBM共用硅中介层的截面" width="1200" height="675" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SK海力士演讲原图，ServeTheHome收录 · 处理器与HBM共用硅中介层的截面　<a href="https://www.servethehome.com/wp-content/uploads/2026/08/sk-hynix-hbm-packaging-slide-02.jpg">看原图</a> · <a href="https://www.servethehome.com/sk-hynix-hbm-packaging-at-hot-chips-2026/">出处</a></figcaption></figure>
+<p>先看图中央的截面。右边写着Processor的是处理器，左边是一叠HBM。最下方的Package Substrate是封装基板。上方的Silicon Interposer是硅中介层。再往上，标着RDL的区域是再布线层。现在把手指放到处理器的下沿。图中标出的层数和通道数只用于这份演讲里的示例。</p>
+<p><strong>第一步，GPU先确定还缺哪些数据。</strong> 假设一个线程束的32个线程各读一个相邻的4字节数，起始地址按32字节对齐。总计要读128字节。按<a href="https://docs.nvidia.com/cuda/archive/12.9.2/cuda-c-best-practices-guide/index.html#coalesced-access-to-global-memory">CUDA合并访存示例</a>，这些地址覆盖四段32字节的访问单元。缓存里已有的数据可以就近返回。这里假设四段都没命中，且地址确实指向本地HBM。</p>
+<p><strong>第二步，控制器安排读取。</strong> GPU里的显存控制器根据地址确定由哪部分显存响应，安排读命令。接口电路把命令和地址转成引脚上的电信号。从图中处理器底下的小接点向下走一点，再沿RDL里的细线向左走，就能到达HBM底部的接口。这段横向布线很短，能在有限宽度内并排容纳许多条线。</p>
+<p><strong>第三步，数据从HBM返回。</strong> HBM取出相应的数据，经两侧的数据接口和中介层回到GPU，再交给等待这些数的线程。刚才的四段访问描述的是GPU合并后的地址范围。显存控制器怎样拆分、排队和安排传输，不能从这四段直接反推出去，更不能把四段理解成四叠显存各读一次。</p>
+<p>这时再找图里的竖线。穿过硅中介层厚度方向的导电通路叫硅通孔，简称TSV。图中朝下的连接经过标为C4的凸点接到封装基板。把供电从基板送到芯片，或者把需要出封装的信号接出去，都会用到这类上下连接。刚才从右向左走的本地显存数据，无需先下到基板再绕回来。</p>
+<h2>中介层和基板都能布线，为什么还要两层</h2>
+<p>把上图倒过来看供电。板上的供电电路要把电送到封装底部许多接点。封装基板用多层导线、铜面和贯穿不同层的过孔，把电源和地分配到合适的位置，同时承托上面的组件。基板还把上面密集的连接逐步展开，方便下面间距更大的板级焊点接入。</p>
+<p>GPU与HBM相邻的边缘有另一种要求。那里要在很窄的区域里通过成排的信号线，许多线只需要走到隔壁的裸晶。把最细密的横向连接留在中介层，下面的基板就可以专心处理大范围的供电和向外连接。两层都能走信号，区别在于要接到哪里、需要多密。</p>
+<h3>CoWoS的三种做法，差别在中间怎样布线</h3>
+<p>CoWoS是台积电的一组封装技术，英文全称是Chip on Wafer on Substrate。按<a href="https://pr.tsmc.com/english/news/1710">台积电对组装顺序的说明</a>，可以分两步记。先把裸晶接到晶圆上，得到已经连在一起的组合。再把这个组合接到封装基板上，形成可以装到板卡上的器件。</p>
+<p>为什么要尽早测试裸晶和HBM？假设一片计算裸晶要配四叠HBM，只要其中一叠有缺陷，等整个封装做完才发现，就连其余几个正常部件也要跟着返工，甚至报废。提前筛掉坏件可以少承担这部分损失。组装后还要再测，因为新增的接点本身也可能出问题。</p>
+<p>读<a href="https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm">台积电三种CoWoS结构</a>时，固定住上面的计算裸晶和HBM，再看它们正下方发生了什么变化。</p>
+<p><strong>CoWoS-S用一大片硅中介层。</strong> 上一张截面图可以帮助理解这类连接。硅上能制作很密的金属布线，多个裸晶可以借这些线互相通信。若要放更多计算裸晶和HBM，承载它们的硅中介层也得跟着变大。制造和处理大面积的薄硅片，必须考虑可用面积、缺陷和翘曲。上图讲的是共通原理，无法用它确认某一款GPU的代工方案。</p>
+<p><strong>CoWoS-R让聚合物和铜构成的再布线层承担中介层的工作。</strong> 再布线的意思是把原来位于某处的接点，沿绝缘材料中的铜线接到另一个位置。多层铜线可以错开走，电源与地也能一同安排。仔细看前一张图，硅中介层上同样有RDL。因此只看见RDL三个字，还不能判断采用了R型。</p>
+<p><strong>CoWoS-L在再布线中介层里嵌入局部硅互连。</strong> 假设两片计算裸晶的相邻边缘之间需要特别密的连接，远处大部分区域却用不上这样的密度。可以在这两条边下面放一小块硅，用上面的细线跨过缝隙。这就是台积电所说的LSI。范围更大的信号和供电继续由再布线层承担。具体设计还可以把局部硅互连放在计算芯片与HBM之间。</p>
+<p>识别三者时，依次问两个问题。高密度布线下面有覆盖整片区域的硅吗？如果主要靠再布线层连接，局部又有没有嵌入硅互连？从散热盖上看不出这些差别。没有对应产品的封装资料时，板卡型号、显存代际和外形都不足以认定具体方案。</p>
+<h2>一片封装里，2.5D和3D为什么可以同时出现</h2>
+<figure><button class="zoom" aria-label="放大图片，堆叠裸晶侧边的引线与硅通孔阵列"><img src="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27163915/SK-hynix_Semiconductor_back-end_process_ep.4_02.png" alt="堆叠裸晶侧边的引线与硅通孔阵列" width="1000" height="610" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SK海力士显微照片与结构对照图，Hanol Publishing供图 · 堆叠裸晶侧边的引线与硅通孔阵列　<a href="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27163915/SK-hynix_Semiconductor_back-end_process_ep.4_02.png">看原图</a> · <a href="https://news.skhynix.com/en/semiconductor-back-end-process-episode-4-packages-part-2/">出处</a></figcaption></figure>
+<p>左边的显微照片里，多片裸晶叠起来，细线从侧面绕出。右边放大的区域能看到一排排竖向连接。硅通孔穿过单片硅，微凸点可以连接相邻两片裸晶的表面。一个解决怎么穿过材料，另一个解决两片材料怎样接上。</p>
+<p>回看处理器和HBM的截面。只看处理器与旁边的HBM，两者平放在共同的中介层上，靠封装里的细密布线横向通信，通常称为2.5D集成。把视线移到一叠HBM内部，多片存储裸晶上下相连，这部分属于3D堆叠。看到硅中介层上有TSV，就把处理器和HBM也说成上下叠放，会把两个观察范围混到一起。</p>
+<p>还有一个词叫芯粒，也写作chiplet。它回答的是设计者怎样把系统功能分到可以单独制造、再组合的裸晶上。例如可以把计算任务分到两片裸晶，再专门设计它们之间的高速连接。芯粒可以并排，也可以堆起来。切分后要为跨裸晶通信留出接口面积和功耗预算，原来在一片硅上完成的交换可能要穿过两侧接口。</p>
+<p><a href="https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/">英伟达Blackwell Ultra</a>把两片计算裸晶用NV-HBI连起来，CUDA把它们当作一个加速器使用。可见，数裸晶、数封装和数程序可用的GPU，回答的是三个不同问题。</p>
+<h2>最后翻到底面，BGA和SXM分别接到哪里</h2>
+<figure><button class="zoom" aria-label="放大图片，带焊球的BGA封装与平面触点的LGA封装"><img src="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27164502/SK-hynix_%EB%B0%98%EB%8F%84%EC%B2%B4-%ED%9B%84%EA%B3%B5%EC%A0%95-3%ED%8E%B8_04.png" alt="带焊球的BGA封装与平面触点的LGA封装" width="1000" height="546" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SK海力士器件底面对照图，Hanol Publishing供图 · 带焊球的BGA封装与平面触点的LGA封装　<a href="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27164502/SK-hynix_%EB%B0%98%EB%8F%84%EC%B2%B4-%ED%9B%84%EA%B3%B5%EC%A0%95-3%ED%8E%B8_04.png">看原图</a> · <a href="https://news.skhynix.com/en/semiconductor-back-end-process-episode-3-understanding-the-different-types-of-semiconductor-packages/">出处</a></figcaption></figure>
+<p>左图能看见一颗颗凸出的焊球，按网格排在封装底面，这种形式叫球栅阵列，简称BGA。将它们对准电路板上的焊盘，经过回流焊后，封装与板上的线路就接通了。右图是平面触点的LGA，便于对比。两张图用来认封装底面，和开头那张A100模组的尺寸无关。</p>
+<figure><button class="zoom" aria-label="放大图片，A100 SXM模组底部的两块长条保护盖"><img src="https://www.servethehome.com/wp-content/uploads/2022/05/NVIDIA-A100-SXM-at-ISC-2022-Bottom.jpg" alt="A100 SXM模组底部的两块长条保护盖" width="800" height="480" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ServeTheHome展台实拍 · A100 SXM模组底部的两块长条保护盖　<a href="https://www.servethehome.com/wp-content/uploads/2022/05/NVIDIA-A100-SXM-at-ISC-2022-Bottom.jpg">看原图</a> · <a href="https://www.servethehome.com/chatgpt-hardware-a-look-at-8x-nvidia-a100-systems-powering-the-tool-openai-microsoft-azure-supermicro-inspur-asus-dell-gigabyte/">出处</a></figcaption></figure>
+<p>这回翻过来的是整块A100 SXM模组。先认四周的固定孔，再找两条长方形保护盖。保护盖下面是模组与加速底板对接的区域，照片没有展示触点细节。BGA说的是封装怎样焊到电路板上，SXM说的是装有GPU封装、供电器件等部件的模组怎样接到系统里。两种说法可以同时用在一套硬件中。</p>
+<h2>回到两台八卡服务器</h2>
+<p>拿8卡A100和8卡H200各做一遍下面的判断。先只选一张分配给当前任务的卡，确定张量在哪里，再决定要观察哪段时间。现场板型、互连和实测数据仍需单独核对。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">一次推理中的动作</th>
+<th scope="col">数据需要走到哪里</th>
+<th scope="col">先查哪一项</th>
+</tr></thead><tbody>
+<tr>
+<td>把主机内存中的权重复制到GPU</td>
+<td>从主机经过主机与GPU的连接，写入本地显存</td>
+<td>时间线中的主机到设备拷贝</td>
+</tr>
+<tr>
+<td>用已经驻留的权重计算下一层</td>
+<td>缓存未命中时，GPU在封装内访问本地HBM</td>
+<td>算子的显存读量、缓存命中情况</td>
+</tr>
+<tr>
+<td>八张卡各算一部分，再汇总结果</td>
+<td>数据要离开各自封装，经实际卡间路径交换</td>
+<td>集合通信耗时、参与卡和拓扑</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://www.nvidia.com/en-us/data-center/h200/">H200产品资料</a>列出HBM3e，也列出SXM和NVL产品。换到H200时，本地读取和跨卡交换仍要分开计时。若单卡读权重变快，八卡汇总的时间却没变，整条请求就不会按显存带宽的比例加速。可以对照<a href="02-知识点/K03-第一次读八卡服务器.md">八卡盘点课</a>确认实际硬件，再做<a href="03-经典框架与实战/两台八卡的推理实验.md">两台八卡的推理实验</a>。</p>
+<h2>合上图再答三题</h2>
+<p><strong>第一题。</strong> 如果同一批权重第二次读取时全在片上二级缓存里，刚才走过的哪一段可以省掉？</p>
+<p>这次读取可以直接在GPU内部得到数据，省去经中介层向HBM发起读取并把数据传回的过程。程序仍执行了加载指令，所以不能只数指令来估计显存流量。</p>
+<p><strong>第二题。</strong> 一张截面图里有硅通孔和再布线层。能直接判断它用了CoWoS-L吗？</p>
+<p>还缺证据。大面积硅中介层也能同时具有两者。需要找到嵌入再布线中介层的局部硅互连，还要核对厂商对这款产品的说明。</p>
+<p><strong>第三题。</strong> 八卡任务把一个矩阵平均分开，每卡只读自己的八分之一。哪一步会碰到模组底下的连接器？</p>
+<p>若分片已经常驻各卡显存，读本地分片这一步无需经过模组连接器。若后面要让各卡互换计算结果，数据才需要出卡。在SXM系统中会经过模组与底板的连接。至于用哪条链路、是否经过交换芯片，还得读实际拓扑。</p>
+<footer><a href="#unit-4">上一节<br><strong>同一份权重为什么要搬好几次</strong></a><a href="#unit-6">下一节<br><strong>HBM叠了几层，为什么算不出一张卡有多快</strong></a></footer></article>
+<article id="unit-6">
+<div class="meta"><span>04  芯片封装技术</span><span>第7节 / 共16节</span></div>
+<h1 tabindex="-1">HBM叠了几层，为什么算不出一张卡有多快</h1>
+<p>先做一道看起来很简单的题。一张A100有80GB显存，一张H200有141GB。假设要读一遍已经在本卡显存里的16GB权重，后者能少等多少时间？</p>
+<p>如果把141除以80，得到1.7625。这个数能帮助判断还放不放得下另一份数据。要算时间，缺少的量是每秒能从显存取出多少字节。下面先钻到一颗显存里看，再把单卡和整机的数字逐层分开。</p>
+<h2>一位数据从哪里来</h2>
+<p>在最简单的动态随机存取存储器单元中，一个小电容保存电荷，一个受控晶体管决定它何时与位线相连。记住<a href="#unit-0">晶体管课</a>的栅极，选通一条字线，相当于让这一行的许多单元同时接触各自的位线。</p>
+<p>电容很小。接上位线时，原来存的电荷只会让线上的电压发生很小变化。感应放大器把差异放大到能区分的两种状态，并恢复单元里的电荷。电荷也会随时间流失，所以存储器即使不接收新数据，也需要刷新。可以查<a href="https://www.micron.com/content/dam/micron/educatorhub/intro-to-memory/micron-intro-to-memory-presentation.pdf">美光的存储基础课</a>里的DRAM单元和阵列。</p>
+<p>一次打开一行后，对这一行里不同列的访问可以复用已经打开的内容。若同一个存储体接下来要访问另一行，就得先结束当前行的状态，再打开下一行。控制器把工作分给不同存储体，可以让一部分等待与其他传输重叠。后面说“带宽很高”，指的是有足够多的工作同时到达时，系统能持续交付很多数据。单次随机依赖读取仍然要等数据回来。</p>
+<p>想象两个程序。第一个程序知道接下来一万个地址，可以让许多线程同时发出请求。第二个程序要把第一次读取的数当作第二次读取的地址，走完一万步之前都不能跳步。两者都读一万个数，第二个程序却没有同样多的独立请求把通道填满。要提高第二个程序的速度，得先找出能否同时追踪多条互不依赖的数据链。</p>
+<h2>一摞HBM里，哪些层真的存数据</h2>
+<figure><button class="zoom" aria-label="放大图片，4GB HBM2的处理器、中介层、缓冲裸晶与存储裸晶"><img src="https://img.global.news.samsung.com/global/wp-content/uploads/2016/01/PHOTO-4GB-HBM2-DRAM-structure1-704x334.jpg" alt="4GB HBM2的处理器、中介层、缓冲裸晶与存储裸晶" width="704" height="334" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>三星原厂结构图 · 4GB HBM2的处理器、中介层、缓冲裸晶与存储裸晶　<a href="https://img.global.news.samsung.com/global/wp-content/uploads/2016/01/PHOTO-4GB-HBM2-DRAM-structure1-704x334.jpg">看原图</a> · <a href="https://news.samsung.com/global/samsung-begins-mass-producing-worlds-fastest-dram-based-on-newest-high-bandwidth-memory-hbm-interface">出处</a></figcaption></figure>
+<p>沿右边展开的存储层从下往上数。三星这款早期HBM2示例最下面有一片缓冲裸晶，负责将外部接口和上方存储层连接起来。上面的四片各标8Gb。小写b是位，四片一共32Gb，换成字节是4GB。把底部缓冲裸晶也当成一片同容量存储层，会多算1GB。</p>
+<figure><button class="zoom" aria-label="放大图片，4GB与8GB HBM2的层间连接"><img src="https://img.global.news.samsung.com/global/wp-content/uploads/2016/01/PHOTO-Cross-sectional-images-of-HBM2-DRAM2-481x334.jpg" alt="4GB与8GB HBM2的层间连接" width="481" height="334" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>三星显微截面原图 · 4GB与8GB HBM2的层间连接　<a href="https://img.global.news.samsung.com/global/wp-content/uploads/2016/01/PHOTO-Cross-sectional-images-of-HBM2-DRAM2-481x334.jpg">看原图</a> · <a href="https://news.samsung.com/global/samsung-begins-mass-producing-worlds-fastest-dram-based-on-newest-high-bandwidth-memory-hbm-interface">出处</a></figcaption></figure>
+<p>上面两幅截面中的细线穿过硅片，层间还有较亮的接点。结合<a href="#unit-5">上一节的封装横截面</a>，一次读取要解决两个方向的连接。沿堆栈高度把不同存储层连到基底，再沿封装里的横向布线连接到GPU。HBM把许多数据通道放在离计算芯片很近的地方。这样可以并行传很多位，代价是封装内需要大量密集连接，层间缺陷和散热也要一起处理。</p>
+<h2>为什么同为八层，容量和速度都能改变</h2>
+<figure><button class="zoom" aria-label="放大图片，HBM3和HBM3E的容量标注与传输速率"><img src="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27144128/SK-hynix_Rulebreakers-Revolutions-3-HBM3E-Design_04.png" alt="HBM3和HBM3E的容量标注与传输速率" width="1000" height="684" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SK海力士厂商对照原图 · HBM3和HBM3E的容量标注与传输速率　<a href="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27144128/SK-hynix_Rulebreakers-Revolutions-3-HBM3E-Design_04.png">看原图</a> · <a href="https://news.skhynix.com/en/rulebreakers-revolutions-design-scheme-elevates-hbm3e/">出处</a></figcaption></figure>
+<p>先用手遮住速度一行，只读容量。图上标出的是16Gb与24Gb，小写b代表位。分别除以8，得到2GB与3GB。这幅图没有标明层数。厂商在相邻正文谈传输速率时另行说明，比较的是两款八层产品。</p>
+<p>做一个条件明确的计算。假设图中标注的是每片存储裸晶的容量，每摞各用八片同容量的存储裸晶，就会得到16GB和24GB。两个结果的数字恰好又是16和24，单位却变了。原因是除以8换单位和乘以8算层数恰好抵消。若把24Gb的裸晶叠十二片，结果是36GB，直接把小写b抄成大写B就不对了。</p>
+<p>再打开速度一行。厂商这两款器件分别标出819GB/s和1.18TB/s。按十进制换算，速率增加约44%，容量增加50%。它们是每个器件的规格。没有整张GPU的配置说明，就不能拿其中任何一个数直接给服务器填表。</p>
+<figure><button class="zoom" aria-label="放大图片，存储裸晶与基底裸晶之间的数据和时序配合"><img src="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27144117/SK-hynix_Rulebreakers-Revolutions-3-HBM3E-Design_02.png" alt="存储裸晶与基底裸晶之间的数据和时序配合" width="1000" height="656" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SK海力士器件结构原图 · 存储裸晶与基底裸晶之间的数据和时序配合　<a href="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27144117/SK-hynix_Rulebreakers-Revolutions-3-HBM3E-Design_02.png">看原图</a> · <a href="https://news.skhynix.com/en/rulebreakers-revolutions-design-scheme-elevates-hbm3e/">出处</a></figcaption></figure>
+<p>看图右侧标出的Base Die，六相RDQS方案用在这一层。接收端既要收到数据，也要知道什么时候采样。速度越快，每一位留给接收端判断的时间越窄。原文讨论读数据选通信号RDQS的相位设计和基底电路如何配合。相位数、存储层数和堆栈数是三件不同的事。图中的六相不代表一张GPU装了六个这种器件。</p>
+<h3>引脚速率怎么换成字节带宽</h3>
+<p>在<a href="https://www.micron.com/products/memory/hbm/hbm3e">美光HBM3E资料</a>中可以找到1024个数据I/O这一规格。为了手算，暂设每条数据线每秒传64亿位，即6.4Gb/s。这是练习给定值。全宽同时传输时，每秒是1024乘6.4，得到65536亿位。八位一字节，除以8得到819.2GB/s。速率已经是每秒传送的位数，不用再额外乘一次2。</p>
+<p>再做一个只改一个条件的实验。假设堆栈从八层变成十二层，每片容量、外部数据线数量和每条线的速率都不变。容量变成原来的1.5倍，刚才那道带宽乘法却没有一项改变。若增加独立堆栈，同时增加控制器和布线，才有机会让整卡的接口总宽度也变大。能利用多少仍由产品实际开放的配置和工作负载决定。</p>
+<p>这里引用两家存储厂商的数字说明计算方法。它们各自有不同的产品和测量条件。美光的资料确认过一款24GB八层HBM3E用于H200，仍不能据单个供货示例断言手上机器的全部物料。若按六个24GB做纸笔乘法得到144GB，再看产品表的141GB，也不能凭差额就断定有3GB坏掉或全部留给某一种功能。工程预算按具体型号和运行时可分配容量来做。</p>
+<h2>回到A100和H200，算一遍真实规格下的理想读数</h2>
+<p>采用<a href="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf#page=1">英伟达A100数据表</a>和<a href="https://www.nvidia.com/en-us/data-center/h200/">H200产品表</a>，只选表中列出的配置。1GB按十亿字节，1TB按一万亿字节。先假设权重确实从HBM读取一遍，连续传输，其他读写不争带宽，控制器可以跑满标称值。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">具体配置</th>
+<th scope="col">标称显存</th>
+<th scope="col">本地显存标称带宽</th>
+<th scope="col">只读16GB的理想时间</th>
+</tr></thead><tbody>
+<tr>
+<td>A100 SXM 40GB</td>
+<td>40GB HBM2</td>
+<td>1555GB/s</td>
+<td>10.29毫秒</td>
+</tr>
+<tr>
+<td>A100 PCIe 80GB</td>
+<td>80GB HBM2e</td>
+<td>1935GB/s</td>
+<td>8.27毫秒</td>
+</tr>
+<tr>
+<td>A100 SXM 80GB</td>
+<td>80GB HBM2e</td>
+<td>2039GB/s</td>
+<td>7.85毫秒</td>
+</tr>
+<tr>
+<td>H200 SXM</td>
+<td>141GB HBM3e</td>
+<td>4800GB/s</td>
+<td>3.33毫秒</td>
+</tr>
+<tr>
+<td>H200 NVL</td>
+<td>141GB HBM3e</td>
+<td>4800GB/s</td>
+<td>3.33毫秒</td>
+</tr>
+</tbody></table></div>
+<p>以两款SXM的80GB和141GB为例。16除以2039再乘1000，约7.85毫秒。16除以4800再乘1000，约3.33毫秒。用未舍入结果相减约4.51毫秒，理想读取时间之比约2.35。回看开头的1.7625，它只描述容量比。</p>
+<p>这里有两个很好的对照。A100两款80GB产品的容量相同，带宽不同。H200两款产品的容量和本地带宽都相同，能组成什么样的卡间互连却不能从这两列看出来。可以翻看<a href="02-知识点/K03-从实物看八卡服务器.md">两种H200的实际接法</a>。</p>
+<h2>为什么端到端不一定快2.35倍</h2>
+<p>构造一段没有重叠的时间记录。一次迭代里，A100用8毫秒完成受带宽限制的部分，另外12毫秒花在其他计算、调度和通信上。假设只把前8毫秒按2.35倍缩短，其他条件不动。新时间约为8除以2.35再加12，得到15.4毫秒。端到端从20降到15.4，速度约为原来的1.30倍。即使读显存完全不要时间，12毫秒也不会消失。</p>
+<p>再换成服务问题。处理提示词时同一层的一批输入可以共用读入的权重，矩阵计算可能变得重要。逐个生成词元时，小批次往往难以摊薄权重读取成本。上下文继续变长，读取历史键值又会增加显存流量。要判断哪一步受限，至少要把首个词元、后续生成、批量和上下文长度分开记录。</p>
+<p><strong>验收题</strong>　一次复制把16GB数据从本卡的一片显存放到同卡另一片，耗时10毫秒。能把结果直接与上表比较吗？</p>
+<p>按用户有效载荷计算是1600GB/s。按<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#effective-bandwidth-calculation">CUDA有效带宽定义</a>，完整读16GB又写16GB，合计32GB除以0.01秒，得到3200GB/s。两种分子回答不同的问题。缓存和额外访存会让真实HBM流量与逻辑字节数不同。如果对一张标称2039GB/s的卡算出了后面这个值，先查计时、异步同步点、源和目标的大小、缓存命中和实际设备，不能拿一次算式宣布突破硬件上限。</p>
+<p>下一课再看另一道问题。一份96GB的权重放进<a href="#unit-7">八张卡所在的机器</a>，究竟是哪一张卡要为它分配空间？</p>
+<footer><a href="#unit-5">上一节<br><strong>从裸晶到CoWoS封装</strong></a><a href="#unit-7">下一节<br><strong>从一颗封装到八卡服务器，一份权重放在哪里</strong></a></footer></article>
+<article id="unit-7">
+<div class="meta"><span>04  芯片封装技术</span><span>第8节 / 共16节</span></div>
+<h1 tabindex="-1">从一颗封装到八卡服务器，一份权重放在哪里</h1>
+<p>有一份已经打包好的参数，文件里恰好有960亿字节的权重。它能装进一台8卡A100服务器吗？有人把8乘以80，有人说80小于96，还有人提议直接换成H200。先给每个答案补上一个条件。</p>
+<p>假设权重以现在的精度进入显存，不压缩、不卸载，不考虑文件头。这里的96GB按十进制计算。若把它看成一份BF16参数，用每个参数2字节倒推，正好是480亿个参数。我们暂时把其他显存占用单独记账。</p>
+<h2>先分清四个物体</h2>
+<figure><button class="zoom" aria-label="放大图片，NVIDIA A100 80GB产品页，SXM模组正面"><img src="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/nvidia-a100-80-gb-og-social-1200x630.jpg" alt="NVIDIA A100 80GB产品页，SXM模组正面" width="1200" height="630" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>厂商产品图 · NVIDIA A100 80GB产品页，SXM模组正面　<a href="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/nvidia-a100-80-gb-og-social-1200x630.jpg">看原图</a> · <a href="https://www.nvidia.com/en-us/data-center/a100/">出处</a></figcaption></figure>
+<p>最里面负责计算的是GPU裸晶。它与若干HBM堆栈通过封装内的互连交换数据。这里的一组存储设备为这一颗GPU提供本地显存。模组电路板上的其他部件负责供电、信号和固定等工作。把含GPU封装的整块模组拿在手里，已经比一颗裸晶多出了几层结构。可以先沿<a href="#unit-5">封装截面</a>找出它们。</p>
+<figure><button class="zoom" aria-label="放大图片，HGX A100八卡底板及成组的散热结构"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2020/12/HGX_A100_8_way_3QTR_Front_Left-Edit-1-625x417-1.jpg" alt="HGX A100八卡底板及成组的散热结构" width="625" height="417" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达平台原图 · HGX A100八卡底板及成组的散热结构　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2020/12/HGX_A100_8_way_3QTR_Front_Left-Edit-1-625x417-1.jpg">看原图</a> · <a href="https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/">出处</a></figcaption></figure>
+<p>最前方两个模组能看到封装，其他位置装有散热器。这是平台展示图。底板给多个模组提供安装位置和互连。它没有把八个GPU的显存控制器焊成一个控制器。最外层的服务器还要接上CPU、主机内存、存储与网卡，才能读取权重文件并启动进程。</p>
+<p>分清这四层后，可以区分三个动作。文件保存在磁盘上。加载器在一个或多个设备上分配空间，把参数拷过去。执行到某一层时，计算核通常读取当前设备上的本地分片。决定第二步能否成功的是各个设备的可分配空间和加载方式，第三步才进一步受读取带宽与跨设备依赖影响。</p>
+<h2>同一份96GB，三种分法</h2>
+<p><strong>第一种，八个副本。</strong> 每个进程都想在自己的卡上装一整份模型。即使另外七张卡一字节都没用，第一张80GB的A100也无法创建96GB的完整权重副本。把进程数从1改为8，复用的是模型服务代码，每个设备需要的权重仍是96GB。若真能加载八个完整副本，权重合计会是768GB。</p>
+<p><strong>第二种，两个分片。</strong> 如果模型结构和推理框架允许，可把可切分的层对半分，每卡先按48GB算。以80GB为教学容量，每卡账面还剩32GB。若机器装的是40GB版A100，这一步依然放不下。假设同一份参数能均分成四份，每卡才降到24GB。不能在确认板型前就给一台八卡机器选定并行度。</p>
+<p><strong>第三种，一张H200。</strong> 按<a href="https://www.nvidia.com/en-us/data-center/h200/">H200产品表</a>的141GB，每卡一份权重，按铭牌做减法剩45GB。这里还没有扣掉上下文、运行时、临时工作区和加载峰值。纸面上放得下权重，仍然可能在加载或处理第一批请求时失败。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">布局</th>
+<th scope="col">单张卡账面权重</th>
+<th scope="col">八张卡全部参与时的副本数</th>
+<th scope="col">首先要验证的前提</th>
+</tr></thead><tbody>
+<tr>
+<td>单卡一份</td>
+<td>96GB</td>
+<td>8</td>
+<td>单卡的实际可分配空间足够</td>
+</tr>
+<tr>
+<td>每两张卡一份</td>
+<td>48GB</td>
+<td>4</td>
+<td>模型可两分，组内通信满足要求</td>
+</tr>
+<tr>
+<td>每四张卡一份</td>
+<td>24GB</td>
+<td>2</td>
+<td>分片均衡，四张卡可以同时分配</td>
+</tr>
+<tr>
+<td>八张卡一份</td>
+<td>12GB</td>
+<td>1</td>
+<td>全组连接、并行支持和服务目标都满足</td>
+</tr>
+</tbody></table></div>
+<p>上表暂把参数看成均匀的材料，真实模型中有些参数要复制。试着把96GB拆成88GB可切分、8GB每卡都保留。改用四张卡时，每卡负担变成88除以4再加8，共30GB。四张卡合计120GB。额外24GB来自另外三份共享参数的副本。框架如果先在一个设备上创建完整权重、随后才分片，峰值还可能大得多。</p>
+<h2>为什么计算到一半会跨出封装</h2>
+<p>假设两张卡分别保存某层权重矩阵的一半。按输出列切开，输入向量给两边各一份，每张卡得到自己负责的输出列。若下一步能继续消费这部分输出，就可以暂时留在本地。如果下一层要求两张卡都掌握完整向量，就需要交换结果。</p>
+<p>另一种切法是按求和维度切开。两张卡各算完一半内积，同一个输出元素就出现了两份部分和。后续需要完整输出时，得逐元素相加。明明两种分法每卡存储量一样，交换的内容却不一样。可用<a href="03-经典框架与实战/两张卡怎么分.md">两张卡怎么分</a>复算一个小例子。</p>
+<figure><button class="zoom" aria-label="放大图片，H200八个模组所在的平台"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2024/03/H200-Tensor-Core-GPU-e1711062873243-1024x575.jpg" alt="H200八个模组所在的平台" width="1024" height="575" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达技术博客产品图 · H200八个模组所在的平台　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2024/03/H200-Tensor-Core-GPU-e1711062873243-1024x575.jpg">看原图</a> · <a href="https://developer.nvidia.com/blog/nvidia-h200-tensor-core-gpus-and-nvidia-tensorrt-llm-set-mlperf-llm-inference-records/">出处</a></figcaption></figure>
+<p>遮住图片上方，只数八个散热器，就能决定采用哪种切法吗？图片只能帮助定位。要知道某个张量经过哪些GPU，还得查框架的分组、设备序号映射和实际拓扑。英伟达的<a href="https://developer.nvidia.com/blog/nvidia-h200-tensor-core-gpus-and-nvidia-tensorrt-llm-set-mlperf-llm-inference-records/">H200推理实验</a>把较大显存和可用批量放在一起讨论。若你想研究显存带宽，第一轮必须先固定模型、并发和输入输出长度。若想研究容量能容纳多少请求，第二轮再单独提高并发。</p>
+<h2>把判断写成可以推翻的假设</h2>
+<p>有人建议把所有机器都开成八路张量并行，因为每卡分到的权重最少。给出一个反例。假设一张H200的实测预算足以独立承载这个模型和目标批量，八张卡都可用。现在既可以部署八个独立副本，也可以做一个八卡实例。前者可以并行处理不同请求，后者在同一次前向中需要协调八张卡。究竟谁更快，要分别比较单请求延迟、固定流量下的达标吞吐和高峰显存。只凭12GB小于96GB无法选出结果。</p>
+<p><strong>交给下一课的记录</strong>　A100和H200分别留一行，写单卡实际可分配空间、每卡复制量、可切分量、最重分片和同组设备。五项中有一项未核实，就在对应位置写待查。可以用<a href="03-经典框架与实战/两台八卡的推理实验.md">两台八卡的推理实验</a>继续检验这份计划。</p>
+<footer><a href="#unit-6">上一节<br><strong>HBM叠了几层，为什么算不出一张卡有多快</strong></a><a href="#unit-8">下一节<br><strong>从晶体管翻转到机柜用电，八张卡的功率该怎样算</strong></a></footer></article>
+<article id="unit-8">
+<div class="meta"><span>05  供电与散热系统</span><span>第9节 / 共16节</span></div>
+<h1 tabindex="-1">从晶体管翻转到机柜用电，八张卡的功率该怎样算</h1>
+<p>假设两台机器各跑一份推理任务。A100机器每秒交付600个有效输出词元，墙上电表读到4.2kW。H200机器每秒交付1000个，读到6.0kW。哪台更费电？先保留两个答案。机房值班员关心此刻要供多少电，服务负责人关心交付同样多的结果要用多少电。</p>
+<h2>先把电从机箱背面追到GPU</h2>
+<figure><button class="zoom" aria-label="放大图片，DGX H100与H200的六个电源位"><img src="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/dgx-h100-rear-panel-modules.png" alt="DGX H100与H200的六个电源位" width="2624" height="1386" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达手册原图 · DGX H100与H200的六个电源位　<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/dgx-h100-rear-panel-modules.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html#rear-panel-modules">出处</a></figcaption></figure>
+<p>沿面板最下方从0数到5。六个可抽取的盒子是电源模块。每个模块都要把交流输入转换为机内直流供电。电源模块有转换损耗，主板、CPU、内存、网卡和风扇也要分电。<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html#support-for-psu-redundancy-and-continuous-operation">DGX H100与H200原厂手册</a>给这款整机标的是4+2冗余。<a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/introduction-to-dgxa100.html#support-for-n-n-redundancy">DGX A100手册</a>写的是3+3。两台都能数到六个电源，数字相同，允许的冗余条件不同。其他厂商的八卡服务器要重新查整机手册。</p>
+<figure><button class="zoom" aria-label="放大图片，六颗M86959功率级与相邻的HR15电感"><img src="https://k.sinaimg.cn/n/sinakd20116/107/w1024h683/20240910/62a2-df4365a0c17c3c49aea117b265a54dfd.jpg/w700d1q75cms.jpg" alt="六颗M86959功率级与相邻的HR15电感" width="700" height="467" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>充电头网拆解实拍 · 六颗M86959功率级与相邻的HR15电感　<a href="https://k.sinaimg.cn/n/sinakd20116/107/w1024h683/20240910/62a2-df4365a0c17c3c49aea117b265a54dfd.jpg/w700d1q75cms.jpg">看原图</a> · <a href="https://k.sina.com.cn/article_1677177940_63f7b45402701cmto.html">出处</a></figcaption></figure>
+<p>看黑色功率级和灰色电感。芯片需要的电压远低于机内配电电压，板上的稳压电路要在负载变化时调节供给。矩阵计算开始后，更多电路节点反复充放电，电流会迅速变化。靠近芯片的电容能短暂补偿，电感中的电流随后跟上。可以回到<a href="02-知识点/K03-从封装到供电看板上元件.md">板上器件特写</a>逐个辨认。这里的显卡拆解照片用于认元件，无法证明A100或H200使用相同料号。</p>
+<h2>功率从哪一层开始数</h2>
+<p>把下面三项分别写在三行。板卡功率上限帮助估算设备的供电需求。运行时GPU功率采样只反映当时设备报告的功率范围。机柜电表记录输入端的功率，包含同一测量边界内的其他负载。拿前两项和电表比时，先确认电表是否只覆盖这一台机器，双路供电也要覆盖完整。</p>
+<p>以原厂SXM规格作纸笔预算。<a href="https://www.nvidia.com/en-us/data-center/a100/">A100 80GB SXM</a>按每张400W，八张合计3200W。<a href="https://www.nvidia.com/en-us/data-center/h200/">H200 SXM</a>按每张最高700W，八张合计5600W。这里加的是GPU标称值。它既不提供整机功耗上限，也不能直接写成每小时的实测能耗。H200 NVL有自己的功率规格，实际功率限制还要按设备核实。</p>
+<h2>电最终去了哪里</h2>
+<figure><button class="zoom" aria-label="放大图片，浪潮NF5488A5的CPU散热器和铜热管"><img src="https://www.servethehome.com/wp-content/uploads/2021/07/Inspur-NF5488A5-Heatsink-with-Heatpipes.jpg" alt="浪潮NF5488A5的CPU散热器和铜热管" width="800" height="439" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ServeTheHome实拍 · 浪潮NF5488A5的CPU散热器和铜热管　<a href="https://www.servethehome.com/wp-content/uploads/2021/07/Inspur-NF5488A5-Heatsink-with-Heatpipes.jpg">看原图</a> · <a href="https://www.servethehome.com/inspur-nf5488a5-8x-nvidia-a100-hgx-platform-review-amd-epyc/">出处</a></figcaption></figure>
+<p>这张是CPU散热器。沿铜管走到远端的鳍片。热量离开芯片，依次经过接触面、底座和散热结构，最后由流动的空气带走。热管内工质的相变有助于把热量分散到更大范围。风扇的转速能解释一部分情况，风道是否被阻挡、入口温度怎样、同一托盘其他部件是否也在发热，都影响最终温度。液冷会把一部分热量交给冷却液带走，仍要考虑未接冷板的器件如何散热。</p>
+<p>如果同一段任务开头快、随后变慢，先对齐时间戳，再看工作量、频率、功率、温度和限频原因。仅仅看见温度较高，不能区分功率限制、热限制、请求变长和通信等待。为避免打扰其他作业，练习只分析已有记录，不调整风扇或设备功率。</p>
+<h2>回答开头的问题</h2>
+<p>1W等于每秒1焦耳。在一段吞吐稳定的时间内，4200W除以600个词元每秒，得到每个词元7焦耳。另一台是6000除以1000，得到6焦耳。按此假设，H200机器此刻多用1.8kW，每交付一个有效词元却少消耗1焦耳。若两台都交付60万个有效词元，前者耗电约1.17kWh，后者约1.00kWh。</p>
+<p>换成真实服务，要保证同一模型、精度、分词方式、输入长度分布和达标条件。把统计窗口内消耗的电能除以按约定验收的输出总量，超时重试消耗的电也算进去。若两个窗口内空闲时间相差很大，另报空闲占比，别只报最终商数。</p>
+<p><strong>课后判断</strong>　只有GPU的功率读数，能否核准上面的整机能耗？还少整机输入功率、采样区间、其他负载和通过验收的输出量。先明确这一点，再读<a href="03-经典框架与实战/从单卡读数到八卡服务.md">从单卡到八卡服务</a>。</p>
+<footer><a href="#unit-7">上一节<br><strong>从一颗封装到八卡服务器，一份权重放在哪里</strong></a><a href="#unit-9">下一节<br><strong>拿到一块板先核对什么</strong></a></footer></article>
+<article id="unit-9">
+<div class="meta"><span>06  智算卡拆解与对比</span><span>第10节 / 共16节</span></div>
+<h1 tabindex="-1">拿到一块板先核对什么</h1>
+<p>同事发来一张拆下来的板卡照片，备注是“A100，配对后160GB”。他想用现成的单卡推理程序加载一份约97GiB的权重。机器里确实有八张A100，这条备注够你答应吗？</p>
+<p>先把这句话拆开。你要确认的是照片里哪种板、两张卡怎么连、程序会把权重放在哪里。三件事各有各的证据。下面用公开拆机图练习，几张照片来自不同场合，不能拼成一台机器的配置单。</p>
+<h2>一张侧面照，能认到哪一步</h2>
+<figure><button class="zoom" aria-label="放大图片，A100 PCIe 80GB，整张卡的侧面"><img src="https://www.servethehome.com/wp-content/uploads/2022/09/NVIDIA-A100-80GB-PCIe-1.jpg" alt="A100 PCIe 80GB，整张卡的侧面" width="800" height="502" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ServeTheHome实拍 · A100 PCIe 80GB，整张卡的侧面　<a href="https://www.servethehome.com/wp-content/uploads/2022/09/NVIDIA-A100-80GB-PCIe-1.jpg">看原图</a> · <a href="https://www.servethehome.com/nvidia-l40s-is-the-nvidia-h100-ai-alternative-with-a-big-benefit-supermicro/">出处</a></figcaption></figure>
+<p>先找左下角垂直伸出的金属挡板，再沿底边找到中间带缺口的一排金色触点。挡板负责固定，触点插入PCIe插槽或转接板。这两个细节足以让你去查PCIe插卡的安装资料。卡上那一大片金色外壳遮住了计算芯片和显存，外壳的长度和颜色都读不出容量。</p>
+<p>图题里的80GB来自评测作者对这张卡的说明。换成一张没有出处的同角度照片，应该把容量留空。即使对方能补一行“系统显示PCIe”，也要问清是哪一行。SXM模组同样可以通过PCIe跟主机通信，系统枚举到了PCIe设备，和眼前有一张带金手指的扩展卡，是两个判断。</p>
+<figure><button class="zoom" aria-label="放大图片，NVIDIA A100 80GB产品页，SXM模组正面"><img src="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/nvidia-a100-80-gb-og-social-1200x630.jpg" alt="NVIDIA A100 80GB产品页，SXM模组正面" width="1200" height="630" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>厂商产品图 · NVIDIA A100 80GB产品页，SXM模组正面　<a href="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/nvidia-a100-80-gb-og-social-1200x630.jpg">看原图</a> · <a href="https://www.nvidia.com/en-us/data-center/a100/">出处</a></figcaption></figure>
+<p>再看英伟达产品页上的另一种A100。它也标80GB，封装周围却是一圈安装孔和板上元件，视野里找不到刚才那条板边插口。对照<a href="#unit-5">封装课的模组底面</a>，就能理解为什么两张容量相同的卡，需要不同的底板和散热组件。</p>
+<h2>两张卡之间为什么能看见三块桥</h2>
+<figure><button class="zoom" aria-label="放大图片，两张A100 PCIe顶部横跨的NVLink桥"><img src="https://www.servethehome.com/wp-content/uploads/2021/06/2x-NVIDIA-A100-PCIe-with-NVLink-Bridges-Installed.jpg" alt="两张A100 PCIe顶部横跨的NVLink桥" width="800" height="528" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ServeTheHome实拍 · 两张A100 PCIe顶部横跨的NVLink桥　<a href="https://www.servethehome.com/wp-content/uploads/2021/06/2x-NVIDIA-A100-PCIe-with-NVLink-Bridges-Installed.jpg">看原图</a> · <a href="https://www.servethehome.com/chatgpt-hardware-a-look-at-8x-nvidia-a100-systems-powering-the-tool-openai-microsoft-azure-supermicro-inspur-asus-dell-gigabyte/">出处</a></figcaption></figure>
+<p>看画面近处并排的两个通风口，它们分属两张卡。再沿卡顶往远处看，几块深色的桥横跨同一对板卡。最远的一块只露出一部分。仅凭照片很难断言连接是否完整，更看不出链路是否已经工作。</p>
+<p>假设后续查到这两张都是80GB版A100 PCIe。<a href="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/PB-10577-001_v02.pdf#page=12">英伟达产品手册图4</a>把要求画得很清楚。每张卡能和一张相邻卡桥接，这一对需要配齐三块桥。三块桥共同服务这一对GPU。放到八卡机箱里，即使全都按这套办法配对，也只得到四对。跨对通信还得另找路径。</p>
+<p>回到已分配的机器，先用<a href="02-知识点/K03-第一次读八卡服务器.md">八卡盘点课</a>里的两条命令复核。</p>
+<pre tabindex="0"><code>nvidia-smi --query-gpu=index,name,memory.total,memory.free --format=csv
+nvidia-smi topo -m
+</code></pre>
+<p>第一条分开看每张卡报告的型号、总显存和此刻空闲的显存。空闲量会随作业变化，不能直接当成自己的配额。第二条在两张卡的行列交点找NV加数字的标记。数字表示绑定的NVLink链路数，和照片里能数到几块桥没有一一对应关系。还要用整机插槽映射把软件编号对回实物，不能按照片从左到右给GPU编号。</p>
+<p>如果型号只显示家族名，或作业拿到的是切分后的GPU实例，就继续查分配记录和整机物料表。到这一步仍缺证据，可以只写“确认两张GPU在当前视图中有NVLink路径”，暂时不填物理桥的位置。</p>
+<h2>有了桥，单卡程序能装下这份权重吗</h2>
+<p><a href="https://docs.nvidia.com/cuda/archive/13.4.3/cuda-programming-guide/03-advanced/multi-gpu-systems.html">CUDA多GPU编程指南</a>把显存分配和访问另一张卡的显存分开说明。普通设备分配发生在所选GPU上。即使程序获准访问另一张卡的数据，也得先有人把那份数据分配到另一张卡。只在第一张卡上分配全部权重的程序，插上桥后仍会把分配请求交给第一张卡。</p>
+<p>做一道可以复算的题。假设模型正好有520亿个参数，每个参数用2字节保存。两张卡各给这个作业72GiB，其中每张还要留10GiB给运行时、缓存和临时张量。忽略加载时的额外副本。</p>
+<ul>
+<li>权重共1040亿字节。每GiB是1073741824字节，所以权重约96.86GiB。单卡能给权重的只有62GiB，放不下。</li>
+<li>若框架支持把所有权重均分并直接加载各自分片，每卡约48.43GiB，加上预留空间后是58.43GiB。两张卡分别都能容纳，才值得继续验证实际峰值和通信开销。</li>
+</ul>
+<p><strong>追问。</strong> 如果第二张卡只给了56GiB，两卡预算合计128GiB，超过权重加两份预留的116.86GiB，均分方案还能用吗？</p>
+<p>第二张卡仍差约2.43GiB。要重新安排分配，或确认框架支持怎样的不均匀切分。只看合计容量会漏掉先耗尽的那张卡。</p>
+<p>换到8卡H200时，仍可按这三个问题查证，但桥接规则要重查。<a href="https://developer.nvidia.com/blog/deploying-nvidia-h200-nvl-at-scale-with-new-enterprise-reference-architecture/">H200 NVL参考架构</a>列出了双卡和四卡桥接。示例中的两台服务器的板型、分组和可用预算仍以各自盘点为准。</p>
+<footer><a href="#unit-8">上一节<br><strong>从晶体管翻转到机柜用电，八张卡的功率该怎样算</strong></a><a href="#unit-10">下一节<br><strong>为什么CPU和网卡也会拖慢GPU</strong></a></footer></article>
+<article id="unit-10">
+<div class="meta"><span>07  GPU服务器整机架构</span><span>第11节 / 共16节</span></div>
+<h1 tabindex="-1">为什么CPU和网卡也会拖慢GPU</h1>
+<p>一台八卡服务器跑图像训练。来自远端存储的一批样本解码后占64MiB。换了数据加载进程的启动方式，GPU计算这批样本仍用6毫秒，前后两次计算之间的空白却变长了。先去查网络、换CPU，还是调GPU上的算子？</p>
+<p>先给这段空白找个起点。假设程序按顺序接收样本、用CPU解码、从主机内存复制到GPU，再开始计算。下面是两次教学记录，每列单位都是毫秒，暂时关闭预取和流水线重叠。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">运行</th>
+<th scope="col">等远端数据到齐</th>
+<th scope="col">CPU解码</th>
+<th scope="col">主机内存到GPU</th>
+<th scope="col">GPU计算</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td class="right">5</td>
+<td class="right">3</td>
+<td class="right">4</td>
+<td class="right">6</td>
+</tr>
+<tr>
+<td>乙</td>
+<td class="right">5</td>
+<td class="right">3</td>
+<td class="right">8</td>
+<td class="right">6</td>
+</tr>
+</tbody></table></div>
+<p>乙多出的4毫秒全花在从主机到GPU的复制上。先把网络和解码拿掉，反复把一块预先填好的缓冲区里的数据送往同一张GPU。若差异仍在，就沿着主机内部的路径往回查。</p>
+<h2>一台机器里的内存也分远近</h2>
+<figure><button class="zoom" aria-label="放大图片，浪潮双路EPYC主板的内存条与CPU散热器"><img src="https://www.servethehome.com/wp-content/uploads/2021/07/Inspur-NF5488A5-Dual-AMD-EPYC-and-32x-DDR4-DIMMs.jpg" alt="浪潮双路EPYC主板的内存条与CPU散热器" width="800" height="494" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ServeTheHome实拍 · 浪潮双路EPYC主板的内存条与CPU散热器　<a href="https://www.servethehome.com/wp-content/uploads/2021/07/Inspur-NF5488A5-Dual-AMD-EPYC-and-32x-DDR4-DIMMs.jpg">看原图</a> · <a href="https://www.servethehome.com/inspur-nf5488a5-8x-nvidia-a100-hgx-platform-review-amd-epyc/">出处</a></figcaption></figure>
+<p>看两块贴着白色标签的CPU散热器，旁边是一排排绿色内存条。双路主机中，每颗CPU都有自己直接连接的内存。两颗CPU可以访问彼此那边的内存，但有些访问还要经过处理器之间的互连。这个距离差会影响访问时间和可用带宽，叫作非统一内存访问，简称NUMA。具体分几个节点由平台和设置决定，不能靠数散热器确定。</p>
+<figure><button class="zoom" aria-label="放大图片，DGX A100的PCIe、GPU与NVSwitch连接"><img src="https://docs.nvidia.com/dgx/dgxa100-user-guide/_images/dgxa100-system-topology.png" alt="DGX A100的PCIe、GPU与NVSwitch连接" width="901" height="599" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达拓扑原图 · DGX A100的PCIe、GPU与NVSwitch连接　<a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/_images/dgxa100-system-topology.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/introduction-to-dgxa100.html#dgx-a100-system-topology">出处</a></figcaption></figure>
+<p>这张图换成了英伟达DGX A100。先找左侧GPU 0，沿上方的线追到紫色PCIe交换芯片，再到CPU 0。两颗CPU之间的横线标作Infinity Fabric。假如输入放在CPU 1附近的内存里，目标却是CPU 0这边的GPU，传输可能多经过这段互连。哪怕程序一直在同一个进程里运行，也会有这种差别。</p>
+<p><a href="02-知识点/K03-第一次读八卡服务器.md">第一次读八卡服务器</a>讲过设备亲和性。这里再区分三个位置。GPU接在哪边，准备数据的CPU线程在哪边运行，存放数据的物理内存页落在哪边。只把线程移到GPU附近，之前分配的内存页未必跟着移动。</p>
+<h2>固定GPU和CPU，只改变主机内存的位置</h2>
+<p>下面是Linux单卡对照练习。只在作业已分配一张空闲测试卡、允许访问两个内存节点时做。先查当前进程允许使用的资源，再对照<a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">英伟达拓扑说明</a>。</p>
+<pre tabindex="0"><code>nvidia-smi topo -m
+numactl --hardware
+grep -E '^(Cpus|Mems)_allowed_list' /proc/self/status
+</code></pre>
+<p>假设目标卡的NUMA亲和节点是0，节点0里的逻辑CPU 4可用，内存节点0和1都允许使用。下例中的编号只对应这份假设。换机器后按上面的结果替换。若只允许使用一个节点，或看不到设备亲和性，这一轮就无法验证远近差异。</p>
+<p><a href="https://man7.org/linux/man-pages/man8/numactl.8.html">分配策略</a>在新进程启动前指定。每次固定在CPU 4，依次使用近端、远端、再回近端。用<a href="https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html">固定页内存</a>避免普通可分页内存可能多出的一次暂存。预先分配好两端缓冲区，填充数据和初始化设备都放在计时之外。</p>
+<pre tabindex="0"><code>for node in 0 1 0
+do
+  echo "请求内存节点 $node"
+  numactl --physcpubind=4 --membind="$node" python3 - &lt;&lt;'PY'
+from pathlib import Path
+from statistics import median
+import torch
+
+if torch.cuda.device_count() != 1:
+    raise SystemExit("请在仅有一张可见测试卡的作业中运行")
+
+src = torch.empty(64 * 1024 * 1024, dtype=torch.uint8, pin_memory=True)
+src.fill_(1)
+dst = torch.empty(src.numel(), dtype=src.dtype, device="cuda")
+dst.copy_(src)
+begin = torch.cuda.Event(enable_timing=True)
+end = torch.cuda.Event(enable_timing=True)
+times = []
+for i in range(9):
+    begin.record()
+    dst.copy_(src, non_blocking=True)
+    end.record()
+    end.synchronize()
+    if i &gt;= 2:
+        times.append(begin.elapsed_time(end))
+print("复制耗时中位数，毫秒", round(median(times), 3))
+
+lo, hi = src.data_ptr(), src.data_ptr() + src.numel()
+ranges = set()
+for row in Path("/proc/self/maps").read_text().splitlines():
+    a, b = (int(x, 16) for x in row.split()[0].split("-"))
+    if a &lt; hi and b &gt; lo:
+        ranges.add(a)
+for row in Path("/proc/self/numa_maps").read_text().splitlines():
+    fields = row.split()
+    if int(fields[0], 16) in ranges:
+        print("缓冲区所在映射的页数", [x for x in fields if x.startswith("N")])
+PY
+done
+</code></pre>
+<p>每个元素是1字节，所以缓冲区正好64MiB。<a href="https://docs.pytorch.org/docs/stable/generated/torch.cuda.Event.html">CUDA事件</a>记录复制的起点和终点，等终点完成再读时间。最后几行按地址范围查<a href="https://man7.org/linux/man-pages/man7/numa.7.html">Linux内存页分布</a>，只打印各节点的页数。比如<code>N1=16384</code>表示该映射在节点1上有16384页。按每页4KiB算，刚好64MiB。</p>
+<p><strong>先查页数，再看时间。</strong> 对应映射可能比张量大。若两轮页都落在同一节点，或映射混有大量其他页、看不出缓冲区归属，就不能说已经比较了本地和远端。若页分布确实随设置切换，耗时也稳定地先升再降，才有依据回到原作业检查数据加载线程和缓冲区。前后两次近端成绩相差很大时，还要排除其他任务争用。</p>
+<h2>什么时候回头查网卡</h2>
+<figure><button class="zoom" aria-label="放大图片，超微H200服务器靠近网卡的PCIe交换板"><img src="https://www.servethehome.com/wp-content/uploads/2025/01/Supermicro-SYS-821GE-TNHR-Front-CPU-Tray-NIC-PCIe-Switch-Board-2-800x534.jpg" alt="超微H200服务器靠近网卡的PCIe交换板" width="800" height="534" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ServeTheHome实拍 · 超微H200服务器靠近网卡的PCIe交换板　<a href="https://www.servethehome.com/wp-content/uploads/2025/01/Supermicro-SYS-821GE-TNHR-Front-CPU-Tray-NIC-PCIe-Switch-Board-2-800x534.jpg">看原图</a> · <a href="https://www.servethehome.com/supermicro-sys-821ge-tnhr-8x-nvidia-h200-gpu-air-cooled-bluefield-intel-xeon-astera-broadcom/2/">出处</a></figcaption></figure>
+<p>这是超微一台H200服务器，画面中间有一块带银色散热片的PCIe交换板。按评测的走线说明，侧面这组连接涉及网卡和存储。接收远端样本时，即使GPU还有余量，发送端读取慢、链路拥塞或主机收包不及时，都可能让下一批数据迟到。</p>
+<p>保持样本和解码方式不变，让同一份压缩数据从本机内存回放。若等待明显缩短，就沿远端存储、网络、收包线程逐段查。仅凭回放变快，无法单独认定网卡有问题。若跨机训练采用<a href="02-知识点/K17-GPUDirect与集合通信.md">GPUDirect RDMA</a>直接访问GPU显存，通信路径就与这里的主机缓冲区复制不同，不能拿上面的速度代替网络实测。</p>
+<h2>回到开头算一次</h2>
+<p><strong>问题。</strong> 若乙的复制能从8毫秒降回4毫秒，单批时间能减半吗？</p>
+<p>乙原来用22毫秒，改后用18毫秒，缩短约18.2%。复制这一步快了一倍，其他阶段仍用14毫秒。若实际作业能把复制与上一批计算重叠，还要在时间线上看究竟少等了多久。</p>
+<p>对8卡A100和8卡H200分别选一张已分配的卡，重新确认节点和CPU编号。先比较同一台机器里的两种内存位置，再讨论两台主机的差异。上表和页数均为演算，未在两台设备上采样。</p>
+<footer><a href="#unit-9">上一节<br><strong>拿到一块板先核对什么</strong></a><a href="#unit-11">下一节<br><strong>同是八张H200，哪四张卡应该放在一组</strong></a></footer></article>
+<article id="unit-11">
+<div class="meta"><span>08  PCIe与GPU互连</span><span>第12节 / 共16节</span></div>
+<h1 tabindex="-1">同是八张H200，哪四张卡应该放在一组</h1>
+<p>一个模型刚好能用四张卡部署。上次用了0、1、2、3号卡，这次调度器分给0、1、4、5号，四张卡的容量和型号相同，延迟却明显上升。先把这两个集合写下来。接下来要验证的只是它们之间的通信路径有没有改变。</p>
+<h2>先认两种接法</h2>
+<figure><button class="zoom" aria-label="放大图片，两张A100 PCIe顶部横跨的NVLink桥"><img src="https://www.servethehome.com/wp-content/uploads/2021/06/2x-NVIDIA-A100-PCIe-with-NVLink-Bridges-Installed.jpg" alt="两张A100 PCIe顶部横跨的NVLink桥" width="800" height="528" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ServeTheHome实拍 · 两张A100 PCIe顶部横跨的NVLink桥　<a href="https://www.servethehome.com/wp-content/uploads/2021/06/2x-NVIDIA-A100-PCIe-with-NVLink-Bridges-Installed.jpg">看原图</a> · <a href="https://www.servethehome.com/chatgpt-hardware-a-look-at-8x-nvidia-a100-systems-powering-the-tool-openai-microsoft-azure-supermicro-inspur-asus-dell-gigabyte/">出处</a></figcaption></figure>
+<p>蓝色桥跨过两张PCIe卡的上沿，下部各自仍连接主机。两张GPU有了一条直接交换数据的路。如果隔壁另外两张也装了桥，这两座桥之间并没有因此增加一条横向连接。主机仍可通过其他路径组织通信。</p>
+<figure><button class="zoom" aria-label="放大图片，H200 NVL双路八卡参考服务器及四卡桥接组"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2024/12/pcle-optimized-2-8-5-configuration-nvidia-h200-nvl.png" alt="H200 NVL双路八卡参考服务器及四卡桥接组" width="1836" height="1050" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达技术博客原图 · H200 NVL双路八卡参考服务器及四卡桥接组　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2024/12/pcle-optimized-2-8-5-configuration-nvidia-h200-nvl.png">看原图</a> · <a href="https://developer.nvidia.com/blog/deploying-nvidia-h200-nvl-at-scale-with-new-enterprise-reference-architecture/">出处</a></figcaption></figure>
+<p>在英伟达H200 NVL这款参考设计里，从下方两组绿色方块往上找，桥接组内和组间走的路不同。假设设备0到3属于左组，4到7属于右组。第一套分配完全落在左边，第二套跨了两组。只要四张卡都要互换数据，第二套就有一部分通信必须越过这条边界。设备编号是假设，真机用拓扑表核对。</p>
+<figure><button class="zoom" aria-label="放大图片，DGX H100与H200的整机互连"><img src="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/dgx-h100-system-topology.png" alt="DGX H100与H200的整机互连" width="10795" height="6298" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达拓扑原图 · DGX H100与H200的整机互连　<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/dgx-h100-system-topology.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html#dgx-h100-200-system-topology">出处</a></figcaption></figure>
+<p>再换到DGX H200的拓扑。底部的四颗NVSwitch连接机内八个GPU。在这类参考系统里，不能沿用上一张图的四卡边界。对A100也要先区分带桥的PCIe插卡和经过交换网络互连的八卡SXM平台。机箱外面有八个GPU标签，仍不足以判定内部接法。</p>
+<h2>读一张拓扑表，要读哪几格</h2>
+<p>四张卡一共有6对不同的组合。以第二套分配为例，逐对核对0和1、0和4、0和5、1和4、1和5、4和5。在上面的双桥接组假设里，两对在组内，四对跨组。把<a href="02-知识点/K03-第一次读八卡服务器.md">盘点课</a>得到的路径记到每一对后面。</p>
+<p>查看<a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">英伟达拓扑命令的说明</a>。遇到NV后带数字，先读链路关系。看到PIX、PXB或PHB时回到PCIe交换层和主机桥。路径标签可以用来提出假设，真实传输还取决于点对点访问能力、消息大小和通信库选用的算法。一个对角线格子也不能代表整个组的速度。</p>
+<h2>四对跨组，是不是三分之二的流量跨组</h2>
+<p>不一定。把四个进程排成一个环，数据只与环上相邻进程直接交换。先排0、1、4、5，再回到0。四段里，1到4和5到0跨组，共两段。换成0、4、1、5，再回到0，四段全都跨组。参与者没有变化，变化的是通信顺序。实际集合通信可能使用多个环或树，通信库也可能重新排布次序。这个纸笔例子只用来解释为什么要看算法。</p>
+<p>要验证开头的延迟差异，先固定同一组四张卡和小消息，核对归约输出。然后固定每个进程的数据量、精度、预热次数、并发和计时方法，替换设备集合。每轮看最慢进程的完成时间，另测一次大消息。若跨组时只有大消息明显变慢，继续查持续带宽和共享链路。若小消息也慢，先查固定开销、进程等待和负载干扰。</p>
+<p><strong>复盘</strong>　如果换组后拓扑标签完全相同，仍然慢了一倍怎么办？先核对作业实际映射到了哪些设备，再对照慢进程、其他任务、CPU亲和性和消息尺寸。拓扑图只能说明路在哪里，不能代替计时。下一步用<a href="02-知识点/K09-测一次多卡通信.md">测一次多卡通信</a>的离线样本练习读数。</p>
+<footer><a href="#unit-10">上一节<br><strong>为什么CPU和网卡也会拖慢GPU</strong></a><a href="#unit-12">下一节<br><strong>跨机多出来的那段路</strong></a></footer></article>
+<article id="unit-12">
+<div class="meta"><span>09  智算网络与RDMA</span><span>第13节 / 共16节</span></div>
+<h1 tabindex="-1">跨机多出来的那段路</h1>
+<p>A机有8张A100，H机有8张H200。假设从A机向H机同时传两块数据，每块100MB。第一块走一对网卡端口，第二块走另一对。单独传一块至少要4毫秒，两块一起传，为什么有时至少得等8毫秒？</p>
+<p>这是一道纸笔题。两台机器是否接入同一张计算网络、有哪些可用端口，都还没核对。我们先借两份英伟达整机手册学会认端口，再给题目补上交换机之间的接线条件。</p>
+<h2>出机箱之前，数据交给了谁</h2>
+<p>在一台八卡服务器内，GPU之间可能通过NVLink和NVSwitch交换数据。现在目的地换成另一台独立服务器的显存。在这两款DGX的计算网络上，得有设备把本机的数据组织成网络报文，送到对面的接收端。承担这件事的是网络适配器，平时简称网卡。</p>
+<figure><button class="zoom" aria-label="放大图片，NVIDIA Cedar网络模组移开散热器后的四颗ConnectX-7"><img src="https://www.servethehome.com/wp-content/uploads/2025/07/NVIDIA-Cedar-Top-No-Heatsink-800x450.jpg" alt="NVIDIA Cedar网络模组移开散热器后的四颗ConnectX-7" width="800" height="450" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ServeTheHome实拍 · NVIDIA Cedar网络模组移开散热器后的四颗ConnectX-7　<a href="https://www.servethehome.com/wp-content/uploads/2025/07/NVIDIA-Cedar-Top-No-Heatsink-800x450.jpg">看原图</a> · <a href="https://www.servethehome.com/inside-the-nvidia-cedar-module-with-1-6tbps-of-networking-capacity-connectx-7/">出处</a></figcaption></figure>
+<p>按从左到右的顺序数，拆掉散热器后露出四个方形封装。这块Cedar模组把四颗ConnectX-7控制器装在一起。每颗控制器都能处理自己的收发工作。照片上方的连接器还在机箱内部，想知道数据最后从后面板的哪个位置出去，需要查整机的端口表。</p>
+<figure><button class="zoom" aria-label="放大图片，DGX H100与H200的网卡模组分解和端口映射"><img src="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/network-modules-2.png" alt="DGX H100与H200的网卡模组分解和端口映射" width="539" height="436" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达手册原图 · DGX H100与H200的网卡模组分解和端口映射　<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/network-modules-2.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html">出处</a></figcaption></figure>
+<p>先看最下面的四个长方形开口。OSFP是这里采用的可插拔模块封装规格。每个位置下方都标着P1和P2，两路信号通过机内线缆接到不同的控制器。现在从最左边的开口往回读，按<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html#network-modules">DGX H100与H200用户手册的表6</a>查两行。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">后面板标记</th>
+<th scope="col">手册列出的RDMA设备名</th>
+<th scope="col">手册对应的GPU编号</th>
+</tr></thead><tbody>
+<tr>
+<td>OSFP1P1</td>
+<td><code>mlx5_11</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>OSFP1P2</td>
+<td><code>mlx5_6</code></td>
+<td>4</td>
+</tr>
+</tbody></table></div>
+<p>同一个开口可以有两路收发。拿到GPU7的作业可以先查第一路是否分给了自己。只有第二路可用时，还要看GPU7到第二路的本机路径。表里标的是参考整机的对应关系，程序仍要选端口，设备名也可能随系统枚举而变。照抄表里的编号去查另一台机器，很容易盯错计数器。</p>
+<h2>沿着一块数据走到对面</h2>
+<ol>
+<li><strong>发出前。</strong> A机的GPU算完这一块，通信库等到写入完成，再让网卡读取。若平台和驱动支持<a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html">GPUDirect RDMA</a>，网卡可以经本机PCIe路径访问已经登记的显存。若需要主机内存中转，先把这一块复制过去。两种情况下，传出机箱的有效数据都是100MB。</li>
+<li><strong>离开机器。</strong> 网卡把数据分成报文，经端口送出。若选择光纤链路，发送侧的光模块把电信号转成光信号，链路另一端再转回来。交换机依据转发表把报文送往相应出口。出口正忙时，后续报文可能要在队列里等。</li>
+<li><strong>到达H机。</strong> 接收网卡按约定把数据写入目标缓冲区。若先落在主机内存，还要搬进H200显存。接收程序需要知道这一轮数据已经齐全，并安排好GPU读取的时机。发送程序报完成和对端开始计算之间，还隔着这些条件。</li>
+</ol>
+<p><a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/introduction-to-dgxa100.html">DGX A100的集群网卡规格</a>列出单口最高200Gb/s的InfiniBand配置，DGX H200的手册列出最高400Gb/s。要看的是每段链路两端共同支持并实际协商的速率。把H机的峰值填给整条路径，会漏掉A机和中间网络的限制。</p>
+<h2>两路数据在哪里汇合</h2>
+<p>直连服务器的交换机常叫叶交换机。服务器接在同一台叶交换机上时，数据有机会从一个下行口进、另一个下行口出。接在不同叶交换机上时，报文可能要经过连接多台叶交换机的脊交换机。<a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/network-fabrics.html">DGX H200集群参考架构</a>展示了计算网络怎样组织。下面特意给出一条会被争用的上行链路，用来练习找瓶颈。</p>
+<p>假定两端各有两路独立的200Gb/s端口，协议兼容，消息都从A发向H。每块100MB按一亿字节算，单路每秒最多传250亿字节。只算这段链路传完有效数据的时间下限。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">两块数据经过的路径</th>
+<th scope="col">最忙的一条链路要承载多少</th>
+<th scope="col">两块都传完至少要等多久</th>
+</tr></thead><tbody>
+<tr>
+<td>两条独立路径，交换容量充足</td>
+<td>100MB</td>
+<td>100MB÷25GB/s，得4毫秒</td>
+</tr>
+<tr>
+<td>不同叶交换机之间，两路共用一条200Gb/s上行</td>
+<td>200MB</td>
+<td>200MB÷25GB/s，得8毫秒</td>
+</tr>
+</tbody></table></div>
+<p>即使两块数据交替发，最后一块也要等所有字节都经过共享出口。各段可以同时转发不同报文，不能把每一段的4毫秒简单相加。报文头、传播、排队和两端准备工作都可能让实际用时更长。</p>
+<h2>自测与详解</h2>
+<p><strong>两路同时传花了9毫秒，能据此断定共用了上行吗？</strong></p>
+<p>不能。再给你一份合成记录。同一时间窗里，A机两路各发约100MB，H机两路各收约100MB。两台叶交换机之间，一条上行发出约200MB，另一条几乎没有增加。假设没有其他作业，计数单位也已统一，这组记录支持两路汇合的解释。若两条上行各走约100MB，就要回查两次发送是否真的重叠，以及两端有没有共享的PCIe路径或内存中转。</p>
+<p><strong>只把共享上行扩到400Gb/s呢？</strong></p>
+<p>共享段的时间下限降到4毫秒，两端每路仍需至少4毫秒。这个改动消除了题设中额外的4毫秒下限，实际能省多少还要测。接着读<a href="02-知识点/K17.md">K17的完成通知</a>、<a href="02-知识点/K17-GPUDirect与集合通信.md">集合通信的流量口径</a>和<a href="03-经典框架与实战/两台八卡的跨机通信.md">两台八卡的跨机通信</a>，分别核对对端何时能读、每条链路承担多少数据、训练步到底等了多久。</p>
+<footer><a href="#unit-11">上一节<br><strong>同是八张H200，哪四张卡应该放在一组</strong></a><a href="#unit-13">下一节<br><strong>八卡服务器怎样放进机柜</strong></a></footer></article>
+<article id="unit-13">
+<div class="meta"><span>10  智算集群与数据中心</span><span>第14节 / 共16节</span></div>
+<h1 tabindex="-1">八卡服务器怎样放进机柜</h1>
+<p>机房给了两个选择。甲柜有两段各8U的空位，乙柜只剩一段7U。想把一台八卡A100和一台八卡H200放到同一柜，甲柜看起来正合适。负责排期的人还想知道，两台能不能同时跑满一夜。</p>
+<p>先拿<a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/introduction-to-dgxa100.html">DGX A100用户手册</a>和<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html">DGX H100与H200用户手册</a>做一次纸面规划。两台实际服务器只知道GPU类型和卡数，整机厂商、型号和机房条件都待核实。这道题只使用参考机型，不能把算出的余量当作现场上架许可。</p>
+<h2>先找能放下整台机器的位置</h2>
+<p>机柜用U表示竖直方向的安装高度。6U服务器需要连续六个单位的空间。三处各空2U，在台账里也合计6U，实际放不进一台6U机器。</p>
+<figure><button class="zoom" aria-label="放大图片，DGX A100背面三层结构"><img src="https://docs.nvidia.com/dgx/dgxa100-user-guide/_images/rear-panel-modules.png" alt="DGX A100背面三层结构" width="1071" height="563" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达手册原图 · DGX A100背面三层结构　<a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/_images/rear-panel-modules.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/introduction-to-dgxa100.html#rear-panel-modules">出处</a></figcaption></figure>
+<p>从上往下看这台DGX A100的背面。GPU托盘、主板托盘和电源占据不同的高度。中间有网卡和管理接口，底部有六个电源位。整台设备按一个机箱占用空间。机柜后部还要容纳接头和线缆，留出维护所需的空间。光看正面有几个空位，无法知道后门能不能合上。</p>
+<p>两份手册都把机箱最大深度列为897.1毫米。即使机柜标称深度超过这个值，里面的导轨安装范围和可用净深也要另查。<a href="https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/infrastructure.html">英伟达机房基础设施指南</a>还把机柜承重和地面局部受力分开检查。同样的总重量，通过不同的支撑点传到地面，受力范围会不同。</p>
+<h2>用四个数核对甲柜</h2>
+<p>查手册时分别找机身规格、整机功率和环境规格。下表采用厂商列出的最大整机重量、最大输入功率和热输出。BTU/h是每小时的英热单位数，用来表达需要带走热量的速率。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">参考整机</th>
+<th scope="col">高度</th>
+<th scope="col">最大重量</th>
+<th scope="col">最大输入功率</th>
+<th scope="col">手册热输出</th>
+</tr></thead><tbody>
+<tr>
+<td>DGX A100</td>
+<td>6U</td>
+<td>123.16千克</td>
+<td>6.5kW</td>
+<td>22,179BTU/h</td>
+</tr>
+<tr>
+<td>DGX H200</td>
+<td>8U</td>
+<td>130.45千克</td>
+<td>10.2kW</td>
+<td>38,557BTU/h</td>
+</tr>
+<tr>
+<td>两台合计</td>
+<td>14U</td>
+<td>253.61千克</td>
+<td>16.7kW</td>
+<td>60,736BTU/h</td>
+</tr>
+</tbody></table></div>
+<p>为什么不用单张GPU的功耗乘八？CPU、内存、网卡和风扇也消耗功率。那能不能把背面六个电源模块的额定功率相加？冗余设计会给故障等情况留出容量，所有模块的额定值之和也不能表示整机需要多少。估算满载预算时查整机规格，核算一夜用电则要查随时间变化的实际功率。</p>
+<p>手册给出的DGX H200热输出与把10.2kW直接换算成热量速率的结果并不相同。手册这两行没有解释差异。题目按机房分别审核两项的假设，直接采用各自栏位，现场规划要向厂商和机房核实工况。功率和热输出也不能相加成一笔用电需求。</p>
+<p>假设机房已经扣除了现有设备、预留资源和配套设备的占用，给新服务器的<strong>剩余额度</strong>如下。两柜的深度、导轨和地面条件在本题中假定已经通过检查。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">机柜</th>
+<th scope="col">连续空位</th>
+<th scope="col">可增加的设备重量</th>
+<th scope="col">可增加的输入功率</th>
+<th scope="col">可增加的散热负荷</th>
+</tr></thead><tbody>
+<tr>
+<td>甲柜</td>
+<td>8U和8U两段</td>
+<td>280千克</td>
+<td>17.5kW</td>
+<td>58,000BTU/h</td>
+</tr>
+<tr>
+<td>乙柜</td>
+<td>7U一段</td>
+<td>140千克</td>
+<td>7kW</td>
+<td>24,000BTU/h</td>
+</tr>
+</tbody></table></div>
+<p>把两台都放甲柜，高度够，重量还剩26.39千克，功率还剩0.8kW。算到散热这一栏，需求却比额度多出2,736BTU/h。<strong>按题目给出的条件，甲柜不能同时接纳两台。</strong> 凌晨作业通常跑不满，也不能用来担保两台恰好同时满载时的情况。</p>
+<h2>还有冷量，为什么机器入口仍然会热</h2>
+<figure><button class="zoom" aria-label="放大图片，DGX H100与H200前部风扇模组"><img src="https://docs.nvidia.com/dgx/dgxh100-service-manual/_images/fan-module.png" alt="DGX H100与H200前部风扇模组" width="1332" height="1084" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达手册原图 · DGX H100与H200前部风扇模组　<a href="https://docs.nvidia.com/dgx/dgxh100-service-manual/_images/fan-module.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxh100-service-manual/front-fan-replacement.html">出处</a></figcaption></figure>
+<p>看风扇模组前面的两个蜂窝状开口。DGX H200采用前进后出的气流方向，空气带走内部器件的热量，从机箱背后排出。如果热风从空位绕回正面，风扇吸到的空气就更热。机房的平均温度看上去正常，某台服务器的入口温度仍可能偏高。</p>
+<p><a href="https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/cooling.html">英伟达的冷却与气流指南</a>解释了冷热通道的分工。冷通道向机柜正面送风，热通道收集排风。判断散热条件既要核对能带走多少热量，也要看冷空气能否到达这台机器。若某台设备长时间运行后频率下降，可以对齐入口温度、风扇状态、整机功率和GPU降频原因的时间记录，再判断是否与散热有关。</p>
+<h2>纸面规划与答案</h2>
+<p><strong>把两台拆到两个柜，怎样放？</strong> 乙柜只有连续7U，先排除8U的DGX H200。它留在甲柜，6U的DGX A100放乙柜。乙柜剩下1U、16.84千克、0.5kW和1,821BTU/h。甲柜在放入H200后，热输出这一栏还余19,443BTU/h，确实接不下另一台所需的22,179BTU/h。</p>
+<p><strong>两柜都通过了，能把16张卡交给同一个训练作业吗？</strong> 设备放得下只回答了机房容量问题。先查两柜可用的计算网络，确认端口能互通，两条路径有没有争用同一条上行。还要核对两台机器的调度归属和作业分配。即使都具备条件，同步训练也可能在等较慢的一端。回到<a href="#unit-12">跨机收发路径</a>、<a href="02-知识点/K15.md">K15的分配台账</a>和<a href="03-经典框架与实战/两台八卡的跨机通信.md">两台八卡的训练计时</a>，分别给出这三项证据。</p>
+<p><strong>加一道变式。</strong> 甲柜的散热额度提高到62,000BTU/h，又被已有设备分走1kW功率。能合柜吗？新的散热余量有1,264BTU/h，但可用功率降成16.5kW，比两台的合计需求少0.2kW。按相同标准重算，仍应保留分柜方案。</p>
+<footer><a href="#unit-12">上一节<br><strong>跨机多出来的那段路</strong></a><a href="#unit-14">下一节<br><strong>多大的显存才够交付，先固定要服务多少人</strong></a></footer></article>
+<article id="unit-14">
+<div class="meta"><span>11  硬件性能分析与选型</span><span>第15节 / 共16节</span></div>
+<h1 tabindex="-1">多大的显存才够交付，先固定要服务多少人</h1>
+<p>工程师甲说A100机器能部署四份模型，乙说H200机器能部署八份。两个人都能把权重装进去。运营同事又补了一句，高峰时有64条同时生成的请求，每条最多保留8192个词元。现在要重新算一遍。</p>
+<h2>把文件大小改成设备账本</h2>
+<p>接着用<a href="#unit-7">96GB权重案例</a>。总权重按十进制计，其中8GB要放在每个分片上，其余88GB均匀切分。下面的32层、8个KV头、每头128维和BF16缓存都是教学参数，不对应某一款实测模型。每张卡另留4GiB给工作区及运行时。每份模型放在几张卡上，就把这个数记为张量并行度TP。</p>
+<p>先约定两档教学预算。A100 80GB场景每卡允许使用70GiB，H200 141GB场景每卡允许使用120GiB。预算包括上述工作区。它们是为了练习选定的可支配空间，不能替换实际空闲显存读数。若手里是40GB版A100，后面另算较小的一档。十进制的1GB是十亿字节，二进制的1GiB是1073741824字节。每一项都先统一到字节再相加。</p>
+<figure><button class="zoom" aria-label="放大图片，A100 PCIe 80GB，整张卡的侧面"><img src="https://www.servethehome.com/wp-content/uploads/2022/09/NVIDIA-A100-80GB-PCIe-1.jpg" alt="A100 PCIe 80GB，整张卡的侧面" width="800" height="502" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>实拍 · A100 PCIe 80GB，整张卡的侧面　<a href="https://www.servethehome.com/wp-content/uploads/2022/09/NVIDIA-A100-80GB-PCIe-1.jpg">看原图</a> · <a href="https://www.servethehome.com/nvidia-l40s-is-the-nvidia-h100-ai-alternative-with-a-big-benefit-supermicro/">出处</a></figcaption></figure>
+<p>这张标着A100的板卡装到机器里，一行资产登记只能告诉你它是什么产品。要回答同时能服务多少条请求，还得确定每卡分到哪些权重、哪几层的历史缓存，以及运行时提前分配了多大空间。</p>
+<h3>每条请求究竟要留多少历史</h3>
+<p>一次注意力计算需要为每个有效词元保留键和值两份向量。这里一个词元跨所有层共占32乘2乘8乘128乘2，得到131072字节，也就是128KiB。8192个词元正好占1GiB。这个1GiB是一个完整模型副本替一条请求保留的总量。</p>
+<p>当8个KV头均匀切给四张卡，每张卡处理2个KV头，单请求每张卡留256MiB。若实现选择在每张卡上复制全部KV头，单卡同一个请求就要留1GiB。检查引擎实际布局比背一个“显存除以卡数”的口诀更有用。这里暂不计块尾浪费、前缀共享、滑动窗口和额外元数据。继续读<a href="02-知识点/K06.md">K06显存与KV缓存</a>时，再逐项把它们加回来。</p>
+<h2>第一轮，先让每份模型各接16条</h2>
+<p>以两张卡一组为例。每卡权重是8加上88的一半，得到52GB，换成48.4288GiB。每组16条请求，KV按头均分，每卡分8GiB。再加4GiB，得到60.4288GiB。在70GiB的教学预算内，每卡剩下9.5712GiB。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每组卡数</th>
+<th scope="col">八卡可组成几组</th>
+<th scope="col">每卡权重</th>
+<th scope="col">每卡KV</th>
+<th scope="col">每卡总计</th>
+<th scope="col">整机同时承载的示例请求数</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>8</td>
+<td>96GB</td>
+<td>16GiB</td>
+<td>109.4070GiB</td>
+<td>128</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>52GB</td>
+<td>8GiB</td>
+<td>60.4288GiB</td>
+<td>64</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2</td>
+<td>30GB</td>
+<td>4GiB</td>
+<td>35.9397GiB</td>
+<td>32</td>
+</tr>
+<tr>
+<td>8</td>
+<td>1</td>
+<td>19GB</td>
+<td>2GiB</td>
+<td>23.6951GiB</td>
+<td>16</td>
+</tr>
+</tbody></table></div>
+<p>最后一列是按每组16条、假设所有组都能装下时的工作量。各行处理的请求数不同，不能直接按这一列给机器排吞吐名次。表中也没有计算一条请求能否及时完成。</p>
+<h2>第二轮，把整机并发固定为64</h2>
+<p>这次给八个单卡副本各8条，四个双卡副本各16条，两个四卡副本各32条，一个八卡副本接64条。若每组内部都能按头均匀分片，且请求长度相同，每卡保留的KV恰好都是8GiB。</p>
+<p>这是一个值得自己推一遍的结果。八张卡划成的组越少，每组摊到的请求就越多。与此同时，同组卡越多，每一张卡只用保存越少的KV头。两个变化恰好抵消。单卡权重没有这种抵消，因为每个副本都得存下整套模型。</p>
+<ul>
+<li>在70GiB预算下，两张卡一份，60.4288GiB仍然放得下。若切成四张卡一份，每卡约39.9397GiB，显存更宽裕，但整机只剩两个独立副本。</li>
+<li>在120GiB预算下，一张卡一份，每卡约101.4070GiB。作为第一组测试，可以先比较独立副本与双卡实例。</li>
+<li>在34GiB预算下，四卡组已经超出预算。八卡组每卡19GB权重、8GiB缓存、4GiB工作区，合计约29.6951GiB。纸面可装下，仍需核对加载峰值和通信。</li>
+</ul>
+<p>如果引擎复制KV，上面第二轮的抵消就消失了。例如八卡组里每张卡都保存64条完整历史，仅KV就有64GiB。原来29.6951GiB的方案立即变成85.6951GiB。</p>
+<h2>第三轮，用达标请求算成本</h2>
+<p>为了把容量判断带回交付，假设我们把同一批请求回放到两个方案，输入完全相同，模型质量和输出检查也相同。方案甲每分钟完成120条，90条达到约定延迟。方案乙完成110条，105条达标。假设租用成本分别是每小时48和72个计价单位。</p>
+<p>甲每千条达标请求的成本是48乘1000，再除以90乘60，约8.89。乙约11.43。若最低要求是每分钟100条达标，甲再便宜也达不到要求。乙达标，但如果负载波峰需要120条，两个方案都还不能交付。价格与读数均为算例，实际比较要用同一时间窗口的费用和验收记录。</p>
+<p><strong>小测</strong>　两次测试显存余量相同，能推断每分钟达标请求数相同吗？不能。首个词元可能受排队和提示词计算影响，后续生成可能等待显存或集合通信。下一节在<a href="#unit-15">八卡实验室</a>里分别改变预算、KV布局和并发。</p>
+<footer><a href="#unit-13">上一节<br><strong>八卡服务器怎样放进机柜</strong></a><a href="#unit-15">下一节<br><strong>两台八卡服务器实验室，从离线算例到可验证的硬件判断</strong></a></footer></article>
+<article id="unit-15">
+<div class="meta"><span>12  A100与H200实战实验室</span><span>第16节 / 共16节</span></div>
+<h1 tabindex="-1">两台八卡服务器实验室，从离线算例到可验证的硬件判断</h1>
+<p>本实验的目标是交出两张能被别人复查的记录。第一张说明一份模型需要几张卡，第二张说明数据最可能在哪一段等待。每次只改变一个条件。手边没有GPU也能做完前两轮，真机结果另留空。</p>
+<h2>热身，用原始截面核对存储层数</h2>
+<figure><button class="zoom" aria-label="放大图片，一颗4GB HBM2从顶面和侧面看有什么不同"><img src="https://img.global.news.samsung.com/global/wp-content/uploads/2016/01/PHOTO-4GB-HBM2-DRAM-structure1.jpg" alt="一颗4GB HBM2从顶面和侧面看有什么不同" width="766" height="512" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>三星原厂完整图 · 一颗4GB HBM2从顶面和侧面看有什么不同　<a href="https://img.global.news.samsung.com/global/wp-content/uploads/2016/01/PHOTO-4GB-HBM2-DRAM-structure1.jpg">看原图</a> · <a href="https://news.samsung.com/global/samsung-begins-mass-producing-worlds-fastest-dram-based-on-newest-high-bandwidth-memory-hbm-interface">出处</a></figcaption></figure>
+<p>看右半边，蓝色缓冲裸晶上面有四片浅黄色的存储裸晶。每片8Gb，四片正好4GB。回到左上角，你只能看到一块DRAM区域。再看左下角侧视图，才能看见存储裸晶怎样往上叠。换个角度会改变你能数到的部件，实际容量不会变。</p>
+<figure><button class="zoom" aria-label="放大图片，4GB与8GB HBM2的层数和下方硅通孔阵列"><img src="https://img.global.news.samsung.com/global/wp-content/uploads/2016/01/PHOTO-Cross-sectional-images-of-HBM2-DRAM2.jpg" alt="4GB与8GB HBM2的层数和下方硅通孔阵列" width="481" height="848" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>三星显微截面原图 · 4GB与8GB HBM2的层数和下方硅通孔阵列　<a href="https://img.global.news.samsung.com/global/wp-content/uploads/2016/01/PHOTO-Cross-sectional-images-of-HBM2-DRAM2.jpg">看原图</a> · <a href="https://news.samsung.com/global/samsung-begins-mass-producing-worlds-fastest-dram-based-on-newest-high-bandwidth-memory-hbm-interface">出处</a></figcaption></figure>
+<p>先挡住标注，只数上方两组截面里由亮点分隔出的存储层，左边四层、右边八层。下半张图换了放大位置，标出了TSV阵列。不能把一列通孔当成一层DRAM。两张图都来自三星公开的早期HBM2示例，没有宣称拆出了某台A100或H200的内部结构。</p>
+<p>换一个独立的证据来验算。海力士的<a href="https://news.skhynix.com/en/sk-hynix-develops-industrys-first-12-layer-hbm3/">HBM3公告</a>提到此前八层产品为16GB，<a href="https://news.skhynix.com/en/sk-hynix-begins-volume-production-of-the-world-first-12-layer-hbm3e/">HBM3E公告</a>说明此前的24GB产品由八片3GB存储裸晶堆叠而成。两者恰好都是八层，容量却不同。怎样从24Gb换算到3GB，可以回到<a href="#unit-6">层数与带宽课</a>复查。</p>
+<h2>第一轮，先在普通电脑上算出三道分界线</h2>
+<p>在项目根目录运行<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/budget.py">离线预算程序</a>。它只使用Python标准库，不读GPU、驱动、网络或环境变量。</p>
+<pre tabindex="0"><code>python3 -B 06-智算硬件与系统架构/12-A100与H200实战实验室/budget.py
+</code></pre>
+<p>把总量96GB分成两部分。每张卡都要保存8GB，另外88GB均分。每个完整副本接16条请求，每条8192个词元。模型有32层、8个KV头，每头128个元素，键和值各一份，每个元素2字节。这样一条请求总计1GiB的历史。每卡另留4GiB工作区。</p>
+<p>程序按1、2、4、8张卡一组输出四行。对每档预算，先遮住最后两列，自己算出第一个有余量的分组。每组卡数从1翻到2，减半的是可切分权重和每卡KV，8GB复制部分及4GiB工作区都保留。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每卡教学预算</th>
+<th scope="col">先试的分组</th>
+<th scope="col">每卡合计</th>
+<th scope="col">每卡余量</th>
+<th scope="col">同机能组成几组</th>
+</tr></thead><tbody>
+<tr>
+<td>34GiB</td>
+<td>8卡一份</td>
+<td>23.6951GiB</td>
+<td>10.3049GiB</td>
+<td>1</td>
+</tr>
+<tr>
+<td>70GiB</td>
+<td>2卡一份</td>
+<td>60.4288GiB</td>
+<td>9.5712GiB</td>
+<td>4</td>
+</tr>
+<tr>
+<td>120GiB</td>
+<td>1卡一份</td>
+<td>109.4070GiB</td>
+<td>10.5930GiB</td>
+<td>8</td>
+</tr>
+</tbody></table></div>
+<p>34、70和120是本题给定的可支配容量，分别练习小显存A100、大显存A100和H200的情况。它们没有取自现场。表格只回答假设能否自洽，模型是否支持对应并行度、分片是否均衡、实际可以同时拿到几张卡，仍须检查。</p>
+<h2>第二轮，故意让一个本来能装下的方案失败</h2>
+<pre tabindex="0"><code>python3 -B 06-智算硬件与系统架构/12-A100与H200实战实验室/budget.py --budget-mib 34816 --kv-layout copy
+</code></pre>
+<p>每卡预算仍为34GiB。只把缓存从按头分片改成每卡复制。看最后一行，八卡一组时，单卡权重还是19GB，缓存从2GiB变成16GiB。总计37.6951GiB，每卡差3.6951GiB。机器还有八张卡，失败的原因是同一份状态多留了七份。</p>
+<p>再回到分片布局，固定整机总并发64。每条命令只读与指定分组匹配的那一行。每份模型分到的请求数等于64除以模型副本数。</p>
+<pre tabindex="0"><code>python3 -B 06-智算硬件与系统架构/12-A100与H200实战实验室/budget.py --budget-mib 122880 --requests 8
+python3 -B 06-智算硬件与系统架构/12-A100与H200实战实验室/budget.py --budget-mib 71680 --requests 16
+python3 -B 06-智算硬件与系统架构/12-A100与H200实战实验室/budget.py --budget-mib 34816 --requests 64
+</code></pre>
+<p>分别看单卡组、双卡组、八卡组。八张卡都可用时，每卡KV都是8GiB。若调度器只给了四张卡，试着加上 <code>--devices 4</code>。原来的一组八卡不再出现。总并发仍要维持64时，重新按可组成的副本数分配请求。</p>
+<h2>第三轮，先盘点，再决定应当对照哪张图</h2>
+<figure><button class="zoom" aria-label="放大图片，DGX A100的GPU托盘与六颗NVSwitch"><img src="https://docs.nvidia.com/dgx/dgxa100-user-guide/_images/gpu-tray-comp.png" alt="DGX A100的GPU托盘与六颗NVSwitch" width="1035" height="511" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达手册原图 · DGX A100的GPU托盘与六颗NVSwitch　<a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/_images/gpu-tray-comp.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/introduction-to-dgxa100.html#gpu-tray-components">出处</a></figcaption></figure>
+<figure><button class="zoom" aria-label="放大图片，DGX H100与H200共用的GPU托盘图"><img src="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/dgx-h100-gpu-tray.png" alt="DGX H100与H200共用的GPU托盘图" width="731" height="411" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达手册原图 · DGX H100与H200共用的GPU托盘图　<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/dgx-h100-gpu-tray.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html#gpu-tray-components">出处</a></figcaption></figure>
+<p>上面两张分别是DGX A100和DGX H100/H200参考机型。它们展示GPU托盘的布局。手边的服务器可能采用其他厂商的机箱，逻辑卡号也未必等于图片中的位置。先从资产记录确认整机型号，再找那一款的维护手册。若是PCIe桥接卡，换读<a href="02-知识点/K03-从实物看八卡服务器.md">八卡服务器原图</a>末尾的桥接示例。</p>
+<p>下面两条命令分属两台机器。先在有权访问且已有项目脚本的A100主机上执行第一条，H200主机上执行第二条。它们只查询本机的型号、显存和拓扑等字段。未登录服务器时使用不带参数的盘点程序查看离线样本，不能把样本填进真机栏。</p>
+<pre tabindex="0"><code>python3 -B 02-知识点/实验/gpu_inventory.py --live --expect A100
+python3 -B 02-知识点/实验/gpu_inventory.py --live --expect H200
+</code></pre>
+<p>遇到只看见部分卡、MIG开启、拓扑出现问号或型号不匹配，先查作业分配和容器可见范围。记录每张参与卡的可用预算时，先把其他进程占用及需要另留的安全余量扣清。程序内的4GiB工作区只算一次。把同组最紧张那张卡的预算交给程序，避免平均值掩盖某张卡的不足。实际峰值还可能超过静态预算。</p>
+<h2>第四轮，把容量、带宽和通信分开测</h2>
+<p>先跑仓库已有的离线练习，检查自己会不会读结果。</p>
+<pre tabindex="0"><code>python3 -B 02-知识点/实验/gpu_probe.py
+python3 -B 02-知识点/实验/collective_probe.py --cards 4 --samples
+</code></pre>
+<p>有独立分配的空闲测试设备后，再按<a href="02-知识点/K03-测一次显存带宽和矩阵计算.md">单卡测量课</a>和<a href="02-知识点/K09-测一次多卡通信.md">多卡通信课</a>的实机步骤执行。不要把共享生产设备视为测试资源。顺序和目的如下。</p>
+<ol>
+<li>先用同一数据量测一次本卡复制。读和写都计入有效带宽，确认结果正确并完成同步。对比同机各卡，找出是否只有一张异常。</li>
+<li>再用同一精度、同一形状的矩阵乘法。分别记录小批量和大批量。若复制更快、乘法没变，先核对矩阵形状和计算路径，不能直接归因于封装。</li>
+<li>选一对拓扑明确的卡，先核对归约结果，再把参与卡数增加到四或八。固定每个进程的消息大小，记录最慢进程。若只有跨组时慢，回头查真实路径和通信库选择。</li>
+<li>最后比较同一模型、同一框架和同一请求集。先固定并发观察首词元与生成间隔，再单独调整并发看达标吞吐。没有证据证明两台机器能跨机互通时，保持单机对照。</li>
+</ol>
+<h2>交付时只写已经知道的内容</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">证据</th>
+<th scope="col">八卡A100</th>
+<th scope="col">八卡H200</th>
+</tr></thead><tbody>
+<tr>
+<td>具体板型、单卡容量、MIG与已分配数量</td>
+<td>待盘点</td>
+<td>待盘点</td>
+</tr>
+<tr>
+<td>最紧张一张卡的可用预算、复制权重、KV布局</td>
+<td>待核实</td>
+<td>待核实</td>
+</tr>
+<tr>
+<td>选定卡对的路径、CPU与网卡亲和性</td>
+<td>待核实</td>
+<td>待核实</td>
+</tr>
+<tr>
+<td>单卡复制、矩阵计算、集合通信及正确性</td>
+<td>待实测</td>
+<td>待实测</td>
+</tr>
+<tr>
+<td>相同负载下的首词元、生成间隔和达标吞吐</td>
+<td>待实测</td>
+<td>待实测</td>
+</tr>
+</tbody></table></div>
+<p>两台设备都保留采样时间、软件版本和测试条件。用局部编号代替设备唯一标识，不记服务器地址或真实请求。将原始观测留在经授权的实验环境，课程只讨论去标识后的结论。</p>
+<p><strong>最后一道题</strong>　H200的有效带宽比A100高，服务总延迟为什么几乎没变？先把一次请求按排队、计算、访问显存和通信拆开。若慢在排队，这次硬件比较只排除了一种猜测。若慢在固定卡组的归约，检查通信路径。只有看到同一负载下瓶颈所在的时间段随变量一起变化，才有理由把两个现象连起来。</p>
+<footer><a href="#unit-14">上一节<br><strong>多大的显存才够交付，先固定要服务多少人</strong></a><a href="05-面试题收集/半导体与芯片封装追问.md">课后练习<br><strong>半导体与芯片封装追问</strong></a></footer></article></main>
+<aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  document.title = title.textContent + ' · 智算硬件与系统架构';
+  headings = [...current.querySelectorAll('h2')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '节';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+</script>
+</body></html>
