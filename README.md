@@ -36,6 +36,12 @@
 
 敲下`docker run --gpus all`，终端打印了ID，八张卡上也有显存占用。怎么证明刚才的回答是它们一起算出来的？沿[容器的创建与启动](Docker与八卡推理容器.html#ch03)读到[设备注入](Docker与八卡推理容器.html#ch06)和[vLLM的第一次GPU操作](Docker与八卡推理容器.html#ch07)。在[交接实战](Docker与八卡推理容器.html#ch08)中查两台机器各自停在哪一步。
 
+### Kubernetes进阶　从一份清单到八卡服务
+
+**[打开Kubernetes与八卡推理服务](Kubernetes与八卡推理服务.html)**　·　[十章目录](07-容器与云原生基础设施/Kubernetes与八卡推理服务/README.md)　·　[推演新版能放在哪里](Kubernetes与八卡推理服务.html#lab)　·　[十道追问](05-面试题收集/从kubectl-apply到首段回答的追问.md)
+
+H机上的旧版还在回答，怎么知道刚才那个字来自新版？从[一次提交的两个对象](Kubernetes与八卡推理服务.html#ch01)查到[节点选卡](Kubernetes与八卡推理服务.html#ch07)，再沿[服务网络](Kubernetes与八卡推理服务.html#ch08)找回[首段文字](Kubernetes与八卡推理服务.html#ch09)。有Python就能离线复算，另有本机kubectl模拟实验。
+
 ## 智算硬件与系统架构
 
 **[打开硬件课程阅读版](硬件课程.html)**　·　[十二章目录](06-智算硬件与系统架构/README.md)
