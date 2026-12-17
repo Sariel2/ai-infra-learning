@@ -126,7 +126,7 @@ aside{padding-top:20px}nav a{padding-block:5px}.group{margin-top:13px}
 </aside>
 <div class="reader">
 <div class="top"><button id="open" aria-expanded="false">章节目录</button><a href="#ch00">课程总纲</a><span>16章　·　25幅图　·　43张表</span><a href="#lab">加载实验 ↗</a></div>
-<article id="ch00" hidden><div class="sectiontag">课程总纲　/　Ubuntu Server 24.04 LTS</div><h1>两台八卡服务器的<br>第一天</h1><div class="pair"><a href="#ch01">从第01章开始 ↘</a><a href="#lab">做一次加载实验 ↗</a></div><p>两台机器各有八张加速卡。一台加载64GiB模型花了40秒，另一台也花了40秒。现在有一笔钱，只能把一个环节的速度翻倍。换盘、换网，还是先查进程为什么没得到CPU？</p>
+<article id="ch00" hidden><div class="sectiontag">课程总纲　/　Ubuntu Server 24.04 LTS</div><h1>两台八卡服务器的<br>第一天</h1><div class="pair"><a href="#ch01">从第01章开始 ↘</a><a href="#lab">做一次加载实验 ↗</a><a href="Linux内核与推理请求.html#ch00">内核进阶　从网卡到八张GPU ↗</a></div><p>两台机器各有八张加速卡。一台加载64GiB模型花了40秒，另一台也花了40秒。现在有一笔钱，只能把一个环节的速度翻倍。换盘、换网，还是先查进程为什么没得到CPU？</p>
 <p>先学会从机器里取证。这里的A机有八张A100，H机有八张H200。练习采用Ubuntu Server 24.04 LTS作为统一的教学环境。两台机器实际运行的发行版、CPU架构、磁盘和网络还要在现场确认。题里的时间与读数均为合成条件。</p>
 <h2 id="part0-1">第一次做服务器运维，从哪里下手</h2>
 <div class="scroll table"><table><thead><tr><th scope="col">手里的条件</th><th scope="col">先学哪一段</th><th scope="col">自己要交出什么</th></tr></thead><tbody>
@@ -210,7 +210,7 @@ PY</code></pre></div>
 <p>最后一行只在纸上推演。若这个进程自己等着读完才去关写端，就会一直等自己。按<a href="https://man7.org/linux/man-pages/man7/pipe.7.html">管道的读写规则</a>，还有一个对称的情况。读者处理太慢，管道装满，阻塞写入的进程也会停下来。日志消费者跟不上，服务也可能跟着变慢。</p>
 <h2 id="part1-4">用退出前的最后一件事定位</h2>
 <p>看三份练习记录，都来自同一份乘加代码。甲在打开文件时得到<code>ENOENT</code>。乙读到了两个字节，内容是<code>x</code>和换行，随后出现<code>ValueError</code>。丙已经开始监听，收到请求后才迟迟没有响应。哪一份值得先查<a href="02-知识点/K01.md">K01的事件循环</a>？</p>
-<p>先查丙的处理路径，确认是不是共用同一条执行线程，以及这条线程在等什么。示例本身使用同步HTTP服务，不能直接假定现场用的是异步框架。甲应核对进程看见的路径、各级目录和挂载，乙应核对文件格式。给甲或乙加GPU，都改变不了它们退出的位置。</p><footer><a href="#ch00">← 学习路线</a><a href="#ch02">发行版 →</a></footer></article>
+<p>先查丙的处理路径，确认是不是共用同一条执行线程，以及这条线程在等什么。示例本身使用同步HTTP服务，不能直接假定现场用的是异步框架。甲应核对进程看见的路径、各级目录和挂载，乙应核对文件格式。给甲或乙加GPU，都改变不了它们退出的位置。</p><div class="pair"><a href="Linux内核与推理请求.html#ch01">内核进阶　系统调用 ↗</a></div><footer><a href="#ch00">← 学习路线</a><a href="#ch02">发行版 →</a></footer></article>
 <article id="ch02" hidden><div class="sectiontag">02　发行版</div><h1>两台机器都叫Linux，安装包为什么不通用？</h1><p>手里有一份已经通过应用测试的程序，文件名里带<code>amd64</code>。准备把它从一台八卡A100机器搬到另一台八卡H200机器。有人说“目标卡也是英伟达，直接用吧”。先把机器名里的显卡型号遮住。还能说出程序要由哪种CPU执行、由哪个系统加载、依赖哪一版库吗？</p>
 <p>这两台机器只确认了显卡资源。下面拿Ubuntu Server 24.04 LTS做练习，CPU架构、系统和软件版本均按题设给出，现场需要另查。</p>
 <h2 id="part2-1">同一个Linux名字下面，有几套版本号</h2>
@@ -356,7 +356,7 @@ stat -c 'device=%d inode=%i links=%h' "$target"</code></pre></div>
 <p><a href="https://docs.kernel.org/filesystems/ext4/overview.html">ext4</a>把文件系统划成块组，分配时尽量让相关数据靠近。常见布局在创建时就为各组规划了inode。小文件特别多时，数据区还有空间，inode却可能先用完。</p>
 <p><a href="https://man7.org/linux/man-pages/man8/mkfs.xfs.8.html">XFS</a>把数据区划分成多个分配组，便于多个分配操作并行推进。inode可以动态分配，仍受空间、布局和配置约束。给八张A100分发同一份大权重，和让八个进程同时创建几万份小样本，要观察的指标不同。只凭文件系统名字选不出更快的一台。</p>
 <p>最后留一道发布题。假设新分片都已写完，一个文件也成功改了名。能保证机器突然断电之后，这批检查点可恢复吗？</p>
-<p>还不够。<a href="https://docs.kernel.org/filesystems/ext4/journal.html">文件系统日志</a>帮助恢复元数据一致性。<a href="https://man7.org/linux/man-pages/man2/fsync.2.html">同步文件</a>涉及实际内容的持久化，目录项的变更还有目录本身的同步要求。更重要的是，一次改名只处理一个目标，不能证明整批分片来自同一步。把存储端的持久化约定、分片清单和最后的完成标记一起核对，再回到<a href="07-容器与云原生基础设施/09-模型权重与持久存储.md">第07模块的检查点练习</a>判断能从哪一步恢复。</p><footer><a href="#ch03">← Ubuntu安装</a><a href="#ch05">权限与SSH →</a></footer></article>
+<p>还不够。<a href="https://docs.kernel.org/filesystems/ext4/journal.html">文件系统日志</a>帮助恢复元数据一致性。<a href="https://man7.org/linux/man-pages/man2/fsync.2.html">同步文件</a>涉及实际内容的持久化，目录项的变更还有目录本身的同步要求。更重要的是，一次改名只处理一个目标，不能证明整批分片来自同一步。把存储端的持久化约定、分片清单和最后的完成标记一起核对，再回到<a href="07-容器与云原生基础设施/09-模型权重与持久存储.md">第07模块的检查点练习</a>判断能从哪一步恢复。</p><div class="pair"><a href="Linux内核与推理请求.html#ch05">内核进阶　文件系统与权重 ↗</a></div><footer><a href="#ch03">← Ubuntu安装</a><a href="#ch05">权限与SSH →</a></footer></article>
 <article id="ch05" hidden><div class="sectiontag">05　权限与SSH</div><h1>我能打开权重文件，为什么服务却读不了？</h1><p>假设在A机的登录终端能看到<code>/models/rev2/factor</code>，用普通命令也能读。刚启动的推理进程却报告<code>Permission denied</code>。第一反应可能是给文件加读权限。把下面这份合成记录看完，再决定要改哪儿。</p>
 <div class="scroll table"><table><thead><tr><th scope="col">对象</th><th scope="col">所有者</th><th scope="col">所属组</th><th scope="col">模式</th></tr></thead><tbody>
 <tr><td>目录<code>/models</code></td><td>管理方</td><td>运维组</td><td>0755</td></tr>
@@ -547,7 +547,7 @@ print("elapsed_ms", elapsed / 1_000_000)
 print("thread_cpu_ms", used / 1_000_000)
 PY</code></pre></div>
 <p>前者经过约50毫秒或更久，线程CPU时间通常小得多。这个差值能证明读者看到的耗时和线程真正占用CPU的时间可能相差很大。现在遮住代码，只留下两行结果，还能断定程序在睡眠吗？</p>
-<p>不能。被其他忙线程挤在运行队列里也会让两种时钟拉开距离。先用调度等待增量把这两种解释分开，再把同一条请求放回<a href="02-知识点/K11.md">K11的时间线</a>，分清进入程序之前和程序内部究竟各等了多久。</p><footer><a href="#ch06">← Shell脚本</a><a href="#ch08">内存管理 →</a></footer></article>
+<p>不能。被其他忙线程挤在运行队列里也会让两种时钟拉开距离。先用调度等待增量把这两种解释分开，再把同一条请求放回<a href="02-知识点/K11.md">K11的时间线</a>，分清进入程序之前和程序内部究竟各等了多久。</p><div class="pair"><a href="Linux内核与推理请求.html#ch03">内核进阶　线程调度 ↗</a></div><footer><a href="#ch06">← Shell脚本</a><a href="#ch08">内存管理 →</a></footer></article>
 <article id="ch08" hidden><div class="sectiontag">08　内存管理</div><h1>八个进程各占10GiB，主机真的用了80GiB吗？</h1><p>在一台八卡A100服务器上，给八个进程各读一次内存统计，驻留内存RSS恰好都是10GiB。把它们相加得到80GiB。如果主机只给这一组任务留了64GiB，是否一定装不下？</p>
 <p>把同一份权重文件交给八个进程。有一种程序会为每个进程都复制一份，另一种让它们只读映射同一份文件。两者在进程表里可能长得很像，主机真正需要准备的物理内存却相差很大。</p>
 <h2 id="part8-1">一次读取怎样找到物理内存</h2>
@@ -586,7 +586,7 @@ fi</code></pre></div>
 <h2 id="part8-4">还有空闲，进程却被杀了</h2>
 <p>假设H机整机MemAvailable仍有32GiB，服务所在的<a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">cgroup v2</a>硬上限为12GiB。它原先已计入11GiB，接下来还要给解压程序写入3GiB私有数据。若没有其他变化，至少要先腾出2GiB。页缓存可否回收、匿名页能否换出、父组还有多少余量，都会改变结果。若回收无法满足需要，可能触发组内内存不足处理。</p>
 <p>练习中两次读取内存<a href="https://docs.kernel.org/accounting/psi.html">压力统计</a>，相隔10秒，<code>some</code>行的<code>total</code>增加了800000微秒。说明这段时间约有8%的墙上时间，至少一个任务受到内存压力阻塞。这个数字能证明是推理进程在等吗？</p>
-<p>先看统计范围。上面的命令读的是系统范围，还得核对服务所在组同一时段的<code>memory.pressure</code>和<code>memory.events</code>，再对齐具体进程的异常与请求时间。发生了内存回收、组内进程被杀、CUDA申请显存失败，三者需要的证据不同。若只有设备分配报错，回到<a href="02-知识点/K06.md">K06显存预算</a>。若卡在文件读入，再做<a href="#ch09">第09章存储实验</a>。</p><footer><a href="#ch07">← 进程调度</a><a href="#ch09">磁盘与存储 →</a></footer></article>
+<p>先看统计范围。上面的命令读的是系统范围，还得核对服务所在组同一时段的<code>memory.pressure</code>和<code>memory.events</code>，再对齐具体进程的异常与请求时间。发生了内存回收、组内进程被杀、CUDA申请显存失败，三者需要的证据不同。若只有设备分配报错，回到<a href="02-知识点/K06.md">K06显存预算</a>。若卡在文件读入，再做<a href="#ch09">第09章存储实验</a>。</p><div class="pair"><a href="Linux内核与推理请求.html#ch04">内核进阶　虚拟内存与DMA ↗</a></div><footer><a href="#ch07">← 进程调度</a><a href="#ch09">磁盘与存储 →</a></footer></article>
 <article id="ch09" hidden><div class="sectiontag">09　磁盘与存储</div><h1>八张卡等一份权重，先查哪块盘？</h1><p>假设一台八卡A100和一台八卡H200都要加载同一份64GiB权重。A机第一次用了40秒，第二次只用8秒。H机两次都接近40秒。有人建议给H机加一块更快的固态盘。先请他指出，H机的程序读的是哪块盘。</p>
 <p>两边打开的文件名都是<code>/models/part-01</code>。A机把本地固态盘挂在<code>/models</code>，H机却把共享存储挂在同一路径。给H机增加本地容量，程序仍会沿着原来的路径读共享存储。除非另外安排数据落盘和版本校验，这笔钱很难缩短启动时间。</p>
 <p>以下按Ubuntu Server 24.04 LTS练习。设备、时间和挂载方式都是题设。</p>
@@ -677,7 +677,7 @@ ip route get "${PEER:?先指定已知对端}"</code></pre></div>
 </tbody></table></div>
 <p><a href="https://docs.kernel.org/networking/bonding.html">内核的Bond说明</a>列出了各模式的交换机要求。第一次接管远程主机时，我会把配置意图、运行接口和交换机记录并排读，保留原连接。网卡落在哪颗CPU附近，再接着看<a href="06-智算硬件与系统架构/07-GPU服务器整机架构/02-两颗CPU怎样分管内存和设备.md">硬件课的NUMA布局</a>。</p>
 <h2 id="part10-4">练习　用速度排除一个猜测</h2>
-<p>假设64GiB全部经单条10Gb/s链路传输，暂不算协议开销。换成比特后除以每秒100亿比特，至少要约55秒。实测若是58秒，只能说量级符合。若只用了16秒，先查有没有读了本地缓存、实际读取量不足或多条路径并用。接下来做<a href="02-知识点/K17.md">K17的双机通信</a>时，还得另查RDMA数据面，不能把这条NFS连接的走向套给训练流量。</p><footer><a href="#ch09">← 磁盘与存储</a><a href="#ch11">软件包 →</a></footer></article>
+<p>假设64GiB全部经单条10Gb/s链路传输，暂不算协议开销。换成比特后除以每秒100亿比特，至少要约55秒。实测若是58秒，只能说量级符合。若只用了16秒，先查有没有读了本地缓存、实际读取量不足或多条路径并用。接下来做<a href="02-知识点/K17.md">K17的双机通信</a>时，还得另查RDMA数据面，不能把这条NFS连接的走向套给训练流量。</p><div class="pair"><a href="Linux内核与推理请求.html#ch02">内核进阶　网卡与TCP ↗</a></div><footer><a href="#ch09">← 磁盘与存储</a><a href="#ch11">软件包 →</a></footer></article>
 <article id="ch11" hidden><div class="sectiontag">11　软件包</div><h1>照着A机的包名装，为什么H机还缺文件？</h1><p>值班时想用<a href="#ch09">第09章</a>的<code>iostat</code>看磁盘等待。A机找得到这条命令，H机却提示找不到。H机不能访问公共软件仓库。同伴提议把A机上的可执行文件复制过去。两边都是八卡服务器，这样省下来的时间值得吗？</p>
 <p>先看命令属于哪个包、依赖什么、目标系统已经具备什么。这里以Ubuntu Server 24.04 LTS作练习，两台机器的实际发行版和CPU架构仍待现场核对。所有准备和安装环节在纸上推演，只读查询也限获准的实验环境。</p>
 <h2 id="part11-1">从一条命令反查包</h2>
@@ -792,7 +792,7 @@ journalctl -k -b --no-pager -n 120</code></pre></div>
 <tr><td>八个目标功能都没绑定，新内核没有相应模块</td><td>核对预编译包或对应内核的构建状态</td></tr>
 <tr><td>宿主机列出八张，作业只看见七张</td><td>核对作业获得的设备、运行时交付和进程筛选</td></tr>
 </tbody></table></div>
-<p>题目改成八个都已绑定，宿主机仍只查到七张，能直接采用第一行结论吗？还差一步。逐卡看绑定后的初始化、错误记录和管理接口返回值，再按<a href="02-知识点/K15.md">K15的隔离原则</a>标记尚未核实的设备。此刻能肯定的只有总线和绑定两层已经过关。</p><footer><a href="#ch12">← 系统启动</a><a href="#ch14">GPU环境 →</a></footer></article>
+<p>题目改成八个都已绑定，宿主机仍只查到七张，能直接采用第一行结论吗？还差一步。逐卡看绑定后的初始化、错误记录和管理接口返回值，再按<a href="02-知识点/K15.md">K15的隔离原则</a>标记尚未核实的设备。此刻能肯定的只有总线和绑定两层已经过关。</p><div class="pair"><a href="Linux内核与推理请求.html#ch06">内核进阶　GPU驱动 ↗</a></div><footer><a href="#ch12">← 系统启动</a><a href="#ch14">GPU环境 →</a></footer></article>
 <article id="ch14" hidden><div class="sectiontag">14　GPU环境</div><h1>管理工具、编译器和框架报出三个CUDA版本</h1><p>A机的管理工具报告支持CUDA 13系列，编译器显示12系列，推理服务用的PyTorch也显示12系列，末尾的小版本又不同。H机更奇怪，推理容器里根本找不到<code>nvcc</code>，服务却能返回结果。</p>
 <p>要把三处版本都改成一样吗？先拿一张纸，在每个版本旁边写上它来自哪个进程、在哪个环境查到、能证明哪一步。这里的数字只为举例，Ubuntu Server 24.04 LTS是教学基线，两台八卡机的版本都未实际读取。</p>
 <h2 id="part14-1">让三份报告各自回答一个问题</h2>
@@ -872,7 +872,7 @@ numastat -p "${PID}"</code></pre></div>
 <p>读<a href="https://docs.kernel.org/trace/events.html">内核事件说明</a>时，先看现场提供了哪些调度事件。假定本例只有一次主动等待和一次唤醒，线程从被唤醒到被选中之间经历的时间，已经不能再全部记成磁盘读取时间。若线程运行中又被抢占，还会发生新的可运行等待，只配对一次唤醒会低估总量。</p>
 <h2 id="part15-5">练习　下一轮只改一件事</h2>
 <p>假设现在拿到的是同一关键线程的完整记录。220毫秒中运行30毫秒，有170毫秒处于可运行等待，其余20毫秒阻塞。应该马上给服务多加一张卡吗？</p>
-<p>先把170毫秒和该线程所在组的限流、可用核竞争对齐。若确认额度耗尽，下一轮只在隔离副本中改变CPU预算，保持请求、并发、GPU和模型不变。预期是准备输入的墙上时间缩短，而计算段大致保持原状。若等待不降，就回头看实际可用的核和其他竞争者。拿A机的八张A100做同类分析时，先在A机内部做完这组对照再比较两台。</p><footer><a href="#ch14">← GPU环境</a><a href="#ch16">八卡交接 →</a></footer></article>
+<p>先把170毫秒和该线程所在组的限流、可用核竞争对齐。若确认额度耗尽，下一轮只在隔离副本中改变CPU预算，保持请求、并发、GPU和模型不变。预期是准备输入的墙上时间缩短，而计算段大致保持原状。若等待不降，就回头看实际可用的核和其他竞争者。拿A机的八张A100做同类分析时，先在A机内部做完这组对照再比较两台。</p><div class="pair"><a href="Linux内核与推理请求.html#ch08">内核进阶　首段延迟实战 ↗</a></div><footer><a href="#ch14">← GPU环境</a><a href="#ch16">八卡交接 →</a></footer></article>
 <article id="ch16" hidden><div class="sectiontag">16　八卡交接</div><h1>交接两台八卡服务器，哪一台能接今晚的训练？</h1><p>给下一班留了两句话。A机八张A100，H机八张H200，系统都能登录。两台都用了40秒把服务拉起来。今晚有一份作业要用十六张卡，能不能马上接？</p>
 <p>先请同伴把“拉起来”改成两个明确时刻。若一台从提交计时，另一台从读第一份文件计时，这两个40秒连起点都不一样。即使口径相同，加载模型需要的条件和两台机器同步梯度需要的条件也有差别。</p>
 <p>下面是一次纸面交接。默认Ubuntu Server 24.04 LTS，整卡独占。机器的真实系统、CPU、网卡、卡间互连和现有任务均未读取。没有服务器权限，也能用普通电脑把中间三道题做完。</p>
@@ -926,7 +926,7 @@ python3 -B 08-Linux与服务器操作系统/实验/load_path.py --case slow --ho
 <tr><td>联合训练</td><td>暂缓。先补齐H机的单卡与整组证据，再查两台之间的传输</td></tr>
 <tr><td>复查条件</td><td>同一套软件和输入，确认两端编号、会合、通信结果与首步参数更新</td></tr>
 </tbody></table></div>
-<p>等到两端都能各自归约，再做<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/05-沿着训练任务查到第一步梯度.md">双机首步梯度实验</a>。两组各有八份正确结果，仍可能是各自独立运行的两次训练。按<a href="02-知识点/K17.md">K17</a>核对通信范围，再按<a href="02-知识点/K15.md">K15</a>写明这次结论覆盖哪些任务。下一班最需要的一句话是“还缺哪份记录，拿到什么结果才可以继续”。</p><footer><a href="#ch15">← 性能分析</a><a href="#ch17">面试追问 →</a></footer></article>
+<p>等到两端都能各自归约，再做<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/05-沿着训练任务查到第一步梯度.md">双机首步梯度实验</a>。两组各有八份正确结果，仍可能是各自独立运行的两次训练。按<a href="02-知识点/K17.md">K17</a>核对通信范围，再按<a href="02-知识点/K15.md">K15</a>写明这次结论覆盖哪些任务。下一班最需要的一句话是“还缺哪份记录，拿到什么结果才可以继续”。</p><div class="pair"><a href="Linux内核与推理请求.html#ch08">内核进阶　首段延迟实战 ↗</a></div><footer><a href="#ch15">← 性能分析</a><a href="#ch17">面试追问 →</a></footer></article>
 <article id="ch17" hidden><div class="sectiontag">17　面试追问</div><h1>Linux与Ubuntu服务器追问</h1><p>十六道自拟题，按第08模块的章节顺序排列。可以两人轮流提问。先说出你还缺哪个条件，让同伴把条件改掉，再看原来的解释还能不能成立。表中读数都是合成数据。</p>
 <h2 id="part17-1">基础题，从程序启动查到脚本退出</h2>
 <details><summary>1. 服务逐行读完一千条配置，能推断内核完成了一千次磁盘读取吗？</summary>
