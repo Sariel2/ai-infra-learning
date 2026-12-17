@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux与服务器操作系统 · AI Infra</title>
+<style>
+:root{--ink:#152e39;--paper:#fffef9;--line:#d9ded8;--green:#006b5b;--tint:#d9efe6;--orange:#af4c20;--muted:#506768;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.92 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}button,select{cursor:pointer}button{background:transparent;color:inherit;border:1px solid #b8c8c3;padding:4px 11px;border-radius:7px;font-size:13px;line-height:1.6}
+a{color:var(--green);text-underline-offset:4px;text-decoration-color:#a0c7b9}button:hover,a:hover{color:var(--orange)}button:disabled{opacity:.43;cursor:default}h1,h2,h3,p{margin:0}
+main{max-width:1360px;margin:auto;display:grid;grid-template-columns:278px minmax(0,1fr);align-items:start}
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;background:#f2f5ef;border-inline:1px solid #e5e9df;padding:30px 18px;scrollbar-width:thin}
+.logo{font:700 13px/1.3 var(--mono);letter-spacing:1px;text-decoration:none;display:flex;align-items:center;gap:10px;padding:0 10px;color:var(--ink)}
+.mark{background:var(--ink);width:25px;height:25px;border-radius:6px;display:grid;grid-template-columns:repeat(2,1fr);gap:3px;padding:5px;transform:rotate(-5deg)}.mark i{background:#abe4ca;border-radius:1px}.mark i:last-child{background:#ffaf69}
+aside h2{font-size:19px;margin:17px 9px 13px;line-height:1.5}#search{width:100%;padding:9px 12px;font-size:14px;background:#fffdf9;border:1px solid var(--line);border-radius:8px;line-height:1.5}
+nav{margin-top:14px}nav a{display:flex;gap:14px;padding:7px 11px;align-items:center;border-radius:7px;color:var(--ink);font-size:14px;line-height:1.65;text-decoration:none}
+nav a:hover{background:#e4ebe4}nav b{font:500 13px/1.5 var(--mono);width:16px;color:#537174}nav [aria-current]{background:var(--green);color:white;font-weight:650}nav [aria-current] b{color:#b8efdb}nav [aria-current]:hover{background:#005a4c;color:white}
+.group{font-weight:600;font-size:12px;margin:18px 11px 4px;color:#6b7874;letter-spacing:1.4px}
+#hits{font-size:13px;color:var(--muted);margin:4px 8px}
+.top{display:flex;gap:15px;justify-content:space-between;align-items:center;height:64px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.top a{text-decoration:none;font-weight:bold}#open{display:none}
+.reader{min-width:0;padding:0 clamp(24px,5.3vw,84px) 60px}
+article{max-width:825px;margin:auto;padding-top:42px}article .sectiontag{font:bold 14px/1.6 var(--mono);color:var(--green);letter-spacing:1px}
+article h1{font-size:clamp(32px,3.15vw,48px);line-height:1.36;margin:10px 0 26px;letter-spacing:-.025em;text-wrap:balance}
+#ch00 h1{font-size:clamp(38px,4.15vw,62px);line-height:1.24}
+article h2{margin:54px 0 16px;font-size:26px;line-height:1.45;letter-spacing:-.015em;padding-top:20px;border-top:1px solid var(--line)}
+article h3{margin:30px 0 14px;font-size:20px;line-height:1.55}article p,li{overflow-wrap:anywhere}
+article p{margin-bottom:17px}article li+li{margin-top:12px}article ul,article ol{padding-left:1.6em}li::marker{color:var(--green);font-weight:bold}
+.pair,footer,.toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.pair{margin:30px 0;justify-content:flex-start}.pair a,footer a{border:1px solid var(--line);border-radius:9px;padding:10px 16px;font-weight:650;font-size:15px;text-decoration:none}
+.pair a:first-child,#next{background:var(--green);border-color:var(--green);color:white}
+footer{border-top:1px solid var(--line);padding-top:25px;margin-top:46px}footer a{padding:8px 13px;font-size:14px}
+code{font-family:var(--mono);color:#075749;background:#edf3ed;font-size:.9em;border-radius:4px;padding:.15em .28em}
+.code{margin:24px 0;background:#192f3b;color:#f4f5e6;border-radius:12px;overflow:hidden}
+.code>div{display:flex;justify-content:space-between;align-items:center;padding:8px 18px;color:#c2d9d3;border-bottom:1px solid #40535c;font:600 12px var(--mono)}
+.code button{border-color:#597278;padding:3px 10px}.code button:hover{color:white}pre{margin:0;overflow:auto;padding:16px 20px}pre code{line-height:1.65;background:none;color:inherit;font-size:14px;padding:0}pre{line-height:1.5}
+.scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}.table{border:1px solid var(--line);border-radius:12px;margin:24px 0 28px}
+table{width:100%;border-collapse:collapse;line-height:1.65;font-size:15px;text-align:left}td,th{vertical-align:top;padding:12px 15px;overflow-wrap:anywhere;border-top:1px solid #e0e6df;min-width:115px}
+th{background:#e3efe8;border-top:0;color:#184c42}tr:nth-child(even){background:#f6f7f2}td:first-child{color:#243e44;font-weight:600}
+figure{margin:25px 0 26px;border:1px solid #cddbd3;border-radius:13px;overflow:hidden;background:#f8faf6}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#eff4ee;padding:12px 16px;font-size:15px;line-height:1.6}figcaption button{white-space:nowrap;background:var(--paper)}
+figure .scroll{padding:6px 0;background-image:radial-gradient(#dce4da .8px,transparent .8px);background-size:16px 16px}
+.diagram{display:block;margin:auto;overflow:visible;text-anchor:middle;max-width:100%;height:auto}
+.diagram .source rect{fill:#183947;stroke:#183947}.diagram .source text{fill:#fff}.diagram .terminal rect{fill:#d4f0df;stroke:#398372}.diagram .terminal text{fill:#095b48}.diagram .step rect{fill:#fff;stroke:#91a9ae}.diagram .step text{fill:#183947}.diagram g{font-weight:550}
+.diagram g.dim{opacity:.13}.diagram g.focus rect{stroke:#b45022;stroke-width:2.5px}.diagram g.focus path{stroke:#b45022}
+.sim{margin:20px 0 26px;padding:18px;border:1px solid #c7d8d1;border-radius:16px;background:#f2f6f0}
+.knobs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.knobs label{font-size:13px;font-weight:bold;color:var(--muted)}
+select{display:block;padding:9px;width:100%;font-size:14px;color:var(--ink);background:var(--paper);border:1px solid #baccc3;border-radius:7px}
+.board{background:#152f3a;padding:20px;color:#f5f7ef;border-radius:12px;margin:15px 0}
+.legend{color:#d1e0db;font-size:13px;display:flex;gap:12px;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:5px}.legend i{width:10px;height:10px;border-radius:2px}
+.rack{margin:19px 0}.rack strong{display:flex;align-items:baseline;justify-content:space-between;font:600 16px/1.4 var(--mono)}
+.rack small{font-size:13px;font-weight:400;opacity:.9}.cards{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:9px 0}
+.cards span{min-height:51px;font:600 13px/1.6 var(--mono);text-align:center;display:grid;place-items:center;color:#142d38;padding:4px 0;border-radius:5px}
+.free{background:#415e67;color:white!important}.old{background:#8fc7ec}.new{background:#86dab3}.drain{background:#f6ae71}.wait{background:#ecd68b}
+#readout{font-size:15px;line-height:1.55;display:flex;justify-content:space-between;gap:10px;border-top:1px solid #44616a;padding-top:12px;flex-wrap:wrap}
+#story{font-size:17px;line-height:1.65;min-height:3.4em;margin:0 0 12px}.toolbar{justify-content:start;gap:8px}.toolbar button{padding:7px 13px;font-weight:bold}#tick{margin-left:auto;color:var(--green);font:600 15px var(--mono)}
+#jump{width:100%;accent-color:var(--green)}#lab .note{font-size:14px;color:var(--muted)}
+#progress{height:3px;position:fixed;top:0;left:0;z-index:3;background:#12866f}
+figcaption span{display:flex;gap:6px}figure.zoom svg.diagram{max-width:none;width:max(126%,650px)!important}
+details{border-bottom:1px solid var(--line);padding:16px 0}summary{font-weight:650;color:var(--green);cursor:pointer}details[open] summary{margin-bottom:13px}
+@media(max-width:650px){figcaption span{flex-direction:column}figcaption button{padding-inline:8px}}
+[hidden]{display:none!important}
+@media(max-width:980px){main{display:block}aside{display:none}#open{display:block}body.menu aside{display:block;position:fixed;left:0;top:0;z-index:9;width:275px;box-shadow:0 0 0 100vw #11273655}article{padding-top:30px}.reader{padding-inline:5vw}.top{height:52px}}
+@media(max-width:650px){article h1,#ch00 h1{font-size:30px}article h2{font-size:22px;margin-top:32px}td,th{padding:9px;min-width:110px}table{font-size:14px}figure .diagram{min-width:min(480px,100%)}.knobs{grid-template-columns:1fr;gap:7px}.sim{padding:11px}.board{padding:11px}.cards{gap:3px}.cards span{font-size:11px}.legend{gap:7px}.toolbar button{padding:6px 9px}.top span{display:none}.pair{gap:8px}.pair a{font-size:14px;padding:9px}figcaption{font-size:14px;align-items:start}footer a{max-width:47%}}
+@media print{aside,.top,button,#progress,.pair,footer{display:none}main{display:block}.reader{padding:0}article{max-width:none}figure,.table{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}.diagram g.dim{opacity:1}}
+.edition08{--green:#145d78;--tint:#e1f0f3}
+.edition09{--green:#775027;--orange:#99452d;--tint:#f9ead2}
+.edition08 aside{background:#eff5f6}.edition09 aside{background:#f7f3e9}
+.edition08 th{background:#e1eef3;color:#274d5f}.edition09 th{background:#f3ead8;color:#654627}
+aside{padding-top:20px}nav a{padding-block:5px}.group{margin-top:13px}
+#lab .sim{background:#f5f6ef}
+.params{display:flex;flex-wrap:wrap;gap:11px;margin-bottom:17px}
+.params label{color:var(--muted);font-size:13px;font-weight:600;flex:1;min-width:122px}
+.params label:first-child{flex:2;min-width:196px}
+.params select{margin-top:4px;color:var(--ink);background:white}
+.dashboard{padding:21px 20px;border-radius:12px;background:#142f3f;color:white}
+.data{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;padding-bottom:17px}
+.data div{flex:1 0 120px}.data b{display:block;font:600 26px/1.5 var(--mono);color:#f6f6e9}
+.data span{font-size:13px;color:#c0d6db}.bar{display:flex;height:37px;border-radius:5px;overflow:hidden;background:#35515e}
+.bar span{display:grid;place-items:center;color:#14303a;font:600 14px var(--mono);white-space:nowrap}
+.trace{display:flex;justify-content:space-between;color:#d9ebec;font-size:14px;margin-top:9px}
+.segments{display:flex;gap:7px 16px;flex-wrap:wrap;margin:14px 0 0;font-size:13px}
+.segments i{width:11px;height:11px;display:inline-block;margin-right:5px;border-radius:2px}
+.message{margin:16px 2px 0!important;line-height:1.8;font-size:16px}
+.cells{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.cells button{font:600 15px var(--mono);padding:12px 0;border-radius:5px;background:#b1e2cf;color:#123948;border-color:transparent}
+.cells .fault{background:#ffba89}.cells button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:1px}
+#record{margin-top:12px;padding:12px 14px;background:#fffef9;border-radius:9px;border:1px solid #d9ded8;font-size:15px;overflow-wrap:anywhere}
+@media(max-width:650px){.cells{grid-template-columns:repeat(5,minmax(0,1fr))}.dashboard{padding:13px}.data b{font-size:21px}.data div{flex-basis:110px}.params label:first-child{min-width:100%}.cells button{padding:8px 0}.bar span{font-size:11px}}
+
+</style>
+</head>
+<body class="edition08">
+<div id="progress"></div>
+<main>
+<aside>
+<a class="logo" href="学习地图.html"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>AI INFRA　/　08</a>
+<h2>Linux与服务器操作系统</h2>
+<input id="search" type="search" aria-label="按正文搜索章节" placeholder="搜正文，如 内核、挂载…">
+<div id="hits" aria-live="polite"></div>
+<nav><a href="#ch00"><b>序</b>学习路线</a>
+<div class="group">从程序到操作系统</div>
+<a href="#ch01"><b>01</b>系统调用</a>
+<a href="#ch02"><b>02</b>发行版</a>
+<a href="#ch03"><b>03</b>Ubuntu安装</a>
+<a href="#ch04"><b>04</b>文件系统</a>
+<a href="#ch05"><b>05</b>权限与SSH</a>
+<a href="#ch06"><b>06</b>Shell脚本</a>
+<div class="group">从读数找原因</div>
+<a href="#ch07"><b>07</b>进程调度</a>
+<a href="#ch08"><b>08</b>内存管理</a>
+<a href="#ch09"><b>09</b>磁盘与存储</a>
+<a href="#ch10"><b>10</b>网络与Netplan</a>
+<a href="#ch11"><b>11</b>软件包</a>
+<a href="#ch12"><b>12</b>系统启动</a>
+<div class="group">接手GPU节点</div>
+<a href="#ch13"><b>13</b>驱动与内核</a>
+<a href="#ch14"><b>14</b>GPU环境</a>
+<a href="#ch15"><b>15</b>性能分析</a>
+<a href="#ch16"><b>16</b>八卡交接</a>
+<div class="group">练习与实验</div>
+<a href="#ch17"><b>问</b>面试追问</a>
+<a href="#lab"><b>试</b>加载实验</a></nav>
+</aside>
+<div class="reader">
+<div class="top"><button id="open" aria-expanded="false">章节目录</button><a href="#ch00">课程总纲</a><span>16章　·　25幅图　·　43张表</span><a href="#lab">加载实验 ↗</a></div>
+<article id="ch00" hidden><div class="sectiontag">课程总纲　/　Ubuntu Server 24.04 LTS</div><h1>两台八卡服务器的<br>第一天</h1><div class="pair"><a href="#ch01">从第01章开始 ↘</a><a href="#lab">做一次加载实验 ↗</a></div><p>两台机器各有八张加速卡。一台加载64GiB模型花了40秒，另一台也花了40秒。现在有一笔钱，只能把一个环节的速度翻倍。换盘、换网，还是先查进程为什么没得到CPU？</p>
+<p>先学会从机器里取证。这里的A机有八张A100，H机有八张H200。练习采用Ubuntu Server 24.04 LTS作为统一的教学环境。两台机器实际运行的发行版、CPU架构、磁盘和网络还要在现场确认。题里的时间与读数均为合成条件。</p>
+<h2 id="part0-1">第一次做服务器运维，从哪里下手</h2>
+<div class="scroll table"><table><thead><tr><th scope="col">手里的条件</th><th scope="col">先学哪一段</th><th scope="col">自己要交出什么</th></tr></thead><tbody>
+<tr><td>只有一台日常电脑</td><td>从第01章读到04，先看纸上安装步骤</td><td>解释进程怎样读文件，如何判断引导盘与模型盘</td></tr>
+<tr><td>有隔离虚拟机</td><td>在03练习安装，再读05至12</td><td>能在本机核对系统版本、权限、存储与服务启动顺序</td></tr>
+<tr><td>平时做后端值班</td><td>先从第06章合成脚本找错，接着做07、08和15</td><td>把一段响应时间拆成运行和等待，知道还缺什么证据</td></tr>
+<tr><td>准备接手GPU节点</td><td>从13读到16，遇到系统问题回查前面章节</td><td>按两台机器分别写出已核实项、待查项和下一条只读检查</td></tr>
+</tbody></table></div>
+<p>安装、分区和引导练习只使用新建空白虚拟盘。正式节点的日志、标识、地址与账号信息留在现场。没有相应权限时，按文中的示例表练习判断。</p>
+<h2 id="part0-2">第一段　从一个文件找到运行它的系统</h2>
+<div class="scroll table"><table><thead><tr><th scope="col">章节</th><th scope="col">这一章动手解决的事</th></tr></thead><tbody>
+<tr><td><a href="#ch01">01　操作系统与系统调用</a></td><td>同一个程序，一次乘法和一次打开文件怎样经过不同的路径</td></tr>
+<tr><td><a href="#ch02">02　Linux发行版</a></td><td>区分Ubuntu、Debian、CentOS、Rocky Linux与RHEL，分别读主机和容器的版本</td></tr>
+<tr><td><a href="#ch03">03　Ubuntu Server安装与初始化</a></td><td>从一块空白虚拟盘开始，核对安装介质、引导和根文件系统</td></tr>
+<tr><td><a href="#ch04">04　文件系统与挂载</a></td><td>文件名没变，为何新旧进程能同时读到不同内容</td></tr>
+<tr><td><a href="#ch05">05　用户权限与SSH</a></td><td>从登录身份追到实际服务进程，检查目录搜索、文件模式和ACL</td></tr>
+<tr><td><a href="#ch06">06　Shell与自动化</a></td><td>八行结果里恰好漏掉一张卡，怎样让管道把错误带回来</td></tr>
+</tbody></table></div>
+<h2 id="part0-3">第二段　把四十秒分到具体环节</h2>
+<figure><figcaption><strong>图1　同一条加载记录，可以在哪儿取证</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 552" role="img" aria-label="找到服务进程 → 核对打开的文件。核对打开的文件，本机 → 磁盘与内存页。核对打开的文件，远端 → 挂载和网络接口。磁盘与内存页 → 对齐同一时间窗。挂载和网络接口 → 对齐同一时间窗。对齐同一时间窗 → 比较等待和执行时间"><defs><marker id="arrow0-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M234 69C234 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow0-1)"/></g><g data-depth="2"><path d="M234 185C234 216.5 123 216.5 123 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow0-1)"/><rect x="156.0" y="204.5" width="45" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="221.0" font-size="13" fill="#4b493a">本机</text></g><g data-depth="2"><path d="M234 185C234 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow0-1)"/><rect x="267.0" y="204.5" width="45" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="289.5" y="221.0" font-size="13" fill="#4b493a">远端</text></g><g data-depth="3"><path d="M123 301C123 332.5 234 332.5 234 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow0-1)"/></g><g data-depth="3"><path d="M345 301C345 332.5 234 332.5 234 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow0-1)"/></g><g data-depth="4"><path d="M234 417C234 448.5 234 448.5 234 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow0-1)"/></g><g data-depth="0" class="source"><rect x="163.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="49.5" font-size="16.0">找到服务进程</text></g><g data-depth="1" class="step"><rect x="163.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="165.5" font-size="16.0">核对打开的文件</text></g><g data-depth="2" class="step"><rect x="52.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="281.5" font-size="16.0">磁盘与内存页</text></g><g data-depth="2" class="step"><rect x="274.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="281.5" font-size="16.0">挂载和网络接口</text></g><g data-depth="3" class="step"><rect x="163.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="397.5" font-size="16.0">对齐同一时间窗</text></g><g data-depth="4" class="terminal"><rect x="147.5" y="484" width="173" height="48" rx="10" stroke-width="1.4"/><text x="234" y="513.5" font-size="16.0">比较等待和执行时间</text></g></svg></div></figure>
+<div class="scroll table"><table><thead><tr><th scope="col">章节</th><th scope="col">读数背后要回答的问题</th></tr></thead><tbody>
+<tr><td><a href="#ch07">07　进程与CPU调度</a></td><td>前处理用了14毫秒，线程真正执行了多久</td></tr>
+<tr><td><a href="#ch08">08　内存管理</a></td><td>页表、缺页、共享映射、Page Cache、大页和内存限额分别影响什么</td></tr>
+<tr><td><a href="#ch09">09　存储与磁盘</a></td><td>沿文件路径追到NVMe、RAID、LVM或NFS，区分应用处理量与设备传输量</td></tr>
+<tr><td><a href="#ch10">10　Linux网络与Netplan</a></td><td>从DNS和路由追到TCP、Bond和VLAN，核对配置和实际接口</td></tr>
+<tr><td><a href="#ch11">11　软件包与离线安装</a></td><td>从已经安装的文件反查包名，核对APT、DPKG与RPM、DNF两套工具</td></tr>
+<tr><td><a href="#ch12">12　启动与服务管理</a></td><td>沿UEFI、GRUB、内核和systemd排出时间线，找到服务可用前最长的一段</td></tr>
+</tbody></table></div>
+<h2 id="part0-4">第三段　把节点交给训练任务</h2>
+<div class="scroll table"><table><thead><tr><th scope="col">章节</th><th scope="col">怎样验收</th></tr></thead><tbody>
+<tr><td><a href="#ch13">13　内核与设备驱动</a></td><td>分开检查PCIe枚举、驱动绑定、DKMS、Secure Boot与IOMMU</td></tr>
+<tr><td><a href="#ch14">14　GPU服务器环境</a></td><td>比较驱动、编译器和框架的版本来源，区分CUDA、cuDNN、NCCL与Fabric Manager的分工</td></tr>
+<tr><td><a href="#ch15">15　性能分析与调优</a></td><td>从top、vmstat、iostat和sar缩小范围，判断何时查NUMA、perf与eBPF</td></tr>
+<tr><td><a href="#ch16">16　八卡服务器交接实战</a></td><td>分别给两台机器写一张交接表，核对八个设备与一份实际作业还差多少证据</td></tr>
+</tbody></table></div>
+<p>把第09章的一个数带进<a href="08-Linux与服务器操作系统/实验/load_path.py">命令行推演</a>。从课程根目录执行下面两条命令，程序不会访问硬件。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>python3 -B 08-Linux与服务器操作系统/实验/load_path.py --case local --local 2
+python3 -B 08-Linux与服务器操作系统/实验/load_path.py --case slow --local 2</code></pre></div>
+<p>同样从40秒开始，本地冷读组降到24秒，主机等待组只降到39秒。先不用看答案，画出每次被缩短的是哪一段。若你还无法解释同一条路径为什么会读到旧文件，回第04章。如果主机程序已经正常、容器却找不到卡，转到<a href="07-容器与云原生基础设施/05-容器里的GPU.md">容器里的GPU</a>。若任务是把整套服务迁到另一类CPU和操作系统，接着读<a href="09-国产信创软硬件与AI-Infra适配/README.md">国产环境迁移课</a>。</p><footer><span></span><a href="#ch01">系统调用 →</a></footer></article>
+<article id="ch01" hidden><div class="sectiontag">01　系统调用</div><h1>程序还没用上GPU，内核已经做了什么？</h1><p>给<a href="07-容器与云原生基础设施/03-把服务打成镜像.md">乘加服务</a>发整数3，期望得到7。为了改成从文件读系数，启动时指定了<code>/models/factor</code>。再发一次，请求连端口都接不上。假设这份服务放在八卡H200服务器上，监控里八张卡全闲着。先查显卡能找到原因吗？</p>
+<p>回头看程序，先读文件，把读到的文字转成整数，之后才创建HTTP服务。文件不存在，进程会在开始监听之前退出。这几行代码已经用到了操作系统最基本的两项工作，给程序一个运行环境，让程序能在权限允许的范围内访问文件。</p>
+<h2 id="part1-1">乘法和打开文件，为什么走两条路</h2>
+<p>磁盘上保存着程序。我们启动它，系统为这次运行准备地址空间、打开文件的记录等资源，这份运行中的实例叫进程。执行到<code>2 × 3 + 1</code>时，假设输入已经在内存里，CPU可以执行解释器准备的运算指令。即使是在GPU服务器上，这个小程序也没有把乘法交给GPU。</p>
+<p>现在让程序自己决定去读哪块磁盘上的哪个扇区。假如它可以随意这么做，另一个用户给文件加的权限就没用了。操作系统的核心部分叫内核。CPU给内核代码和普通应用不同的执行权限。应用通常在用户态运行，内核在内核态执行受保护的操作。即使应用以管理员身份运行，它的普通指令依然在用户态执行。</p>
+<p>应用要打开一个路径，通常通过库函数发起<a href="https://man7.org/linux/man-pages/man2/intro.2.html">系统调用</a>。这是一套约定，程序说清需要哪项服务，给出参数，CPU从规定的入口进入内核。内核要检查来自程序的地址能不能访问、路径能不能走到、请求有没有权限。结束后，用户程序拿到返回值，或由库把错误转给它。</p>
+<figure><figcaption><strong>图1　启动时，程序为什么还没来得及监听</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 668" role="img" aria-label="启动Python → 请求打开系数文件。请求打开系数文件，进入内核 → 查找路径和权限。查找路径和权限，通过 → 返回文件描述符。查找路径和权限，失败 → 程序收到错误。返回文件描述符 → 读内容并转成整数。读内容并转成整数，转换成功 → 开始监听"><defs><marker id="arrow1-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M234 69C234 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow1-1)"/></g><g data-depth="2"><path d="M234 185C234 216.5 234 216.5 234 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow1-1)"/><rect x="198.5" y="204.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="221.0" font-size="13" fill="#4b493a">进入内核</text></g><g data-depth="3"><path d="M234 301C234 332.5 123 332.5 123 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow1-1)"/><rect x="156.0" y="320.5" width="45" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="337.0" font-size="13" fill="#4b493a">通过</text></g><g data-depth="3"><path d="M234 301C234 332.5 345 332.5 345 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow1-1)"/><rect x="267.0" y="320.5" width="45" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="289.5" y="337.0" font-size="13" fill="#4b493a">失败</text></g><g data-depth="4"><path d="M123 417C123 448.5 234 448.5 234 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow1-1)"/></g><g data-depth="5"><path d="M234 533C234 564.5 234 564.5 234 596" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow1-1)"/><rect x="198.5" y="552.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="569.0" font-size="13" fill="#4b493a">转换成功</text></g><g data-depth="0" class="source"><rect x="163.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="49.5" font-size="16.0">启动Python</text></g><g data-depth="1" class="step"><rect x="155.5" y="136" width="157" height="48" rx="10" stroke-width="1.4"/><text x="234" y="165.5" font-size="16.0">请求打开系数文件</text></g><g data-depth="2" class="step"><rect x="163.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="281.5" font-size="16.0">查找路径和权限</text></g><g data-depth="3" class="step"><rect x="52.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="397.5" font-size="16.0">返回文件描述符</text></g><g data-depth="3" class="terminal"><rect x="274.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="397.5" font-size="16.0">程序收到错误</text></g><g data-depth="4" class="step"><rect x="155.5" y="484" width="157" height="48" rx="10" stroke-width="1.4"/><text x="234" y="513.5" font-size="16.0">读内容并转成整数</text></g><g data-depth="5" class="terminal"><rect x="163.0" y="600" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="629.5" font-size="16.0">开始监听</text></g></svg></div></figure>
+<p>图里的“进入内核”并不意味着换了一个进程。发起调用的线程可以在内核里把事办完，再回到原来的代码。如果数据还没从存储设备送回来，线程也可能先睡眠，调度器把CPU交给另一个能运行的线程。后者涉及切换执行上下文。读性能报告时，把一次系统调用都按一次进程切换来计费，会高估成本。</p>
+<h2 id="part1-2">一个小整数能代表哪些东西</h2>
+<p>假设这次<a href="https://man7.org/linux/man-pages/man2/open.2.html">打开文件</a>成功，返回了3。它叫文件描述符，是当前进程用来查找内核中打开文件记录的编号。通常0、1、2分别被标准输入、标准输出和标准错误占用。如果前面已有别的文件打开，新文件也可能从更大的数开始。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">程序所做的事</th><th scope="col">内核掌握的信息</th><th scope="col">下一步要看什么</th></tr></thead><tbody>
+<tr><td>按路径打开文件</td><td>这次打开指向哪个对象、可以读还是写</td><td>成功返回的编号或报错原因</td></tr>
+<tr><td>带着编号读取</td><td>普通文件当前读到哪里，能给出多少字节</td><td>实际返回长度</td></tr>
+<tr><td>在套接字上收请求</td><td>连接状态、接收缓冲区还有多少数据</td><td>协议规定的一条消息是否收齐</td></tr>
+<tr><td>关闭编号</td><td>解除进程里这个编号的关联</td><td>其他描述符是否还引用同一个对象</td></tr>
+</tbody></table></div>
+<p>另一个进程也打印3，可能指着一条网络连接。即使是同一个进程，关掉文件后，下一次打开别的东西也可能重用3。要重放一次读取，把进程、时间和打开时的结果一起留下。</p>
+<p><a href="https://docs.python.org/3/library/io.html">Python的文件对象</a>通常自己也留了一块缓冲区。按行读取时，运行库可以一次从内核拿来许多字节，后面几行直接从这块内存取。数到十次<code>readline()</code>，既不能断定发生了十次系统调用，也不能断定磁盘忙了十次。内核自己还可能保留了以前读过的文件页。</p>
+<h2 id="part1-3">明明要八个字节，怎么只拿回两个</h2>
+<p>在有Python 3的Linux练习环境运行下列片段。它在进程里创建一条匿名管道，将写端和读端都交给自己。只传合成数据，不创建磁盘文件。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>python3 -B - &lt;&lt;'PY'
+import os
+
+reader, writer = os.pipe()
+try:
+    assert os.write(writer, b"2\n") == 2
+    first = os.read(reader, 8)
+    print(len(first), repr(first))
+finally:
+    os.close(writer)
+try:
+    print(repr(os.read(reader, 8)))
+finally:
+    os.close(reader)
+PY</code></pre></div>
+<p>预期先看到<code>2 b'2\n'</code>，再看到<code>b''</code>。第一次<a href="https://man7.org/linux/man-pages/man2/read.2.html">读取</a>的8是上限。管道里已有两个字节，就可以先交给调用方。第二次读时数据已取空，所有写端都已关闭，所以得到零个字节，说明到了末尾。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">只改一个条件</th><th scope="col">第二次读取的结果</th><th scope="col">为什么</th></tr></thead><tbody>
+<tr><td>仍然先关闭最后一个写端</td><td>返回空字节串</td><td>不会再有新数据</td></tr>
+<tr><td>先额外写入一个字母，再关闭写端</td><td>返回那个字母</td><td>缓冲里还有数据，读完再读才到末尾</td></tr>
+<tr><td>写端一直开着，没有人再写</td><td>普通阻塞读取会等待</td><td>读端还不能确认发送已经结束</td></tr>
+</tbody></table></div>
+<p>最后一行只在纸上推演。若这个进程自己等着读完才去关写端，就会一直等自己。按<a href="https://man7.org/linux/man-pages/man7/pipe.7.html">管道的读写规则</a>，还有一个对称的情况。读者处理太慢，管道装满，阻塞写入的进程也会停下来。日志消费者跟不上，服务也可能跟着变慢。</p>
+<h2 id="part1-4">用退出前的最后一件事定位</h2>
+<p>看三份练习记录，都来自同一份乘加代码。甲在打开文件时得到<code>ENOENT</code>。乙读到了两个字节，内容是<code>x</code>和换行，随后出现<code>ValueError</code>。丙已经开始监听，收到请求后才迟迟没有响应。哪一份值得先查<a href="02-知识点/K01.md">K01的事件循环</a>？</p>
+<p>先查丙的处理路径，确认是不是共用同一条执行线程，以及这条线程在等什么。示例本身使用同步HTTP服务，不能直接假定现场用的是异步框架。甲应核对进程看见的路径、各级目录和挂载，乙应核对文件格式。给甲或乙加GPU，都改变不了它们退出的位置。</p><footer><a href="#ch00">← 学习路线</a><a href="#ch02">发行版 →</a></footer></article>
+<article id="ch02" hidden><div class="sectiontag">02　发行版</div><h1>两台机器都叫Linux，安装包为什么不通用？</h1><p>手里有一份已经通过应用测试的程序，文件名里带<code>amd64</code>。准备把它从一台八卡A100机器搬到另一台八卡H200机器。有人说“目标卡也是英伟达，直接用吧”。先把机器名里的显卡型号遮住。还能说出程序要由哪种CPU执行、由哪个系统加载、依赖哪一版库吗？</p>
+<p>这两台机器只确认了显卡资源。下面拿Ubuntu Server 24.04 LTS做练习，CPU架构、系统和软件版本均按题设给出，现场需要另查。</p>
+<h2 id="part2-1">同一个Linux名字下面，有几套版本号</h2>
+<p>上章读文件时，内核提供系统调用。平常敲命令用的Shell、管理软件的工具、C运行库和启动服务的程序都在用户空间。把一批内核、用户空间程序、安装介质和软件仓库按版本组织起来，提供维护和更新，就有了我们平常说的Linux发行版。</p>
+<p>把使用场景分开看更容易。笔记本上启动一台完整的虚拟机，虚拟机可以引导自己的内核。改成在Linux主机上直接启动普通Linux容器，容器通常带来自己的目录树和运行库，系统调用仍由宿主机内核处理。换到使用单独虚拟机的容器运行方式，先查清是哪一层内核在服务这个进程。</p>
+<figure><figcaption><strong>图1　为什么在容器里能同时读到两套系统信息</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 320" role="img" aria-label="容器中的命令，读文件 → 容器目录树。容器中的命令，问内核 → 当前运行的内核。容器目录树 → 用户空间发行版。当前运行的内核 → 内核发布号"><defs><marker id="arrow2-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M234 69C234 100.5 123 100.5 123 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow2-1)"/><rect x="149.5" y="88.5" width="58" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="105.0" font-size="13" fill="#4b493a">读文件</text></g><g data-depth="1"><path d="M234 69C234 100.5 345 100.5 345 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow2-1)"/><rect x="260.5" y="88.5" width="58" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="289.5" y="105.0" font-size="13" fill="#4b493a">问内核</text></g><g data-depth="2"><path d="M123 185C123 216.5 123 216.5 123 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow2-1)"/></g><g data-depth="2"><path d="M345 185C345 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow2-1)"/></g><g data-depth="0" class="source"><rect x="163.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="49.5" font-size="16.0">容器中的命令</text></g><g data-depth="1" class="step"><rect x="52.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="165.5" font-size="16.0">容器目录树</text></g><g data-depth="1" class="step"><rect x="274.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="165.5" font-size="16.0">当前运行的内核</text></g><g data-depth="2" class="terminal"><rect x="52.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="281.5" font-size="16.0">用户空间发行版</text></g><g data-depth="2" class="terminal"><rect x="274.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="281.5" font-size="16.0">内核发布号</text></g></svg></div></figure>
+<p>假设工作节点的用户空间来自RHEL，容器镜像来自Ubuntu。进入容器看<code>/etc/os-release</code>，读到Ubuntu很正常。再执行<code>uname -r</code>，可能看到工作节点所用的内核发布号。这两份结果可以同时成立。给宿主机驱动找匹配的内核头文件时，只看容器里写着的Ubuntu版本就很容易找错。</p>
+<h2 id="part2-2">先辨认眼前这个环境</h2>
+<p>在获准查看的Linux环境里执行。先手写一列“命令在哪儿运行”，例如虚拟机控制台或测试容器。不要把整份主机信息贴出去。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>if test -r /etc/os-release
+then
+  grep -E '^(ID|VERSION_ID|ID_LIKE)=' /etc/os-release
+else
+  grep -E '^(ID|VERSION_ID|ID_LIKE)=' /usr/lib/os-release
+fi
+uname -r
+uname -m
+for tool in apt dpkg dnf rpm
+do
+  command -v "$tool" || printf '%s 未在命令搜索路径中找到\n' "$tool"
+done</code></pre></div>
+<p><a href="https://www.freedesktop.org/software/systemd/man/latest/os-release.html">发行版标识的约定</a>允许有些字段缺省。优先读<code>/etc/os-release</code>，没有再看备用位置。遇到特别小的容器镜像，甚至可能没有Shell、grep或这两份文件。此时回到镜像构建记录查基础镜像和包清单。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">读到的字段</th><th scope="col">能回答</th><th scope="col">不能从这里得出</th></tr></thead><tbody>
+<tr><td>ID与VERSION_ID</td><td>眼前这套用户空间自报的发行版和版本</td><td>宿主机也是这个版本</td></tr>
+<tr><td>ID_LIKE</td><td>系统之间的亲缘关系线索</td><td>每个软件包都可以互换</td></tr>
+<tr><td><a href="https://man7.org/linux/man-pages/man1/uname.1.html">uname -r</a></td><td>运行内核的发布号</td><td>GPU内核模块已匹配并成功加载</td></tr>
+<tr><td>uname -m</td><td>当前环境报告的机器架构</td><td>显卡代次、某条CPU扩展指令一定可用</td></tr>
+<tr><td>command -v</td><td>当前Shell能否找到这个命令</td><td>对应软件仓库在线，或者当前有安装权限</td></tr>
+</tbody></table></div>
+<p><code>x86_64</code>在Debian系常对应包架构名<code>amd64</code>，<code>aarch64</code>常对应<code>arm64</code>。有了这组对应关系，就能看懂为什么一台用英特尔CPU的机器也会选名叫amd64的包。再查<code>dpkg --print-architecture</code>，可以对照这套包系统的主架构。交叉构建、多架构用户空间和模拟执行可能让几份结果不同，别只凭一行输出下结论。</p>
+<h2 id="part2-3">发行版之间，哪种差异值得关心</h2>
+<div class="scroll table"><table><thead><tr><th scope="col">发行版</th><th scope="col">从哪里认出它的发布方式</th><th scope="col">接手服务时先核对什么</th></tr></thead><tbody>
+<tr><td><a href="https://www.debian.org/releases/">Debian</a></td><td>同时维护stable、testing和unstable等分支</td><td>实际发行代号和已启用的软件源，防止把移动的分支名当作固定版本</td></tr>
+<tr><td><a href="https://ubuntu.com/about/release-cycle">Ubuntu</a></td><td>有长期支持版LTS和中间版本</td><td>具体版本、所需包的维护范围，驱动是否支持这套内核</td></tr>
+<tr><td><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_software_with_the_dnf_tool/index">RHEL</a></td><td>这里用RHEL 9的DNF文档认工具和仓库</td><td>版本、仓库可用性、厂商支持范围</td></tr>
+<tr><td><a href="https://rockylinux.org/">Rocky Linux</a></td><td>面向企业Linux兼容性的社区发行版</td><td>供应商是否明确覆盖该发行版和版本</td></tr>
+<tr><td><a href="https://www.centos.org/centos-stream/">CentOS Stream</a></td><td>更新沿RHEL开发方向提前交付</td><td>分清旧CentOS Linux与Stream的发布关系，核对实际包修订</td></tr>
+</tbody></table></div>
+<p>对初学者，我建议先固定一套Ubuntu练习环境。第03章的安装界面和后续软件管理命令可以连续复用。若接手的是已有RHEL平台，直接在同版本测试环境里练更合适。把<a href="https://documentation.ubuntu.com/server/how-to/software/package-management/">APT和dpkg</a>的命令机械改写成DNF和RPM，仍然解决不了包名、依赖版本和仓库授权的差异。</p>
+<h2 id="part2-4">程序文件明明在，为什么还说找不到</h2>
+<p>设有一个专为某套x86_64环境构建的动态链接程序。为了让CPU执行它，内核要认出文件格式，并且按照文件里的记录找到动态加载器。加载器再去解析程序依赖的共享库。按<a href="https://man7.org/linux/man-pages/man2/execve.2.html">执行程序的错误条件</a>，可执行文件存在，指定的解释器缺失，启动仍会报告找不到文件。</p>
+<p>如果授权的测试环境已经有<code>readelf</code>，可拿系统自带的程序练习。命令只读文件，不运行待检查的程序。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>readelf -h /usr/bin/env
+readelf -l /usr/bin/env | grep -i interpreter
+readelf -d /usr/bin/env | grep NEEDED</code></pre></div>
+<p>看第一份输出里的Machine，再看第二份有没有解释器路径，最后看直接依赖项。如果程序本来就是静态链接，可能没有后两类记录。这份清单也不包含所有运行时临时打开的插件。</p>
+<p>现在换一道题。假设A机和H机都是x86_64，两边用同一份容器镜像，CPU算式都能通过，只有H机加载GPU算子时报错。还要重做整套发行版迁移吗？</p>
+<p>我会先保留这份镜像，沿<a href="https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/introduction.html">驱动安装指南</a>核对节点发行版、运行内核和已加载驱动，再查运行时交付给容器的设备与库。若只有某个算子失败，接着看它是否带有适合对应GPU的实现。<a href="07-容器与云原生基础设施/05-容器里的GPU.md">容器里的GPU</a>有现成的小算式。先在两边做同一个最小检查，才能知道差异从哪一层开始。</p><footer><a href="#ch01">← 系统调用</a><a href="#ch03">Ubuntu安装 →</a></footer></article>
+<article id="ch03" hidden><div class="sectiontag">03　Ubuntu安装</div><h1>装好Ubuntu Server后，怎样确认启动的是那块盘？</h1><p>Ubuntu Server安装完成，虚拟机重新启动，屏幕上又出现了语言选择。有人以为刚才没装上，准备再走一遍分区。先别选盘。虚拟光驱里可能还放着安装镜像，机器又从光驱启动了。</p>
+<p>我们在一台新建的练习虚拟机里走一遍安装，把“从哪里启动”和“把系统写到哪里”分开。已有八卡A100和H200服务器只用作理解整机的参照。这一章用不到它们的磁盘、管理口或远程会话。</p>
+<h2 id="part3-1">安装前，在纸上圈出唯一能被覆盖的盘</h2>
+<p>假设实验室已经有虚拟化软件，能创建与主机CPU同架构的Linux虚拟机。选Ubuntu Server 24.04 LTS，以下容量是给这次命令行练习留的余量，不能拿来估算推理服务。先对照<a href="https://documentation.ubuntu.com/server/reference/installation/system-requirements/">Ubuntu Server系统要求</a>，核实所在平台可用的架构、内存和磁盘条件。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">虚拟硬件</th><th scope="col">本次设置</th><th scope="col">选错会怎样</th></tr></thead><tbody>
+<tr><td>处理器和内存</td><td>2个虚拟CPU，4GiB内存</td><td>分给虚拟机太多，宿主机自己也可能开始回收内存</td></tr>
+<tr><td>固件</td><td>使用UEFI</td><td>安装后切成传统启动模式，之前的引导入口可能用不上</td></tr>
+<tr><td>光驱</td><td>挂载与虚拟CPU架构匹配的Server安装镜像</td><td>架构不匹配时，可能连安装器都进不去</td></tr>
+<tr><td>系统盘</td><td>只添加一块新建的40GiB空白虚拟盘</td><td>添加旧盘、直通盘或共享块设备会把真实数据带进分区界面</td></tr>
+<tr><td>网卡</td><td>虚拟网络使用NAT，按实验环境提供的DHCP自动取址</td><td>即使拿到地址，软件仓库也可能仍不可达</td></tr>
+</tbody></table></div>
+<p>在<a href="https://releases.ubuntu.com/24.04/">官方24.04发行目录</a>认清<code>live-server</code>和<code>amd64</code>。如果是ARM环境，改从官方的<a href="https://cdimage.ubuntu.com/releases/24.04/release/">其他架构发行目录</a>找对应的<code>arm64</code>服务器镜像，并确认虚拟机支持相应固件。按<a href="https://ubuntu.com/tutorials/how-to-verify-ubuntu">Ubuntu镜像核验说明</a>从可信来源核对签名密钥，先验证校验清单的签名，再把实际镜像算出的摘要和清单中同名项逐字比较。只比较下载页面上的文件大小，不能证明文件内容一致。</p>
+<p>在虚拟机管理器里记下新盘容量、控制器位置和启动顺序。关闭自动代装系统的选项，便于亲手看安装界面。不要接入主机的真实磁盘或已有共享目录。不具备独立虚拟机时，用下面的图和算例做纸面练习即可。</p>
+<h2 id="part3-2">第一次引导和第二次引导</h2>
+<figure><figcaption><strong>图1　两次开机要走向不同的介质</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:336px" viewBox="0 0 336 668" role="img" aria-label="虚拟机固件，首次选光驱 → 安装环境。安装环境，写入新盘 → 系统与引导文件。系统与引导文件，安装完成 → 退出虚拟光盘。退出虚拟光盘，再次启动 → 从系统盘引导。从系统盘引导 → 进入本机控制台"><defs><marker id="arrow3-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M168 69C168 100.5 168 100.5 168 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow3-1)"/><rect x="126.0" y="88.5" width="84" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="105.0" font-size="13" fill="#4b493a">首次选光驱</text></g><g data-depth="2"><path d="M168 185C168 216.5 168 216.5 168 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow3-1)"/><rect x="132.5" y="204.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="221.0" font-size="13" fill="#4b493a">写入新盘</text></g><g data-depth="3"><path d="M168 301C168 332.5 168 332.5 168 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow3-1)"/><rect x="132.5" y="320.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="337.0" font-size="13" fill="#4b493a">安装完成</text></g><g data-depth="4"><path d="M168 417C168 448.5 168 448.5 168 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow3-1)"/><rect x="132.5" y="436.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="453.0" font-size="13" fill="#4b493a">再次启动</text></g><g data-depth="5"><path d="M168 533C168 564.5 168 564.5 168 596" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow3-1)"/></g><g data-depth="0" class="source"><rect x="97.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="49.5" font-size="16.0">虚拟机固件</text></g><g data-depth="1" class="step"><rect x="97.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="165.5" font-size="16.0">安装环境</text></g><g data-depth="2" class="step"><rect x="97.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="281.5" font-size="16.0">系统与引导文件</text></g><g data-depth="3" class="step"><rect x="97.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="397.5" font-size="16.0">退出虚拟光盘</text></g><g data-depth="4" class="step"><rect x="97.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="513.5" font-size="16.0">从系统盘引导</text></g><g data-depth="5" class="terminal"><rect x="97.0" y="600" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="629.5" font-size="16.0">进入本机控制台</text></g></svg></div></figure>
+<p><a href="https://documentation.ubuntu.com/server/tutorial/basic-installation/">基础安装教程</a>和<a href="https://canonical-subiquity.readthedocs-hosted.com/en/latest/tutorial/screen-by-screen.html">安装器逐屏说明</a>给出了对应界面。不同维护版本的顺序和选项可能略有区别。读界面时，先想清这一步会不会把内容写到磁盘。</p>
+<ol>
+<li>从虚拟光驱启动。选语言与键盘布局，试一下短横线、斜线和引号。若出现更新安装器的选项，为了让同一组练习可重做，记清本次实际使用的安装介质和安装器版本。</li>
+<li>若有安装类型可选，这里选普通的Ubuntu Server。精简安装节省空间，不过后面练习用到的命令也可能缺失。此处不选第三方驱动。</li>
+<li>查看虚拟网卡能否通过DHCP取得地址和默认路由。没有指定代理就留空，按实验环境要求核对软件源测试。源不可用时先定位网络、域名解析或软件源状态，别把这个错误带进后面的包管理练习。</li>
+<li>到存储界面，逐项核对容量和设备路径。只有确认是那块可丢弃的空盘，才使用引导式整盘布局。本例不启用LVM，保留安装器为UEFI和根文件系统安排的布局。若出现第二块可写盘或已有文件系统，退出存储配置，重新核对目标。</li>
+</ol>
+<p>最值得停下来看的，是确认修改前的摘要。设备名称可能是<code>vda</code>，也可能是<code>sda</code>或其他名称。排序第一只说明它在列表中的位置。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">摘要里要找的对象</th><th scope="col">在这次启动中负责什么</th></tr></thead><tbody>
+<tr><td>EFI系统分区，通常挂在<code>/boot/efi</code></td><td>让UEFI固件找到引导程序</td></tr>
+<tr><td>挂在<code>/</code>的根文件系统</td><td>存放系统的目录树，其他卷以后可以接在目录下</td></tr>
+<tr><td>安装器可能单列的<code>/boot</code></td><td>存放内核等启动所需文件，不能当成模型数据盘</td></tr>
+</tbody></table></div>
+<p><a href="https://canonical-subiquity.readthedocs-hosted.com/en/latest/howto/configure-storage.html">存储配置说明</a>列出了不同固件模式的要求。确认写盘后，安装器就可能开始在后台工作。后面填写身份信息，并不意味着此前还没有落盘。</p>
+<h2 id="part3-3">留在新虚拟机里做第一次检查</h2>
+<p>只在练习机里按界面创建自己的本地管理账户。凭据由本人保管，不写进学习记录。这里用虚拟机控制台，暂不启用远程登录，跳过可选应用。等待安装器报完成，按提示退出虚拟光盘，再从新系统盘引导。</p>
+<p>登录后运行以下只读命令。不要把现场设备名、挂载源和完整路由直接发到共享文档。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>grep -E '^(ID|VERSION_ID)=' /etc/os-release
+uname -m
+findmnt -n -o SOURCE,FSTYPE /
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
+df -h /
+systemctl --failed --no-pager
+timedatectl status
+ip -brief link
+ip route show default</code></pre></div>
+<p>把<code>findmnt</code>报告的根挂载源和<code>lsblk</code>的父子层次对起来，沿分区往上找到40GiB虚拟盘。若用了LVM，中间还会多出逻辑卷。然后看<code>df</code>实际可用空间，核对时钟是否合理、虚拟网卡是否启用，检查失败单元。最后在虚拟化平台为这台干净的练习机保留一个可恢复的起点。</p>
+<p>做个判断。甲在启动时又回到了安装菜单。乙已经能从系统盘登录，根文件系统报告可用28GiB。乙想把一份32GiB的模型放到根目录下，还差多少空间？</p>
+<p>甲先查启动介质和顺序，不能根据安装菜单判定系统盘为空。乙即使不预留日志、临时文件和更新空间，也至少差4GiB。40GiB是整块盘的容量，不能拿它替代写入位置的可用空间。到了<a href="#ch04">第04章</a>，再看为什么同一行路径在不同机器上会对应不同的盘。</p><footer><a href="#ch02">← 发行版</a><a href="#ch04">文件系统 →</a></footer></article>
+<article id="ch04" hidden><div class="sectiontag">04　文件系统</div><h1>同一个路径，为什么能同时读到两个版本？</h1><p>A机上有个进程一直开着<code>/models/factor</code>，另一个刚启动。目录里只有一份叫<code>factor</code>的文件，新进程读到3，老进程却能从文件里重新读到2。假设这次排除了程序自己把整数放在内存里的情况，两个进程也处在同一个挂载环境里。旧数据还能藏在哪儿？</p>
+<p>先问更新程序是怎样把文件换掉的。打开原文件直接改内容，和先写好另一个文件、再让它接手旧名字，会留下不同的结果。</p>
+<h2 id="part4-1">目录中保存了什么</h2>
+<p>Linux把不同文件系统接到同一棵目录树上。路径开头的<code>/</code>表示从这个进程的根目录找起。打开上面的文件，内核先查<code>models</code>，再查<code>factor</code>。在常见的本地文件系统里，目录项把一个名字关联到一个inode。后者记录文件类型、权限、大小、数据位置等信息。文件内容通常另占数据块。</p>
+<p><a href="https://docs.kernel.org/filesystems/vfs.html">虚拟文件系统VFS</a>给不同文件系统提供共同的操作入口。路径查找时可以复用内存里的目录项信息。文件一旦打开，后续读取沿已经取得的引用继续进行，不要求再把路径从头查一遍。</p>
+<figure><figcaption><strong>图1　用新文件替换旧名字后</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 320" role="img" aria-label="旧进程的描述符 → 原来打开的文件。新进程重新查路径 → 目录中的factor。原来打开的文件 → 旧文件内容为2。目录中的factor → 新文件内容为3"><defs><marker id="arrow4-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M123 69C123 100.5 123 100.5 123 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow4-1)"/></g><g data-depth="1"><path d="M345 69C345 100.5 345 100.5 345 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow4-1)"/></g><g data-depth="2"><path d="M123 185C123 216.5 123 216.5 123 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow4-1)"/></g><g data-depth="2"><path d="M345 185C345 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow4-1)"/></g><g data-depth="0" class="source"><rect x="52.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="49.5" font-size="16.0">旧进程的描述符</text></g><g data-depth="1" class="step"><rect x="52.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="165.5" font-size="16.0">原来打开的文件</text></g><g data-depth="0" class="source"><rect x="266.5" y="20" width="157" height="48" rx="10" stroke-width="1.4"/><text x="345" y="49.5" font-size="16.0">新进程重新查路径</text></g><g data-depth="1" class="step"><rect x="268.0" y="136" width="154" height="48" rx="10" stroke-width="1.4"/><text x="345" y="165.5" font-size="16.0">目录中的factor</text></g><g data-depth="2" class="terminal"><rect x="52.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="281.5" font-size="16.0">旧文件内容为2</text></g><g data-depth="2" class="terminal"><rect x="274.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="281.5" font-size="16.0">新文件内容为3</text></g></svg></div></figure>
+<p>在同一文件系统里，<a href="https://man7.org/linux/man-pages/man2/rename.2.html">重命名覆盖</a>可以一次切换目标名字指向的对象。原先打开旧文件的进程还能读旧对象。在进程视角里，重新打开同一路径和把原描述符的偏移移到开头，是完全不同的动作。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">相似的动作</th><th scope="col">哪一部分相同</th><th scope="col">怎样验证</th></tr></thead><tbody>
+<tr><td>给一个文件再建硬链接</td><td>两个名字指向同一文件对象</td><td>同一时刻比较设备号与inode号</td></tr>
+<tr><td>建一个符号链接</td><td>链接保存目标路径，打开时通常继续解析该路径</td><td>分别观察链接本身和跟随链接后的对象</td></tr>
+<tr><td>复制一份普通文件</td><td>复制完成那一刻内容可以相同</td><td>两个独立文件的inode可能不同，内容还得另核</td></tr>
+<tr><td>先写新文件再替换名字</td><td>查找的路径没变</td><td>同时对照旧描述符和当前路径所指对象</td></tr>
+</tbody></table></div>
+<p><a href="https://man7.org/linux/man-pages/man7/inode.7.html">inode编号</a>的比较有前提。两个文件系统可以各自分配同一个编号。旧文件释放后编号也能重用。不能拿上周一台机器的一行编号，去认今天另一台机器上的文件。</p>
+<h2 id="part4-2">亲眼看一次旧文件</h2>
+<p>用Python 3在自己的练习目录运行。下例只操作它新建的临时子目录，退出时自动收回。选普通本地Linux文件系统，避开对重命名和缓存另有约定的共享存储。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>python3 -B - &lt;&lt;'PY'
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory(dir=".") as folder:
+    path = Path(folder) / "factor"
+    temp = path.with_name("next")
+    path.write_bytes(b"2\n")
+    with path.open("rb", buffering=0) as old:
+        temp.write_bytes(b"3\n")
+        os.replace(temp, path)
+        before = os.fstat(old.fileno())
+        after = path.stat()
+        print(old.read().strip(), path.read_bytes().strip())
+        print(os.path.samestat(before, after), before.st_nlink)
+PY</code></pre></div>
+<p>预期第一行是<code>b'2' b'3'</code>。注意旧文件在替换之前一次都没有读。第二行应是<code>False 0</code>，表示两个引用指向不同文件，旧文件已经没有硬链接。只要这份打开的引用还在，旧文件占用的空间就可能继续保留。<a href="https://man7.org/linux/man-pages/man2/unlink.2.html">最后一个名字被移除时的规则</a>也能解释为什么服务删掉旧日志后，磁盘空间迟迟没有回来。</p>
+<p>这和第07模块乘加服务的情形还差一步。那个程序启动时把文件读成整数，随后关了文件。它继续用2，完全可以只是变量没变。此时去找旧的文件描述符，很可能一无所获。</p>
+<h2 id="part4-3">空间明明够，模型为什么写不下</h2>
+<p>先在<a href="#ch03">第03章的虚拟机</a>查一个确实存在的目录。下面以系统临时目录为例。检查实际服务时，要换成目标进程视角中的写入目录。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>target=/tmp
+findmnt -T "$target" -o TARGET,FSTYPE
+df -h "$target"
+df -i "$target"
+stat -c 'device=%d inode=%i links=%h' "$target"</code></pre></div>
+<p>挂载把另一个文件系统接到目录树中的某个位置。假设系统盘根目录还有100GiB，<code>/models</code>却挂了单独的卷，卷里只余6GiB。往里面再写8GiB完整分片，不能拿根目录的余量补上。相反，挂载意外缺失时，程序也可能把权重写进系统盘。后来重新挂上卷，原文件仍占系统盘空间，只是<a href="https://man7.org/linux/man-pages/man8/mount.8.html">原目录内容被暂时遮住</a>。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">读数</th><th scope="col">它在统计什么</th><th scope="col">还缺哪条证据</th></tr></thead><tbody>
+<tr><td><a href="https://man7.org/linux/man-pages/man1/df.1.html">df</a>看空间</td><td>包含指定路径的文件系统的空间账</td><td>配额、保留空间和写入期间的临时副本</td></tr>
+<tr><td>df按inode查看</td><td>文件系统报告的inode总量与可用量</td><td>某些文件系统会动态分配，不能统一套用固定上限</td></tr>
+<tr><td><a href="https://man7.org/linux/man-pages/man1/du.1.html">du</a>遍历目录</td><td>能从这些目录项走到的文件占用</td><td>已无名字但仍打开的文件、无权限读取的目录</td></tr>
+</tbody></table></div>
+<p>在空闲练习目录可以用<code>du -sh .</code>估算占用。不要为了找一份模型的大小，直接在共享存储的根上遍历全部文件。</p>
+<h2 id="part4-4">ext4和XFS怎样安排文件</h2>
+<p><a href="https://docs.kernel.org/filesystems/ext4/overview.html">ext4</a>把文件系统划成块组，分配时尽量让相关数据靠近。常见布局在创建时就为各组规划了inode。小文件特别多时，数据区还有空间，inode却可能先用完。</p>
+<p><a href="https://man7.org/linux/man-pages/man8/mkfs.xfs.8.html">XFS</a>把数据区划分成多个分配组，便于多个分配操作并行推进。inode可以动态分配，仍受空间、布局和配置约束。给八张A100分发同一份大权重，和让八个进程同时创建几万份小样本，要观察的指标不同。只凭文件系统名字选不出更快的一台。</p>
+<p>最后留一道发布题。假设新分片都已写完，一个文件也成功改了名。能保证机器突然断电之后，这批检查点可恢复吗？</p>
+<p>还不够。<a href="https://docs.kernel.org/filesystems/ext4/journal.html">文件系统日志</a>帮助恢复元数据一致性。<a href="https://man7.org/linux/man-pages/man2/fsync.2.html">同步文件</a>涉及实际内容的持久化，目录项的变更还有目录本身的同步要求。更重要的是，一次改名只处理一个目标，不能证明整批分片来自同一步。把存储端的持久化约定、分片清单和最后的完成标记一起核对，再回到<a href="07-容器与云原生基础设施/09-模型权重与持久存储.md">第07模块的检查点练习</a>判断能从哪一步恢复。</p><footer><a href="#ch03">← Ubuntu安装</a><a href="#ch05">权限与SSH →</a></footer></article>
+<article id="ch05" hidden><div class="sectiontag">05　权限与SSH</div><h1>我能打开权重文件，为什么服务却读不了？</h1><p>假设在A机的登录终端能看到<code>/models/rev2/factor</code>，用普通命令也能读。刚启动的推理进程却报告<code>Permission denied</code>。第一反应可能是给文件加读权限。把下面这份合成记录看完，再决定要改哪儿。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">对象</th><th scope="col">所有者</th><th scope="col">所属组</th><th scope="col">模式</th></tr></thead><tbody>
+<tr><td>目录<code>/models</code></td><td>管理方</td><td>运维组</td><td>0755</td></tr>
+<tr><td>目录<code>/models/rev2</code></td><td>管理方</td><td>发布组</td><td>0750</td></tr>
+<tr><td>文件<code>factor</code></td><td>管理方</td><td>推理组</td><td>0640</td></tr>
+</tbody></table></div>
+<p>假设登录的人同时属于发布组和推理组，服务只属于推理组。两者都不是这些文件的所有者，都没有特殊能力，看到的是同一份挂载。先忽略额外的访问控制策略。</p>
+<h2 id="part5-1">登录以后，内核认的是谁</h2>
+<p>Linux给用户分配数字标识UID，给用户组分配GID。用户名和组名方便人阅读。进程本身携带<a href="https://man7.org/linux/man-pages/man7/credentials.7.html">身份信息</a>，其中包括用于文件访问检查的标识和一组附加组。终端里显示的名字和服务进程的名字看起来相似，也要核对它们各自使用的数字身份和所在的命名空间。</p>
+<p>可以在自己的Linux练习机执行以下命令。它们只查看当前Shell和系统自带文件，不获取登录材料。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>id -u
+id -g
+id -G
+grep -E '^(Uid|Gid|Groups):' "/proc/$$/status"
+namei -l /etc/os-release</code></pre></div>
+<p><code>id -G</code>列出当前身份涉及的组编号。<code>$$</code>在这条命令里由Shell换成自己的进程号。<a href="https://man7.org/linux/man-pages/man5/proc_pid_status.5.html">状态文件</a>中Uid和Gid各有四列，依次是实际、有效、保存和文件系统标识，很多普通进程的四个值相同。Groups给出附加组。<code>namei</code>会<a href="https://man7.org/linux/man-pages/man1/namei.1.html">逐级列出路径</a>，遇上符号链接也能继续看它指向哪里。</p>
+<p>如果一个长期运行的服务启动后，管理员才把对应账户加入新组，原进程的附加组未必改变。新开的登录环境测试成功，也不能代替看旧进程的Groups。这里先比对证据，不重启任何服务。</p>
+<h2 id="part5-2">读一行0750</h2>
+<p>本例首位0表示没有额外的特殊权限位。后三位依次对应所有者、所属组、其他人。每一位把读4、写2、执行1相加，7是三项都有，5是读和执行，0是一项也没有。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">标记</th><th scope="col">对普通文件的含义</th><th scope="col">对目录的含义</th></tr></thead><tbody>
+<tr><td>r</td><td>读取内容</td><td>列出目录里的名字</td></tr>
+<tr><td>w</td><td>写入文件</td><td>配合搜索权限创建、删除或更名目录项，还要满足其他限制</td></tr>
+<tr><td>x</td><td>允许按可执行文件启动，仍需满足格式与挂载条件</td><td>可以按名字继续在目录里查找</td></tr>
+</tbody></table></div>
+<p>在普通模式位规则下，文件所有者匹配就按所有者位判断，否则再看组和其他人。各列不能随意拼在一起凑够权限。对目录来说，最容易漏掉的是<code>x</code>。一个进程即使知道文件叫什么，要<a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">逐级走到这个文件</a>，也要能搜索沿途的目录。</p>
+<figure><figcaption><strong>图1　同一份文件，服务在哪一步被拦住</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 552" role="img" aria-label="请求打开factor → 查找models目录。查找models目录 → 核对rev2搜索权限。核对rev2搜索权限，登录者具备 → 核对文件读权限。核对rev2搜索权限，服务缺少 → 路径查找失败。核对文件读权限，属于推理组 → 允许读取"><defs><marker id="arrow5-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M234 69C234 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow5-1)"/></g><g data-depth="2"><path d="M234 185C234 216.5 234 216.5 234 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow5-1)"/></g><g data-depth="3"><path d="M234 301C234 332.5 123 332.5 123 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow5-1)"/><rect x="136.5" y="320.5" width="84" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="337.0" font-size="13" fill="#4b493a">登录者具备</text></g><g data-depth="3"><path d="M234 301C234 332.5 345 332.5 345 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow5-1)"/><rect x="254.0" y="320.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="289.5" y="337.0" font-size="13" fill="#4b493a">服务缺少</text></g><g data-depth="4"><path d="M123 417C123 448.5 234 448.5 234 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow5-1)"/><rect x="136.5" y="436.5" width="84" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="453.0" font-size="13" fill="#4b493a">属于推理组</text></g><g data-depth="0" class="source"><rect x="157.0" y="20" width="154" height="48" rx="10" stroke-width="1.4"/><text x="234" y="49.5" font-size="16.0">请求打开factor</text></g><g data-depth="1" class="step"><rect x="157.0" y="136" width="154" height="48" rx="10" stroke-width="1.4"/><text x="234" y="165.5" font-size="16.0">查找models目录</text></g><g data-depth="2" class="step"><rect x="151.5" y="252" width="165" height="48" rx="10" stroke-width="1.4"/><text x="234" y="281.5" font-size="16.0">核对rev2搜索权限</text></g><g data-depth="3" class="step"><rect x="52.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="397.5" font-size="16.0">核对文件读权限</text></g><g data-depth="3" class="terminal"><rect x="274.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="397.5" font-size="16.0">路径查找失败</text></g><g data-depth="4" class="terminal"><rect x="163.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="513.5" font-size="16.0">允许读取</text></g></svg></div></figure>
+<p>对服务来说，第一层目录可按其他人一列取得5，足够继续。到了<code>rev2</code>，它不属于发布组，只能取得0。现在即使让所有人都能读<code>factor</code>，也仍然走不到文件。若业务只允许读取已知名字，可以请管理方评估只给目标身份增加这一层的搜索权限，保留禁止列目录的要求。若进程还要扫描所有分片，需求又多了一项。</p>
+<p>再想一个相反的要求。允许程序列出某个目录里的文件名，却不给它目录搜索权限，会怎样？假设其他权限都不构成阻碍，程序可能列得到名字，却无法沿这些名字逐项查询文件大小。给别人看一份成功的列表，还证明不了分片都能读。</p>
+<h2 id="part5-3">权限看起来正确，再查哪里</h2>
+<p>文件刚创建时，程序会提出一组权限。如果父目录没有默认访问控制列表，<a href="https://man7.org/linux/man-pages/man2/umask.2.html">umask</a>会从这组权限中去掉相应位。程序提出0666，掩码0027，得到0640。计算过程是保留所有者的读写、去掉组的写、去掉其他人全部权限。程序本来没有请求执行位，最终也不会凭空多出来。</p>
+<p>两个服务需要的权限不同，又不想让整个组都取得同样权限时，可以用访问控制列表ACL表达更细的规则。先看经过简化的<a href="https://man7.org/linux/man-pages/man5/acl.5.html">ACL记录</a>。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">条目</th><th scope="col">记录的权限</th><th scope="col">在这份例子里实际生效</th></tr></thead><tbody>
+<tr><td>所有者</td><td>读、写</td><td>读、写</td></tr>
+<tr><td>单独指定的一个服务身份</td><td>读、写</td><td>读</td></tr>
+<tr><td>所属组</td><td>读</td><td>读</td></tr>
+<tr><td>ACL掩码</td><td>读</td><td>限制指定身份和组类条目的上限</td></tr>
+<tr><td>其他人</td><td>无</td><td>无</td></tr>
+</tbody></table></div>
+<p>指定的服务身份可以读，却不能写。在已装对应工具的测试环境，用<a href="https://man7.org/linux/man-pages/man1/getfacl.1.html">getfacl</a>查看授权练习文件时，注意掩码和有效权限。若文件检查都通过，还要核对挂载是否只读、安全策略是否拒绝，以及<a href="07-容器与云原生基础设施/01-Linux进程与隔离.md">容器和宿主机</a>对身份的映射。</p>
+<h2 id="part5-4">SSH能登录，和服务能读文件相隔多远</h2>
+<p>SSH会涉及两次身份判断。客户端要确认连到的是预期的主机，服务端要确认来访者有权使用目标账户。<a href="https://man.openbsd.org/ssh.1">OpenSSH手册</a>介绍了主机指纹的核对方式。第一次遇到陌生指纹，或者已有指纹发生变化，先通过独立可信渠道向管理方核对目标和变更记录。不要以清除历史记录来消除提示。</p>
+<p>登录以后，获授权的管理员可以按<a href="https://documentation.ubuntu.com/server/how-to/security/user-management/">Ubuntu的管理机制</a>使用<code>sudo</code>，以策略允许的目标身份执行特定命令。这样读文件成功，证明的是那次提升权限后的访问。拿它去推断普通推理服务也能读，会把最有用的差异抹掉。</p>
+<p>回到开头。若推理进程已经能搜索两级目录，文件仍为0640，为什么替换一次权重又可能失败？用<a href="#ch04">上一章的改名实验</a>想一想。接手名字的是新文件，可能带着临时目录里的组归属和创建权限。发布验收时，除了摘要与大小，还要让实际运行身份在获准的练习环境验证可读性。</p><footer><a href="#ch04">← 文件系统</a><a href="#ch06">Shell脚本 →</a></footer></article>
+<article id="ch06" hidden><div class="sectiontag">06　Shell脚本</div><h1>写一段能发现少了一张卡的Shell脚本</h1><p>一份前处理报告只写了两个均值。A机每条请求等14毫秒，H机等9毫秒。采集程序说两份都成功了，可H机少报一个进程，另一个进程报了两次。只看行数，两边都是八行。怎么让脚本自己发现这件事？</p>
+<p>沿用八卡A100和八卡H200做合成练习。每台假设正好启动八个进程，每个进程负责一张卡。取同一轮观察，每个进程恰好交一条排队时间。这里要验证的是本地进程编号是否齐全。要证明它们一人一张不同的物理卡，还得回查<a href="02-知识点/K15.md">K15的设备分配记录</a>。</p>
+<h2 id="part6-1">先让Shell把参数传对</h2>
+<p>在Bash里输入一条命令，Shell先识别引号、管道和重定向，再按规则展开变量，准备外部程序要接收的参数。拿一个文件名里带空格的例子试试。下面只打印文字，不创建文件。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>file='round 7.log'
+printf '参数 &lt;%s&gt;\n' "$file"
+printf '参数 &lt;%s&gt;\n' $file
+printf '参数 &lt;%s&gt;\n' '$file'</code></pre></div>
+<p>第一条打印一行，第二条在默认分词设置下打印两行，第三条直接打印<code>$file</code>。如果把第二种写法交给检查程序，它可能会尝试读两个文件。未加引号的展开还可能触发文件名匹配。我写巡检脚本时通常先给路径变量加双引号，确实需要传多个参数时再用数组。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">想做的事</th><th scope="col">Bash写法</th><th scope="col">这里怎样读</th></tr></thead><tbody>
+<tr><td>把结果交给下一条命令</td><td>使用管道符</td><td>前一段标准输出接到后一段标准输入</td></tr>
+<tr><td>只把正常结果写进新文件</td><td><code>&gt; result.txt</code></td><td>已存在的文件通常会被清空，本章只读写法，不执行</td></tr>
+<tr><td>把诊断送到标准错误</td><td><code>printf 'missing\n' &gt;&amp;2</code></td><td>下游读取标准输入时不会混入这行诊断</td></tr>
+<tr><td>将两路都交给同一目标</td><td><code>&gt; result.txt 2&gt;&amp;1</code></td><td>先安排标准输出，再让标准错误指向此时的标准输出</td></tr>
+</tbody></table></div>
+<p><a href="https://man7.org/linux/man-pages/man1/bash.1.html">Bash重定向</a>按书写顺序处理。把最后一行倒过来，<code>2&gt;&amp;1 &gt; result.txt</code>会先让标准错误指向原来的标准输出。随后标准输出改道，标准错误仍可能留在终端。这种差别会直接决定报告里有没有那句失败原因。</p>
+<h2 id="part6-2">用两行数据看懂三段工具</h2>
+<p>先拿一份混有注释的记录。每个数据行有三个字段，按空格分开，依次是节点、本地进程号和等待毫秒数。在Linux的Bash里执行。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>printf '%s\n' '# 样本' 'A 0 14ms' 'H 1 9ms' |
+  grep -E '^[AH] ' |
+  sed 's/ms$//' |
+  awk '{print $1, $2, $3 + 1}'</code></pre></div>
+<p>输出应为<code>A 0 15</code>和<code>H 1 10</code>。<a href="https://man7.org/linux/man-pages/man1/grep.1.html">grep</a>留下以A或H加空格开头的行。<a href="https://man7.org/linux/man-pages/man1/sed.1.html">sed</a>移除行尾的ms。<a href="https://man7.org/linux/man-pages/man1/gawk.1.html">awk</a>按字段计算，<code>$3</code>表示第三个字段，最外层单引号让它原样抵达awk。给第三列加1只为观察数字运算，下次不要把这个步骤带进正式统计。</p>
+<p>故意把H改成别的字母再想一下。第一道筛选直接丢掉了它，程序仍能算出A的数字。用于临时查看很方便，做验收却漏掉了异常。下一段让检查程序看到每一条记录。</p>
+<figure><figcaption><strong>图1　先判断记录能不能用，再算平均值</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 552" role="img" aria-label="生成同一轮数据 → 核对字段和范围。核对字段和范围 → 按节点和编号去重。按节点和编号去重 → 逐台检查八个编号。逐台检查八个编号，都齐全 → 输出两个均值。逐台检查八个编号，发现差错 → 报错并返回非零"><defs><marker id="arrow6-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M234 69C234 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow6-1)"/></g><g data-depth="2"><path d="M234 185C234 216.5 234 216.5 234 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow6-1)"/></g><g data-depth="3"><path d="M234 301C234 332.5 234 332.5 234 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow6-1)"/></g><g data-depth="4"><path d="M234 417C234 448.5 123 448.5 123 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow6-1)"/><rect x="149.5" y="436.5" width="58" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="453.0" font-size="13" fill="#4b493a">都齐全</text></g><g data-depth="4"><path d="M234 417C234 448.5 345 448.5 345 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow6-1)"/><rect x="254.0" y="436.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="289.5" y="453.0" font-size="13" fill="#4b493a">发现差错</text></g><g data-depth="0" class="source"><rect x="163.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="49.5" font-size="16.0">生成同一轮数据</text></g><g data-depth="1" class="step"><rect x="163.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="165.5" font-size="16.0">核对字段和范围</text></g><g data-depth="2" class="step"><rect x="155.5" y="252" width="157" height="48" rx="10" stroke-width="1.4"/><text x="234" y="281.5" font-size="16.0">按节点和编号去重</text></g><g data-depth="3" class="step"><rect x="155.5" y="368" width="157" height="48" rx="10" stroke-width="1.4"/><text x="234" y="397.5" font-size="16.0">逐台检查八个编号</text></g><g data-depth="4" class="terminal"><rect x="52.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="513.5" font-size="16.0">输出两个均值</text></g><g data-depth="4" class="terminal"><rect x="274.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="513.5" font-size="16.0">报错并返回非零</text></g></svg></div></figure>
+<h2 id="part6-3">给H机留一个不易察觉的错误</h2>
+<p>以下整段可在Bash里一次执行。<code>sample</code>是个只打印数据的函数，参数为<code>bad</code>时将H机最后一个进程号从7改成6。<code>check_round</code>的第一段规则排除字段错误，第二段才累计。<code>END</code>等输入结束，再逐项检查谁没有交报告。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>(
+  set -o pipefail
+  sample() {
+    local node rank reported wait
+    for node in A H
+    do
+      wait=14
+      if [[ $node == H ]]; then wait=9; fi
+      for rank in {0..7}
+      do
+        reported=$rank
+        if [[ $1 == bad &amp;&amp; $node == H &amp;&amp; $rank == 7 ]]; then
+          reported=6
+        fi
+        printf '%s %s %s\n' "$node" "$reported" "$wait"
+      done
+    done
+  }
+  check_round() {
+    awk '
+      NF != 3 || $1 !~ /^[AH]$/ || $2 !~ /^[0-7]$/ || $3 !~ /^[0-9]+$/ {
+        print "invalid row", NR &gt; "/dev/stderr"
+        bad=1
+        next
+      }
+      {
+        if (++seen[$1,$2] &gt; 1) {
+          print "duplicate", $1, $2 &gt; "/dev/stderr"
+          bad=1
+          next
+        }
+        total[$1]+=$3
+      }
+      END {
+        n=split("A H", hosts, " ")
+        for (i=1; i&lt;=n; i++)
+          for (r=0; r&lt;8; r++)
+            if (!seen[hosts[i],r]) {
+              print "missing", hosts[i], r &gt; "/dev/stderr"
+              bad=1
+            }
+        if (bad) exit 1
+        for (i=1; i&lt;=n; i++)
+          print hosts[i], total[hosts[i]]/8, "ms"
+      }'
+  }
+  for mode in bad good
+  do
+    if sample "$mode" | check_round
+    then
+      printf '%s passed\n' "$mode"
+    else
+      printf '%s rejected\n' "$mode" &gt;&amp;2
+    fi
+  done
+)</code></pre></div>
+<p>第一次读长脚本，可以先只追H机的最后两行。倒数第二行写着H、6和9。此时<code>NF</code>等于3，三个字段都符合模式。下一个表达式给<code>seen["H",6]</code>这个计数加一。原来没用过的计数在这里从0起步，变成1以后，9毫秒才进入本机的合计。</p>
+<p>最后一行又写着H、6和9。计数变成2，于是输出重复提示。<code>next</code>让awk直接去读下一行，避免把这9毫秒加两次。全部输入结束后还得按0到7逐一查一次。如果只有七行、每个编号都只交过一份，靠重复检查永远找不到缺席的那个人。</p>
+<p>外层圆括号将函数和选项限制在子Shell里。错误组应提示<code>duplicate H 6</code>和<code>missing H 7</code>，不输出均值。正常组给出A为14毫秒、H为9毫秒。两路输出分开采集时，查看器显示的先后顺序可能不同。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">练习里只改变这一处</th><th scope="col">检查结果</th><th scope="col">还可能漏掉什么</th></tr></thead><tbody>
+<tr><td>A和H都有进程0</td><td>通过</td><td>编号只在节点内唯一，不能据此推出全局编号</td></tr>
+<tr><td>H的6号出现两次，7号缺席</td><td>拒绝</td><td>还要查采集丢失、重试重复或进程没启动</td></tr>
+<tr><td>A的0号把毫秒写成微秒，仍只写整数</td><td>可能通过</td><td>格式正确无法证明单位一致</td></tr>
+<tr><td>把相邻两轮数据拼成恰好一整组</td><td>可能通过</td><td>应由上游同时提供轮次，按轮次分组核对</td></tr>
+</tbody></table></div>
+<h2 id="part6-4">验收脚本自己失败时，谁会知道</h2>
+<p>Bash默认取管道最后一段的退出状态。上游失败，后面那个恰好成功，整条管道仍可能报成功。<code>pipefail</code>让有失败的管道返回最靠右的非零状态。用两条什么都不写的内建命令就能试出来。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>( set +o pipefail; false | true; printf '%s\n' "$?" )
+( set -o pipefail; false | true; printf '%s\n' "$?" )</code></pre></div>
+<p>分别得到0和1。再读一遍刚才的练习，发现错误后为什么仍能运行正常组？因为<code>if</code>消费了这次失败，随后打印提示并继续循环。若把练习直接挪到发布任务里，最后一次打印成功，外层程序很可能拿到0。</p>
+<p>正式使用时我会单独保留“本轮是否有任何失败”这项结果，让外层脚本据此决定最终退出状态。即使已经打印了几个数字，也要等整条管道成功后才交给下游。至于这14毫秒究竟是在等CPU还是在等别的资源，得回到<a href="#ch07">第07章的线程记录</a>。</p><footer><a href="#ch05">← 权限与SSH</a><a href="#ch07">进程调度 →</a></footer></article>
+<article id="ch07" hidden><div class="sectiontag">07　进程调度</div><h1>一次前处理花了14毫秒，CPU忙了多久？</h1><p><a href="#ch06">上一章</a>算出A机这一轮平均排队14毫秒。把同一个请求交给程序以后，再圈出一个恰好也长14毫秒的前处理阶段。假设这个阶段只有一个工作线程负责，进入时已经拿到请求，退出时已把计算提交给GPU。能不能把这14毫秒全算成分词开销？</p>
+<p>先看两份合成记录。两次从外部计时，前处理时长完全相同。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">记录</th><th scope="col">线程实际占用CPU</th><th scope="col">能运行但在等CPU</th><th scope="col">其余时间</th></tr></thead><tbody>
+<tr><td>甲</td><td>12毫秒</td><td>1毫秒</td><td>1毫秒</td></tr>
+<tr><td>乙</td><td>2毫秒</td><td>9毫秒</td><td>3毫秒</td></tr>
+</tbody></table></div>
+<p>先观察乙的9毫秒。即使把两毫秒的计算优化掉一半，只要等待不变，总耗时也只少一毫秒。我会先查这个线程被允许去哪些CPU，再查同一时间还有谁在抢。</p>
+<h2 id="part7-1">进程能放在哪儿，线程什么时候能跑</h2>
+<p>一个进程可以有多条线程。它们通常共用同一个地址空间和一组打开的文件，每条线程有各自的执行位置、寄存器状态和栈。Linux调度器可以分别给它们安排CPU。平台把一个训练Pod放到H机，已经替它选定了主机。哪个线程接下来占用哪个逻辑CPU，仍由H机上的内核处理。</p>
+<p><a href="#ch01">第01章</a>里有一条等数据的管道。让读线程去读一条暂时没有内容、写端还开着的管道，它可能先让出CPU。另一个线程写入数据，内核唤醒读者。<strong>被唤醒到真正开始执行之间，仍可能隔着一段等待。</strong></p>
+<figure><figcaption><strong>图1　一条线程离开CPU以后去了哪里</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 436" role="img" aria-label="线程正在执行，请求读数据 → 等数据到达。线程正在执行，被抢占 → 仍能运行。等数据到达，被唤醒 → 等待调度。仍能运行 → 等待调度。等待调度，得到CPU → 恢复执行"><defs><marker id="arrow7-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M234 69C234 100.5 123 100.5 123 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow7-1)"/><rect x="136.5" y="88.5" width="84" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="105.0" font-size="13" fill="#4b493a">请求读数据</text></g><g data-depth="1"><path d="M234 69C234 100.5 345 100.5 345 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow7-1)"/><rect x="260.5" y="88.5" width="58" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="289.5" y="105.0" font-size="13" fill="#4b493a">被抢占</text></g><g data-depth="2"><path d="M123 185C123 216.5 234 216.5 234 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow7-1)"/><rect x="149.5" y="204.5" width="58" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="221.0" font-size="13" fill="#4b493a">被唤醒</text></g><g data-depth="2"><path d="M345 185C345 216.5 234 216.5 234 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow7-1)"/></g><g data-depth="3"><path d="M234 301C234 332.5 234 332.5 234 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow7-1)"/><rect x="199.5" y="320.5" width="69" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="337.0" font-size="13" fill="#4b493a">得到CPU</text></g><g data-depth="0" class="source"><rect x="163.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="49.5" font-size="16.0">线程正在执行</text></g><g data-depth="1" class="step"><rect x="52.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="165.5" font-size="16.0">等数据到达</text></g><g data-depth="1" class="step"><rect x="274.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="165.5" font-size="16.0">仍能运行</text></g><g data-depth="2" class="step"><rect x="163.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="281.5" font-size="16.0">等待调度</text></g><g data-depth="3" class="terminal"><rect x="163.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="397.5" font-size="16.0">恢复执行</text></g></svg></div></figure>
+<p>内核让另一个线程接着使用同一颗逻辑CPU前，要保留当前线程的执行状态，再恢复下一条线程的状态。发生上下文切换后，下一条线程需要的数据可能不在这颗CPU的缓存里。两次切换耗费的时间不固定，也不能拿切换次数直接乘一个常数来反推请求延迟。</p>
+<p>在有权限的Linux练习机里，用以下命令看当前Shell。<code>-L</code>让<a href="https://man7.org/linux/man-pages/man1/ps.1.html">ps</a>逐线程列出记录。练习时自己的Shell只有一行很常见。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>ps -L -p "$$" -o pid,tid,psr,stat,ni,time,comm
+grep -E '^(Threads|Cpus_allowed_list|voluntary_ctxt_switches|nonvoluntary_ctxt_switches):' "/proc/$$/status"
+cat /proc/loadavg</code></pre></div>
+<div class="scroll table"><table><thead><tr><th scope="col">字段</th><th scope="col">怎么读</th><th scope="col">最容易误读的地方</th></tr></thead><tbody>
+<tr><td>PID、TID</td><td>进程号和具体线程号</td><td>只看进程主线程，可能漏掉一直在工作的线程</td></tr>
+<tr><td>PSR</td><td>采样时记录的当前或最近执行CPU</td><td>前后两次相同也不能证明线程被固定在那里</td></tr>
+<tr><td>STAT首字母R</td><td>正在执行或者已经能执行</td><td>快照无法区分这两段各有多长</td></tr>
+<tr><td>S或D</td><td>可中断睡眠或不可中断等待</td><td>D常与I/O有关，还得查具体等待点</td></tr>
+<tr><td>TIME</td><td>累计使用CPU的时间</td><td>它从过去一直累加，短时判断要看增量</td></tr>
+</tbody></table></div>
+<p><a href="https://man7.org/linux/man-pages/man5/proc_loadavg.5.html">负载平均值</a>的前三个数反映近1、5、15分钟的趋势。它把可运行任务和某些不可中断等待一起算进去。大量线程在等文件时，负载可以很高，CPU利用率却不高。拿负载除以核心数，得不到CPU使用率。</p>
+<h2 id="part7-2">六十四个逻辑CPU，只能用到两个</h2>
+<p>假设A机有64个逻辑CPU，八个忙碌的前处理线程都只允许使用其中两个。忽略其他负载，两个逻辑CPU一直忙，整机利用率按全部CPU平均只有约3.1%。但对这八条线程来说，最多只能有两条同时执行。</p>
+<p>先读线程的<a href="https://man7.org/linux/man-pages/man2/sched_setaffinity.2.html">CPU亲和性</a>，看允许集合。再读所在组的配额。<a href="07-容器与云原生基础设施/01-Linux进程与隔离.md">第07模块的CPU限流实验</a>里，两个线程能同时跑，却会提前花光本周期额度。这两个问题都能造成等待，证据不同。</p>
+<p>如果几条线程确实都能跑，谁排在前面？对普通公平调度任务，内核会考虑已经用过多少执行时间和相对权重。nice值一般越小权重越大。把两项长期竞争同一颗逻辑CPU的任务权重简化成2比1，且没有其他限制，长期分得的时间可接近三分之二和三分之一。这个比例无法保证下一次请求多久能拿到CPU。</p>
+<p>读源码还得看内核版本。Linux从6.6起逐步转向<a href="https://docs.kernel.org/scheduler/sched-eevdf.html">EEVDF</a>。它会估计任务相对公平份额还欠多少执行时间，在有资格的任务中比较虚拟截止时间。这里的时间是调度器内部用来排序的量，和服务承诺的请求截止时刻不是同一只钟。默认策略、内核补丁、任务所属组都会影响具体结果。</p>
+<h2 id="part7-3">从两次读数还原那9毫秒</h2>
+<p>支持<a href="https://docs.kernel.org/scheduler/sched-stats.html">调度统计</a>并启用了相应统计的系统，可以看<code>/proc/进程号/task/线程号/schedstat</code>。前三项依次对应运行纳秒数、在运行队列等候的纳秒数和运行时间片次数。先看同一条线程的两次假设读数。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">时点</th><th scope="col">运行纳秒</th><th scope="col">等候纳秒</th><th scope="col">时间片次数</th></tr></thead><tbody>
+<tr><td>进入前处理</td><td>80000000</td><td>30000000</td><td>41</td></tr>
+<tr><td>提交计算后</td><td>82000000</td><td>39000000</td><td>44</td></tr>
+</tbody></table></div>
+<p>相减后分别是2毫秒、9毫秒和3次。14毫秒里还剩3毫秒。光靠这两行不能把余量全判给磁盘或网络，里面还可能有锁等待和采样边界误差。如果统计不可用或读数未维护，就保留未知。实际测量还要排除线程号重用，以及同一线程在这段时间处理其他请求的情况。</p>
+<p>换个角度做一次小实验。用<a href="https://docs.python.org/3/library/time.html">Python的两种时钟</a>测同一段睡眠。只在一个单线程小程序里运行。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>python3 -B - &lt;&lt;'PY'
+import time
+
+start = time.perf_counter_ns()
+cpu = time.thread_time_ns()
+time.sleep(0.05)
+used = time.thread_time_ns() - cpu
+elapsed = time.perf_counter_ns() - start
+print("elapsed_ms", elapsed / 1_000_000)
+print("thread_cpu_ms", used / 1_000_000)
+PY</code></pre></div>
+<p>前者经过约50毫秒或更久，线程CPU时间通常小得多。这个差值能证明读者看到的耗时和线程真正占用CPU的时间可能相差很大。现在遮住代码，只留下两行结果，还能断定程序在睡眠吗？</p>
+<p>不能。被其他忙线程挤在运行队列里也会让两种时钟拉开距离。先用调度等待增量把这两种解释分开，再把同一条请求放回<a href="02-知识点/K11.md">K11的时间线</a>，分清进入程序之前和程序内部究竟各等了多久。</p><footer><a href="#ch06">← Shell脚本</a><a href="#ch08">内存管理 →</a></footer></article>
+<article id="ch08" hidden><div class="sectiontag">08　内存管理</div><h1>八个进程各占10GiB，主机真的用了80GiB吗？</h1><p>在一台八卡A100服务器上，给八个进程各读一次内存统计，驻留内存RSS恰好都是10GiB。把它们相加得到80GiB。如果主机只给这一组任务留了64GiB，是否一定装不下？</p>
+<p>把同一份权重文件交给八个进程。有一种程序会为每个进程都复制一份，另一种让它们只读映射同一份文件。两者在进程表里可能长得很像，主机真正需要准备的物理内存却相差很大。</p>
+<h2 id="part8-1">一次读取怎样找到物理内存</h2>
+<p>程序拿到的是虚拟地址。同一个数字放在两个进程里，可能对应两块不同的物理内存。反过来，不同的虚拟地址也可以指向同一页。内核通过<a href="https://docs.kernel.org/mm/page_tables.html">页表</a>维护这些映射。把地址按固定长度分段，每段叫一页。程序从这一页的什么位置开始读，由页内偏移决定。</p>
+<p>假设只考虑4KiB的基础页，地址按字节编号。虚拟地址8200可以拆成第2页和页内偏移8，因为<code>8200 = 2 × 4096 + 8</code>，页号从0算。若页表把第2页映射到第17个物理页框，此次访问的物理地址就是<code>17 × 4096 + 8 = 69640</code>。这里只演示地址翻译，省略多级页表索引与权限位。</p>
+<p>CPU里有一块专门缓存地址翻译结果的硬件，叫TLB。若它没有记住这次翻译，处理器通常可以继续查页表。页表里已经有有效映射时，仍然能直接访问内存。若缺少可用映射或权限不满足，才可能发生缺页异常，由内核判断能不能补上。</p>
+<figure><figcaption><strong>图1　同样一次缺页，等待时间可能差很多</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:690px" viewBox="0 0 690 436" role="img" aria-label="程序读一个地址 → 缺少可用的页映射。缺少可用的页映射，映射合法 → 文件数据已在内存。缺少可用的页映射，映射合法 → 文件数据需要读入。缺少可用的页映射，访问非法 → 进程收到信号。文件数据已在内存 → 建立映射并重试。文件数据需要读入，读入成功 → 建立映射并重试"><defs><marker id="arrow8-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M345 69C345 100.5 345 100.5 345 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow8-1)"/></g><g data-depth="2"><path d="M345 185C345 216.5 123 216.5 123 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow8-1)"/><rect x="198.5" y="204.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="221.0" font-size="13" fill="#4b493a">映射合法</text></g><g data-depth="2"><path d="M345 185C345 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow8-1)"/><rect x="309.5" y="204.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="345.0" y="221.0" font-size="13" fill="#4b493a">映射合法</text></g><g data-depth="2"><path d="M345 185C345 216.5 567 216.5 567 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow8-1)"/><rect x="420.5" y="204.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="456.0" y="221.0" font-size="13" fill="#4b493a">访问非法</text></g><g data-depth="3"><path d="M123 301C123 332.5 345 332.5 345 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow8-1)"/></g><g data-depth="3"><path d="M345 301C345 332.5 345 332.5 345 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow8-1)"/><rect x="309.5" y="320.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="345.0" y="337.0" font-size="13" fill="#4b493a">读入成功</text></g><g data-depth="0" class="source"><rect x="274.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="49.5" font-size="16.0">程序读一个地址</text></g><g data-depth="1" class="step"><rect x="266.5" y="136" width="157" height="48" rx="10" stroke-width="1.4"/><text x="345" y="165.5" font-size="16.0">缺少可用的页映射</text></g><g data-depth="2" class="step"><rect x="44.5" y="252" width="157" height="48" rx="10" stroke-width="1.4"/><text x="123" y="281.5" font-size="16.0">文件数据已在内存</text></g><g data-depth="2" class="step"><rect x="266.5" y="252" width="157" height="48" rx="10" stroke-width="1.4"/><text x="345" y="281.5" font-size="16.0">文件数据需要读入</text></g><g data-depth="2" class="terminal"><rect x="496.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="567" y="281.5" font-size="16.0">进程收到信号</text></g><g data-depth="3" class="terminal"><rect x="274.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="397.5" font-size="16.0">建立映射并重试</text></g></svg></div></figure>
+<p>以一个只读的普通文件映射为例。<a href="https://man7.org/linux/man-pages/man2/mmap.2.html">mmap</a>可以先把地址范围和文件对应起来。后续真正访问时，内核可能才去建立相应的页映射。如果文件页已经在<a href="https://docs.kernel.org/mm/page_cache.html">页缓存</a>里，往往只需补上映射。若还要发起存储读取，延迟可能明显增加。一次预读又可能把相邻多页带进来，不能直接用缺页次数乘页大小来计算盘上读了多少字节。</p>
+<h2 id="part8-2">把八个进程画在同一张纸上</h2>
+<p>假定每个进程都恰好映射了同一份8GiB的文件页，全部已经驻留，并且只有这八个进程各映射一次。每个进程另有2GiB独占内存。忽略页表、内核和其他开销。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">统计方法</th><th scope="col">单进程</th><th scope="col">八进程合计</th></tr></thead><tbody>
+<tr><td>RSS，进程视角下的驻留页</td><td>8＋2＝10GiB</td><td>80GiB，共享部分被重复计算</td></tr>
+<tr><td>PSS，按映射分摊共享页</td><td>8÷8＋2＝3GiB</td><td>24GiB</td></tr>
+<tr><td>按不同物理页算实际占用</td><td>每个进程有2GiB独占</td><td>共享8GiB加独占16GiB，共24GiB</td></tr>
+</tbody></table></div>
+<p>现在改一处。每个进程把权重都拷贝到自己新分配的普通内存里，再解除文件映射。即使原文件内容完全相同，八份副本也能占用80GiB私有内存。原来的文件页还可能留在页缓存里。只看文件路径就推断共享比例，可能连数量级都算错。</p>
+<p>在有相应接口的Linux练习机里先读自己的Shell。<code>smaps_rollup</code>是各内存映射统计的汇总，字段含义可以对照<a href="https://man7.org/linux/man-pages/man5/proc_pid_smaps.5.html">smaps说明</a>。运行条件不支持时，先完成上面的算题。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>getconf PAGESIZE
+grep -E '^(MemTotal|MemFree|MemAvailable|Cached|SwapFree|HugePages_Total|Hugepagesize):' /proc/meminfo
+if test -r "/proc/$$/smaps_rollup"
+then
+  grep -E '^(Rss|Pss|Private_Clean|Private_Dirty|Shared_Clean|Shared_Dirty):' "/proc/$$/smaps_rollup"
+fi
+if test -r /proc/pressure/memory
+then
+  cat /proc/pressure/memory
+fi</code></pre></div>
+<p><a href="https://man7.org/linux/man-pages/man5/proc_meminfo.5.html">主机内存统计</a>中，MemFree只看当前完全空闲的部分。MemAvailable还会估算能回收的缓存等，在无需交换的情况下大概还能供新应用使用多少。文件读过一遍，空闲数字变小很正常。遇到压力时，干净的文件页可以回收，以后重新读取。频繁丢掉又读回来，任务即使没有退出，启动也会越来越慢。</p>
+<h2 id="part8-3">内存页能不能放大</h2>
+<p>假设希望覆盖1GiB连续虚拟地址。用4KiB页需要262144页，用2MiB页只要512页。对某些访问模式，较大的页能让有限的TLB条目覆盖更多地址。实际能否受益，还取决于CPU型号、映射方式、访存规律和物理内存状况。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">机制</th><th scope="col">怎样取得大页</th><th scope="col">可能付出的代价</th></tr></thead><tbody>
+<tr><td><a href="https://docs.kernel.org/admin-guide/mm/hugetlbpage.html">显式大页HugeTLB</a></td><td>系统管理大页池，应用要使用相应映射方式</td><td>提前留给大页池的部分会挤占其他用途</td></tr>
+<tr><td><a href="https://docs.kernel.org/admin-guide/mm/transhuge.html">透明大页THP</a></td><td>内核按支持范围、策略和分配条件选择，大小可能不止一种</td><td>分配、清零和整理内存可能给部分请求带来额外延迟</td></tr>
+</tbody></table></div>
+<p>页数缩小512倍，不代表请求会快512倍。若第一条请求慢在远端存储，调大内存页也消除不了要读取的权重。先在相同数据和相同预热状态下观察缺页、主机压力和首词元延迟，再考虑单独改变一种条件。</p>
+<h2 id="part8-4">还有空闲，进程却被杀了</h2>
+<p>假设H机整机MemAvailable仍有32GiB，服务所在的<a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">cgroup v2</a>硬上限为12GiB。它原先已计入11GiB，接下来还要给解压程序写入3GiB私有数据。若没有其他变化，至少要先腾出2GiB。页缓存可否回收、匿名页能否换出、父组还有多少余量，都会改变结果。若回收无法满足需要，可能触发组内内存不足处理。</p>
+<p>练习中两次读取内存<a href="https://docs.kernel.org/accounting/psi.html">压力统计</a>，相隔10秒，<code>some</code>行的<code>total</code>增加了800000微秒。说明这段时间约有8%的墙上时间，至少一个任务受到内存压力阻塞。这个数字能证明是推理进程在等吗？</p>
+<p>先看统计范围。上面的命令读的是系统范围，还得核对服务所在组同一时段的<code>memory.pressure</code>和<code>memory.events</code>，再对齐具体进程的异常与请求时间。发生了内存回收、组内进程被杀、CUDA申请显存失败，三者需要的证据不同。若只有设备分配报错，回到<a href="02-知识点/K06.md">K06显存预算</a>。若卡在文件读入，再做<a href="#ch09">第09章存储实验</a>。</p><footer><a href="#ch07">← 进程调度</a><a href="#ch09">磁盘与存储 →</a></footer></article>
+<article id="ch09" hidden><div class="sectiontag">09　磁盘与存储</div><h1>八张卡等一份权重，先查哪块盘？</h1><p>假设一台八卡A100和一台八卡H200都要加载同一份64GiB权重。A机第一次用了40秒，第二次只用8秒。H机两次都接近40秒。有人建议给H机加一块更快的固态盘。先请他指出，H机的程序读的是哪块盘。</p>
+<p>两边打开的文件名都是<code>/models/part-01</code>。A机把本地固态盘挂在<code>/models</code>，H机却把共享存储挂在同一路径。给H机增加本地容量，程序仍会沿着原来的路径读共享存储。除非另外安排数据落盘和版本校验，这笔钱很难缩短启动时间。</p>
+<p>以下按Ubuntu Server 24.04 LTS练习。设备、时间和挂载方式都是题设。</p>
+<h2 id="part9-1">从文件名追回设备</h2>
+<p><a href="#ch08">第08章</a>讲过页缓存。普通的缓冲读取先查内存中有没有需要的文件页。如果已经命中，这些数据可以直接从内存交给进程。缺页时，文件系统才需要想办法取回内容。预读还可能顺便把相邻内容取回来。</p>
+<figure><figcaption><strong>图1　读同一个目录可能走的三条路径</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 552" role="img" aria-label="进程读取文件 → 查询页缓存。查询页缓存，命中 → 从主机内存取。查询页缓存，未命中 → 按挂载关系取数据。按挂载关系取数据，本地文件系统 → 提交块请求。按挂载关系取数据，网络文件系统 → 联系文件服务器。提交块请求 → 本地存储设备。联系文件服务器 → 远端存储与缓存"><defs><marker id="arrow9-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M234 69C234 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-1)"/></g><g data-depth="2"><path d="M234 185C234 216.5 123 216.5 123 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-1)"/><rect x="156.0" y="204.5" width="45" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="221.0" font-size="13" fill="#4b493a">命中</text></g><g data-depth="2"><path d="M234 185C234 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-1)"/><rect x="260.5" y="204.5" width="58" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="289.5" y="221.0" font-size="13" fill="#4b493a">未命中</text></g><g data-depth="3"><path d="M345 301C345 332.5 123 332.5 123 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-1)"/><rect x="185.5" y="320.5" width="97" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="337.0" font-size="13" fill="#4b493a">本地文件系统</text></g><g data-depth="3"><path d="M345 301C345 332.5 345 332.5 345 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-1)"/><rect x="296.5" y="320.5" width="97" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="345.0" y="337.0" font-size="13" fill="#4b493a">网络文件系统</text></g><g data-depth="4"><path d="M123 417C123 448.5 123 448.5 123 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-1)"/></g><g data-depth="4"><path d="M345 417C345 448.5 345 448.5 345 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-1)"/></g><g data-depth="0" class="source"><rect x="163.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="49.5" font-size="16.0">进程读取文件</text></g><g data-depth="1" class="step"><rect x="163.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="165.5" font-size="16.0">查询页缓存</text></g><g data-depth="2" class="terminal"><rect x="52.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="281.5" font-size="16.0">从主机内存取</text></g><g data-depth="2" class="step"><rect x="266.5" y="252" width="157" height="48" rx="10" stroke-width="1.4"/><text x="345" y="281.5" font-size="16.0">按挂载关系取数据</text></g><g data-depth="3" class="step"><rect x="52.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="397.5" font-size="16.0">提交块请求</text></g><g data-depth="3" class="step"><rect x="274.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="397.5" font-size="16.0">联系文件服务器</text></g><g data-depth="4" class="terminal"><rect x="52.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="513.5" font-size="16.0">本地存储设备</text></g><g data-depth="4" class="terminal"><rect x="274.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="513.5" font-size="16.0">远端存储与缓存</text></g></svg></div></figure>
+<p>在可读的练习机上，从应用所在的挂载命名空间查看。把<code>/models</code>替换成已有路径，最好精确到目标文件。没有这份目录时可以用根目录练习识别字段，不能把根目录的结果填到模型的记录中。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>findmnt -T /models -o TARGET,SOURCE,FSTYPE
+lsblk -o NAME,TYPE,SIZE,FSTYPE,MOUNTPOINTS
+df -hT /models
+df -i /models</code></pre></div>
+<p><a href="https://man7.org/linux/man-pages/man8/findmnt.8.html">findmnt</a>的<code>-T</code>查的是覆盖该路径的挂载。若<code>FSTYPE</code>为<code>nfs4</code>，本地块设备列表里找不到对应的远端硬盘很正常。若容器里报的是叠加文件系统，还要回到平台的卷配置核对实际来源。以上结果可能带出地址和卷名，原始内容留在现场。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">看见的情况</th><th scope="col">可以判断什么</th><th scope="col">下一项证据</th></tr></thead><tbody>
+<tr><td>本地文件系统剩余空间很少</td><td>写新检查点可能失败</td><td>核对空间配额、目标目录和仍在打开的已删除文件</td></tr>
+<tr><td>还有很多GiB，inode却接近耗尽</td><td>需要新建许多小文件的任务可能失败</td><td>检查这个文件系统的inode分配策略与文件数量</td></tr>
+<tr><td>逻辑卷下方还连着多个设备</td><td>一次文件读取可能经过多层映射</td><td>沿设备树查到实际承接请求的位置，别把上下层吞吐相加</td></tr>
+<tr><td>共享目录访问变慢，本地盘很闲</td><td>本地盘只解释了部分负载</td><td>查客户端请求等待、网卡与服务端同时段的记录</td></tr>
+</tbody></table></div>
+<h2 id="part9-2">两块盘加在一起，为什么只多出一块的容量</h2>
+<p>NVMe是一套存储访问协议。本例的固态盘通过PCIe接在主机上，给操作系统提供可寻址的块。进程读文件时，文件系统把文件偏移映射到相应的块。内核的<a href="https://docs.kernel.org/block/blk-mq.html">多队列块层</a>可以把不同CPU发来的请求分到多个队列，驱动再提交给设备。多个请求可以同时在途。把单次读取的耗时倒过来，只能估算串行时每秒能完成多少次。</p>
+<p>先看一种常见的组合。两块盘各2TiB，用Linux软件RAID做镜像，镜像之上再用LVM分出系统卷和模型卷。即使<code>lsblk</code>列出多行，现场仍只有两块物理盘。</p>
+<figure><figcaption><strong>图2　从两块盘分出两个独立的文件系统</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 668" role="img" aria-label="第一块盘 → RAID1镜像。第二块盘 → RAID1镜像。RAID1镜像 → LVM物理卷。LVM物理卷 → 卷组。卷组 → 系统逻辑卷。卷组 → 模型逻辑卷。系统逻辑卷 → 根文件系统。模型逻辑卷 → 模型文件系统"><defs><marker id="arrow9-2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M123 69C123 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-2)"/></g><g data-depth="1"><path d="M345 69C345 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-2)"/></g><g data-depth="2"><path d="M234 185C234 216.5 234 216.5 234 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-2)"/></g><g data-depth="3"><path d="M234 301C234 332.5 234 332.5 234 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-2)"/></g><g data-depth="4"><path d="M234 417C234 448.5 123 448.5 123 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-2)"/></g><g data-depth="4"><path d="M234 417C234 448.5 345 448.5 345 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-2)"/></g><g data-depth="5"><path d="M123 533C123 564.5 123 564.5 123 596" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-2)"/></g><g data-depth="5"><path d="M345 533C345 564.5 345 564.5 345 596" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow9-2)"/></g><g data-depth="0" class="source"><rect x="52.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="49.5" font-size="16.0">第一块盘</text></g><g data-depth="1" class="step"><rect x="163.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="165.5" font-size="16.0">RAID1镜像</text></g><g data-depth="0" class="source"><rect x="274.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="49.5" font-size="16.0">第二块盘</text></g><g data-depth="2" class="step"><rect x="163.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="281.5" font-size="16.0">LVM物理卷</text></g><g data-depth="3" class="step"><rect x="163.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="397.5" font-size="16.0">卷组</text></g><g data-depth="4" class="step"><rect x="52.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="513.5" font-size="16.0">系统逻辑卷</text></g><g data-depth="4" class="step"><rect x="274.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="513.5" font-size="16.0">模型逻辑卷</text></g><g data-depth="5" class="terminal"><rect x="52.0" y="600" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="629.5" font-size="16.0">根文件系统</text></g><g data-depth="5" class="terminal"><rect x="274.0" y="600" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="629.5" font-size="16.0">模型文件系统</text></g></svg></div></figure>
+<p><a href="https://docs.kernel.org/admin-guide/md.html">RAID</a>决定数据怎样分布在多块设备上。假定盘等大，忽略格式、元数据与预留开销。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">配置</th><th scope="col">理想可用容量</th><th scope="col">坏掉一块盘时</th></tr></thead><tbody>
+<tr><td>两块2TiB做RAID0</td><td>4TiB</td><td>条带分散在两块盘上，整个阵列的数据面临丢失</td></tr>
+<tr><td>两块2TiB做RAID1</td><td>2TiB</td><td>另一块正常且副本完整时可降级工作</td></tr>
+<tr><td>四块2TiB做两两镜像再条带化</td><td>4TiB</td><td>可以承受任意一块失效。再坏一块能否继续取决于位置</td></tr>
+</tbody></table></div>
+<p>删除了一个检查点，镜像也会反映这次删除。要回到昨天，还得有独立的恢复副本。</p>
+<p><a href="https://documentation.ubuntu.com/server/explanation/storage/about-lvm/">LVM</a>把一个或多个物理卷的可用空间汇入卷组，逻辑卷从里面划额度。若卷组还有500GiB，模型卷的文件系统仍可能只剩2GiB。增加底层磁盘、扩大逻辑卷、让文件系统利用新空间是三个可分别检查的结果。还有一种情况是根本没走本地卷。读<a href="https://documentation.ubuntu.com/server/how-to/networking/install-nfs/">NFS</a>时，客户端把文件操作交给远端，客户端缓存、服务器缓存、共享链路都能改变读数。</p>
+<h2 id="part9-3">读大分片和读很多小文件怎样比较</h2>
+<p>假设每次有效读取4KiB，每秒完成50,000次，吞吐约为195.3MiB/s。改成每次1MiB，每秒只用完成1,000次就有1,000MiB/s。前面那个每秒完成的操作数叫IOPS。两组数字来自不同访问模式，不能按IOPS大小给设备排快慢。</p>
+<p>在已经安装相应工具的练习机上，观察一次获准的加载过程。不要为了制造冷读清空整机缓存。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>iostat -y -dx 1 5</code></pre></div>
+<p>按<a href="https://man7.org/linux/man-pages/man1/iostat.1.html">iostat字段说明</a>，<code>-y</code>跳过开机以来的首份累计统计。选同一层设备，看每秒读请求数、读取量、平均每次读的等待与服务时间<code>r_await</code>、平均队列长度<code>aqu-sz</code>。并行设备的<code>%util</code>即使很高，也还不能据此断定已经达到带宽上限。</p>
+<h2 id="part9-4">练习　8秒加载完，盘就有8GiB/s吗？</h2>
+<p>A机第二次仍处理64GiB，程序耗时8秒。假设同一窗口里底层盘只读出4GiB，没有其他任务，计数覆盖完整设备。能向同伴报告哪两个速率？</p>
+<p>按应用处理量算是8GiB/s，按设备实际读量算只有0.5GiB/s。差额让人想起缓存。要确认，还应核对实际触及了哪些页、是否延迟加载、测量前有没有预读。把加载与第一次请求分开记，做一次<a href="02-知识点/K11.md">K11的分段计时</a>。若H机确实走共享存储，沿<a href="06-智算硬件与系统架构/07-GPU服务器整机架构/03-从整机原图找到GPU最近的网卡.md">服务器上的网卡位置</a>继续查它用了哪个接口。</p><footer><a href="#ch08">← 内存管理</a><a href="#ch10">网络与Netplan →</a></footer></article>
+<article id="ch10" hidden><div class="sectiontag">10　网络与Netplan</div><h1>两个接口都亮着，读模型时流量去了哪儿？</h1><p>沿用<a href="#ch09">上一章的共享目录</a>。H机有两块网卡。一次64GiB的读取花了将近一分钟，标称100Gb/s的接口几乎没流量，10Gb/s的管理口却很忙。先别改路由。你看的是哪台服务器的哪张网卡？文件服务的名字在这台机器上解析成了哪个地址？</p>
+<p>这里假定H机使用Ubuntu Server 24.04 LTS，经普通以太网和TCP访问NFS。A机有八张A100，H机有八张H200。两边的网卡、链路和地址都用作练习条件。</p>
+<h2 id="part10-1">一条读取请求怎样走出去</h2>
+<p>先拆开应用遇到的三个名字。存储服务名用于找到远端地址。网络接口名指本机往哪里送包。挂载目录名属于文件系统。通常在建立挂载或连接时选定对端，读每一页文件不需要重新查一次域名。</p>
+<figure><figcaption><strong>图1　先确定目的地，再决定从哪里发</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 668" role="img" aria-label="文件服务名，解析 → 一个或多个地址。一个或多个地址，选定对端 → 查询策略与路由。查询策略与路由，同链路 → 下一跳是对端。查询策略与路由，经网关 → 下一跳是网关。下一跳是对端 → 查邻居和出口。下一跳是网关 → 查邻居和出口。查邻居和出口 → 网卡发帧"><defs><marker id="arrow10-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M234 69C234 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow10-1)"/><rect x="211.5" y="88.5" width="45" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="105.0" font-size="13" fill="#4b493a">解析</text></g><g data-depth="2"><path d="M234 185C234 216.5 234 216.5 234 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow10-1)"/><rect x="198.5" y="204.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="221.0" font-size="13" fill="#4b493a">选定对端</text></g><g data-depth="3"><path d="M234 301C234 332.5 123 332.5 123 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow10-1)"/><rect x="149.5" y="320.5" width="58" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="337.0" font-size="13" fill="#4b493a">同链路</text></g><g data-depth="3"><path d="M234 301C234 332.5 345 332.5 345 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow10-1)"/><rect x="260.5" y="320.5" width="58" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="289.5" y="337.0" font-size="13" fill="#4b493a">经网关</text></g><g data-depth="4"><path d="M123 417C123 448.5 234 448.5 234 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow10-1)"/></g><g data-depth="4"><path d="M345 417C345 448.5 234 448.5 234 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow10-1)"/></g><g data-depth="5"><path d="M234 533C234 564.5 234 564.5 234 596" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow10-1)"/></g><g data-depth="0" class="source"><rect x="163.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="49.5" font-size="16.0">文件服务名</text></g><g data-depth="1" class="step"><rect x="163.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="165.5" font-size="16.0">一个或多个地址</text></g><g data-depth="2" class="step"><rect x="163.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="281.5" font-size="16.0">查询策略与路由</text></g><g data-depth="3" class="step"><rect x="52.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="397.5" font-size="16.0">下一跳是对端</text></g><g data-depth="3" class="step"><rect x="274.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="397.5" font-size="16.0">下一跳是网关</text></g><g data-depth="4" class="step"><rect x="163.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="513.5" font-size="16.0">查邻居和出口</text></g><g data-depth="5" class="terminal"><rect x="163.0" y="600" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="629.5" font-size="16.0">网卡发帧</text></g></svg></div></figure>
+<p>域名系统DNS可以把服务名映射到地址。Linux上的程序还可能先查本机的静态记录，或根据接口选择不同的DNS服务器。当前重新解析的结果与旧连接的对端不一定相同。先去对应网络命名空间核对现有连接，再看系统的<a href="https://documentation.ubuntu.com/server/explanation/networking/configuring-networks/">名称解析配置</a>。</p>
+<p>IP负责把包送到目标网络，路由表为目的地址指明出口和下一跳。常见的查找过程先按策略规则选择要查的表，再在该表适用的路由里优先匹配更长的前缀。前缀越长，覆盖的地址范围越小。假设一条默认路由走高速口，另一条更具体的路由把整个存储网段送到管理口。两条都在同一张表里，普通单路径转发就会选后者。把高速口的默认路由优先级再调高也不解决问题。</p>
+<p>以IPv4以太网为例，直接相连时要找到对端接口的链路层地址。跨网段时先找网关的链路层地址，ARP负责协助查询。在没有地址转换的这段路径上，发给网关的帧里装的仍然是以文件服务器为目的地的IP包。</p>
+<h2 id="part10-2">TCP接通以后还要等什么</h2>
+<p>一条<a href="https://man7.org/linux/man-pages/man7/tcp.7.html">TCP连接</a>由两端的地址和端口区分。建立连接时，双方用握手交换初始序号等信息。传数据时，接收方按序确认，缺了数据要等待补齐。应用从有序的字节流中读内容。底层已经收到后面的包，应用仍可能暂时拿不到那段连续数据。</p>
+<p>对一条理想的100Gb/s路径，假设来回要1毫秒。发送方若想在第一批确认返回之前持续发满，就要允许约12.5MB的数据在途。若实际只允许1MB在途，即使没有任何丢包，粗略上限也只有1MB除以0.001秒，约8Gb/s。真实窗口还受接收缓冲、拥塞控制等因素约束。这里的MB按十进制算。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">已有记录</th><th scope="col">先看哪一项</th><th scope="col">还不能证明什么</th></tr></thead><tbody>
+<tr><td>名字有结果，连接失败</td><td>旧连接的对端、端口、路由与服务状态</td><td>名字解析成功不保证有进程监听</td></tr>
+<tr><td>连接存在，读取很慢</td><td>往返时间、重传变化、接收窗口和磁盘等待</td><td>单个重传计数不能定位哪一跳丢包</td></tr>
+<tr><td>高速接口每秒流量很低</td><td>当前连接的地址族、出口、统计方向</td><td>网卡能协商到高速不等于应用走了它</td></tr>
+<tr><td>两台机器对同一个名字结果不同</td><td>本机静态记录、解析顺序和分接口DNS</td><td>先确认是否有预期的多地址或地域分流</td></tr>
+</tbody></table></div>
+<p>在有权限的测试主机上，只观察既有连接。命令有可能显示真实地址、域名和接口标识，原始结果留在现场。<code>PEER</code>由现场人员预先设为已知连接的数字对端地址。最后一行让内核算一次路径，不向对端发测试包。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>ip -br link
+ip rule show
+ip route show
+resolvectl status
+ss -tin
+ip route get "${PEER:?先指定已知对端}"</code></pre></div>
+<p><a href="https://man7.org/linux/man-pages/man8/ss.8.html">ss</a>在这里看现有TCP状态。<a href="https://man7.org/linux/man-pages/man8/ip-route.8.html">路由查询</a>若没给出原连接的源地址、标记或端口信息，结果可能与实际流量不同。遇到多路径时还要比较<code>ip -s link</code>在相同时间内的接收和发送字节差值。读取权重时客户端主要在接收。</p>
+<h2 id="part10-3">Netplan写的层次和现场接口对得上吗</h2>
+<p>Netplan读取YAML配置，再交给实际管理网络的后端。在Ubuntu Server上常见的是systemd-networkd。后来接手的管理程序、云初始化和其他配置文件都会影响现场结果。下面只读一段教学用的<a href="https://netplan.readthedocs.io/en/stable/netplan-yaml/">Netplan配置</a>。它没有地址、路由或DNS，不能直接用于联网。</p>
+<div class="code"><div><span>YAML</span><span><button type="button" data-copy>复制</button></span></div><pre><code>network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    labport0: {}
+    labport1: {}
+  bonds:
+    labpair:
+      interfaces: [labport0, labport1]
+      parameters:
+        mode: active-backup
+        mii-monitor-interval: 100
+  vlans:
+    labdata:
+      id: 120
+      link: labpair</code></pre></div>
+<figure><figcaption><strong>图2　从一个带标签的逻辑接口追到物理端口</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 320" role="img" aria-label="业务选择labdata，标记120 → 聚合接口labpair。聚合接口labpair，当前活动 → 物理口零。聚合接口labpair，故障时可接替 → 物理口一"><defs><marker id="arrow10-2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M234 69C234 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow10-2)"/><rect x="199.5" y="88.5" width="69" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="105.0" font-size="13" fill="#4b493a">标记120</text></g><g data-depth="2"><path d="M234 185C234 216.5 123 216.5 123 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow10-2)"/><rect x="143.0" y="204.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="221.0" font-size="13" fill="#4b493a">当前活动</text></g><g data-depth="2"><path d="M234 185C234 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow10-2)"/><rect x="241.0" y="204.5" width="97" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="289.5" y="221.0" font-size="13" fill="#4b493a">故障时可接替</text></g><g data-depth="0" class="source"><rect x="152.0" y="20" width="164" height="48" rx="10" stroke-width="1.4"/><text x="234" y="49.5" font-size="16.0">业务选择labdata</text></g><g data-depth="1" class="step"><rect x="152.0" y="136" width="164" height="48" rx="10" stroke-width="1.4"/><text x="234" y="165.5" font-size="16.0">聚合接口labpair</text></g><g data-depth="2" class="terminal"><rect x="52.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="281.5" font-size="16.0">物理口零</text></g><g data-depth="2" class="terminal"><rect x="274.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="281.5" font-size="16.0">物理口一</text></g></svg></div></figure>
+<p>图中假设零号口当前活动。两个端口接的交换机都得允许相应的VLAN通过，备用口才能在切换后承接这段业务。链路检测能发现部分物理故障，却未必发现交换机更远一侧的路由中断。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">名称</th><th scope="col">解决的具体问题</th><th scope="col">容易多算的收益</th></tr></thead><tbody>
+<tr><td>VLAN</td><td>用标签区分同一物理链路上的二层网络</td><td>标签不会自动替两个网段建立路由</td></tr>
+<tr><td>主备Bond</td><td>活动口故障时由可用成员接替</td><td>两条100Gb/s不会让这一个连接跑到200Gb/s</td></tr>
+<tr><td>802.3ad聚合</td><td>在交换机配合下把流量按策略分给成员</td><td>单条流通常仍受单成员限制，能否分散要看双方哈希策略</td></tr>
+</tbody></table></div>
+<p><a href="https://docs.kernel.org/networking/bonding.html">内核的Bond说明</a>列出了各模式的交换机要求。第一次接管远程主机时，我会把配置意图、运行接口和交换机记录并排读，保留原连接。网卡落在哪颗CPU附近，再接着看<a href="06-智算硬件与系统架构/07-GPU服务器整机架构/02-两颗CPU怎样分管内存和设备.md">硬件课的NUMA布局</a>。</p>
+<h2 id="part10-4">练习　用速度排除一个猜测</h2>
+<p>假设64GiB全部经单条10Gb/s链路传输，暂不算协议开销。换成比特后除以每秒100亿比特，至少要约55秒。实测若是58秒，只能说量级符合。若只用了16秒，先查有没有读了本地缓存、实际读取量不足或多条路径并用。接下来做<a href="02-知识点/K17.md">K17的双机通信</a>时，还得另查RDMA数据面，不能把这条NFS连接的走向套给训练流量。</p><footer><a href="#ch09">← 磁盘与存储</a><a href="#ch11">软件包 →</a></footer></article>
+<article id="ch11" hidden><div class="sectiontag">11　软件包</div><h1>照着A机的包名装，为什么H机还缺文件？</h1><p>值班时想用<a href="#ch09">第09章</a>的<code>iostat</code>看磁盘等待。A机找得到这条命令，H机却提示找不到。H机不能访问公共软件仓库。同伴提议把A机上的可执行文件复制过去。两边都是八卡服务器，这样省下来的时间值得吗？</p>
+<p>先看命令属于哪个包、依赖什么、目标系统已经具备什么。这里以Ubuntu Server 24.04 LTS作练习，两台机器的实际发行版和CPU架构仍待现场核对。所有准备和安装环节在纸上推演，只读查询也限获准的实验环境。</p>
+<h2 id="part11-1">从一条命令反查包</h2>
+<p><code>iostat</code>通常随<code>sysstat</code>分发。一个包可以提供多条命令、帮助文件、默认配置和服务单元。复制其中一条，遗漏的不仅可能是它依赖的库，还有管理工具赖以判断“装了哪个版本”的记录。</p>
+<p>在A机上先用Shell查命令。如果输出是别名或函数，先分清谁最终调用了磁盘文件。下列例子假定找到的是普通可执行文件。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>command -v iostat
+dpkg-query -S /usr/bin/iostat
+dpkg-query -W -f='${binary:Package} ${Version} ${Architecture} ${db:Status-Status}\n' sysstat
+dpkg --print-architecture
+apt-cache policy sysstat</code></pre></div>
+<p>第二行用练习路径，现场以实际解析到的文件为准。<a href="https://manpages.debian.org/bookworm/dpkg/dpkg-query.1.en.html">dpkg-query</a>从本机包数据库查归属和状态。查不出归属时，还可能是手工安装、路径别名或安装脚本生成的文件。包名出现在记录里也未必已经配置完成，留意状态是不是<code>installed</code>。</p>
+<p>再看<a href="https://manpages.debian.org/bookworm/apt/apt-cache.8.en.html">apt-cache的policy输出</a>。<code>Installed</code>是本地已装版本。<code>Candidate</code>表示按当前缓存和选择策略，APT打算采用哪个版本。一台断网已久的机器仍然可以显示这个字段。它不会替你保证文件今天还取得到。</p>
+<figure><figcaption><strong>图1　为什么查询结果里会有两个版本</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 436" role="img" aria-label="本机安装记录，查状态 → 已安装版本。仓库索引缓存 → 按策略选版本。本机安装记录 → 按策略选版本。按策略选版本 → 拟采用的版本。已安装版本 → 比较变更范围。拟采用的版本 → 比较变更范围"><defs><marker id="arrow11-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M123 69C123 100.5 123 100.5 123 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow11-1)"/><rect x="94.0" y="88.5" width="58" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="123.0" y="105.0" font-size="13" fill="#4b493a">查状态</text></g><g data-depth="1"><path d="M345 69C345 100.5 345 100.5 345 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow11-1)"/></g><g data-depth="1"><path d="M123 69C123 100.5 345 100.5 345 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow11-1)"/></g><g data-depth="2"><path d="M345 185C345 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow11-1)"/></g><g data-depth="2"><path d="M123 185C123 230.5 123 230.5 123 276" fill="none" stroke="#527785" stroke-width="1.9"/></g><g data-depth="3"><path d="M123 276C123 320.0 234 320.0 234 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow11-1)"/></g><g data-depth="3"><path d="M345 301C345 332.5 234 332.5 234 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow11-1)"/></g><g data-depth="0" class="source"><rect x="52.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="49.5" font-size="16.0">本机安装记录</text></g><g data-depth="1" class="step"><rect x="52.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="165.5" font-size="16.0">已安装版本</text></g><g data-depth="0" class="source"><rect x="274.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="49.5" font-size="16.0">仓库索引缓存</text></g><g data-depth="1" class="step"><rect x="274.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="165.5" font-size="16.0">按策略选版本</text></g><g data-depth="2" class="step"><rect x="274.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="281.5" font-size="16.0">拟采用的版本</text></g><g data-depth="3" class="terminal"><rect x="163.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="397.5" font-size="16.0">比较变更范围</text></g></svg></div></figure>
+<p>Ubuntu 24.04的新安装常用<code>/etc/apt/sources.list.d/ubuntu.sources</code>描述软件源，升级过来的机器也可能保留其他文件。按<a href="https://documentation.ubuntu.com/server/how-to/software/package-management/">Ubuntu的包管理说明</a>，阅读时先看仓库属于哪个发行系列、启用了哪些组件、从哪里取得索引、信任哪份签名密钥。刷新索引、获取包文件、把包配置到系统里是三次不同的动作。第一步成功时，当前服务完全可能还在用原来的库。</p>
+<h2 id="part11-2">同一件事，在另一套发行版上怎么查</h2>
+<p>把两端的任务翻译成“问什么”。遇到使用RPM体系的服务器，再选择对应工具。下表按常见DNF 4环境写，字段和子命令仍要核对主机版本。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">手头要回答的问题</th><th scope="col">Debian与Ubuntu</th><th scope="col">RPM与DNF环境</th></tr></thead><tbody>
+<tr><td>本机到底装没装</td><td><code>dpkg-query -W sysstat</code>并核状态</td><td><code>rpm -q sysstat</code></td></tr>
+<tr><td>某个文件是谁提供的</td><td><code>dpkg-query -S /usr/bin/iostat</code></td><td><code>rpm -qf /usr/bin/iostat</code></td></tr>
+<tr><td>包文件自身声明了什么依赖</td><td><code>dpkg-deb -I sample.deb</code></td><td><code>rpm -qpR sample.rpm</code></td></tr>
+<tr><td>已有仓库缓存里能看到哪些版本</td><td><code>apt-cache policy sysstat</code></td><td><code>dnf -C --showduplicates list sysstat</code></td></tr>
+</tbody></table></div>
+<p>上面两个样例文件名代表经过审核的本地包。<a href="https://rpm.org/docs/latest/man/rpm.8">RPM查询</a>能读数据库和单个包的元数据。<a href="https://dnf.readthedocs.io/en/latest/command_ref.html">DNF</a>像APT一样，能结合仓库和现有安装状态处理一组依赖。缓存模式没有可用数据时，要记成信息不足。两套体系即使都叫<code>sysstat</code>，文件布局、依赖名和安装脚本也可能不同。</p>
+<h2 id="part11-3">在隔离区外准备材料，最容易漏的是哪一个包</h2>
+<p>假设经批准的打包环境里已经装了公共库乙。工具甲依赖乙和丙，丙又需要丁。目标机只有丁。若只把打包机“还缺的包”拿走，带走的会是甲和丙。到目标机才发现缺乙。</p>
+<figure><figcaption><strong>图2　按目标机的原始状态重新算一遍</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 436" role="img" aria-label="要安装的工具甲 → 公共库乙。要安装的工具甲 → 辅助程序丙。辅助程序丙 → 基础库丁。公共库乙，目标机没有 → 离线材料须包含。辅助程序丙，目标机没有 → 离线材料须包含。基础库丁，已有合适版本 → 核对后可复用"><defs><marker id="arrow11-2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M234 69C234 100.5 345 100.5 345 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow11-2)"/></g><g data-depth="1"><path d="M234 69C234 100.5 123 100.5 123 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow11-2)"/></g><g data-depth="2"><path d="M123 185C123 216.5 123 216.5 123 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow11-2)"/></g><g data-depth="2"><path d="M345 185C345 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow11-2)"/><rect x="303.0" y="204.5" width="84" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="345.0" y="221.0" font-size="13" fill="#4b493a">目标机没有</text></g><g data-depth="2"><path d="M123 185C123 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow11-2)"/><rect x="192.0" y="204.5" width="84" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="221.0" font-size="13" fill="#4b493a">目标机没有</text></g><g data-depth="3"><path d="M123 301C123 332.5 234 332.5 234 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow11-2)"/><rect x="130.0" y="320.5" width="97" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="337.0" font-size="13" fill="#4b493a">已有合适版本</text></g><g data-depth="0" class="source"><rect x="163.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="49.5" font-size="16.0">要安装的工具甲</text></g><g data-depth="1" class="step"><rect x="274.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="165.5" font-size="16.0">公共库乙</text></g><g data-depth="1" class="step"><rect x="52.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="165.5" font-size="16.0">辅助程序丙</text></g><g data-depth="2" class="step"><rect x="52.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="281.5" font-size="16.0">基础库丁</text></g><g data-depth="2" class="terminal"><rect x="274.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="281.5" font-size="16.0">离线材料须包含</text></g><g data-depth="3" class="terminal"><rect x="163.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="397.5" font-size="16.0">核对后可复用</text></g></svg></div></figure>
+<p>还有一种错法。乙在目标机上确实存在，但甲要求更高的版本。如果替换乙会使已在运行的推理组件失去兼容性，就得回到目标系统副本试装和回归，不能用“依赖齐了”批准这次替换。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">离线交付阶段</th><th scope="col">要留下的证据</th><th scope="col">出现什么情况就停下</th></tr></thead><tbody>
+<tr><td>冻结基线</td><td>目标发行版、架构、当前包版本、软件源快照与版本限制</td><td>只知道A100或H200型号</td></tr>
+<tr><td>准备材料</td><td>针对目标状态求出的完整依赖、版本、架构、来源和校验清单</td><td>只有工具的单个文件</td></tr>
+<tr><td>进入隔离区</td><td>按规定验证仓库签名、索引与包摘要，核对介质内容</td><td>签名或摘要无法确认</td></tr>
+<tr><td>无外网副本试装</td><td>无意外删除或降级，配置完成，重建进程后业务测试通过</td><td>只能证明解包完成</td></tr>
+<tr><td>正式窗口</td><td>有已核准的恢复方案、可还原的旧版和变更记录</td><td>涉及驱动替换或重启，仍有作业使用设备</td></tr>
+</tbody></table></div>
+<p>APT可以在与目标匹配的受控副本上使用经过签名的离线仓库。<a href="https://manpages.debian.org/bookworm/apt/apt-secure.8.en.html">签名校验</a>从可信的发布元数据，经索引中的摘要一直核对到包文件。把一个文件和在同一处随手生成的摘要一起交付，不能证明它来自那个发行者。在DNF 4一侧，<a href="https://dnf-plugins-core.readthedocs.io/en/latest/download.html">下载插件</a>把解析缺失依赖与包含已安装依赖分成两种选项。即使包含了后者，也仍要匹配目标架构和版本。</p>
+<p>假设目标系统副本已经配置好批准的本地仓库并且缓存有效，练习时可先读一份模拟事务。下面这条命令不带提权操作，也不实际安装。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>apt-get -s --no-download install sysstat</code></pre></div>
+<p>找出计划新装、升级和删除的包。普通用户未必能读全配置，模拟也不会替你执行安装脚本。哪怕清单与预期完全相同，还得在隔离副本做断网验证，才知道介质上的文件是否齐全。</p>
+<h2 id="part11-4">练习　给出最小清单</h2>
+<p>继续用甲乙丙丁，改成目标机有乙的旧版和丁的合适版本。甲明确要求乙的新版本，丙对丁没有额外要求。除了仓库校验材料，至少带哪些包？</p>
+<p>按题设至少带甲、丙和新版乙，丁可复用。若乙又要升级系统基础库，原清单就失效。回到<a href="02-知识点/K15.md">K15的资源交接</a>，给使用这台机器的服务列出受影响的依赖。特别留意<a href="06-智算硬件与系统架构/10-智算集群与数据中心/04-从PCIe设备到CUDA进程.md">硬件课里的驱动模块</a>，包数据库里的新版本可能还没有接管正在运行的内核。</p><footer><a href="#ch10">← 网络与Netplan</a><a href="#ch12">系统启动 →</a></footer></article>
+<article id="ch12" hidden><div class="sectiontag">12　系统启动</div><h1>系统已经启动，为什么服务还要等一分钟？</h1><p>假设一台八卡训练节点开机后第20秒能接收管理请求，第28秒<code>systemctl</code>显示推理服务正在运行，第91秒才有第一条正确的模型输出。同事把工单写成“Linux启动用了91秒”。下一次优化该从哪里动手？</p>
+<p>先把能登录、服务进程存在和业务能用分别标在时间线上。这三件事可以相隔很远。以下按Ubuntu Server 24.04 LTS、UEFI引导、主机上的systemd服务举例。时间是练习数据，A机和H机的实际引导方式及服务归属要各自确认。</p>
+<h2 id="part12-1">第一个用户进程从哪儿来</h2>
+<p>按下电源后，服务器固件先初始化内存、枚举总线，决定从哪个启动项读引导程序。这个阶段就有机会发现少了一条内存或一组PCIe设备。操作系统自己的日志不一定能解释这段等待。<a href="06-智算硬件与系统架构/10-智算集群与数据中心/03-BIOS怎样把八张卡交给操作系统.md">硬件课的BIOS启动记录</a>可以补上这部分证据。</p>
+<figure><figcaption><strong>图1　Ubuntu的一条常见引导路径</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:336px" viewBox="0 0 336 784" role="img" aria-label="UEFI选择启动项 → shim加载引导器。shim加载引导器 → GRUB选择内核。GRUB选择内核，装入内存 → 内核与初始文件系统。内核与初始文件系统，找到根卷 → 切换到真正的根目录。切换到真正的根目录 → 系统管理器组织服务。系统管理器组织服务 → 应用加载权重"><defs><marker id="arrow12-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M168 69C168 100.5 168 100.5 168 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow12-1)"/></g><g data-depth="2"><path d="M168 185C168 216.5 168 216.5 168 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow12-1)"/></g><g data-depth="3"><path d="M168 301C168 332.5 168 332.5 168 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow12-1)"/><rect x="132.5" y="320.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="337.0" font-size="13" fill="#4b493a">装入内存</text></g><g data-depth="4"><path d="M168 417C168 448.5 168 448.5 168 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow12-1)"/><rect x="132.5" y="436.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="453.0" font-size="13" fill="#4b493a">找到根卷</text></g><g data-depth="5"><path d="M168 533C168 564.5 168 564.5 168 596" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow12-1)"/></g><g data-depth="6"><path d="M168 649C168 680.5 168 680.5 168 712" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow12-1)"/></g><g data-depth="0" class="source"><rect x="93.5" y="20" width="149" height="48" rx="10" stroke-width="1.4"/><text x="168" y="49.5" font-size="16.0">UEFI选择启动项</text></g><g data-depth="1" class="step"><rect x="93.5" y="136" width="149" height="48" rx="10" stroke-width="1.4"/><text x="168" y="165.5" font-size="16.0">shim加载引导器</text></g><g data-depth="2" class="step"><rect x="97.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="281.5" font-size="16.0">GRUB选择内核</text></g><g data-depth="3" class="step"><rect x="81.5" y="368" width="173" height="48" rx="10" stroke-width="1.4"/><text x="168" y="397.5" font-size="16.0">内核与初始文件系统</text></g><g data-depth="4" class="step"><rect x="81.5" y="484" width="173" height="48" rx="10" stroke-width="1.4"/><text x="168" y="513.5" font-size="16.0">切换到真正的根目录</text></g><g data-depth="5" class="step"><rect x="81.5" y="600" width="173" height="48" rx="10" stroke-width="1.4"/><text x="168" y="629.5" font-size="16.0">系统管理器组织服务</text></g><g data-depth="6" class="terminal"><rect x="97.0" y="716" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="745.5" font-size="16.0">应用加载权重</text></g></svg></div></figure>
+<p>图里采用<a href="https://documentation.ubuntu.com/security/security-features/platform-protections/secure-boot/">Ubuntu支持安全启动的常见路径</a>。shim先衔接固件与后续程序的信任检查。GRUB按启动项选择内核、启动参数和配套的初始内存文件系统。新内核包装到磁盘之后，运行中的内核不会立即跟着换。判断这一次实际进入了哪个版本，要读<code>uname -r</code>。</p>
+<p>设想根文件系统位于<a href="#ch09">上一节存储课</a>的逻辑卷中。内核得先识别设备，组织好所需的存储层，才能打开根目录下的文件。可如果做这些事的工具也全放在尚未挂上的根卷里呢？</p>
+<p>这正是初始内存文件系统initramfs有用的地方。它提供一份足够小的早期用户空间，包含启动所需的驱动、脚本和工具。等目标根卷可用，再切换过去继续启动。<a href="https://man7.org/linux/man-pages/man7/bootup.7.html">引导过程手册</a>把这两段分开画了出来。卡在早期救援环境时，先看引导器选择的内核和根卷是否匹配，查存储驱动与卷识别记录。此时追应用日志为时过早。</p>
+<h2 id="part12-2">两个服务按顺序启动，得写几个条件</h2>
+<p>在常见的Ubuntu主机上，systemd以1号进程身份管理系统里的许多工作。它把服务进程、挂载点和一组期望状态分别记作不同类型的单元。启动一个目标时，多项工作可以并行。要看哪些能同时开始，先分清“谁需要被拉起”和“谁要等谁”。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">单元里的设置</th><th scope="col">管理器会考虑什么</th><th scope="col">容易误读的地方</th></tr></thead><tbody>
+<tr><td><code>Wants=</code></td><td>尝试把指定单元也拉入这次启动</td><td>对方失败时本单元仍可能启动</td></tr>
+<tr><td><code>Requires=</code></td><td>建立更强的依赖</td><td>要让依赖启动失败挡住本单元，还要安排相应的启动顺序</td></tr>
+<tr><td><code>After=</code></td><td>两者都要启动时，排在对方的启动工作之后</td><td>单独写这一项不会把另一项拉起来</td></tr>
+<tr><td><code>RequiresMountsFor=</code></td><td>为访问指定路径所需的挂载单元加入依赖和顺序</td><td>挂载完成仍需核对目录内容、权限与文件版本</td></tr>
+</tbody></table></div>
+<p>在<a href="https://man7.org/linux/man-pages/man5/systemd.unit.5.html">单元依赖说明</a>里挑一个反例。假设只写<code>After=model-index.service</code>，开机时并没有其他地方要求启动索引服务。新进程仍可能直接开始工作。即使给它加上了依赖，索引服务何时算“已启动”还得看自己的服务类型。</p>
+<figure><figcaption><strong>图2　同一个程序可以有不同的启动完成时刻</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 552" role="img" aria-label="管理器派生进程，simple → 可继续后续任务。管理器派生进程 → 执行目标程序成功。执行目标程序成功，exec → 可继续后续任务。执行目标程序成功 → 应用完成自检。应用完成自检，notify → 发出就绪通知。发出就绪通知 → 可继续后续任务"><defs><marker id="arrow12-2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M234 69C234 100.5 123 100.5 123 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow12-2)"/><rect x="144.5" y="88.5" width="68" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="105.0" font-size="13" fill="#4b493a">simple</text></g><g data-depth="1"><path d="M234 69C234 100.5 345 100.5 345 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow12-2)"/></g><g data-depth="2"><path d="M345 185C345 216.5 123 216.5 123 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow12-2)"/><rect x="208.0" y="204.5" width="52" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="221.0" font-size="13" fill="#4b493a">exec</text></g><g data-depth="2"><path d="M345 185C345 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow12-2)"/></g><g data-depth="3"><path d="M345 301C345 332.5 234 332.5 234 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow12-2)"/><rect x="255.5" y="320.5" width="68" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="289.5" y="337.0" font-size="13" fill="#4b493a">notify</text></g><g data-depth="4"><path d="M234 417C234 448.5 234 448.5 234 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow12-2)"/></g><g data-depth="0" class="source"><rect x="163.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="49.5" font-size="16.0">管理器派生进程</text></g><g data-depth="1" class="terminal"><rect x="52.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="165.5" font-size="16.0">可继续后续任务</text></g><g data-depth="1" class="step"><rect x="266.5" y="136" width="157" height="48" rx="10" stroke-width="1.4"/><text x="345" y="165.5" font-size="16.0">执行目标程序成功</text></g><g data-depth="2" class="terminal"><rect x="52.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="281.5" font-size="16.0">可继续后续任务</text></g><g data-depth="2" class="step"><rect x="274.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="281.5" font-size="16.0">应用完成自检</text></g><g data-depth="3" class="step"><rect x="163.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="397.5" font-size="16.0">发出就绪通知</text></g><g data-depth="4" class="terminal"><rect x="163.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="513.5" font-size="16.0">可继续后续任务</text></g></svg></div></figure>
+<p>图中省略了额外的启动前后命令。按<a href="https://man7.org/linux/man-pages/man5/systemd.service.5.html">服务类型说明</a>，<code>simple</code>甚至可能在执行目标文件前就让后续工作继续。<code>exec</code>会等到执行程序这一步成功。<code>notify</code>要由应用或合适的集成代码主动发通知，通知究竟表示什么仍由程序决定。把一个原本不会通知的程序改成这个类型，只会让管理器一直等到超时。</p>
+<h2 id="part12-3">把一分钟拆出来</h2>
+<p>假定已经确认<code>inference.service</code>是教学环境的系统服务。实际若由Kubernetes管理训练容器，就应转到<a href="07-容器与云原生基础设施/07-工作负载与配置.md">工作负载和探针</a>查。下列命令只读已有记录，输出可能包含设备标识和日志正文，均留在获准环境中。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>uname -r
+systemd-analyze time
+systemd-analyze critical-chain inference.service
+systemctl show inference.service -p Type -p ActiveState -p SubState -p Result -p NRestarts
+journalctl -b -u inference.service -o short-monotonic -n 60 --no-pager</code></pre></div>
+<p><a href="https://man7.org/linux/man-pages/man1/systemd-analyze.1.html">systemd-analyze</a>可显示可用的引导阶段计时和关键依赖。并行启动的单元耗时不能直接相加。<code>simple</code>型应用后续在做的长初始化也可能没进入关键链。<a href="https://man7.org/linux/man-pages/man1/journalctl.1.html">journalctl</a>用<code>-b</code>限定本次启动，单调时钟适合比较同一次启动里的先后。A机与H机各自从零计时，不能拿两边的秒数相减当成跨机延迟。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">同一启动内的记录</th><th scope="col">出现时刻</th><th scope="col">从前一条起过了多久</th></tr></thead><tbody>
+<tr><td>管理服务能响应</td><td>20秒</td><td>尚不知道上电到内核开始的时间</td></tr>
+<tr><td>应用主进程活跃</td><td>28秒</td><td>8秒</td></tr>
+<tr><td>模型文件全部读完</td><td>76秒</td><td>48秒</td></tr>
+<tr><td>预热记录完成</td><td>89秒</td><td>13秒</td></tr>
+<tr><td>合成请求正确返回</td><td>91秒</td><td>2秒</td></tr>
+</tbody></table></div>
+<h2 id="part12-4">练习　要不要先把机器的启动速度调快？</h2>
+<p>如果目标是缩短主进程活跃到首个正确响应的时间，预算共有63秒。文件读完前占了48秒，但其中可能还包含分词器初始化、挂载等待或并行工作。我会在应用日志里补查第一笔读取的时刻和实际字节数，和磁盘、网络的同一时间窗对齐。若第一笔读取直到第70秒才发生，优先查前面那42秒在等什么。带着这条时间线再看<a href="02-知识点/K12.md">K12的启动探针</a>，才能判断是初始化太久，还是还没等它完成就被重启了。</p><footer><a href="#ch11">← 软件包</a><a href="#ch13">驱动与内核 →</a></footer></article>
+<article id="ch13" hidden><div class="sectiontag">13　驱动与内核</div><h1>系统认出八张卡，为什么驱动只接管七张？</h1><p>一台练习机从维护窗口回来。资产清单写着八张卡，PCI设备列表里也有八个对应的GPU功能，管理工具却只列出七张。此时同伴提到昨天更新过内核，打算再换一版驱动。</p>
+<p>先留住失败现场。既然有七张同类设备能被管理，整个驱动模块完全没能装入的解释就不太合适了。我会先把缺的那一张与其余七张逐个对照。若八张同时消失，排查顺序才会改变。</p>
+<p>以下按Ubuntu Server 24.04 LTS的裸机教学环境讲。假设操作系统直接管理八张英伟达整卡，未做设备直通，未把宿主机视角和容器视角混用。A100和H200分别检查。硬件位置与内核版本都要以实际主机为准。</p>
+<h2 id="part13-1">驱动怎样找到设备</h2>
+<p>开机时，固件和操作系统发现PCIe设备并安排资源。Linux给每个PCI功能一个位置，由域、总线、设备和功能号组成。这个位置适合用来关联同一次启动的日志。维护后枚举顺序可能变化，用去年的位置直接认卡并不稳妥。</p>
+<p>驱动是教内核怎样操作一类设备的代码。它可能编进内核，也可能作为可装入的模块提供。总线发现设备后，把设备标识与驱动声明的支持范围比较。匹配成功，才有机会调用驱动的探测函数。探测期间仍可能因为设备状态或资源条件失败。驱动和设备绑定后，更上层的初始化也可能遇到问题。</p>
+<figure><figcaption><strong>图1　两边都准备好，才能尝试绑定</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 552" role="img" aria-label="枚举PCI功能 → 总线匹配设备和驱动。驱动注册 → 总线匹配设备和驱动。总线匹配设备和驱动，匹配 → 调用探测函数。调用探测函数，成功 → 绑定到具体设备。调用探测函数，失败 → 查该功能的日志。绑定到具体设备 → 核对用户态访问"><defs><marker id="arrow13-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M123 69C123 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow13-1)"/></g><g data-depth="1"><path d="M345 69C345 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow13-1)"/></g><g data-depth="2"><path d="M234 185C234 216.5 234 216.5 234 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow13-1)"/><rect x="211.5" y="204.5" width="45" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="221.0" font-size="13" fill="#4b493a">匹配</text></g><g data-depth="3"><path d="M234 301C234 332.5 123 332.5 123 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow13-1)"/><rect x="156.0" y="320.5" width="45" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="337.0" font-size="13" fill="#4b493a">成功</text></g><g data-depth="3"><path d="M234 301C234 332.5 345 332.5 345 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow13-1)"/><rect x="267.0" y="320.5" width="45" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="289.5" y="337.0" font-size="13" fill="#4b493a">失败</text></g><g data-depth="4"><path d="M123 417C123 448.5 234 448.5 234 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow13-1)"/></g><g data-depth="0" class="source"><rect x="52.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="49.5" font-size="16.0">枚举PCI功能</text></g><g data-depth="1" class="step"><rect x="147.5" y="136" width="173" height="48" rx="10" stroke-width="1.4"/><text x="234" y="165.5" font-size="16.0">总线匹配设备和驱动</text></g><g data-depth="0" class="source"><rect x="274.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="49.5" font-size="16.0">驱动注册</text></g><g data-depth="2" class="step"><rect x="163.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="281.5" font-size="16.0">调用探测函数</text></g><g data-depth="3" class="step"><rect x="52.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="397.5" font-size="16.0">绑定到具体设备</text></g><g data-depth="3" class="terminal"><rect x="274.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="397.5" font-size="16.0">查该功能的日志</text></g><g data-depth="4" class="terminal"><rect x="163.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="513.5" font-size="16.0">核对用户态访问</text></g></svg></div></figure>
+<p><a href="https://docs.kernel.org/PCI/sysfs-pci.html">PCI设备的sysfs目录</a>提供内核当前掌握的信息。用已经装好的工具在授权主机只读核对。完整地址、设备标识和日志都只在现场比对。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>uname -r
+lspci -Dnnk
+lsmod | grep '^nvidia'
+modinfo -F version nvidia
+modinfo -F vermagic nvidia
+cat /proc/driver/nvidia/version
+journalctl -k -b --no-pager -n 120</code></pre></div>
+<p><code>lspci</code>可能还会列出同一厂商的音频功能、交换芯片或网卡。不能把厂商名出现次数当成显卡数。找到GPU对应的功能后，分开看<code>Kernel driver in use</code>和<code>Kernel modules</code>。前一行指出当前绑定的驱动，后一行列出可能匹配的模块。若日志截取范围没覆盖启动时刻，再在现场按这次启动和相应设备过滤。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">问题</th><th scope="col">在哪里查</th><th scope="col">容易踩的坑</th></tr></thead><tbody>
+<tr><td>总线发现了几个目标功能</td><td>PCI设备列表与本次启动记录</td><td>八张卡中有一张可能暂时根本没被枚举</td></tr>
+<tr><td>每个功能由谁接管</td><td>逐个对照当前绑定的驱动</td><td>装入一次模块可以管理多个设备</td></tr>
+<tr><td>模块文件是给谁准备的</td><td><a href="https://man7.org/linux/man-pages/man8/modinfo.8.html">modinfo</a>读版本和构建信息</td><td>看到磁盘文件，不能证明正在执行它</td></tr>
+<tr><td>当前运行哪份驱动</td><td>英伟达驱动的运行版本与本次日志</td><td>刚换过包时，内存和磁盘里的版本可能不同</td></tr>
+</tbody></table></div>
+<h2 id="part13-2">重启之后，原来的模块为什么用不了</h2>
+<p>应用调用系统调用时，内核给它一套比较稳定的用户接口。外部驱动模块进入内核后，直接依赖内核构建时的符号、配置和接口。仅仅把旧模块文件复制到新内核的目录，不能消除这些差异。</p>
+<p>按<a href="https://documentation.ubuntu.com/server/how-to/graphics/install-nvidia-drivers/">Ubuntu的英伟达驱动说明</a>，先看现场采用了哪条交付路径。可以为对应内核提供预编译模块，也可以由DKMS管理外部模块的构建。采用预编译包的机器上，DKMS没有记录并不能证明缺驱动。</p>
+<figure><figcaption><strong>图2　同一份驱动源码要通过不同检查</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 552" role="img" aria-label="目标内核与构建材料 → 为目标内核构建模块。驱动源码 → 为目标内核构建模块。为目标内核构建模块，构建通过 → 模块安装到磁盘。模块安装到磁盘 → 核对签名和内核接口。核对签名和内核接口，允许装入 → 注册驱动"><defs><marker id="arrow13-2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M123 69C123 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow13-2)"/></g><g data-depth="1"><path d="M345 69C345 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow13-2)"/></g><g data-depth="2"><path d="M234 185C234 216.5 234 216.5 234 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow13-2)"/><rect x="198.5" y="204.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="221.0" font-size="13" fill="#4b493a">构建通过</text></g><g data-depth="3"><path d="M234 301C234 332.5 234 332.5 234 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow13-2)"/></g><g data-depth="4"><path d="M234 417C234 448.5 234 448.5 234 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow13-2)"/><rect x="198.5" y="436.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="453.0" font-size="13" fill="#4b493a">允许装入</text></g><g data-depth="0" class="source"><rect x="36.5" y="20" width="173" height="48" rx="10" stroke-width="1.4"/><text x="123" y="49.5" font-size="16.0">目标内核与构建材料</text></g><g data-depth="1" class="step"><rect x="147.5" y="136" width="173" height="48" rx="10" stroke-width="1.4"/><text x="234" y="165.5" font-size="16.0">为目标内核构建模块</text></g><g data-depth="0" class="source"><rect x="274.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="49.5" font-size="16.0">驱动源码</text></g><g data-depth="2" class="step"><rect x="163.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="281.5" font-size="16.0">模块安装到磁盘</text></g><g data-depth="3" class="step"><rect x="147.5" y="368" width="173" height="48" rx="10" stroke-width="1.4"/><text x="234" y="397.5" font-size="16.0">核对签名和内核接口</text></g><g data-depth="4" class="terminal"><rect x="163.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="513.5" font-size="16.0">注册驱动</text></g></svg></div></figure>
+<p><a href="https://manpages.debian.org/bookworm/dkms/dkms.8.en.html">DKMS</a>按模块、版本和目标内核管理构建结果。假设上次系统使用甲内核，新安装了乙内核，却只为甲备好了构建材料。维护前服务还能正常用卡，维护后切到乙内核才暴露问题。用<code>dkms status</code>时要看状态对应哪一行内核，再比对<code>uname -r</code>。构建日志要查<a href="https://docs.kernel.org/kbuild/modules.html">目标内核的头文件与配套构建信息</a>，不能只查编译器在不在。</p>
+<p>开启<a href="https://documentation.ubuntu.com/security/security-features/platform-protections/secure-boot/">Secure Boot</a>的Ubuntu主机还有信任检查。模块编译成功，仍可能因为签名无法通过当前内核的验证而被拒绝。现场若已安装相应工具，可看<code>mokutil --sb-state</code>和<code>modinfo -F signer nvidia</code>，再核对<a href="https://docs.kernel.org/admin-guide/module-signing.html">模块签名校验</a>相关的内核记录。一个非空的签名者字段还不能证明这次验证通过。遇到拒绝，应回到平台批准的签名和交付流程。</p>
+<h2 id="part13-3">有地址了，设备就能读到主机内存吗</h2>
+<p>应用交出一块缓冲区，CPU使用的虚拟地址对网卡或GPU未必有意义。驱动按<a href="https://docs.kernel.org/core-api/dma-api-howto.html">Linux的DMA映射接口</a>准备设备可访问的地址。在采用IOMMU翻译的系统上，设备发出的访问可以经过地址转换和权限检查。若映射失效、越界或请求不被允许，内核可能留下与设备位置相关的故障记录。</p>
+<p>看到IOMMU字样先读上下文。它可能只是在报告初始化正常。记录真正的访问错误时，再把时间、发起设备和正在运行的工作对齐。仅凭这行日志无法决定是否支持<a href="06-智算硬件与系统架构/09-智算网络与RDMA/03-网卡怎样直接读写GPU显存.md">跨机显存直传</a>，更不能据此修改整机隔离策略。</p>
+<h2 id="part13-4">练习　缺的是一张，还是整套驱动</h2>
+<div class="scroll table"><table><thead><tr><th scope="col">合成快照</th><th scope="col">先追哪条线索</th></tr></thead><tbody>
+<tr><td>八个目标功能，七个绑定预期驱动，一个未绑定</td><td>未绑定功能的探测记录、资源分配及设备状态</td></tr>
+<tr><td>八个目标功能都没绑定，新内核没有相应模块</td><td>核对预编译包或对应内核的构建状态</td></tr>
+<tr><td>宿主机列出八张，作业只看见七张</td><td>核对作业获得的设备、运行时交付和进程筛选</td></tr>
+</tbody></table></div>
+<p>题目改成八个都已绑定，宿主机仍只查到七张，能直接采用第一行结论吗？还差一步。逐卡看绑定后的初始化、错误记录和管理接口返回值，再按<a href="02-知识点/K15.md">K15的隔离原则</a>标记尚未核实的设备。此刻能肯定的只有总线和绑定两层已经过关。</p><footer><a href="#ch12">← 系统启动</a><a href="#ch14">GPU环境 →</a></footer></article>
+<article id="ch14" hidden><div class="sectiontag">14　GPU环境</div><h1>管理工具、编译器和框架报出三个CUDA版本</h1><p>A机的管理工具报告支持CUDA 13系列，编译器显示12系列，推理服务用的PyTorch也显示12系列，末尾的小版本又不同。H机更奇怪，推理容器里根本找不到<code>nvcc</code>，服务却能返回结果。</p>
+<p>要把三处版本都改成一样吗？先拿一张纸，在每个版本旁边写上它来自哪个进程、在哪个环境查到、能证明哪一步。这里的数字只为举例，Ubuntu Server 24.04 LTS是教学基线，两台八卡机的版本都未实际读取。</p>
+<h2 id="part14-1">让三份报告各自回答一个问题</h2>
+<p><a href="#ch13">上一章</a>从内核模块追到设备绑定。应用真正提交计算，还要通过用户态库。CUDA驱动接口提供设备、上下文和内存等操作。更高层的运行时库可以借助驱动接口发起工作。开发机上的Toolkit还包含编译器、头文件和工具。一个已经为目标GPU编译好、依赖也齐全的程序，启动时不必再次调用编译器。</p>
+<figure><figcaption><strong>图1　把编译时与运行时分开看</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 668" role="img" aria-label="CUDA源码，编译 → 可执行的设备代码。框架或扩展包 → 应用装入运行库。可执行的设备代码 → 应用装入运行库。应用装入运行库 → 用户态驱动接口。用户态驱动接口 → 宿主机内核驱动。宿主机内核驱动 → 获分配的GPU"><defs><marker id="arrow14-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M123 69C123 100.5 123 100.5 123 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow14-1)"/><rect x="100.5" y="88.5" width="45" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="123.0" y="105.0" font-size="13" fill="#4b493a">编译</text></g><g data-depth="1"><path d="M345 69C345 114.5 345 114.5 345 160" fill="none" stroke="#527785" stroke-width="1.9"/></g><g data-depth="2"><path d="M345 160C345 204.0 234 204.0 234 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow14-1)"/></g><g data-depth="2"><path d="M123 185C123 216.5 234 216.5 234 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow14-1)"/></g><g data-depth="3"><path d="M234 301C234 332.5 234 332.5 234 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow14-1)"/></g><g data-depth="4"><path d="M234 417C234 448.5 234 448.5 234 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow14-1)"/></g><g data-depth="5"><path d="M234 533C234 564.5 234 564.5 234 596" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow14-1)"/></g><g data-depth="0" class="source"><rect x="52.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="49.5" font-size="16.0">CUDA源码</text></g><g data-depth="1" class="step"><rect x="44.5" y="136" width="157" height="48" rx="10" stroke-width="1.4"/><text x="123" y="165.5" font-size="16.0">可执行的设备代码</text></g><g data-depth="0" class="source"><rect x="274.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="49.5" font-size="16.0">框架或扩展包</text></g><g data-depth="2" class="step"><rect x="163.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="281.5" font-size="16.0">应用装入运行库</text></g><g data-depth="3" class="step"><rect x="163.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="397.5" font-size="16.0">用户态驱动接口</text></g><g data-depth="4" class="step"><rect x="163.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="513.5" font-size="16.0">宿主机内核驱动</text></g><g data-depth="5" class="terminal"><rect x="163.0" y="600" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="629.5" font-size="16.0">获分配的GPU</text></g></svg></div></figure>
+<div class="scroll table"><table><thead><tr><th scope="col">位置</th><th scope="col">可以回答的问题</th><th scope="col">仍然不知道的事</th></tr></thead><tbody>
+<tr><td><a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">nvidia-smi</a>的驱动与CUDA字段</td><td>当前管理环境看到哪版驱动，驱动报告支持到哪一代CUDA</td><td>容器装了什么Toolkit</td></tr>
+<tr><td><a href="https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html">nvcc</a>的版本</td><td>当前命令搜索路径选中了哪个CUDA编译器</td><td>已运行的服务是否用它编译过扩展</td></tr>
+<tr><td><code>torch.version.cuda</code></td><td>本次导入的PyTorch构建针对哪版CUDA</td><td>当前能否创建上下文，某个算子能否执行</td></tr>
+<tr><td>实际进程加载的库与引擎日志</td><td>这个进程走的是哪条实现路径</td><td>换另一种输入形状后会不会选别的实现</td></tr>
+</tbody></table></div>
+<p>在一台已获准查看的主机上，先执行下列只读查询。命令不存在时记录所在环境和缺失项。若主机与作业的容器都能查，分别记两列。拓扑表可能出现本机接口名和编号，原件不离开现场。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>nvidia-smi --query-gpu=index,name,driver_version,memory.total --format=csv
+nvidia-smi topo -m
+if command -v nvcc &gt;/dev/null; then nvcc --version; fi</code></pre></div>
+<p>管理工具能列出设备，往往表明管理接口可以访问。容器可能只交付了查询所需的能力，缺少计算所需的驱动组件。接着读<a href="07-容器与云原生基础设施/05-容器里的GPU.md">容器课的单卡验证</a>。它在已经分配的卡上创建张量，把3乘2再加1，等待计算完成后核对结果。这一步要由有权限的实验人员在隔离环境做，查询生产环境时不附带执行。</p>
+<h2 id="part14-2">旧程序跑得动，为什么新算子加载失败</h2>
+<p>把编译结果想成两份不同的交付物。一份带着适合目标GPU架构的机器码，另一份保留PTX中间代码，运行时还需要驱动把它编译成设备能执行的指令。即使两个包都属于同一个CUDA大版本，旧驱动也可能无法处理新工具链生成的PTX。</p>
+<p>查<a href="https://docs.nvidia.com/deploy/cuda-compatibility/latest/minor-version-compatibility.html">小版本兼容说明</a>时留意“最低要求”和“功能限制”两栏。驱动分支满足通用下限之后，还要核对具体补丁、GPU支持、扩展的编译目标和实际用到的新功能。只凭“都是12系列”不足以决定保留或升级。</p>
+<p>假设A100上一个自定义算子可以运行，在H200上报找不到合适的内核映像。先确认两边用的是同一个扩展包，再查这个包到底带了哪些设备代码，有没有可用的中间代码和即时编译条件。A100属于Ampere，H200属于Hopper。两者采购年代不同，并不能保证为前者专门生成的每份机器码在后者也适用。</p>
+<h2 id="part14-3">八张单卡分别正常，拼在一起却超时</h2>
+<p>一层神经网络可能用到不同类型的库。cuDNN提供卷积等深度学习操作。实际模型也可能走框架自己的实现或其他算子库。检查<a href="https://docs.nvidia.com/deeplearning/cudnn/backend/latest/reference/support-matrix.html">cuDNN支持矩阵</a>时，要对应实际使用的那个发布版本，把CUDA、驱动、目标设备和链接方式一起看。若失败发生在建立通信组之前，先读第一条失败栈，别只看最后一个等待超时的进程。</p>
+<figure><figcaption><strong>图2　单卡计算通过后，跨卡还需要哪些条件</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:690px" viewBox="0 0 690 436" role="img" aria-label="各进程单卡计算通过 → 建立通信组。进程编号与设备映射 → 建立通信组。本机互连准备就绪 → 建立通信组。建立通信组 → 按相同顺序调用归约。按相同顺序调用归约 → 各进程检查结果"><defs><marker id="arrow14-2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M123 69C123 100.5 345 100.5 345 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow14-2)"/></g><g data-depth="1"><path d="M345 69C345 100.5 345 100.5 345 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow14-2)"/></g><g data-depth="1"><path d="M567 69C567 100.5 345 100.5 345 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow14-2)"/></g><g data-depth="2"><path d="M345 185C345 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow14-2)"/></g><g data-depth="3"><path d="M345 301C345 332.5 345 332.5 345 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow14-2)"/></g><g data-depth="0" class="source"><rect x="36.5" y="20" width="173" height="48" rx="10" stroke-width="1.4"/><text x="123" y="49.5" font-size="16.0">各进程单卡计算通过</text></g><g data-depth="1" class="step"><rect x="274.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="165.5" font-size="16.0">建立通信组</text></g><g data-depth="0" class="source"><rect x="258.5" y="20" width="173" height="48" rx="10" stroke-width="1.4"/><text x="345" y="49.5" font-size="16.0">进程编号与设备映射</text></g><g data-depth="0" class="source"><rect x="488.5" y="20" width="157" height="48" rx="10" stroke-width="1.4"/><text x="567" y="49.5" font-size="16.0">本机互连准备就绪</text></g><g data-depth="2" class="step"><rect x="258.5" y="252" width="173" height="48" rx="10" stroke-width="1.4"/><text x="345" y="281.5" font-size="16.0">按相同顺序调用归约</text></g><g data-depth="3" class="terminal"><rect x="274.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="397.5" font-size="16.0">各进程检查结果</text></g></svg></div></figure>
+<p><a href="https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/index.html">Fabric Manager</a>参与特定NVSwitch系统的互连初始化和管理。先按<a href="06-智算硬件与系统架构/10-智算集群与数据中心/05-Fabric-Manager怎样让八张卡互通.md">硬件课的互连检查</a>确认平台设计和管理组件所在位置。只看到八张GPU，推不出有几颗NVSwitch，也无法决定是否应当在宿主机找到同名服务。</p>
+<p>NCCL在参与进程之间组织<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">集合通信</a>。以八张卡各持一个整数为例，一张拿1，下一张拿2，直到8。大家都执行同一次求和AllReduce，预期每一张都得到36。第八个进程要是还在读文件，前七个等在通信里。换一套通信库并不会让那份文件更早读完。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">练习记录</th><th scope="col">先查什么</th><th scope="col">怎样避免过早下结论</th></tr></thead><tbody>
+<tr><td>八张卡都能查到温度，一次张量计算都没做</td><td>计算库和应用实际设备权限</td><td>将单卡计算标为待验证</td></tr>
+<tr><td>单卡算式全通过，一个进程还没进入归约</td><td>慢进程之前的文件读取、初始化和错误</td><td>对齐同一步、同一通信组的时间</td></tr>
+<tr><td>八个进程都到了，仍然超时</td><td>操作次序、数据量、类型、通信组成员与传输路径</td><td>先找最早出现的异常，保留其他进程上下文</td></tr>
+<tr><td>八份结果都是36</td><td>检查各卡与进程映射、所选路径和正式任务的消息尺寸</td><td>结果正确不能替代吞吐测量</td></tr>
+</tbody></table></div>
+<h2 id="part14-4">练习　只能挑一条信息交给下一班</h2>
+<p>H机容器缺编译器，一次张量计算通过，但特定模型启动时需要现场编译一个扩展。记录“CUDA坏了”和“能算7，加载扩展时找不到编译器”，哪条更利于恢复？</p>
+<p>保留后者，再附上脱敏后的扩展版本和构建方式。若确实需要编译，先找与目标环境匹配的预构建包，或在批准的构建环境准备产物。回到<a href="02-知识点/K15.md">K15的交接记录</a>，把基础计算、模型加载和整组通信的结论分开写。</p><footer><a href="#ch13">← 驱动与内核</a><a href="#ch15">性能分析 →</a></footer></article>
+<article id="ch15" hidden><div class="sectiontag">15　性能分析</div><h1>整机CPU只用一成，谁让GPU等了两百毫秒？</h1><p>先把两份合成记录排在一起。H机有八张H200，整机CPU平均利用率只有10%。同一个模型、同一条短请求，客户端两次读到第一个有效词元的时刻相差近两百毫秒。慢的那次，GPU利用率反而更低。</p>
+<p>如果只能多留一条记录，我会先选“这次请求的输入什么时候准备好”。因为GPU等着上游送数据，和GPU已经拿到工作却算得慢，接下去要查的证据完全不同。</p>
+<h2 id="part15-1">这段时间是谁花的</h2>
+<p>沿用<a href="02-知识点/K11.md">K11的首词元定义</a>。练习把下面几段简化为完全串行，客户端与服务端的时间已经校准，各段边界能对上。真实请求可能分块、并行或提前发送响应头，不能直接把几个仪表盘上的平均值加起来。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">一条请求的分段</th><th scope="col">正常样本</th><th scope="col">慢样本</th><th scope="col">差额</th></tr></thead><tbody>
+<tr><td>到达服务前</td><td>10毫秒</td><td>10毫秒</td><td>0</td></tr>
+<tr><td>排队等调度</td><td>20毫秒</td><td>20毫秒</td><td>0</td></tr>
+<tr><td>准备输入</td><td>30毫秒</td><td>220毫秒</td><td>190毫秒</td></tr>
+<tr><td>从提交计算到得到第一个词元</td><td>90毫秒</td><td>91毫秒</td><td>1毫秒</td></tr>
+<tr><td>发送到客户端</td><td>10毫秒</td><td>10毫秒</td><td>0</td></tr>
+<tr><td>合计</td><td>160毫秒</td><td>351毫秒</td><td>191毫秒</td></tr>
+</tbody></table></div>
+<figure><figcaption><strong>图1　把220毫秒继续分开</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:690px" viewBox="0 0 690 436" role="img" aria-label="开始准备输入 → 统计关键线程。统计关键线程，正在执行 → 查指令与热点。统计关键线程，能运行却没跑 → 查调度与额度。统计关键线程，等待条件满足 → 查锁和数据来源。查指令与热点 → 对照输入就绪时刻。查调度与额度 → 对照输入就绪时刻。查锁和数据来源 → 对照输入就绪时刻"><defs><marker id="arrow15-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M345 69C345 100.5 345 100.5 345 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow15-1)"/></g><g data-depth="2"><path d="M345 185C345 216.5 123 216.5 123 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow15-1)"/><rect x="198.5" y="204.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="234.0" y="221.0" font-size="13" fill="#4b493a">正在执行</text></g><g data-depth="2"><path d="M345 185C345 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow15-1)"/><rect x="296.5" y="204.5" width="97" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="345.0" y="221.0" font-size="13" fill="#4b493a">能运行却没跑</text></g><g data-depth="2"><path d="M345 185C345 216.5 567 216.5 567 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow15-1)"/><rect x="407.5" y="204.5" width="97" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="456.0" y="221.0" font-size="13" fill="#4b493a">等待条件满足</text></g><g data-depth="3"><path d="M123 301C123 332.5 345 332.5 345 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow15-1)"/></g><g data-depth="3"><path d="M345 301C345 332.5 345 332.5 345 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow15-1)"/></g><g data-depth="3"><path d="M567 301C567 332.5 345 332.5 345 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow15-1)"/></g><g data-depth="0" class="source"><rect x="274.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="49.5" font-size="16.0">开始准备输入</text></g><g data-depth="1" class="step"><rect x="274.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="165.5" font-size="16.0">统计关键线程</text></g><g data-depth="2" class="step"><rect x="52.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="281.5" font-size="16.0">查指令与热点</text></g><g data-depth="2" class="step"><rect x="274.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="345" y="281.5" font-size="16.0">查调度与额度</text></g><g data-depth="2" class="step"><rect x="496.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="567" y="281.5" font-size="16.0">查锁和数据来源</text></g><g data-depth="3" class="terminal"><rect x="266.5" y="368" width="157" height="48" rx="10" stroke-width="1.4"/><text x="345" y="397.5" font-size="16.0">对照输入就绪时刻</text></g></svg></div></figure>
+<p>线程只得到30毫秒CPU时间，也完全可能花掉220毫秒的墙上时间。程序可能在等文件、等别的线程释放锁，也可能已经准备好运行，正在等一个允许它使用的CPU。多线程时还有另一种情况，四个线程各跑20毫秒，合计80毫秒CPU时间，却只过去了约20毫秒。必须先选好观察对象。</p>
+<h2 id="part15-2">先从几条便宜的读数开始</h2>
+<p>下面按已具备相应工具的Ubuntu Server 24.04 LTS练习。<code>PID</code>是获准观察的测试进程编号。每条命令独立展示用法，顺次运行得到的是不同窗口。现场复盘优先读已有监控。需要对齐时，在测试环境预先安排同一时段采集。原始进程名、参数和计数只留在现场。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>top -H -p "${PID:?先指定测试进程}" -b -d 1 -n 4
+vmstat -y 1 5
+iostat -y -dx 1 5
+sar -u 1 5
+numastat -p "${PID}"</code></pre></div>
+<div class="scroll table"><table><thead><tr><th scope="col">工具</th><th scope="col">从哪里读起</th><th scope="col">读不到什么</th></tr></thead><tbody>
+<tr><td><a href="https://man7.org/linux/man-pages/man1/top.1.html">top</a></td><td>按线程看后续间隔，确认CPU占用按单核还是整机归一</td><td>一秒窗口里何时停了几十毫秒</td></tr>
+<tr><td><a href="https://man7.org/linux/man-pages/man8/vmstat.8.html">vmstat</a></td><td><code>r</code>包含正在运行和等待运行的任务，<code>b</code>看阻塞，<code>si</code>、<code>so</code>看换入换出</td><td>整机的队列没有告诉你某个容器能用几核</td></tr>
+<tr><td><a href="https://man7.org/linux/man-pages/man1/iostat.1.html">iostat</a></td><td>按<a href="#ch09">第09章的设备树</a>挑一层看排队和耗时</td><td>共享文件服务器内部的盘在等什么</td></tr>
+<tr><td><a href="https://man7.org/linux/man-pages/man1/sar.1.html">sar</a></td><td>上面的命令看新样本，复盘历史需要当时已采集并保留的文件</td><td>今天补装工具不能补回昨天的样本</td></tr>
+<tr><td><a href="https://man7.org/linux/man-pages/man8/numastat.8.html">numastat</a></td><td>按节点看进程的内存分布</td><td>页面分布本身没有显示每次访存走了多远</td></tr>
+</tbody></table></div>
+<p>慢样本只有351毫秒，单靠一秒采样无法证明它为何变慢。整机有128个逻辑CPU时，一个线程吃满一个逻辑CPU，对整机平均的贡献还不到一个百分点。这时先问线程可以跑在哪些核上，再读它所在的控制组。</p>
+<h2 id="part15-3">两种不同的等待能同时发生</h2>
+<p>假设准备输入的进程所在组每100毫秒合计可用50毫秒CPU。其他线程先把额度花完，这条请求即使到了空闲核边上也要等。看<a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">控制组的限额字段</a>，还要向上检查父组。下面三行来自同一个组的连续1秒。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">记录项</th><th scope="col">开始</th><th scope="col">结束</th></tr></thead><tbody>
+<tr><td><code>cpu.stat</code>中的<code>nr_periods</code></td><td>300</td><td>310</td></tr>
+<tr><td><code>cpu.stat</code>中的<code>nr_throttled</code></td><td>24</td><td>27</td></tr>
+<tr><td><code>io.pressure</code>中<code>some</code>的<code>total</code>，微秒</td><td>120000</td><td>160000</td></tr>
+</tbody></table></div>
+<p>这十个周期里有三个发生过CPU限流。同组至少有任务因I/O停顿的时间累计增加40毫秒，约占1秒的4%。<a href="https://docs.kernel.org/accounting/psi.html">压力指标PSI</a>记录的是一段时间内任务受阻的情况。它既没有把那40毫秒归给当前请求，也没说那段时间是否与限流重合。不能用220减去40就宣布另外180毫秒都在等CPU。</p>
+<p>把请求时间线与限流时刻放在一起。若限流集中在请求完成之后，这个解释就站不住了。再看<a href="06-智算硬件与系统架构/07-GPU服务器整机架构/02-两颗CPU怎样分管内存和设备.md">两颗CPU怎样分管内存</a>，将线程允许运行的核、内存主要分配节点、所用GPU邻近的CPU放在同一行。跨节点访问是值得验证的线索。已有远端页面不等于它们正好是频繁访问的那些页。</p>
+<h2 id="part15-4">什么时候值得动用perf和eBPF</h2>
+<p>若时间主要花在运行中，先读<a href="https://man7.org/linux/man-pages/man1/perf-stat.1.html">perf stat</a>的已有记录。相同输入下，指令条数接近，消耗的周期却更多，才值得追缓存、内存和频率。两组计数须覆盖同一批线程，事件被轮换计数时还要比较有效采样比例。</p>
+<p>若线程长时间没得到CPU，单靠运行中的热点很难解释缺口。获准的观测工具可以用<a href="https://docs.kernel.org/bpf/index.html">eBPF</a>在调度事件发生时记录时间，把同一线程的唤醒与随后真正被切入执行的时间配对。要处理重复唤醒、记录丢失以及线程编号复用。只保留需要的时间和计数，不采请求正文。先在隔离环境衡量开销，不为观测放开整机权限。</p>
+<figure><figcaption><strong>图2　同一个线程，唤醒后还没轮到它</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:336px" viewBox="0 0 336 552" role="img" aria-label="等待磁盘完成，完成通知 → 线程已被唤醒。线程已被唤醒，等候运行 → 调度器选中线程。调度器选中线程，占用CPU → 处理读回的数据。处理读回的数据 → 输入已准备好"><defs><marker id="arrow15-2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M168 69C168 100.5 168 100.5 168 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow15-2)"/><rect x="132.5" y="88.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="105.0" font-size="13" fill="#4b493a">完成通知</text></g><g data-depth="2"><path d="M168 185C168 216.5 168 216.5 168 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow15-2)"/><rect x="132.5" y="204.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="221.0" font-size="13" fill="#4b493a">等候运行</text></g><g data-depth="3"><path d="M168 301C168 332.5 168 332.5 168 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow15-2)"/><rect x="133.5" y="320.5" width="69" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="337.0" font-size="13" fill="#4b493a">占用CPU</text></g><g data-depth="4"><path d="M168 417C168 448.5 168 448.5 168 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow15-2)"/></g><g data-depth="0" class="source"><rect x="97.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="49.5" font-size="16.0">等待磁盘完成</text></g><g data-depth="1" class="step"><rect x="97.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="165.5" font-size="16.0">线程已被唤醒</text></g><g data-depth="2" class="step"><rect x="97.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="281.5" font-size="16.0">调度器选中线程</text></g><g data-depth="3" class="step"><rect x="97.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="397.5" font-size="16.0">处理读回的数据</text></g><g data-depth="4" class="terminal"><rect x="97.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="513.5" font-size="16.0">输入已准备好</text></g></svg></div></figure>
+<p>读<a href="https://docs.kernel.org/trace/events.html">内核事件说明</a>时，先看现场提供了哪些调度事件。假定本例只有一次主动等待和一次唤醒，线程从被唤醒到被选中之间经历的时间，已经不能再全部记成磁盘读取时间。若线程运行中又被抢占，还会发生新的可运行等待，只配对一次唤醒会低估总量。</p>
+<h2 id="part15-5">练习　下一轮只改一件事</h2>
+<p>假设现在拿到的是同一关键线程的完整记录。220毫秒中运行30毫秒，有170毫秒处于可运行等待，其余20毫秒阻塞。应该马上给服务多加一张卡吗？</p>
+<p>先把170毫秒和该线程所在组的限流、可用核竞争对齐。若确认额度耗尽，下一轮只在隔离副本中改变CPU预算，保持请求、并发、GPU和模型不变。预期是准备输入的墙上时间缩短，而计算段大致保持原状。若等待不降，就回头看实际可用的核和其他竞争者。拿A机的八张A100做同类分析时，先在A机内部做完这组对照再比较两台。</p><footer><a href="#ch14">← GPU环境</a><a href="#ch16">八卡交接 →</a></footer></article>
+<article id="ch16" hidden><div class="sectiontag">16　八卡交接</div><h1>交接两台八卡服务器，哪一台能接今晚的训练？</h1><p>给下一班留了两句话。A机八张A100，H机八张H200，系统都能登录。两台都用了40秒把服务拉起来。今晚有一份作业要用十六张卡，能不能马上接？</p>
+<p>先请同伴把“拉起来”改成两个明确时刻。若一台从提交计时，另一台从读第一份文件计时，这两个40秒连起点都不一样。即使口径相同，加载模型需要的条件和两台机器同步梯度需要的条件也有差别。</p>
+<p>下面是一次纸面交接。默认Ubuntu Server 24.04 LTS，整卡独占。机器的真实系统、CPU、网卡、卡间互连和现有任务均未读取。没有服务器权限，也能用普通电脑把中间三道题做完。</p>
+<h2 id="part16-1">先做一张能复查的验收表</h2>
+<p>新到的空白机器和在役机器需要两套动作。空白机在获准的交付环境中按<a href="#ch03">安装练习</a>准备可信介质、引导盘和恢复入口，核实哪些盘可以初始化。已有数据或作业的机器从读取现状开始。盘的归属不清、现有业务无人确认，就不能套用空白机的流程。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">检查阶段</th><th scope="col">A机与H机各填一列的内容</th><th scope="col">遇到哪种情况要先补证据</th></tr></thead><tbody>
+<tr><td>接管前</td><td>维护范围、已有任务、恢复负责人、带外入口可用性</td><td>只能看到资产表，无法确认机器用途</td></tr>
+<tr><td>首次启动</td><td>发行版本、运行内核、CPU与内存分布、引导和数据卷分工</td><td>容量对得上，挂载却落到系统盘</td></tr>
+<tr><td>网络与时间</td><td>管理、存储、训练流量各自的出口，时间同步状态</td><td>两端日志相差几秒，还没核实钟差</td></tr>
+<tr><td>软件环境</td><td>软件源系列、补丁窗口、驱动交付方式、镜像与权重修订</td><td>只有一个会变化的标签</td></tr>
+<tr><td>设备与作业</td><td>整卡数、故障数、已分配请求、逐卡与互连验证范围</td><td>设备健康记录与平台可分配单位不一致</td></tr>
+</tbody></table></div>
+<p>若获准在实验机只读查询，可以用下面几项填第一版记录。输出里的真实时钟、包细节和硬件布局都在现场核对，学习笔记只留脱敏后的结论。没有某个工具时，把那一格标成待查。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>grep -E '^(NAME|VERSION_ID)=' /etc/os-release
+uname -rm
+lscpu -e=CPU,NODE,SOCKET,CORE,ONLINE
+findmnt -T / -o FSTYPE,TARGET
+timedatectl show -p NTPSynchronized
+systemctl --failed --no-pager</code></pre></div>
+<p>系统报告时钟已同步，也未给出每台机器这一刻相差多少。需要按毫秒拼接两台机器的事件时，另查现场时间服务已有的偏移与误差记录。包交接时还要核对<a href="https://documentation.ubuntu.com/server/how-to/software/automatic-updates/">Ubuntu的自动更新策略</a>。把安装完成时间与本次启动时间排在一起，才能发现某台装了新内核却还在运行旧内核。</p>
+<h2 id="part16-2">第一道题　同为40秒，给哪台换盘？</h2>
+<p>打开<a href="#lab">离线加载实验</a>，或在项目根目录运行<a href="08-Linux与服务器操作系统/实验/load_path.py">命令行实验</a>。实验只做算术，不探测机器或读取真实权重。假定每轮应用处理64GiB，五段按先后顺序完成，没有重叠。</p>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>python3 -B 08-Linux与服务器操作系统/实验/load_path.py --case local
+python3 -B 08-Linux与服务器操作系统/实验/load_path.py --case warm
+python3 -B 08-Linux与服务器操作系统/实验/load_path.py --case share
+python3 -B 08-Linux与服务器操作系统/实验/load_path.py --case slow
+python3 -B 08-Linux与服务器操作系统/实验/load_path.py --case pre</code></pre></div>
+<figure><figcaption><strong>图1　实验用五个计时段解释总耗时</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:336px" viewBox="0 0 336 668" role="img" aria-label="开始计时，调度与挂载 → 路径可以使用。路径可以使用，传输 → 所需数据到达。所需数据到达，主机处理 → 输入准备完成。输入准备完成，交给设备 → 设备拿到数据。设备拿到数据，应用预热 → 可接第一条请求"><defs><marker id="arrow16-1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M168 69C168 100.5 168 100.5 168 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow16-1)"/><rect x="126.0" y="88.5" width="84" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="105.0" font-size="13" fill="#4b493a">调度与挂载</text></g><g data-depth="2"><path d="M168 185C168 216.5 168 216.5 168 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow16-1)"/><rect x="145.5" y="204.5" width="45" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="221.0" font-size="13" fill="#4b493a">传输</text></g><g data-depth="3"><path d="M168 301C168 332.5 168 332.5 168 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow16-1)"/><rect x="132.5" y="320.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="337.0" font-size="13" fill="#4b493a">主机处理</text></g><g data-depth="4"><path d="M168 417C168 448.5 168 448.5 168 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow16-1)"/><rect x="132.5" y="436.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="453.0" font-size="13" fill="#4b493a">交给设备</text></g><g data-depth="5"><path d="M168 533C168 564.5 168 564.5 168 596" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow16-1)"/><rect x="132.5" y="552.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="168.0" y="569.0" font-size="13" fill="#4b493a">应用预热</text></g><g data-depth="0" class="source"><rect x="97.0" y="20" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="49.5" font-size="16.0">开始计时</text></g><g data-depth="1" class="step"><rect x="97.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="165.5" font-size="16.0">路径可以使用</text></g><g data-depth="2" class="step"><rect x="97.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="281.5" font-size="16.0">所需数据到达</text></g><g data-depth="3" class="step"><rect x="97.0" y="368" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="397.5" font-size="16.0">输入准备完成</text></g><g data-depth="4" class="step"><rect x="97.0" y="484" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="513.5" font-size="16.0">设备拿到数据</text></g><g data-depth="5" class="terminal"><rect x="97.0" y="600" width="142" height="48" rx="10" stroke-width="1.4"/><text x="168" y="629.5" font-size="16.0">可接第一条请求</text></g></svg></div></figure>
+<div class="scroll table"><table><thead><tr><th scope="col">场景</th><th scope="col">选定路径实际传输</th><th scope="col">分段相加，单位秒</th><th scope="col">总耗时</th></tr></thead><tbody>
+<tr><td>本地冷读local</td><td>64GiB</td><td>0＋32＋2＋4＋2</td><td>40秒</td></tr>
+<tr><td>本地再次读取warm</td><td>4GiB</td><td>0＋2＋1＋4＋1</td><td>8秒</td></tr>
+<tr><td>两台均分共享路径share</td><td>每台64GiB</td><td>0＋32＋2＋4＋2</td><td>每台40秒</td></tr>
+<tr><td>主机准备慢slow</td><td>4GiB</td><td>0＋2＋33＋4＋1</td><td>40秒</td></tr>
+<tr><td>先等调度和挂载pre</td><td>4GiB</td><td>32＋2＋1＋4＋1</td><td>40秒</td></tr>
+</tbody></table></div>
+<p>先看第二行。整段8秒处理了64GiB，应用平均每秒处理8GiB。选定的存储路径只传了4GiB，折算到整个窗口是每秒0.5GiB。真正传输只用了2秒，传输阶段速率又是每秒2GiB。三个数都对。把8GiB/s拿去当作本地盘持续读能力，下一次冷启动估计就会偏掉。</p>
+<p>第一行和第三行连各段时间都相同。要分清它们，必须查<a href="#ch09">挂载</a>和<a href="#ch10">实际出口</a>。本地盘提速只作用在第一行的那条路径上。第三行把共享链路平均分给两台，每台分到2GiB/s。若另一台同时读得更多，均分假设就要重做。</p>
+<h2 id="part16-3">第二道题　只准把一个环节的速度翻倍</h2>
+<div class="code"><div><span>BASH</span><span><button type="button" data-copy>复制</button></span></div><pre><code>python3 -B 08-Linux与服务器操作系统/实验/load_path.py --case share --local 2
+python3 -B 08-Linux与服务器操作系统/实验/load_path.py --case share --net 2
+python3 -B 08-Linux与服务器操作系统/实验/load_path.py --case slow --host 2</code></pre></div>
+<p>第一条仍是40秒。第二条把共享路径每台的有效传输速度翻倍，32秒缩成16秒，合计24秒。第三条把主机处理从33秒缩成16.5秒，总计23.5秒。这里设定的是各段有效速度，不能据此推断换一张额定速率翻倍的网卡就能节约16秒。</p>
+<p>换成<code>pre</code>，哪一条升级建议都绕开了开头的32秒。继续拆调度、卷准备和容器创建。若真实任务是边传输边装载，先按<a href="#ch15">第15章的计时办法</a>找出彼此重叠的区间。已经被其他工作覆盖的传输时间，即使消失也未必缩短总等待。</p>
+<h2 id="part16-4">第三道题　卡都空着，交付结论怎么写？</h2>
+<p>考虑一个独立时段，推理已经交接完毕。A机和H机都能看到八张整卡。A机的八张已有单卡计算和八卡归约记录。H机有七张通过，最后一张留有刚出现的错误，恢复证据尚未取到。</p>
+<figure><figcaption><strong>图2　训练任务在哪一步可以继续</strong><span><button type="button" data-zoom>放大</button> <button type="button" data-walk>逐层看</button></span></figcaption><div class="scroll"><svg class="diagram" style="width:468px" viewBox="0 0 468 552" role="img" aria-label="两台各报告八张卡 → 核对健康与分配。核对健康与分配，还有待查 → 暂缓十六卡任务。核对健康与分配，各有八张可用 → 验证各自的通信组。验证各自的通信组 → 核对跨机路径和编号。核对跨机路径和编号 → 验证同一步的梯度"><defs><marker id="arrow16-2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#527785"/></marker></defs><g data-depth="1"><path d="M234 69C234 100.5 234 100.5 234 132" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow16-2)"/></g><g data-depth="2"><path d="M234 185C234 216.5 123 216.5 123 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow16-2)"/><rect x="143.0" y="204.5" width="71" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="178.5" y="221.0" font-size="13" fill="#4b493a">还有待查</text></g><g data-depth="2"><path d="M234 185C234 216.5 345 216.5 345 248" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow16-2)"/><rect x="241.0" y="204.5" width="97" height="24" rx="7" fill="#fffcf5" stroke="#dcdacb"/><text x="289.5" y="221.0" font-size="13" fill="#4b493a">各有八张可用</text></g><g data-depth="3"><path d="M345 301C345 332.5 234 332.5 234 364" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow16-2)"/></g><g data-depth="4"><path d="M234 417C234 448.5 234 448.5 234 480" fill="none" stroke="#527785" stroke-width="1.9" marker-end="url(#arrow16-2)"/></g><g data-depth="0" class="source"><rect x="155.5" y="20" width="157" height="48" rx="10" stroke-width="1.4"/><text x="234" y="49.5" font-size="16.0">两台各报告八张卡</text></g><g data-depth="1" class="step"><rect x="163.0" y="136" width="142" height="48" rx="10" stroke-width="1.4"/><text x="234" y="165.5" font-size="16.0">核对健康与分配</text></g><g data-depth="2" class="terminal"><rect x="52.0" y="252" width="142" height="48" rx="10" stroke-width="1.4"/><text x="123" y="281.5" font-size="16.0">暂缓十六卡任务</text></g><g data-depth="2" class="step"><rect x="266.5" y="252" width="157" height="48" rx="10" stroke-width="1.4"/><text x="345" y="281.5" font-size="16.0">验证各自的通信组</text></g><g data-depth="3" class="step"><rect x="147.5" y="368" width="173" height="48" rx="10" stroke-width="1.4"/><text x="234" y="397.5" font-size="16.0">核对跨机路径和编号</text></g><g data-depth="4" class="terminal"><rect x="155.5" y="484" width="157" height="48" rx="10" stroke-width="1.4"/><text x="234" y="513.5" font-size="16.0">验证同一步的梯度</text></g></svg></div></figure>
+<p>先按<a href="06-智算硬件与系统架构/10-智算集群与数据中心/06-DCGM怎样发现一张卡不适合接任务.md">DCGM与健康检查</a>找设备、时间和相关工作。英伟达的<a href="https://docs.nvidia.com/deploy/xid-errors/index.html">Xid错误说明</a>用于按错误类别继续查，不能只凭出现过Xid就宣布整卡报废。值班记录也要区分历史告警和本次仍未确认恢复的设备。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">交接项</th><th scope="col">本题能填写的结论</th></tr></thead><tbody>
+<tr><td>A机单机</td><td>已有八卡计算与归约证据，仍需确认测试版本、当前额度和任务是否适配</td></tr>
+<tr><td>H机单机</td><td>七张有计算记录，一张待核，没有完整八卡放行依据</td></tr>
+<tr><td>联合训练</td><td>暂缓。先补齐H机的单卡与整组证据，再查两台之间的传输</td></tr>
+<tr><td>复查条件</td><td>同一套软件和输入，确认两端编号、会合、通信结果与首步参数更新</td></tr>
+</tbody></table></div>
+<p>等到两端都能各自归约，再做<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/05-沿着训练任务查到第一步梯度.md">双机首步梯度实验</a>。两组各有八份正确结果，仍可能是各自独立运行的两次训练。按<a href="02-知识点/K17.md">K17</a>核对通信范围，再按<a href="02-知识点/K15.md">K15</a>写明这次结论覆盖哪些任务。下一班最需要的一句话是“还缺哪份记录，拿到什么结果才可以继续”。</p><footer><a href="#ch15">← 性能分析</a><a href="#ch17">面试追问 →</a></footer></article>
+<article id="ch17" hidden><div class="sectiontag">17　面试追问</div><h1>Linux与Ubuntu服务器追问</h1><p>十六道自拟题，按第08模块的章节顺序排列。可以两人轮流提问。先说出你还缺哪个条件，让同伴把条件改掉，再看原来的解释还能不能成立。表中读数都是合成数据。</p>
+<h2 id="part17-1">基础题，从程序启动查到脚本退出</h2>
+<details><summary>1. 服务逐行读完一千条配置，能推断内核完成了一千次磁盘读取吗？</summary>
+<p>先区分三个计数。应用可以向运行库要一千行，运行库用较少的系统调用成批取回字节。内核又可能从页缓存取得内容。即便看到了一千次读取调用，也还不知道实际从设备读了多少。</p>
+<p>要查的是哪份配置、哪一段时间、哪块设备？若控制组里另有进程在大量写日志，整机磁盘吞吐不能直接分给这次启动。<a href="#ch01">第01章　系统调用</a></p>
+</details><details><summary>2. 两台节点都报告Ubuntu 24.04，能给它们用同一个内核模块吗？</summary>
+<p>先问发行版信息取自容器还是宿主机。在普通Linux容器里，读发行版标识可能只认出了镜像。即使两台宿主机的发行版相同，也可能使用不同架构、内核版本、构建配置和签名策略。</p>
+<p>先核对目标机器实际运行的内核与架构，再比对模块构建目标和加载记录。仅有同一份镜像摘要，最多能帮我们固定一部分用户空间条件。<a href="#ch02">第02章　Linux发行版</a></p>
+</details><details><summary>3. 新装系统后，虚拟机里出现了两块同样大小的盘。安装前记过容量，还够吗？</summary>
+<p>不够。大小相同就无法据此确定目标。回到虚拟机管理器，把控制器位置、设备来源和安装时选中的目标逐项对齐。若只是读已装好的系统，先看根挂载源，沿分区与逻辑卷找到它使用的底层设备，再单独核对EFI分区来自哪块盘。</p>
+<p>如果目的是重新做一遍安装练习，重新准备只有一块空白盘的隔离虚拟机，避免在身份不明的磁盘上做写入试验。<a href="#ch03">第03章　Ubuntu Server安装</a></p>
+</details><details><summary>4. 删除一个80GiB文件，为什么可用空间没有增加80GiB？</summary>
+<p>假设文件确实占用了80GiB数据块，先确认查的是同一个文件系统。再区分名字、打开的引用和存储本身。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">补充证据</th><th scope="col">可以怎样解释</th></tr></thead><tbody>
+<tr><td>还有另一个指向该文件的硬链接</td><td>移除一个名字以后，文件仍可通过另一个名字找到</td></tr>
+<tr><td>最后一个名字已删除，进程仍在读取</td><td>旧的打开引用仍然有效，空间可能还没有归还</td></tr>
+<tr><td>删除前后只比较某个目录的遍历结果</td><td>目录中消失的字节量与底层分配器归还的字节量可能不同</td></tr>
+</tbody></table></div>
+<p>若最初的80GiB只是文件逻辑长度，还要考虑稀疏文件等情况。不要为了验证一个猜测就终止仍在运行的训练进程。<a href="#ch04">第04章　文件系统与挂载</a></p>
+</details><details><summary>5. 服务可以按名字读取权重，却无法自动发现目录中有哪些分片，权限可能怎么配的？</summary>
+<p>假设路径各级都可搜索，服务对文件有读权限，但对最后一级目录只有执行权限。它能沿已知名字打开文件，却可能无法列出目录内容。让程序从固定清单改为自动扫描，原来够用的权限就可能不够了。</p>
+<p>要核对服务进程的实际身份、目录的搜索与读取权限、ACL和挂载环境。用管理员的登录终端成功列出目录，不能证明应用也能列出。<a href="#ch05">第05章　用户权限与SSH</a></p>
+</details><details><summary>6. 一条脚本管道里，前面拒绝了输入，最后却输出“通过”。打开pipefail就够了吗？</summary>
+<p>先找出谁写了那句“通过”。如果最后一段只看到空输入，却把零条记录也判为成功，开启<code>pipefail</code>可以改变管道的总退出状态，却不能撤回已经写出的字符串。假如外层又运行了一条成功命令，最终退出码甚至可能再次变为0。</p>
+<p>我会把空输入、重复编号、漏报一台机器和上游中途失败分别做成用例。检查每一种情况下的标准输出、标准错误和脚本最终退出码，三者要对得上。<a href="#ch06">第06章　Shell与自动化</a></p>
+</details><h2 id="part17-2">深入题，算清资源在哪里消耗</h2>
+<details><summary>7. 两条线程都跑了30毫秒，为什么用户只等了40毫秒？</summary>
+<p>线程CPU时间可以相加。两个逻辑CPU同时为同一个请求工作，20毫秒里就能积累40毫秒CPU时间。假设两条线程都只在这个窗口工作，各连续运行30毫秒，第一条从0跑到30，第二条从10跑到40，重叠20毫秒，合计60毫秒CPU时间。</p>
+<p>若两条线程都被严格限制在同一个逻辑CPU上，以上解释就不成立。该回查统计窗口、线程身份和单位。<a href="#ch07">第07章　进程与CPU调度</a></p>
+</details><details><summary>8. 四个进程原来各有6GiB的PSS，其中两个退出，剩下的PSS为什么反而上升？</summary>
+<p>设四个进程只读映射同一份16GiB驻留文件，各有2GiB独占内存，且无其他映射者。两个进程退出后，文件在剩余两个进程中的驻留情况不变。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">时间点</th><th scope="col">单进程共享分摊</th><th scope="col">单进程PSS</th><th scope="col">这组进程的PSS合计</th></tr></thead><tbody>
+<tr><td>四个进程运行</td><td>4GiB</td><td>6GiB</td><td>24GiB</td></tr>
+<tr><td>只剩两个进程</td><td>8GiB</td><td>10GiB</td><td>20GiB</td></tr>
+</tbody></table></div>
+<p>分母变了。每份账上分得更多，整组独占内存反而少了4GiB。单凭PSS上升断定泄漏，可能会错过共享关系的变化。<a href="#ch08">第08章　内存管理</a></p>
+</details><details><summary>9. 按4KiB随机读取测得十万IOPS，能保证大分片每秒读出几GiB吗？</summary>
+<p>在这组条件下，每秒完成约400000KiB，折合约390.6MiB。换成更大的顺序读取，每秒操作次数也会变化。不能把十万这个数字保留，再随手换成更大的块。</p>
+<p>对比权重加载时要统一请求大小、并发深度、缓存状态和实际存储路径。如果模型来自共享挂载，先看经过哪个网络接口，再决定是否值得测本地NVMe。<a href="#ch09">第09章　存储与磁盘</a></p>
+</details><details><summary>10. A机和H机能解析出同一个服务地址，为什么只有A机下载慢？</summary>
+<p>名字解析一致只缩小了一个差异。先核对各自到该目标的实际路由、出接口和源地址选择，再查运行状态是否符合Netplan中的期望配置。把同一轮传输两端的字节增量、重传和共享流量对齐，检查是否还在等对端存储。</p>
+<p>即使两块接口都在同一个聚合组里，也要看聚合模式和数据流数量。一条TCP连接未必能同时使用两条链路的全部带宽。<a href="#ch10">第10章　Linux网络与Netplan</a></p>
+</details><details><summary>11. 离线包一个都没少，摘要也都对，为什么仍然可能装不上？</summary>
+<p>摘要回答的是文件与清单是否一致。清单本身应有可信来源。再问这份清单按哪一台机器生成。如果准备机已经装好了某个依赖，目标机没有，按准备机缺什么就下载什么，可能根本没把它列进清单。</p>
+<p>对照目标发行版、架构、已有包和版本约束，在条件相符的受控副本里验证依赖能否解出。遇到冲突时先保留求解记录，别跳过验证强行装包。<a href="#ch11">第11章　软件包与离线安装</a></p>
+</details><h2 id="part17-3">实战题，给接班人留下能复核的结论</h2>
+<details><summary>12. 系统要求模型服务排在存储服务之后，为什么仍可能读到空目录？</summary>
+<p>若只写<code>After=</code>，还要看存储服务是否被拉起，以及它何时算启动完成。即使挂载已经发生，卷里也可能还没有预期版本的权重。</p>
+<p>把证据按同一次启动的时间排好。挂载源什么时候出现，清单什么时候完整，应用什么时候第一次打开文件？若最后一件事发生得最早，就有了可以复验的时序假设。<a href="#ch12">第12章　启动与服务管理</a></p>
+</details><details><summary>13. 新驱动包已经安装，为什么一台节点有两种版本记录？</summary>
+<p>磁盘上的模块和正在内核中执行的模块可以处于不同版本。安装记录、目标内核对应的模块文件、当前已加载的版本分别查。若设备已经枚举，仍要逐个确认哪个驱动实际绑定。</p>
+<p>只看到磁盘上准备好了新模块，不能保证下次引导能加载。检查构建目标和签名要求，交班时标出哪一项还缺实际加载证据。<a href="#ch13">第13章　内核与设备驱动</a></p>
+</details><details><summary>14. H机能跑框架自带算子，换成一个扩展就失败。需要先换整套CUDA吗？</summary>
+<p>保留能通过的输入，确认两次拿到相同设备、精度和底层库。查扩展是否包含面向该设备的机器码，是否需要运行时编译中间代码，以及实际驱动能否处理它。若只有特定形状失败，再查该形状选中了哪个算子实现。</p>
+<p>先找第一次失败的位置。服务启动时加载动态库失败，和运行到某个内核才出错，留下的证据不同。<a href="#ch14">第14章　GPU服务器环境</a></p>
+</details><details><summary>15. 一份性能报告显示某个函数占了八成CPU样本，优化它就能把首字延迟降八成吗？</summary>
+<p>假设这个阶段长200毫秒，关键线程只运行25毫秒，其他时间在等待。再假设采样有代表性，这个函数约占其中20毫秒。即使把它缩短一半，等待和其他阶段都不动，整个阶段也只少10毫秒。</p>
+<p>先看采样针对哪个线程、是否只收集正在执行的时段，再把等待时间拆给调度、限流、锁或I/O。首词元之前若还有排队，端到端改善比例还会更小。<a href="#ch15">第15章　性能分析与调优</a></p>
+</details><details><summary>16. 两台八卡机器都在40秒后就绪，能否直接建议给两台都换快一倍的磁盘？</summary>
+<p>在<a href="08-Linux与服务器操作系统/实验/load_path.py">离线推演</a>里比较两组条件，假设各段严格串行，传输阶段都从本地盘读。只把传输速度翻倍。</p>
+<div class="scroll table"><table><thead><tr><th scope="col">推演条件</th><th scope="col">原先传输用时</th><th scope="col">其他阶段合计</th><th scope="col">换盘后预计总耗时</th></tr></thead><tbody>
+<tr><td>local，本地冷读</td><td>32秒</td><td>8秒</td><td>24秒</td></tr>
+<tr><td>slow，主机处理慢</td><td>2秒</td><td>38秒</td><td>39秒</td></tr>
+</tbody></table></div>
+<p>同样是40秒，一台理论上省16秒，另一台只省1秒。真正交接时先提供两边的起止点、缓存状态、路径实际传输量、主机处理耗时和第一条合成请求结果。确认八张卡各自能算和组内通信正常，再判断哪台值得先做存储对照。<a href="#ch16">第16章　八卡服务器交接实战</a></p></details><footer><a href="#ch16">← 八卡交接</a><a href="#lab">加载实验 →</a></footer></article>
+<article id="lab" hidden><div class="sectiontag">离线实验　/　64GiB模型</div>
+<h1>同样等了40秒，给谁换盘？</h1>
+<p>先让本地盘提速一倍。保留这个设置，把「本地冷读」换成「共享路径」。同样一笔升级投入，现在省下几秒？</p>
+<section class="sim" aria-label="加载时间对照">
+<div class="params">
+<label>这次怎样启动<select id="mode"><option value="local">本地冷读</option><option value="warm">本地再次读取</option><option value="share">共享路径，两机均分</option><option value="slow">等待主机处理</option><option value="pre">先等调度和挂载</option></select></label>
+<label>本地盘速度<select id="disk"><option value="1">保持</option><option value="2">2倍</option><option value="4">4倍</option></select></label>
+<label>共享通路速度<select id="net"><option value="1">保持</option><option value="2">2倍</option><option value="4">4倍</option></select></label>
+<label>主机处理速度<select id="host"><option value="1">保持</option><option value="2">2倍</option><option value="4">4倍</option></select></label>
+</div>
+<div class="dashboard">
+<div class="data"><div><span>升级后总计</span><b id="total"></b></div><div><span>节省时间</span><b id="saved"></b></div><div><span>应用处理速率</span><b id="app"></b></div></div>
+<div id="bars"></div><div id="parts" class="segments"></div>
+</div>
+<p class="message" id="result" aria-live="polite"></p>
+</section>
+<p class="note">两条时间轴从同一时刻开始，各色块长度按升级前这次启动的总时间缩放。灰色部分表示提前完成后省下的时间。数据来自<a href="08-Linux与服务器操作系统/实验/load_path.py">同一份离线实验</a>。本题假设各段顺序执行且速度独立变化。</p>
+<h2>用一组读数查清三个分母</h2>
+<p>选择「本地再次读取」，把倍率都调回原值。应用在8秒里处理64GiB，总体速率是8GiB/s。同一时间窗设备只读4GiB，平均0.5GiB/s。传输本身占2秒，所以只在传输时段算又是2GiB/s。即使数字都没错，三个值也不能互换。</p>
+<p>若页面里有32秒发生在启动之前，试试同时提升三项速度。哪一段完全不动？到<a href="#ch12">启动管理</a>和<a href="#ch16">服务器交接</a>找时间戳，判断该向谁要下一条证据。</p>
+<footer><a href="#ch16">← 回到实战</a><a href="#ch17">面试追问 →</a></footer></article>
+</div></main>
+<script>
+const byId=id=>document.getElementById(id);
+const paths={"local-1-1-1":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":40.0,"transfer":64,"app_rate":1.6,"path_rate":1.6,"active_rate":2.0},"local-1-1-2":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":39.0,"transfer":64,"app_rate":1.641025641025641,"path_rate":1.641025641025641,"active_rate":2.0},"local-1-1-4":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":38.5,"transfer":64,"app_rate":1.6623376623376624,"path_rate":1.6623376623376624,"active_rate":2.0},"local-1-2-1":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":40.0,"transfer":64,"app_rate":1.6,"path_rate":1.6,"active_rate":2.0},"local-1-2-2":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":39.0,"transfer":64,"app_rate":1.641025641025641,"path_rate":1.641025641025641,"active_rate":2.0},"local-1-2-4":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":38.5,"transfer":64,"app_rate":1.6623376623376624,"path_rate":1.6623376623376624,"active_rate":2.0},"local-1-4-1":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":40.0,"transfer":64,"app_rate":1.6,"path_rate":1.6,"active_rate":2.0},"local-1-4-2":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":39.0,"transfer":64,"app_rate":1.641025641025641,"path_rate":1.641025641025641,"active_rate":2.0},"local-1-4-4":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":38.5,"transfer":64,"app_rate":1.6623376623376624,"path_rate":1.6623376623376624,"active_rate":2.0},"local-2-1-1":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":24.0,"transfer":64,"app_rate":2.6666666666666665,"path_rate":2.6666666666666665,"active_rate":4.0},"local-2-1-2":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":23.0,"transfer":64,"app_rate":2.782608695652174,"path_rate":2.782608695652174,"active_rate":4.0},"local-2-1-4":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":22.5,"transfer":64,"app_rate":2.8444444444444446,"path_rate":2.8444444444444446,"active_rate":4.0},"local-2-2-1":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":24.0,"transfer":64,"app_rate":2.6666666666666665,"path_rate":2.6666666666666665,"active_rate":4.0},"local-2-2-2":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":23.0,"transfer":64,"app_rate":2.782608695652174,"path_rate":2.782608695652174,"active_rate":4.0},"local-2-2-4":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":22.5,"transfer":64,"app_rate":2.8444444444444446,"path_rate":2.8444444444444446,"active_rate":4.0},"local-2-4-1":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":24.0,"transfer":64,"app_rate":2.6666666666666665,"path_rate":2.6666666666666665,"active_rate":4.0},"local-2-4-2":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":23.0,"transfer":64,"app_rate":2.782608695652174,"path_rate":2.782608695652174,"active_rate":4.0},"local-2-4-4":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":22.5,"transfer":64,"app_rate":2.8444444444444446,"path_rate":2.8444444444444446,"active_rate":4.0},"local-4-1-1":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":16.0,"transfer":64,"app_rate":4.0,"path_rate":4.0,"active_rate":8.0},"local-4-1-2":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":15.0,"transfer":64,"app_rate":4.266666666666667,"path_rate":4.266666666666667,"active_rate":8.0},"local-4-1-4":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":14.5,"transfer":64,"app_rate":4.413793103448276,"path_rate":4.413793103448276,"active_rate":8.0},"local-4-2-1":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":16.0,"transfer":64,"app_rate":4.0,"path_rate":4.0,"active_rate":8.0},"local-4-2-2":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":15.0,"transfer":64,"app_rate":4.266666666666667,"path_rate":4.266666666666667,"active_rate":8.0},"local-4-2-4":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":14.5,"transfer":64,"app_rate":4.413793103448276,"path_rate":4.413793103448276,"active_rate":8.0},"local-4-4-1":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":16.0,"transfer":64,"app_rate":4.0,"path_rate":4.0,"active_rate":8.0},"local-4-4-2":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":15.0,"transfer":64,"app_rate":4.266666666666667,"path_rate":4.266666666666667,"active_rate":8.0},"local-4-4-4":{"case":"本地冷读","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":14.5,"transfer":64,"app_rate":4.413793103448276,"path_rate":4.413793103448276,"active_rate":8.0},"warm-1-1-1":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":8.0,"transfer":4,"app_rate":8.0,"path_rate":0.5,"active_rate":2.0},"warm-1-1-2":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":7.5,"transfer":4,"app_rate":8.533333333333333,"path_rate":0.5333333333333333,"active_rate":2.0},"warm-1-1-4":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":7.25,"transfer":4,"app_rate":8.827586206896552,"path_rate":0.5517241379310345,"active_rate":2.0},"warm-1-2-1":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":8.0,"transfer":4,"app_rate":8.0,"path_rate":0.5,"active_rate":2.0},"warm-1-2-2":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":7.5,"transfer":4,"app_rate":8.533333333333333,"path_rate":0.5333333333333333,"active_rate":2.0},"warm-1-2-4":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":7.25,"transfer":4,"app_rate":8.827586206896552,"path_rate":0.5517241379310345,"active_rate":2.0},"warm-1-4-1":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":8.0,"transfer":4,"app_rate":8.0,"path_rate":0.5,"active_rate":2.0},"warm-1-4-2":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":7.5,"transfer":4,"app_rate":8.533333333333333,"path_rate":0.5333333333333333,"active_rate":2.0},"warm-1-4-4":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":7.25,"transfer":4,"app_rate":8.827586206896552,"path_rate":0.5517241379310345,"active_rate":2.0},"warm-2-1-1":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":7.0,"transfer":4,"app_rate":9.142857142857142,"path_rate":0.5714285714285714,"active_rate":4.0},"warm-2-1-2":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":6.5,"transfer":4,"app_rate":9.846153846153847,"path_rate":0.6153846153846154,"active_rate":4.0},"warm-2-1-4":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":6.25,"transfer":4,"app_rate":10.24,"path_rate":0.64,"active_rate":4.0},"warm-2-2-1":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":7.0,"transfer":4,"app_rate":9.142857142857142,"path_rate":0.5714285714285714,"active_rate":4.0},"warm-2-2-2":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":6.5,"transfer":4,"app_rate":9.846153846153847,"path_rate":0.6153846153846154,"active_rate":4.0},"warm-2-2-4":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":6.25,"transfer":4,"app_rate":10.24,"path_rate":0.64,"active_rate":4.0},"warm-2-4-1":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":7.0,"transfer":4,"app_rate":9.142857142857142,"path_rate":0.5714285714285714,"active_rate":4.0},"warm-2-4-2":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":6.5,"transfer":4,"app_rate":9.846153846153847,"path_rate":0.6153846153846154,"active_rate":4.0},"warm-2-4-4":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":6.25,"transfer":4,"app_rate":10.24,"path_rate":0.64,"active_rate":4.0},"warm-4-1-1":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":6.5,"transfer":4,"app_rate":9.846153846153847,"path_rate":0.6153846153846154,"active_rate":8.0},"warm-4-1-2":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":6.0,"transfer":4,"app_rate":10.666666666666666,"path_rate":0.6666666666666666,"active_rate":8.0},"warm-4-1-4":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":5.75,"transfer":4,"app_rate":11.130434782608695,"path_rate":0.6956521739130435,"active_rate":8.0},"warm-4-2-1":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":6.5,"transfer":4,"app_rate":9.846153846153847,"path_rate":0.6153846153846154,"active_rate":8.0},"warm-4-2-2":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":6.0,"transfer":4,"app_rate":10.666666666666666,"path_rate":0.6666666666666666,"active_rate":8.0},"warm-4-2-4":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":5.75,"transfer":4,"app_rate":11.130434782608695,"path_rate":0.6956521739130435,"active_rate":8.0},"warm-4-4-1":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":6.5,"transfer":4,"app_rate":9.846153846153847,"path_rate":0.6153846153846154,"active_rate":8.0},"warm-4-4-2":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":6.0,"transfer":4,"app_rate":10.666666666666666,"path_rate":0.6666666666666666,"active_rate":8.0},"warm-4-4-4":{"case":"本地再次读取","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":5.75,"transfer":4,"app_rate":11.130434782608695,"path_rate":0.6956521739130435,"active_rate":8.0},"share-1-1-1":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":40.0,"transfer":64,"app_rate":1.6,"path_rate":1.6,"active_rate":2.0},"share-1-1-2":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":39.0,"transfer":64,"app_rate":1.641025641025641,"path_rate":1.641025641025641,"active_rate":2.0},"share-1-1-4":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":38.5,"transfer":64,"app_rate":1.6623376623376624,"path_rate":1.6623376623376624,"active_rate":2.0},"share-1-2-1":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":24.0,"transfer":64,"app_rate":2.6666666666666665,"path_rate":2.6666666666666665,"active_rate":4.0},"share-1-2-2":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":23.0,"transfer":64,"app_rate":2.782608695652174,"path_rate":2.782608695652174,"active_rate":4.0},"share-1-2-4":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":22.5,"transfer":64,"app_rate":2.8444444444444446,"path_rate":2.8444444444444446,"active_rate":4.0},"share-1-4-1":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":16.0,"transfer":64,"app_rate":4.0,"path_rate":4.0,"active_rate":8.0},"share-1-4-2":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":15.0,"transfer":64,"app_rate":4.266666666666667,"path_rate":4.266666666666667,"active_rate":8.0},"share-1-4-4":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":14.5,"transfer":64,"app_rate":4.413793103448276,"path_rate":4.413793103448276,"active_rate":8.0},"share-2-1-1":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":40.0,"transfer":64,"app_rate":1.6,"path_rate":1.6,"active_rate":2.0},"share-2-1-2":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":39.0,"transfer":64,"app_rate":1.641025641025641,"path_rate":1.641025641025641,"active_rate":2.0},"share-2-1-4":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":38.5,"transfer":64,"app_rate":1.6623376623376624,"path_rate":1.6623376623376624,"active_rate":2.0},"share-2-2-1":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":24.0,"transfer":64,"app_rate":2.6666666666666665,"path_rate":2.6666666666666665,"active_rate":4.0},"share-2-2-2":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":23.0,"transfer":64,"app_rate":2.782608695652174,"path_rate":2.782608695652174,"active_rate":4.0},"share-2-2-4":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":22.5,"transfer":64,"app_rate":2.8444444444444446,"path_rate":2.8444444444444446,"active_rate":4.0},"share-2-4-1":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":16.0,"transfer":64,"app_rate":4.0,"path_rate":4.0,"active_rate":8.0},"share-2-4-2":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":15.0,"transfer":64,"app_rate":4.266666666666667,"path_rate":4.266666666666667,"active_rate":8.0},"share-2-4-4":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":14.5,"transfer":64,"app_rate":4.413793103448276,"path_rate":4.413793103448276,"active_rate":8.0},"share-4-1-1":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":40.0,"transfer":64,"app_rate":1.6,"path_rate":1.6,"active_rate":2.0},"share-4-1-2":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":39.0,"transfer":64,"app_rate":1.641025641025641,"path_rate":1.641025641025641,"active_rate":2.0},"share-4-1-4":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":32.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":38.5,"transfer":64,"app_rate":1.6623376623376624,"path_rate":1.6623376623376624,"active_rate":2.0},"share-4-2-1":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":24.0,"transfer":64,"app_rate":2.6666666666666665,"path_rate":2.6666666666666665,"active_rate":4.0},"share-4-2-2":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":23.0,"transfer":64,"app_rate":2.782608695652174,"path_rate":2.782608695652174,"active_rate":4.0},"share-4-2-4":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":16.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":22.5,"transfer":64,"app_rate":2.8444444444444446,"path_rate":2.8444444444444446,"active_rate":4.0},"share-4-4-1":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":2.0,"交给设备":4,"应用预热":2},"total":16.0,"transfer":64,"app_rate":4.0,"path_rate":4.0,"active_rate":8.0},"share-4-4-2":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":1.0,"交给设备":4,"应用预热":2},"total":15.0,"transfer":64,"app_rate":4.266666666666667,"path_rate":4.266666666666667,"active_rate":8.0},"share-4-4-4":{"case":"共享路径，两台均分","stages":{"启动前等待":0,"数据传输":8.0,"主机处理":0.5,"交给设备":4,"应用预热":2},"total":14.5,"transfer":64,"app_rate":4.413793103448276,"path_rate":4.413793103448276,"active_rate":8.0},"slow-1-1-1":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":33.0,"交给设备":4,"应用预热":1},"total":40.0,"transfer":4,"app_rate":1.6,"path_rate":0.1,"active_rate":2.0},"slow-1-1-2":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":16.5,"交给设备":4,"应用预热":1},"total":23.5,"transfer":4,"app_rate":2.723404255319149,"path_rate":0.1702127659574468,"active_rate":2.0},"slow-1-1-4":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":8.25,"交给设备":4,"应用预热":1},"total":15.25,"transfer":4,"app_rate":4.19672131147541,"path_rate":0.26229508196721313,"active_rate":2.0},"slow-1-2-1":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":33.0,"交给设备":4,"应用预热":1},"total":40.0,"transfer":4,"app_rate":1.6,"path_rate":0.1,"active_rate":2.0},"slow-1-2-2":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":16.5,"交给设备":4,"应用预热":1},"total":23.5,"transfer":4,"app_rate":2.723404255319149,"path_rate":0.1702127659574468,"active_rate":2.0},"slow-1-2-4":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":8.25,"交给设备":4,"应用预热":1},"total":15.25,"transfer":4,"app_rate":4.19672131147541,"path_rate":0.26229508196721313,"active_rate":2.0},"slow-1-4-1":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":33.0,"交给设备":4,"应用预热":1},"total":40.0,"transfer":4,"app_rate":1.6,"path_rate":0.1,"active_rate":2.0},"slow-1-4-2":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":16.5,"交给设备":4,"应用预热":1},"total":23.5,"transfer":4,"app_rate":2.723404255319149,"path_rate":0.1702127659574468,"active_rate":2.0},"slow-1-4-4":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":2.0,"主机处理":8.25,"交给设备":4,"应用预热":1},"total":15.25,"transfer":4,"app_rate":4.19672131147541,"path_rate":0.26229508196721313,"active_rate":2.0},"slow-2-1-1":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":33.0,"交给设备":4,"应用预热":1},"total":39.0,"transfer":4,"app_rate":1.641025641025641,"path_rate":0.10256410256410256,"active_rate":4.0},"slow-2-1-2":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":16.5,"交给设备":4,"应用预热":1},"total":22.5,"transfer":4,"app_rate":2.8444444444444446,"path_rate":0.17777777777777778,"active_rate":4.0},"slow-2-1-4":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":8.25,"交给设备":4,"应用预热":1},"total":14.25,"transfer":4,"app_rate":4.491228070175438,"path_rate":0.2807017543859649,"active_rate":4.0},"slow-2-2-1":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":33.0,"交给设备":4,"应用预热":1},"total":39.0,"transfer":4,"app_rate":1.641025641025641,"path_rate":0.10256410256410256,"active_rate":4.0},"slow-2-2-2":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":16.5,"交给设备":4,"应用预热":1},"total":22.5,"transfer":4,"app_rate":2.8444444444444446,"path_rate":0.17777777777777778,"active_rate":4.0},"slow-2-2-4":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":8.25,"交给设备":4,"应用预热":1},"total":14.25,"transfer":4,"app_rate":4.491228070175438,"path_rate":0.2807017543859649,"active_rate":4.0},"slow-2-4-1":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":33.0,"交给设备":4,"应用预热":1},"total":39.0,"transfer":4,"app_rate":1.641025641025641,"path_rate":0.10256410256410256,"active_rate":4.0},"slow-2-4-2":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":16.5,"交给设备":4,"应用预热":1},"total":22.5,"transfer":4,"app_rate":2.8444444444444446,"path_rate":0.17777777777777778,"active_rate":4.0},"slow-2-4-4":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":1.0,"主机处理":8.25,"交给设备":4,"应用预热":1},"total":14.25,"transfer":4,"app_rate":4.491228070175438,"path_rate":0.2807017543859649,"active_rate":4.0},"slow-4-1-1":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":33.0,"交给设备":4,"应用预热":1},"total":38.5,"transfer":4,"app_rate":1.6623376623376624,"path_rate":0.1038961038961039,"active_rate":8.0},"slow-4-1-2":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":16.5,"交给设备":4,"应用预热":1},"total":22.0,"transfer":4,"app_rate":2.909090909090909,"path_rate":0.18181818181818182,"active_rate":8.0},"slow-4-1-4":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":8.25,"交给设备":4,"应用预热":1},"total":13.75,"transfer":4,"app_rate":4.654545454545454,"path_rate":0.2909090909090909,"active_rate":8.0},"slow-4-2-1":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":33.0,"交给设备":4,"应用预热":1},"total":38.5,"transfer":4,"app_rate":1.6623376623376624,"path_rate":0.1038961038961039,"active_rate":8.0},"slow-4-2-2":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":16.5,"交给设备":4,"应用预热":1},"total":22.0,"transfer":4,"app_rate":2.909090909090909,"path_rate":0.18181818181818182,"active_rate":8.0},"slow-4-2-4":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":8.25,"交给设备":4,"应用预热":1},"total":13.75,"transfer":4,"app_rate":4.654545454545454,"path_rate":0.2909090909090909,"active_rate":8.0},"slow-4-4-1":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":33.0,"交给设备":4,"应用预热":1},"total":38.5,"transfer":4,"app_rate":1.6623376623376624,"path_rate":0.1038961038961039,"active_rate":8.0},"slow-4-4-2":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":16.5,"交给设备":4,"应用预热":1},"total":22.0,"transfer":4,"app_rate":2.909090909090909,"path_rate":0.18181818181818182,"active_rate":8.0},"slow-4-4-4":{"case":"等待主机处理","stages":{"启动前等待":0,"数据传输":0.5,"主机处理":8.25,"交给设备":4,"应用预热":1},"total":13.75,"transfer":4,"app_rate":4.654545454545454,"path_rate":0.2909090909090909,"active_rate":8.0},"pre-1-1-1":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":2.0,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":40.0,"transfer":4,"app_rate":1.6,"path_rate":0.1,"active_rate":2.0},"pre-1-1-2":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":2.0,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":39.5,"transfer":4,"app_rate":1.620253164556962,"path_rate":0.10126582278481013,"active_rate":2.0},"pre-1-1-4":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":2.0,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":39.25,"transfer":4,"app_rate":1.6305732484076434,"path_rate":0.10191082802547771,"active_rate":2.0},"pre-1-2-1":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":2.0,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":40.0,"transfer":4,"app_rate":1.6,"path_rate":0.1,"active_rate":2.0},"pre-1-2-2":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":2.0,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":39.5,"transfer":4,"app_rate":1.620253164556962,"path_rate":0.10126582278481013,"active_rate":2.0},"pre-1-2-4":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":2.0,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":39.25,"transfer":4,"app_rate":1.6305732484076434,"path_rate":0.10191082802547771,"active_rate":2.0},"pre-1-4-1":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":2.0,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":40.0,"transfer":4,"app_rate":1.6,"path_rate":0.1,"active_rate":2.0},"pre-1-4-2":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":2.0,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":39.5,"transfer":4,"app_rate":1.620253164556962,"path_rate":0.10126582278481013,"active_rate":2.0},"pre-1-4-4":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":2.0,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":39.25,"transfer":4,"app_rate":1.6305732484076434,"path_rate":0.10191082802547771,"active_rate":2.0},"pre-2-1-1":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":1.0,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":39.0,"transfer":4,"app_rate":1.641025641025641,"path_rate":0.10256410256410256,"active_rate":4.0},"pre-2-1-2":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":1.0,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":38.5,"transfer":4,"app_rate":1.6623376623376624,"path_rate":0.1038961038961039,"active_rate":4.0},"pre-2-1-4":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":1.0,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":38.25,"transfer":4,"app_rate":1.673202614379085,"path_rate":0.10457516339869281,"active_rate":4.0},"pre-2-2-1":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":1.0,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":39.0,"transfer":4,"app_rate":1.641025641025641,"path_rate":0.10256410256410256,"active_rate":4.0},"pre-2-2-2":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":1.0,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":38.5,"transfer":4,"app_rate":1.6623376623376624,"path_rate":0.1038961038961039,"active_rate":4.0},"pre-2-2-4":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":1.0,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":38.25,"transfer":4,"app_rate":1.673202614379085,"path_rate":0.10457516339869281,"active_rate":4.0},"pre-2-4-1":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":1.0,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":39.0,"transfer":4,"app_rate":1.641025641025641,"path_rate":0.10256410256410256,"active_rate":4.0},"pre-2-4-2":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":1.0,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":38.5,"transfer":4,"app_rate":1.6623376623376624,"path_rate":0.1038961038961039,"active_rate":4.0},"pre-2-4-4":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":1.0,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":38.25,"transfer":4,"app_rate":1.673202614379085,"path_rate":0.10457516339869281,"active_rate":4.0},"pre-4-1-1":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":0.5,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":38.5,"transfer":4,"app_rate":1.6623376623376624,"path_rate":0.1038961038961039,"active_rate":8.0},"pre-4-1-2":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":0.5,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":38.0,"transfer":4,"app_rate":1.6842105263157894,"path_rate":0.10526315789473684,"active_rate":8.0},"pre-4-1-4":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":0.5,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":37.75,"transfer":4,"app_rate":1.695364238410596,"path_rate":0.10596026490066225,"active_rate":8.0},"pre-4-2-1":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":0.5,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":38.5,"transfer":4,"app_rate":1.6623376623376624,"path_rate":0.1038961038961039,"active_rate":8.0},"pre-4-2-2":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":0.5,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":38.0,"transfer":4,"app_rate":1.6842105263157894,"path_rate":0.10526315789473684,"active_rate":8.0},"pre-4-2-4":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":0.5,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":37.75,"transfer":4,"app_rate":1.695364238410596,"path_rate":0.10596026490066225,"active_rate":8.0},"pre-4-4-1":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":0.5,"主机处理":1.0,"交给设备":4,"应用预热":1},"total":38.5,"transfer":4,"app_rate":1.6623376623376624,"path_rate":0.1038961038961039,"active_rate":8.0},"pre-4-4-2":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":0.5,"主机处理":0.5,"交给设备":4,"应用预热":1},"total":38.0,"transfer":4,"app_rate":1.6842105263157894,"path_rate":0.10526315789473684,"active_rate":8.0},"pre-4-4-4":{"case":"先等调度和挂载","stages":{"启动前等待":32,"数据传输":0.5,"主机处理":0.25,"交给设备":4,"应用预热":1},"total":37.75,"transfer":4,"app_rate":1.695364238410596,"path_rate":0.10596026490066225,"active_rate":8.0}};
+const menu=[...document.querySelectorAll('nav a')];
+const articles=[...document.querySelectorAll('article')];
+function openMenu(yes){document.body.classList.toggle('menu',yes);byId('open').setAttribute('aria-expanded',String(yes))}
+byId('open').onclick=()=>openMenu(true);
+document.addEventListener('click',e=>{if(!e.target.closest('aside,#open'))openMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
+function progress(){const total=document.documentElement.scrollHeight-innerHeight;byId('progress').style.width=(total>0?100*scrollY/total:0)+'%'}
+function show(){
+ const id=location.hash.slice(1);
+ const current=articles.find(art=>art.id===id)||articles[0];
+ articles.forEach(x=>x.hidden=x!==current);
+ menu.forEach(a=>{if(a.hash==='#'+current.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ openMenu(false);document.title=current.querySelector('h1').textContent+' · AI Infra';window.scrollTo(0,0);progress();
+}
+window.onhashchange=show;window.addEventListener('scroll',progress,{passive:true});
+menu.forEach(a=>a.addEventListener('click',()=>{openMenu(false);if(a.hash===location.hash)show()}));
+byId('search').oninput=e=>{
+ const word=e.target.value.trim().toLowerCase();let count=0;
+ menu.forEach((a,i)=>{a.hidden=!!word&&!(a.textContent+articles[i].textContent).toLowerCase().includes(word);if(!a.hidden)count++});
+ document.querySelectorAll('.group').forEach(x=>x.hidden=!!word);
+ byId('hits').textContent=word?'找到 '+count+' 个章节或实验':'';
+};
+document.querySelectorAll('[data-save]').forEach(btn=>btn.onclick=()=>{
+ const data=btn.closest('.code').querySelector('pre').textContent+'\n';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));
+ a.download=btn.dataset.save;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+});
+document.querySelectorAll('[data-zoom]').forEach(btn=>btn.onclick=()=>{
+ const fig=btn.closest('figure');const on=fig.classList.toggle('zoom');
+ const box=fig.querySelector('.scroll');box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;
+ btn.textContent=on?'还原':'放大';
+});
+document.querySelectorAll('[data-copy]').forEach(btn=>btn.onclick=async()=>{
+ const pre=btn.closest('.code').querySelector('pre');
+ try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='已复制'}
+ catch{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='已选中，按复制键'}
+ setTimeout(()=>btn.textContent='复制',2200);
+});
+document.querySelectorAll('[data-walk]').forEach(btn=>{
+ const parts=[...btn.closest('figure').querySelectorAll('[data-depth]')];
+ const max=Math.max(...parts.map(g=>Number(g.dataset.depth)));let pos=-1;
+ btn.onclick=()=>{
+  pos=pos===max?-1:pos+1;
+  parts.forEach(g=>{g.classList.toggle('dim',pos>=0&&Number(g.dataset.depth)>pos);g.classList.toggle('focus',Number(g.dataset.depth)===pos)});
+  btn.textContent=pos<0?'逐层看':pos===max?'看全图':'下一层 '+(pos+1)+'/'+(max+1);
+ };
+});
+
+const colors=['#e0b4ee','#8bcce3','#ffd380','#a0dfb2','#f3997c'];
+function paint(){
+ const id=byId('mode').value;
+ const [base,now]=[paths[id+'-1-1-1'],paths[[id,byId('disk').value,byId('net').value,byId('host').value].join('-')]];
+ const saved=base.total-now.total;
+ byId('total').textContent=now.total+' s';
+ byId('saved').textContent=saved+' s';
+ byId('app').textContent=Number(now.app_rate.toFixed(2))+' GiB/s';
+ const bars=byId('bars');bars.replaceChildren();
+ [base,now].forEach((s,i)=>{
+   const t=document.createElement('div');t.className='trace';
+   t.innerHTML='<span>'+(i?'调整后':'原始')+'</span><span>'+s.total+' 秒</span>';bars.append(t);
+   const line=document.createElement('div');line.className='bar';
+   Object.entries(s.stages).forEach(([k,v],j)=>{
+      if(!v)return;const seg=document.createElement('span');
+      seg.style.width=v/base.total*100+'%';seg.style.background=colors[j];
+      seg.title=k+' '+v+' 秒';seg.textContent=v/base.total>.14?v+'s':'';line.append(seg);
+   });bars.append(line)
+ });
+ byId('parts').innerHTML=Object.entries(now.stages).map(([k,v],i)=>'<span><i style="background:'+colors[i]+'"></i>'+k+' '+v+'秒</span>').join('');
+ const longest=Object.entries(now.stages).sort((a,b)=>b[1]-a[1])[0][0];
+ const note=id==='share'?'这次模型走共享路径，本地盘没有承担数据传输。':id==='pre'?'最初32秒还没开始传输权重。':'此次模型经本地盘读取。';
+ byId('result').textContent=note+'路径实际传输'+now.transfer+'GiB，按启动全程折算为'+Number(now.path_rate.toFixed(2))+'GiB/s，传输期间为'+now.active_rate+'GiB/s。调整后耗时最长的阶段之一是「'+longest+'」。';
+}
+document.querySelectorAll('select').forEach(x=>x.onchange=paint);
+paint();
+
+show();
+</script>
+</body>
+</html>
