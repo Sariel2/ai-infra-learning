@@ -699,7 +699,7 @@ target.name   = h</code></pre></div>
 <tr><td>已绑定，进程里无法初始化设备</td><td>核对<a href="#ch07">设备插件分配结果</a>、容器运行时与驱动</td></tr>
 </tbody></table></div>
 <p><strong>收尾练习</strong>　旧版已经占牢H机八张卡，A机另有四张已被申请。新组要启动一个八卡Pod。增大<code>maxSurge</code>能让新版上线吗？</p>
-<p><strong>答案</strong>　它只能放宽更新期间允许增加的副本数量。A机只剩四张，H机没有余量。哪怕给新组更多创建名额，单个Pod仍放不下。若另一个任务正常结束，A机恢复八张余量，其他条件也满足，软偏好允许新版放在A机。接着去看<a href="#ch05">第05节</a>，节点接到这份绑定后做什么。</p><footer><a href="#ch03">← 控制器与副本</a><a href="#ch05">kubelet与CRI →</a></footer></article>
+<p><strong>答案</strong>　它只能放宽更新期间允许增加的副本数量。A机只剩四张，H机没有余量。哪怕给新组更多创建名额，单个Pod仍放不下。若另一个任务正常结束，A机恢复八张余量，其他条件也满足，软偏好允许新版放在A机。接着去看<a href="#ch05">第05节</a>，节点接到这份绑定后做什么。</p><div class="pair"><a href="GPU集群调度与资源管理.html#ch04">继续学习　拓扑感知调度 ↗</a></div><footer><a href="#ch03">← 控制器与副本</a><a href="#ch05">kubelet与CRI →</a></footer></article>
 <article id="ch05" hidden><div class="sectiontag">05　kubelet与CRI</div><h1>八张卡已经算到Pod头上，为什么还没有vLLM进程？</h1><p>H机的八张H200刚才都能用，现在另一个申请整卡的Pod已经排不进去了。你问管理服务的同事，模型加载到哪一片了？他翻了半天，只找到一条挂载失败的事件，连应用日志都没有。两边的记录可能同时成立吗？</p>
 <p>可以。在<a href="#ch04">调度那一节</a>里，A机上的八张A100已经有四张被申请，只有H机能完整容纳这份新工作。调度器把Pod绑定到H机，这份申请就会占用该机的调度预算。至于容器什么时候能执行第一行程序，需要再跟着H机上的节点代理kubelet走一遍。</p>
 <p>本节沿Kubernetes v1.34.0和containerd v1.7.25的Linux代码读。仍用一个普通Pod、一个应用容器<code>engine</code>，没有初始化容器和额外代理，不使用主机网络或独立用户命名空间。代码版本用于定位实现，两台服务器上的实际版本和配置需要现场核对。</p>
@@ -901,7 +901,7 @@ kubectl get pods -n infra-lab -l app=lesson \
 </tbody></table></div>
 <p>所以本题的0号成员使用丙。容器可以通过运行时筛选设备，进程还可能用<code>CUDA_VISIBLE_DEVICES</code>进一步筛选或重排。跨机器直接比较<code>cuda:0</code>没有意义。若每个进程各自只看到一张卡，八条日志都写<code>cuda:0</code>也可以对应八张不同的物理卡。那是另一种启动方式，须逐进程核对。</p>
 <p><strong>练习</strong>　有人拿出八行工作记录，最后一列的庚变成了辛。与此同时，节点的分配记录里仍然有甲到辛。哪里值得先查？</p>
-<p><strong>答案</strong>　八行去重后只剩七个设备代称。先核对记录是否来自同一运行实例和同一轮，再检查各进程看到的顺序及实际选择。即使修正了映射，也可能只看到了预热。还要将一次合成请求的批次对到各成员的计算和通信记录。具体做法见<a href="07-容器与云原生基础设施/Docker与八卡推理容器/07-vLLM八卡执行.md">八卡执行</a>。下一节转到<a href="#ch08">请求如何经网络抵达Pod</a>，补上客户端到容器的另一半路径。</p><footer><a href="#ch06">← CSI与模型卷</a><a href="#ch08">CNI与服务网络 →</a></footer></article>
+<p><strong>答案</strong>　八行去重后只剩七个设备代称。先核对记录是否来自同一运行实例和同一轮，再检查各进程看到的顺序及实际选择。即使修正了映射，也可能只看到了预热。还要将一次合成请求的批次对到各成员的计算和通信记录。具体做法见<a href="07-容器与云原生基础设施/Docker与八卡推理容器/07-vLLM八卡执行.md">八卡执行</a>。下一节转到<a href="#ch08">请求如何经网络抵达Pod</a>，补上客户端到容器的另一半路径。</p><div class="pair"><a href="GPU集群调度与资源管理.html#ch03">继续学习　Time-Slicing与MPS ↗</a></div><footer><a href="#ch06">← CSI与模型卷</a><a href="#ch08">CNI与服务网络 →</a></footer></article>
 <article id="ch08" hidden><div class="sectiontag">08　CNI与服务网络</div><h1>连的是80端口，谁把回答从8000端口送回来？</h1><p>八卡H200节点上只有一个推理Pod。八卡A100节点上另有一个不需要GPU的客户端Pod，和推理Pod同属<code>infra-lab</code>。客户端向<code>lesson:80</code>发起一次流式补全。工程师同时在三个位置观察这条连接，发现了一个奇怪的现象。</p>
 <div class="scroll table"><table><thead><tr><th scope="col">观察位置</th><th scope="col">看见的服务端</th><th scope="col">问题</th></tr></thead><tbody>
 <tr><td>A机的客户端进程</td><td>Service地址，端口80</td><td>这个地址属于哪台机器？</td></tr>
@@ -1150,7 +1150,7 @@ python3 -B release_lab.py --free 8 --fault empty</code></pre></div>
 <tr><td>旧版怎样退出</td><td>检查旧端点的终止条件、存量长连接与最后一个流的结束情况</td><td>摘出新流量后，既有流未必已经结束</td></tr>
 </tbody></table></div>
 <p><strong>最后一题</strong>　只看到<code>UPDATED=1</code>、<code>AVAILABLE=1</code>、一次成功回答，是否足以宣布r2已经接流？</p>
-<p>还差两次关联。先从新组找到可用的新Pod，再把这次请求对应到该Pod的执行记录。若第一次关联失败，继续查调度到就绪。若第二次失败，检查实际连接、端点同步和版本路由。只有解决了这两处不确定性，才能把开头那个“好”归给新版。</p><footer><a href="#ch09">← 探针与首段回答</a><a href="#ch11">面试追问 →</a></footer></article>
+<p>还差两次关联。先从新组找到可用的新Pod，再把这次请求对应到该Pod的执行记录。若第一次关联失败，继续查调度到就绪。若第二次失败，检查实际连接、端点同步和版本路由。只有解决了这两处不确定性，才能把开头那个“好”归给新版。</p><div class="pair"><a href="GPU集群调度与资源管理.html#ch07">继续学习　训练、微调与推理 ↗</a></div><footer><a href="#ch09">← 探针与首段回答</a><a href="#ch11">面试追问 →</a></footer></article>
 <article id="ch11" hidden><div class="sectiontag">11　面试追问</div><h1>从kubectl apply到首段回答的追问</h1><p>十道自拟题。A机有八张A100，H机有八张H200。服务名是<code>lesson</code>，每份推理Pod需要同一节点的八张整卡。每题独立改变一个条件，记录均为合成样本。先说清哪一行证据支持你的结论，再看追问。</p>
 <h2 id="part11-1">基础题　看清自己改了什么</h2>
 <details><summary>1. 昨天两个流程都能提交一份副本，今天为什么一个都改不了？</summary>
