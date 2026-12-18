@@ -1,0 +1,159 @@
+# 教学基线。仅供整卡、单租户、无重复抓取的两节点拓扑，先按第09节核对标签和阈值。
+# 所有标签是别名。保留同一组内的顺序，先生成记录，再求值。
+groups:
+  - name: course-gpu
+    interval: 15s
+    rules:
+      - record: course:gpu_expected:count
+        expr: label_replace(vector(8), "node", "a", "", "") or label_replace(vector(8), "node", "h", "", "")
+        labels: {cluster: lab}
+      - record: course:dcgm_up:max
+        expr: max by (cluster,node) (up{job="dcgm",cluster="lab",node=~"a|h"})
+      - record: course:gpu_seen:count
+        expr: |
+          count by (cluster,node) (
+            count by (cluster,node,UUID) (
+              (DCGM_FI_DEV_FB_USED{job="dcgm",cluster="lab",node=~"a|h",UUID!=""} >= 0) < 262144
+            )
+          )
+      - alert: CourseExporterMissing
+        expr: course:gpu_expected:count unless on(cluster,node) (course:dcgm_up:max == 1)
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "预期节点没有成功的DCGM抓取"
+          action: "手册一 · 查目标发现、标签和抓取错误，再查Exporter。"
+      - alert: CourseGPUInventoryShort
+        expr: |
+          ((course:gpu_seen:count or on(cluster,node) (0 * course:gpu_expected:count))
+            < on(cluster,node) course:gpu_expected:count)
+            and on(cluster,node) (course:dcgm_up:max == 1)
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "抓取成功但有效整卡序列不足"
+          action: "手册一 · 先核对字段和UUID，再查驱动、设备插件与分配。"
+      - alert: CourseXidObserved
+        expr: |
+          max by (cluster,node,UUID) (
+            (DCGM_FI_DEV_XID_ERRORS{job="dcgm",cluster="lab",node=~"a|h",UUID!=""} > 0) < 65536
+          ) and on(cluster,node) (course:dcgm_up:max == 1)
+        for: 0s
+        labels: {severity: warning}
+        annotations:
+          summary: "观察到非零的最近Xid编号"
+          action: "手册二 · 查同设备内核日志时间。编号可能一直保留，不等于新增事件。"
+      - alert: CoursePcieReplayBurst
+        expr: |
+          max by (cluster,node,UUID) (
+            increase(DCGM_FI_DEV_PCIE_REPLAY_COUNTER{cluster="lab",job="dcgm",UUID!=""}[5m])
+          ) > 20
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "PCIe重放增长超过教学基线"
+          action: "手册二 · 对照链路两端、负载基线与驱动日志。"
+  - name: course-serving
+    interval: 15s
+    rules:
+      - record: course:ttft_observations:increase5m
+        expr: sum by (cluster,service,model_name) (increase(vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson"}[5m]))
+      - record: course:ttft_within_1s:increase5m
+        expr: sum by (cluster,service,model_name) (increase(vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",le=~"1|1[.]0"}[5m]))
+      - alert: CourseVllmScrapeMissing
+        expr: absent(up{cluster="lab",job="vllm",service="lesson"} == 1)
+        for: 1m
+        labels: {severity: warning, cluster: lab, job: vllm, service: lesson}
+        annotations:
+          summary: "推理服务没有可成功抓取的目标"
+          action: "手册一 · 核对采集目标，并用独立的业务信号判断服务可用性。"
+      - alert: CourseTTFTBucketMissing
+        expr: |
+          count by (cluster,node,service,instance,model_name,engine) (
+            vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson"}
+            unless ignoring(le) vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",le=~"1|1[.]0"}
+          )
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "TTFT计数存在但缺少一秒桶"
+          action: "手册三 · 比较版本、暴露格式和丢弃规则，暂停解读阈值比例。"
+      - alert: CourseVllmSlowFirstToken
+        expr: |
+          (
+            (course:ttft_observations:increase5m - course:ttft_within_1s:increase5m)
+              > 0.05 * course:ttft_observations:increase5m
+          )
+          and (course:ttft_observations:increase5m >= 60)
+          unless on(cluster,service,model_name) (
+            vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson"}
+            unless ignoring(le) vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",le=~"1|1[.]0"}
+          )
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "首词元超过一秒的观测比例持续高于5%"
+          action: "手册三 · 分开核实服务端等待、预填充和客户端首次见字。"
+      - alert: CourseVllmQueuePressure
+        expr: |
+          max by (cluster,node,service,instance,model_name,engine) (
+            (vllm:num_requests_waiting{cluster="lab",job="vllm",service="lesson"} > 4)
+            and (vllm:kv_cache_usage_perc{cluster="lab",job="vllm",service="lesson"} > 0.90)
+          )
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: "同一引擎等待数与KV占用同时偏高"
+          action: "手册三 · 核实上下文长度、抢占和有效吞吐，再决定是否限流。"
+  - name: course-workloads
+    interval: 15s
+    rules:
+      - alert: CourseContainerOOM
+        expr: |
+          max by (cluster,namespace,pod,uid,container) (
+            increase(kube_pod_container_status_restarts_total{cluster="lab",job="ksm",namespace="infra-lab",uid!=""}[5m])
+          ) > 0
+          and on(cluster,namespace,pod,uid,container)
+          (kube_pod_container_status_last_terminated_reason{cluster="lab",job="ksm",namespace="infra-lab",reason="OOMKilled"} == 1)
+        labels: {severity: warning}
+        annotations:
+          summary: "容器有重启且最近终止原因为OOMKilled"
+          action: "手册四 · 按Pod身份查上次退出和内存事件，另查CUDA分配失败。"
+      - alert: CourseIBReceiveErrors
+        expr: |
+          max by (cluster,node,device,port) (
+            increase(node_infiniband_port_errors_received_total{cluster="lab",job="node",node=~"a|h"}[5m])
+          ) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "端口接收错误计数增加"
+          action: "手册五 · 确认训练确实走该端口，对照对端与交换机。"
+      # 以下自定义指标由训练程序与独立的作业清单提供，只在训练期应当推进时声明正数。
+      - record: course:train_expected:count
+        expr: max by (cluster,run) (course_train_expected_ranks{job="train-control",cluster="lab",run!=""} > 0)
+      - record: course:train_seen:count
+        expr: |
+          count by (cluster,run) (
+            max by (cluster,run,rank) (course_train_last_step_timestamp_seconds{cluster="lab",job="train",run!="",rank!=""} > 0)
+          )
+      - alert: CourseTrainRanksMissing
+        expr: |
+          (course:train_seen:count or on(cluster,run) (0 * course:train_expected:count))
+          < on(cluster,run) course:train_expected:count
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "活跃训练的进度上报成员不足"
+          action: "手册六 · 对齐尝试号和rank集合，区分进程退出与采集缺失。"
+      - alert: CourseTrainNoProgress
+        expr: |
+          (time() - min by (cluster,run) (
+            course_train_last_step_timestamp_seconds{cluster="lab",job="train",run!="",rank!=""} > 0
+          ) > 120)
+          and on(cluster,run) (course:train_seen:count == course:train_expected:count)
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "至少一个训练成员长时间没有完成新更新"
+          action: "手册六 · 先查暂停、保存和时钟，再比数据进度、集合序号及进程存活。"

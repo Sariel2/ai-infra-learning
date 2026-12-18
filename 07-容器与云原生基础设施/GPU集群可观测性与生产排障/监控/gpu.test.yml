@@ -1,0 +1,482 @@
+# 训练测试缩成两个进程。每个场景只断言列出的告警。
+rule_files:
+- gpu.rules.yml
+evaluation_interval: 15s
+tests:
+- name: 目标从未出现与抓取失败都要发现，恢复后清除
+  interval: 15s
+  input_series:
+  - series: up{cluster="lab",job="dcgm",node="h"}
+    values: 0x6 1x20
+  - series: up{cluster="lab",job="dcgm",node="a"}
+    values: stale _ _ _ _ _ _ 1x20
+  alert_rule_test:
+  - eval_time: 45s
+    alertname: CourseExporterMissing
+    exp_alerts: []
+  - eval_time: 1m
+    alertname: CourseExporterMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        node: a
+      exp_annotations: &id001
+        summary: 预期节点没有成功的DCGM抓取
+        action: 手册一 · 查目标发现、标签和抓取错误，再查Exporter。
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        node: h
+      exp_annotations: *id001
+  - eval_time: 2m
+    alertname: CourseExporterMissing
+    exp_alerts: []
+  - eval_time: 1m
+    alertname: CourseGPUInventoryShort
+    exp_alerts: []
+- name: 重复映射与无效大值不补足八张，恢复后清除
+  interval: 15s
+  input_series:
+  - series: up{cluster="lab",job="dcgm",node="a"}
+    values: 1x40
+  - series: up{cluster="lab",job="dcgm",node="h"}
+    values: 1x40
+  - series: DCGM_FI_DEV_FB_USED{cluster="lab",job="dcgm",node="a",UUID="demo-0"}
+    values: 2048x40
+  - series: DCGM_FI_DEV_FB_USED{cluster="lab",job="dcgm",node="a",UUID="demo-1"}
+    values: 2048x40
+  - series: DCGM_FI_DEV_FB_USED{cluster="lab",job="dcgm",node="a",UUID="demo-2"}
+    values: 2048x40
+  - series: DCGM_FI_DEV_FB_USED{cluster="lab",job="dcgm",node="a",UUID="demo-3"}
+    values: 2048x40
+  - series: DCGM_FI_DEV_FB_USED{cluster="lab",job="dcgm",node="a",UUID="demo-4"}
+    values: 2048x40
+  - series: DCGM_FI_DEV_FB_USED{cluster="lab",job="dcgm",node="a",UUID="demo-5"}
+    values: 2048x40
+  - series: DCGM_FI_DEV_FB_USED{cluster="lab",job="dcgm",node="a",UUID="demo-6"}
+    values: 2048x40
+  - series: DCGM_FI_DEV_FB_USED{cluster="lab",job="dcgm",node="a",UUID="demo-0",pod="alias"}
+    values: 2048x40
+  - series: DCGM_FI_DEV_FB_USED{cluster="lab",job="dcgm",node="a",UUID="demo-7"}
+    values: 999999x10 1000x20
+  alert_rule_test:
+  - eval_time: 105s
+    alertname: CourseGPUInventoryShort
+    exp_alerts: []
+  - eval_time: 2m
+    alertname: CourseGPUInventoryShort
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        node: a
+      exp_annotations: &id002
+        summary: 抓取成功但有效整卡序列不足
+        action: 手册一 · 先核对字段和UUID，再查驱动、设备插件与分配。
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        node: h
+      exp_annotations: *id002
+  - eval_time: 3m
+    alertname: CourseGPUInventoryShort
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        node: h
+      exp_annotations: *id002
+  - eval_time: 2m
+    alertname: CourseExporterMissing
+    exp_alerts: []
+- name: 抓取失败时不同时报缺卡
+  interval: 15s
+  input_series:
+  - series: up{cluster="lab",job="dcgm",node="a"}
+    values: '0x30'
+  - series: up{cluster="lab",job="dcgm",node="h"}
+    values: '0x30'
+  alert_rule_test:
+  - eval_time: 3m
+    alertname: CourseGPUInventoryShort
+    exp_alerts: []
+  - eval_time: 3m
+    alertname: CourseExporterMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        node: a
+      exp_annotations: *id001
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        node: h
+      exp_annotations: *id001
+- name: 最近编号一直保持时仍只有一条提醒
+  interval: 15s
+  input_series:
+  - series: up{cluster="lab",job="dcgm",node="a"}
+    values: 1x40
+  - series: DCGM_FI_DEV_XID_ERRORS{cluster="lab",job="dcgm",node="a",UUID="demo-3"}
+    values: 0 79x8 0x8
+  - series: DCGM_FI_DEV_XID_ERRORS{cluster="lab",job="dcgm",node="a",UUID="demo-2"}
+    values: 999999x20
+  alert_rule_test:
+  - eval_time: 0s
+    alertname: CourseXidObserved
+    exp_alerts: []
+  - eval_time: 15s
+    alertname: CourseXidObserved
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        node: a
+        UUID: demo-3
+      exp_annotations: &id003
+        summary: 观察到非零的最近Xid编号
+        action: 手册二 · 查同设备内核日志时间。编号可能一直保留，不等于新增事件。
+  - eval_time: 2m
+    alertname: CourseXidObserved
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        node: a
+        UUID: demo-3
+      exp_annotations: *id003
+  - eval_time: 150s
+    alertname: CourseXidObserved
+    exp_alerts: []
+- name: 按卡查PCIe重放增长以及恢复
+  interval: 15s
+  input_series:
+  - series: DCGM_FI_DEV_PCIE_REPLAY_COUNTER{cluster="lab",job="dcgm",node="a",UUID="demo-1"}
+    values: 0+5x16 80x32
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: CoursePcieReplayBurst
+    exp_alerts: []
+  - eval_time: 4m
+    alertname: CoursePcieReplayBurst
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        node: a
+        UUID: demo-1
+      exp_annotations:
+        summary: PCIe重放增长超过教学基线
+        action: 手册二 · 对照链路两端、负载基线与驱动日志。
+  - eval_time: 10m
+    alertname: CoursePcieReplayBurst
+    exp_alerts: []
+- name: 服务消失后恢复
+  interval: 15s
+  input_series:
+  - series: up{cluster="lab",job="vllm",service="lesson"}
+    values: 1x3 stale _ _ _ _ 1x6
+  alert_rule_test:
+  - eval_time: 1m
+    alertname: CourseVllmScrapeMissing
+    exp_alerts: []
+  - eval_time: 2m
+    alertname: CourseVllmScrapeMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        job: vllm
+        service: lesson
+      exp_annotations:
+        summary: 推理服务没有可成功抓取的目标
+        action: 手册一 · 核对采集目标，并用独立的业务信号判断服务可用性。
+  - eval_time: 150s
+    alertname: CourseVllmScrapeMissing
+    exp_alerts: []
+- name: 一秒桶与小样本门槛，多副本先求增量再合并
+  interval: 15s
+  input_series:
+  - series: vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h"}
+    values: 0+4x44
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h",le="1.0"}
+    values: 0+4x44
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h",le="+Inf"}
+    values: 0+4x44
+  - series: vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="1",instance="front",node="h"}
+    values: 0+1x44
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="1",instance="front",node="h",le="1.0"}
+    values: '0x44'
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="1",instance="front",node="h",le="+Inf"}
+    values: 0+1x44
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: CourseTTFTBucketMissing
+    exp_alerts: []
+  - eval_time: 3m
+    alertname: CourseVllmSlowFirstToken
+    exp_alerts: []
+  - eval_time: 6m
+    alertname: CourseVllmSlowFirstToken
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        service: lesson
+        model_name: demo
+      exp_annotations: &id004
+        summary: 首词元超过一秒的观测比例持续高于5%
+        action: 手册三 · 分开核实服务端等待、预填充和客户端首次见字。
+- name: 只有2次每15秒，不满足60次最低观测量
+  interval: 15s
+  input_series:
+  - series: vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h"}
+    values: 0+2x40
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h",le="1.0"}
+    values: '0x40'
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h",le="+Inf"}
+    values: 0+2x40
+  alert_rule_test:
+  - eval_time: 8m
+    alertname: CourseVllmSlowFirstToken
+    exp_alerts: []
+- name: 恰好百分之五不满足严格大于
+  interval: 15s
+  input_series:
+  - series: vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h"}
+    values: 0+20x40
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h",le="1.0"}
+    values: 0+19x40
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h",le="+Inf"}
+    values: 0+20x40
+  alert_rule_test:
+  - eval_time: 6m
+    alertname: CourseVllmSlowFirstToken
+    exp_alerts: []
+- name: 混用不同桶界时查缺桶，避免计算不全的比例
+  interval: 15s
+  input_series:
+  - series: vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h"}
+    values: 0+4x44
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h",le="1.0"}
+    values: 0+4x44
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h",le="+Inf"}
+    values: 0+4x44
+  - series: vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="1",instance="front",node="h"}
+    values: 0+4x44
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="1",instance="front",node="h",le="2.5"}
+    values: '0x44'
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="1",instance="front",node="h",le="+Inf"}
+    values: 0+4x44
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: CourseTTFTBucketMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        service: lesson
+        model_name: demo
+        engine: '1'
+        instance: front
+        node: h
+      exp_annotations:
+        summary: TTFT计数存在但缺少一秒桶
+        action: 手册三 · 比较版本、暴露格式和丢弃规则，暂停解读阈值比例。
+  - eval_time: 6m
+    alertname: CourseVllmSlowFirstToken
+    exp_alerts: []
+- name: 近期突发结束后解除
+  interval: 15s
+  input_series:
+  - series: vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h"}
+    values: 0+5x40
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h",le="1.0"}
+    values: 0+4x12 53+5x27
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h",le="+Inf"}
+    values: 0+5x40
+  alert_rule_test:
+  - eval_time: 6m
+    alertname: CourseVllmSlowFirstToken
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        service: lesson
+        model_name: demo
+      exp_annotations: *id004
+  - eval_time: 9m
+    alertname: CourseVllmSlowFirstToken
+    exp_alerts: []
+- name: 不把不同引擎的高峰拼成一条告警
+  interval: 15s
+  input_series:
+  - series: vllm:num_requests_waiting{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h"}
+    values: 7x40
+  - series: vllm:kv_cache_usage_perc{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h"}
+    values: 0.1x12 0.95x14 0.5x12
+  - series: vllm:num_requests_waiting{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="1",instance="front",node="h"}
+    values: 2x40
+  - series: vllm:kv_cache_usage_perc{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="1",instance="front",node="h"}
+    values: 0.98x40
+  alert_rule_test:
+  - eval_time: 3m
+    alertname: CourseVllmQueuePressure
+    exp_alerts: []
+  - eval_time: 6m
+    alertname: CourseVllmQueuePressure
+    exp_alerts: []
+  - eval_time: 390s
+    alertname: CourseVllmQueuePressure
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        service: lesson
+        model_name: demo
+        engine: '0'
+        instance: front
+        node: h
+      exp_annotations:
+        summary: 同一引擎等待数与KV占用同时偏高
+        action: 手册三 · 核实上下文长度、抢占和有效吞吐，再决定是否限流。
+  - eval_time: 8m
+    alertname: CourseVllmQueuePressure
+    exp_alerts: []
+- name: 容器重启伴随最近OOM，旧原因单独存在不报警
+  interval: 15s
+  input_series:
+  - series: kube_pod_container_status_restarts_total{cluster="lab",job="ksm",namespace="infra-lab",pod="worker",container="app",uid="old"}
+    values: 2x4 3x36
+  - series: kube_pod_container_status_last_terminated_reason{cluster="lab",job="ksm",namespace="infra-lab",pod="worker",container="app",uid="old",reason="OOMKilled"}
+    values: 1x42
+  alert_rule_test:
+  - eval_time: 1m
+    alertname: CourseContainerOOM
+    exp_alerts: []
+  - eval_time: 2m
+    alertname: CourseContainerOOM
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        namespace: infra-lab
+        pod: worker
+        container: app
+        uid: old
+      exp_annotations:
+        summary: 容器有重启且最近终止原因为OOMKilled
+        action: 手册四 · 按Pod身份查上次退出和内存事件，另查CUDA分配失败。
+  - eval_time: 8m
+    alertname: CourseContainerOOM
+    exp_alerts: []
+- name: 同名新Pod与旧Pod不能拼接
+  interval: 15s
+  input_series:
+  - series: kube_pod_container_status_restarts_total{cluster="lab",job="ksm",namespace="infra-lab",pod="worker",container="app",uid="new"}
+    values: 0x4 1x16
+  - series: kube_pod_container_status_last_terminated_reason{cluster="lab",job="ksm",namespace="infra-lab",pod="worker",container="app",uid="old",reason="OOMKilled"}
+    values: 1x24
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: CourseContainerOOM
+    exp_alerts: []
+- name: 端口重置为空不算新增错误，之后有增量再报
+  interval: 15s
+  input_series:
+  - series: node_infiniband_port_errors_received_total{cluster="lab",job="node",node="a",device="ib-demo",port="1"}
+    values: 20x6 0x8 2x18
+  alert_rule_test:
+  - eval_time: 3m
+    alertname: CourseIBReceiveErrors
+    exp_alerts: []
+  - eval_time: 5m
+    alertname: CourseIBReceiveErrors
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        node: a
+        device: ib-demo
+        port: '1'
+      exp_annotations:
+        summary: 端口接收错误计数增加
+        action: 手册五 · 确认训练确实走该端口，对照对端与交换机。
+- name: 训练心跳少一个成员或全部消失，结束后停止提醒
+  interval: 15s
+  input_series:
+  - &id006
+    series: course_train_expected_ranks{cluster="lab",job="train-control",run="round-1"}
+    values: 2x31 0x15
+  - series: course_train_last_step_timestamp_seconds{cluster="lab",job="train",node="a",rank="0",run="round-1"}
+    values: 1x20 stale
+  alert_rule_test:
+  - eval_time: 45s
+    alertname: CourseTrainRanksMissing
+    exp_alerts: []
+  - eval_time: 1m
+    alertname: CourseTrainRanksMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        run: round-1
+      exp_annotations: &id005
+        summary: 活跃训练的进度上报成员不足
+        action: 手册六 · 对齐尝试号和rank集合，区分进程退出与采集缺失。
+  - eval_time: 4m
+    alertname: CourseTrainNoProgress
+    exp_alerts: []
+  - eval_time: 7m
+    alertname: CourseTrainRanksMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        run: round-1
+      exp_annotations: *id005
+  - eval_time: 9m
+    alertname: CourseTrainRanksMissing
+    exp_alerts: []
+- name: 最慢一员进度不变，恢复后再次推进
+  interval: 15s
+  input_series:
+  - *id006
+  - series: course_train_last_step_timestamp_seconds{cluster="lab",job="train",node="a",rank="0",run="round-1"}
+    values: 1x20 315+15x12
+  - series: course_train_last_step_timestamp_seconds{cluster="lab",job="train",node="h",rank="1",run="round-1"}
+    values: 1+15x32
+  alert_rule_test:
+  - eval_time: 3m
+    alertname: CourseTrainRanksMissing
+    exp_alerts: []
+  - eval_time: 3m
+    alertname: CourseTrainNoProgress
+    exp_alerts: []
+  - eval_time: 195s
+    alertname: CourseTrainNoProgress
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        run: round-1
+      exp_annotations:
+        summary: 至少一个训练成员长时间没有完成新更新
+        action: 手册六 · 先查暂停、保存和时钟，再比数据进度、集合序号及进程存活。
+  - eval_time: 6m
+    alertname: CourseTrainNoProgress
+    exp_alerts: []
+- name: 无运行计划时没有训练告警
+  interval: 15s
+  input_series:
+  - series: course_train_last_step_timestamp_seconds{cluster="lab",job="train",node="a",rank="0",run="round-1"}
+    values: 1x20
+  alert_rule_test:
+  - eval_time: 4m
+    alertname: CourseTrainRanksMissing
+    exp_alerts: []
+  - eval_time: 4m
+    alertname: CourseTrainNoProgress
+    exp_alerts: []

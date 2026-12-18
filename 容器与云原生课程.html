@@ -100,6 +100,7 @@ details{border-bottom:1px solid var(--line);padding:16px 0}summary{font-weight:6
 <article id="ch00" hidden><div class="sectiontag">课程总纲　/　Docker + Kubernetes</div><h1>从一条推理请求到<br>两台八卡服务器</h1><div class="pair"><a href="#ch01">从第01章开始 ↘</a><a href="#lab">试一轮发布 ↗</a><a href="Docker与八卡推理容器.html#ch00">Docker进阶　从命令到八卡推理 ↗</a><a href="Kubernetes与八卡推理服务.html#ch00">Kubernetes进阶　从清单到首段回答 ↗</a></div><p>把整数3交给一个HTTP服务，第一次返回7。给它挂上一个小文件，再启动，同样的请求返回10。两次用的镜像完全相同。究竟是什么变了？</p>
 <p>先在普通电脑上把这道题做完。服务只算<code>系数 × 输入 + 1</code>，不需要下载模型。等你能找出系数来自哪份文件、进程在什么时候读了它，再把文件换成一整套模型权重，就能分清哪些证据要到容器里找，哪些要到集群里找。</p>
 <p><strong>从单个服务走到整座集群。</strong> 先跟着<a href="07-容器与云原生基础设施/Kubernetes与八卡推理服务/README.md">一份清单启动八卡推理</a>。当训练、微调也来要卡时，转到<a href="07-容器与云原生基础设施/GPU集群调度与资源管理/README.md">GPU集群调度与资源管理</a>，用<a href="GPU集群调度与资源管理.html#lab">双机排班实验</a>算出哪些工作能并行，什么时候应该让作业等待。</p>
+<p><strong>任务跑起来以后怎样值班？</strong> 从<a href="GPU集群可观测性与生产排障.html#ch00">GPU集群可观测性与生产排障</a>学习DCGM、Prometheus和Grafana。遇到首段慢、掉卡和训练卡死，先在<a href="GPU集群可观测性与生产排障.html#ch10">故障处理手册</a>找到对应的排查路径。</p>
 <h2 id="part0-1">先选一个起点</h2>
 <div class="scroll table"><table><thead><tr><th scope="col">手里有什么</th><th scope="col">先做哪一步</th><th scope="col">做到哪里算过关</th></tr></thead><tbody>
 <tr><td>只有浏览器</td><td>读01，再到03看乘加服务。打开离线推演，改变一个发布条件</td><td>解释为何有时明明空着八张卡，新版还是只能等</td></tr>
