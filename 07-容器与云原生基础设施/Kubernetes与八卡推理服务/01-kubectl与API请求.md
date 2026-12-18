@@ -165,7 +165,35 @@ F -->|写入成功| H["返回对象结果"]
 
 这张图保留判断问题时有用的顺序，省略反序列化和交错进行的默认值、字段与版本处理。认证识别调用者，常见授权方式RBAC按身份、操作、资源和范围判断权限。准入还会检查最终要接纳的对象，某些准入逻辑可以先补字段，后续检查再决定是否接受。读请求不会因为能读取对象就自动拥有修改它的权限。细节可查[API访问流程](https://kubernetes.io/docs/concepts/security/controlling-access/)和[准入控制](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/)。
 
-想象调用方有权改Deployment，但配额不足以创建新的八卡Pod。Deployment本身仍可能提交成功。稍后ReplicaSet控制器以自己的身份创建Pod，才在新请求的准入环节遇到[资源配额](https://kubernetes.io/docs/concepts/policy/resource-quotas/)。这时还没有待调度的Pod。盯着调度器查“为什么没选H机”，就会一直找不到那次调度。
+## 明明允许PATCH，第一次发布怎么还会被拒绝
+
+回到开头。假设调用者对两种资源都有`patch`权限，只有Deployment的`create`权限。此前两种对象都不存在。先猜一下，API Server会接受几份申请？
+
+**图3　同一条请求，先看它要做什么，再看对象是否存在**
+
+```mermaid
+flowchart TD
+A["收到服务端应用请求"] -->|检查patch权限| B["允许提交补丁"]
+B -->|对象已存在| C["按更新处理"]
+B -->|尚无此对象| D["按创建处理"]
+D -->|还须有create权限| E["允许创建"]
+D -->|缺创建权限| F["返回403"]
+C -->|其余检查通过| G["更新成功返回200"]
+E -->|其余检查通过| H["创建成功返回201"]
+```
+
+这是[PATCH处理函数](https://github.com/kubernetes/kubernetes/blob/v1.34.0/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/patch.go#L200-L259)里容易漏读的分支。服务端应用允许从空对象起步合并。走到创建分支，API Server还要以同一调用者的身份检查`create`。沿着`createValidation`和`wasCreated`就能把权限和成功返回码对起来。图中只展示这几项判断，假设其余检查均通过。
+
+下面是同一份清单两次提交的合成HTTP记录。第一次结束后，管理员只补齐了创建Service的权限。重试时仍然提交整份文件。
+
+|申请|第一次|第二次|两轮结束后各有几份|
+|---|---|---|---|
+|Deployment lesson|201，创建了r1|200，合并到已有对象|同一份Deployment|
+|Service lesson|403，缺创建权限|201，首次建成|一份Service|
+
+四次PATCH只出现两次201。两个201各自确认创建了一个API对象。第二轮仍在同一个命名空间里找同一个名字，假设中途无人删掉重建，Deployment的`metadata.uid`也会相同。原封不动再交一次r1，Pod模板没变，不会仅因多发了一次请求就再启动一份八卡服务。
+
+反过来，假如两份对象都已保存，随后却看到创建Pod被拒绝，**先看被拒的是谁发出的哪一条请求**。稍后是ReplicaSet控制器用自己的身份申请Pod。到[第03节](03-控制器与副本.md)再算一次，看看一台机器腾出八张卡之后，命名空间的[资源配额](https://kubernetes.io/docs/concepts/policy/resource-quotas/)为什么仍能挡住新版申请。
 
 ## 为什么同一个字段会有人抢着改
 
@@ -190,7 +218,7 @@ F -->|写入成功| H["返回对象结果"]
 python3 -B apply_probe.py
 ```
 
-**图3　真实客户端接到一个只会回答练习问题的模拟端**
+**图4　真实客户端接到一个只会回答练习问题的模拟端**
 
 ```mermaid
 flowchart TD

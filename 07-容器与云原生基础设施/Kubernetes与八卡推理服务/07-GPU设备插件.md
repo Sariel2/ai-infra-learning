@@ -60,15 +60,56 @@ F -->|保存分配关系| G["本机缓存与检查点"]
 |可选的`GetPreferredAllocation`|允许选择的设备、必须包含的设备、所需数量|插件建议的一组设备，最终选择由kubelet决定|
 |插件的`Allocate`|已经挑出的具体标识|供运行时准备环境的配置|
 
-在[设备管理器](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/devicemanager/manager.go)里依次找`devicesToAllocate`与`allocateContainerResources`。第一次给这个普通容器选卡时，先从健康集合里减去已分配的设备。数量不足就无法凑齐。满足数量条件后还会考虑拓扑亲和性。插件可以提供建议，实际是否询问取决于它声明的能力和选择分支。现在八张全要，无论最后顺序如何，成功时集合里都得包含甲到辛。
+在[分配入口](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/devicemanager/manager.go#L823-L849)停一下。第04节调度器用`requests`，这里怎么读的却是容器的`limits`？整卡扩展资源不允许超卖。本例这两处必须一致，两边都读到8。每个节点独立选卡。第一次给`engine`分配时，本机还没有这个Pod的旧记录，也没有初始化容器可供复用，就从健康集合中减去已经分配的设备。
 
-为什么还需要保留这份关系？同一Pod的容器可能重启，节点还可能在稍后才完成[模型卷准备](06-CSI与模型卷.md)。如果每次准备启动都重新占八张，第二次就会跟自己冲突。设备管理器按Pod唯一身份、容器名与资源名记录结果，也会写本地检查点。kubelet重启后可以恢复已分配关系，但健康清单仍要等插件重新注册和报告。旧记录不能独立证明设备现在健康。
+## 正好八张全要，kubelet还会问插件偏好哪张吗
+
+先猜一下。问题看起来只有一个解，何必多问一次？看[设备管理器选卡的分支](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/devicemanager/manager.go#L661-L727)。它先按拓扑提示把可用设备分组。采用本例的`none`策略，新Pod没有指定靠近哪个NUMA节点。甲到辛全部进入“没有亲和性要求”这一组。程序先从“符合指定位置”那组拿卡，拿到零张，还差八张。接下来的逻辑检查插件是否支持给建议。[本版NVIDIA插件](https://github.com/NVIDIA/k8s-device-plugin/blob/v0.17.1/internal/plugin/server.go#L255-L260)声明支持，于是仍会问一次。
+
+把[两种发给插件的请求](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/devicemanager/endpoint.go#L85-L110)写成下表。用代称代替稳定标识，忽略列表顺序，假定从选卡到分配期间设备状况没有变化。
+
+|消息里的字段|这次传给插件的值|哪一步会用它|
+|---|---|---|
+|`AvailableDeviceIDs`|甲、乙、丙、丁、戊、己、庚、辛|征求建议时限定可选范围|
+|`MustIncludeDeviceIDs`|空|尚未提前选定任何一张。这个字段记录此前已经选中的成员|
+|`AllocationSize`|8|请插件建议满足总数的组合|
+|`DevicesIds`|甲到辛，共八个不同标识|正式申请时交出kubelet最终选定的集合|
+
+“必须包含”为空，为什么辛仍然不能省？因为可选集合只有八个成员，总数要求也是八。换一组独立条件，若拓扑提示恰好让八张都落在“符合指定位置”那组，kubelet拿完八张就可以直接返回选卡结果，跳过征求建议，随后仍调用正式分配接口。
+
+**图3　插件日志都停了，究竟停在哪一条消息**
+
+```mermaid
+flowchart TD
+A["本机先检查可用集合"] -->|只剩七张| B["数量不足，停止"]
+A -->|八张都可用| C["本例向插件征求建议"]
+C -->|调用报错| D["未进入正式分配"]
+C -->|得到八张建议| E["核对并确定设备集合"]
+E -->|向插件申请| F["调用正式分配接口"]
+F -->|调用报错| G["恢复本机占用记录"]
+F -->|收到有效答复| H["缓存答复并写检查点"]
+```
+
+读图时别把“未提供建议”和“调用失败”合并。插件没有声明这项能力，或者正常返回的建议不够，kubelet可以继续从可用集合补选。若[征求建议的调用报错](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/devicemanager/manager.go#L1006-L1026)，这轮就会返回错误。第05节少一张卡的例子停得更早，连征求建议这步也没到。
+
+正式分配时还会遇到一个时间差。kubelet在本机先把挑出的卡标为已占用，再放开锁去等插件。如果一直持有锁，其他需要这把锁的本机查询也得跟着等。若[正式分配调用返回错误](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/devicemanager/manager.go#L878-L916)，设备管理器根据已经记录成功的分配重建占用集合。假设H机此前没有别的分配，本次八张临时占用就会从这份集合里消失。API上的Pod仍可能指向H机，调度器还有自己的更新过程，不能立刻断言其他Pod已能排进去。
+
+## 容器重启，为什么没有再要八张卡
+
+沿成功的一支往下读。[本机检查点](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/devicemanager/pod_devices.go#L201-L244)把Pod的UID、容器名`engine`、资源名`nvidia.com/gpu`与设备标识、插件答复保存在一起。记录用的是清单里的容器名。运行时重建容器后会产生新容器标识，仍能用原来的名字和Pod身份找回配置。若每次重试都重新占八张，第二次就会跟自己冲突。
+
+|H机上发生的事|哪些信息可以沿用|哪些信息还缺|
+|---|---|---|
+|分配成功，仍等[模型卷](06-CSI与模型卷.md)|这份Pod的八个设备标识与插件答复|可用的模型目录、应用进程|
+|只有`engine`退出，原Pod有效，缓存完整|正常重建容器时能取回原答复|新进程是否能初始化全部设备|
+|只有kubelet重启，原进程仍运行|[读取检查点](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/devicemanager/manager.go#L506-L533)能恢复原有分配|健康集合起初为空，仍等插件注册和上报|
+|控制器补出新Pod，容器仍叫`engine`|只能沿用清单里的数量要求|UID换了，要根据新节点当时的可用设备重新分配|
 
 ## 插件交出一份配置，谁把它变成实际访问能力
 
 这个练习选[NVIDIA插件的环境变量策略](https://github.com/NVIDIA/k8s-device-plugin/blob/v0.17.1/README.md)，使用稳定设备标识，假设节点已正确配置兼容的NVIDIA容器运行时。插件在`Allocate`里检查已选设备，再由`getAllocateResponse`组织答复，把它们整理成列表，填入`NVIDIA_VISIBLE_DEVICES`。答复传回节点时，不需要把八张卡上的数据复制一遍。
 
-**图3　选卡结果先保存，创建应用容器时再取用**
+**图4　选卡结果先保存，创建应用容器时再取用**
 
 ```mermaid
 flowchart TD
@@ -96,7 +137,7 @@ CRI把环境设置等内容传给containerd。按本例的[运行时路径](http
 
 假设经授权的节点观测工具已从[kubelet的PodResources服务](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/apis/podresources/server_v1.go)取回一份脱敏记录。`List`可以按Pod和容器查分配关系。`GetAllocatableResources`描述节点可分配的资源集合，已经分给Pod的设备也可能在里面。[返回结构](https://github.com/kubernetes/kubernetes/blob/v1.34.0/staging/src/k8s.io/kubelet/pkg/apis/podresources/v1/api.proto)里要看资源名和设备列表，不能把返回的记录行数当成卡数。若按拓扑拆成多条，按同一容器、同一资源名合并后再按稳定标识去重。这版返回的Pod记录含名称和命名空间，不带Pod的唯一身份。发生重建时还要用采集时刻和同期对象记录排除同名旧实例。
 
-**图4　把节点、进程和请求三种记录对到一起**
+**图5　把节点、进程和请求三种记录对到一起**
 
 ```mermaid
 flowchart TD

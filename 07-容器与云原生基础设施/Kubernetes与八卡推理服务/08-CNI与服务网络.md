@@ -124,6 +124,44 @@ C -->|仅新版就绪| E["这次访问A机的新副本"]
 
 若旧进程先退出，原连接可能中断。新规则不会把已生成一半的回答和模型缓存搬过去。是否重试，还得看应用如何处理重复输出。退出阶段也要区分`ready`、`serving`与`terminating`。没有普通就绪端点时，[这版后端筛选代码](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/proxy/topology.go)还可能选取正在终止但仍能服务的端点。
 
+## 集群外的用户怎么拿到这段回答
+
+把客户端换成办公电脑，照抄`lesson:80`就能用吗？[第01节](01-kubectl与API请求.md)只提交了Deployment和Service。`lesson`是[集群内部的Service](https://kubernetes.io/docs/concepts/services-networking/service/#type-clusterip)。办公电脑通常既查不到这个短名，也没有到虚拟地址的路由。就算八张H200已经算出了第一次内部测试的答案，这份清单也没有申请外部入口、签发证书或授权调用方。
+
+给这道题补一个明确条件。平台已有面向授权客户端的HTTPS入口，四层负载均衡器把TCP流量转发到A机上的NGINX网关Pod。网关位于另一命名空间，不申请GPU。平台已经配好证书、访问控制和下表的路由。外部域名`infer.example`只用作纸面示例。先让H机上的r1独自接流量。
+
+**图5　外部用户和八卡Pod各自连接到谁**
+
+```mermaid
+flowchart TD
+A["办公电脑发起请求"] -->|外部域名解析| B["入口地址的443端口"]
+B -->|转发加密流量| C["A机网关终止TLS"]
+C -->|鉴权与路由| D["网关连接服务的80端口"]
+E["集群DNS"] -->|提供虚拟地址| D
+D -->|内核选择端点| F["H机r1的8000端口"]
+F -->|上游回复| G["网关读取补全事件流"]
+G -->|外侧连接加密送回| H["办公电脑解析文字"]
+```
+
+站在网关旁边看两次查名。第一次是办公电脑查入口，外部DNS告诉它到哪里建立连接。第二次是网关查后端，集群DNS让它拿到`lesson.infra-lab`的虚拟地址。答案可以缓存，两次查询不必在同一次请求里先后发生。把网关当作图3中的客户端，就能沿用刚才推导过的地址改写和回包路径。
+
+|网关要做什么|这次请求里的值|怎样知道它走对了|
+|---|---|---|
+|接收HTTPS|客户端访问`infer.example`的443端口|握手时客户端用SNI说明要访问的域名，并验证网关出示的证书是否可信、是否覆盖该域名|
+|识别业务请求|解密后看到`POST /v1/completions`|网关核对调用权限、主机名和路径。客户端传入模型名`lesson`并打开`stream`|
+|转给vLLM|向`lesson.infra-lab:80`发送`POST /v1/completions`|本次网关保留原路径。由Service转到8000端口的过程也不会更改HTTP路径|
+|逐段送回|vLLM在上游连接写入事件流，网关从外侧连接送给用户|用户仍与443端口通信。按本例无额外地址伪装的条件，vLLM看到的TCP对端是网关Pod|
+
+[终止TLS](https://nginx.org/en/docs/http/configuring_https_servers.html)表示网关持有这段加密会话的密钥，能读出HTTP内容。本例的内侧连接走HTTP，外侧的证书没有给它加密。若内侧也需要加密，要核对那一段另行建立的TLS连接和后端身份。客户端与网关、网关与后端分别维护连接状态。
+
+**多一个前缀，怎么就出现了404？** 改一道题。平台把外部路径改为`/ai/v1/completions`，网关使用普通前缀`location /ai/`，没有别的改写。按[NGINX的路径替换规则](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass)，`proxy_pass`的上游地址后若带路径`/`，就把匹配到的`/ai/`替换成`/`，得到vLLM熟悉的`/v1/completions`。若上游地址后完全没有路径，就保留`/ai/v1/completions`。后者仍能建立到8000端口的连接，却可能由vLLM返回404。把网关的路由命中记录与后端收到的请求行对齐，才能分辨404出在哪一层。
+
+如果平台使用[Kubernetes Gateway API](https://kubernetes.io/docs/concepts/services-networking/gateway/#request-flow)，可按这张表反查配置。`GatewayClass`指向负责实现它的控制器，`Gateway`描述监听入口，`HTTPRoute`把主机名和路径规则关联到后端。假设路由和`lesson`同属`infra-lab`，要核对路由能否挂到该监听器、`backendRefs`是否指向Service端口80、前缀是否按约定改写。某些实现直接从端点中选Pod，绕过了上图的虚拟地址转换。使用哪条路，要看网关实际采用的后端地址。
+
+**换机追问**　A机腾出八张A100，r2已经就绪，H机r1仍在排空。此时只允许新建的上游连接去r2。办公电脑重新建立了HTTPS连接，收到的一定是r2的回答吗？
+
+不一定。若网关启用了[上游连接复用](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#keepalive)，恰好借到一条空闲但仍连着r1的连接，而且r1还允许接收请求，这次就可能继续访问H机。若网关新建上游连接，且所在节点的规则已经只选r2，才会走向A机。网关日志里的`$upstream_addr`在本例中可能只写着Service虚拟地址和80端口。还得凭同一请求在后端的记录，才能确认落在哪个Pod。
+
 ## 练习　同样的请求在两个命名空间结果不同
 
 在已确认的练习集群中，可只读核对以下字段。没有集群就用上表。查询不打印地址。重点看选择器、命名目标端口、每份切片的实际端口和状态。命名空间里列出了策略，也要核实网络实现是否执行它们。

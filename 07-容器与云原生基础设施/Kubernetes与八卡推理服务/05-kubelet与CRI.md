@@ -24,9 +24,26 @@ E -->|合并待处理变化| F["执行一次同步"]
 F -->|观察实际状态| G["向API报告进度"]
 ```
 
-[处理新Pod的入口](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/kubelet.go)叫`HandlePodAdditions`。它会把新到的任务交给[本机分配管理器](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/allocation/allocation_manager.go)。看`canAdmitPod`，一个处理器拒绝就足以让此次接纳失败。调度时用的是先前汇总上去的信息。本机接纳时，可能已经有设备报错，也可能发现按节点的拓扑策略无法凑齐要求。拒绝一个新Pod时，kubelet可以把它标成`Failed`。副本控制器随后补出的Pod要按新的身份追踪。
+[处理新Pod的入口](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/kubelet.go#L2666-L2702)叫`HandlePodAdditions`。它先把新到的任务交给[本机分配管理器](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/allocation/allocation_manager.go#L694-L707)。看`canAdmitPod`，它排除当前Pod自己，拿着本机其他已接纳的Pod，依次请各个处理器检查。一个处理器拒绝，这次接纳就失败。
 
-本例有个看起来反常的顺序。在这版kubelet的常规首次接纳路径里，[拓扑管理器](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/topologymanager/scope.go)即使采用`none`策略，也会让各资源提供者尝试分配。设备管理器可以在这里就替`engine`选好八张具体的卡，把插件的答复留到创建容器时使用。**选完卡，应用进程仍可能一个都没有。** 第07节再看这份答复里装了什么。
+在[处理器登记顺序](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/kubelet.go#L1013-L1036)里，先找资源分配，再找通用条件复查。顺着[Linux容器管理器的返回值](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/container_manager_linux.go#L747-L749)会找到拓扑管理器。即使用`none`策略，放宽了资源必须靠近哪些处理器的要求，[分配动作仍要执行](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/topologymanager/scope.go#L138-L158)。设备管理器可以在这里替`engine`选好八张具体的卡，把插件的答复留到创建容器时使用。**选完卡，后续接纳检查仍可能失败，应用进程也还没有启动。**
+
+## 调度器看到八张，为什么kubelet只找到七张
+
+在首次提交r1的过程中插入一次故障。假设H机原先的八张卡都健康、未分配。就在调度器选好H机后，插件把第八张卡报告为不健康，本机设备管理器在第一次选卡前收到了这条消息。下面的先后关系是为了模拟时间差，线上还可能遇到别的顺序。
+
+|按发生顺序读|控制面已知的信息|H机本地已知的信息|
+|---|---|---|
+|调度器通过过滤|上次上报八张，满足r1|八张健康|
+|健康清单更新|节点对象还保留旧数字|七张健康，另一张仍在机内|
+|绑定写入成功|r1已指向H机|接到绑定，要给`engine`找八张|
+|本机尝试分配|绑定记录仍在|健康设备只剩七张，接纳失败|
+
+这里有两条各自传递的消息。节点把可分配总量报给API，调度器从API获知变化。另一边，调度器写入的绑定也经由API抵达节点。两条消息没有约定谁一定先到，绑定请求也没有锁住八张卡的健康状态。
+
+看[健康集合与数量检查](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/devicemanager/manager.go#L661-L667)。本题要求8、可选7，设备管理器就在本机返回错误，连这七张也不会交给`engine`。沿这条普通错误路径，[接纳结果](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/admission/errors.go#L47-L61)可能写着`UnexpectedAdmissionError`。这个名称能涵盖多种分配错误，要继续读消息中的资源名、所需数和可用数，再和同期健康清单核对。如果只知道少一张，还要排除设备已被占用的可能。
+
+[rejectPod](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/kubelet.go#L2394-L2403)记录警告并把失败状态交给状态管理器。等ReplicaSet发现少了一个有效副本，它可以创建新UID的Pod。此时A机还有四张可申请，H机健康总量只剩七张。即便旧申请已经全部释放，新Pod仍会等。它接下来走的是[第04节的调度队列](04-调度与八卡分配.md)。回到健康的H机，接纳通过之后，才轮到下面的工作循环。
 
 ## 为什么一个Pod需要反复同步
 
@@ -95,17 +112,49 @@ G -->|执行入口| H["vLLM解析参数"]
 
 接着看[应用容器的启动函数](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/kuberuntime/kuberuntime_container.go)。它先确认应用镜像，再准备容器配置。镜像查找失败可能发生在网络已经配好之后。对照containerd的[CreateContainer](https://github.com/containerd/containerd/blob/v1.7.25/pkg/cri/server/container_create.go)与[StartContainer](https://github.com/containerd/containerd/blob/v1.7.25/pkg/cri/server/container_start.go)，前者登记容器，后者才出现`NewTask`和`task.Start`。沿这条分支到shim和runc，就能接回[Docker进阶的两次握手](../Docker与八卡推理容器/03-containerd与runc.md)。底层可以共用，外面的调用入口不同。
 
+## 日志又从加载第一片权重开始，谁重启了谁
+
+假设r1后来已经在H机成功回答过请求。几分钟后，模型又从第一片权重开始加载。先找上一次的Pod UID，再看沙箱和应用容器的标识。在[运行时管理器的动作判断](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L996-L1014)里，沙箱是否需要重建会影响后续所有容器。若沙箱可用，[应用退出后的检查](https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/kuberuntime/kuberuntime_manager.go#L1114-L1120)还会单独判断是否应重启应用。本例Deployment的Pod按`Always`策略处理。
+
+**图4　三次独立故障，分别从哪一步恢复**
+
+```mermaid
+flowchart TD
+A["原Pod还有效"] -->|只退出了应用| B["沿用原沙箱"]
+A -->|沙箱失效| C["准备新沙箱"]
+B -->|允许重试| D["重建应用容器"]
+C -->|重新配置网络| D
+E["原Pod已经失败"] -->|副本不足| F["控制器补新Pod"]
+F -->|重新调度| G["目标节点重新接纳"]
+```
+
+|两次采样相比|能解释这次重新加载的过程|还要验证什么|
+|---|---|---|
+|Pod UID与沙箱标识相同，容器标识变了|应用被重新创建，原网络环境仍在|上一次退出原因、重启退避和新容器的设备可见性|
+|Pod UID相同，沙箱和容器标识都变了|同一个Pod在原节点上重建运行环境|新一轮网络配置、实际地址和就绪时间|
+|Pod UID也变了|已经换了Pod，即使仍在H机也要重新分配|所属副本组、新绑定与本轮设备记录|
+
+沙箱标识要从授权的节点运行时记录查。普通的Pod状态足够先区分是否换了Pod或容器。两次采样之间如果缺少中间过程，只能确认身份变化，不能仅凭新标识断定故障原因。
+
 ## 读一行状态，能走到哪一步
 
 在有权读取教学命名空间的环境，用下面的[字段查询](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_get/)只提取本例关心的状态。多个副本并存时每行各自对应一个Pod。现场应先核对实例身份和修订，不能把两行当成同一实例的前后状态。
 
 ```bash
-kubectl get pods -n infra-lab -l app=lesson \
-  -o custom-columns='REV:.metadata.labels.revision,PHASE:.status.phase,WAIT:.status.containerStatuses[*].state.waiting.reason,READY:.status.containerStatuses[*].ready,RESTARTS:.status.containerStatuses[*].restartCount'
+(
+  fields='REV:.metadata.labels.revision,UID:.metadata.uid,NODE:.spec.nodeName'
+  fields="$fields,PHASE:.status.phase,REASON:.status.reason"
+  fields="$fields,WAIT:.status.containerStatuses[*].state.waiting.reason"
+  fields="$fields,READY:.status.containerStatuses[*].ready"
+  fields="$fields,RESTARTS:.status.containerStatuses[*].restartCount"
+  fields="$fields,CONTAINER:.status.containerStatuses[*].containerID"
+  kubectl get pods -n infra-lab -l app=lesson -o "custom-columns=$fields"
+)
 ```
 
 |合成观察|当前能确认的事|下一步|
 |---|---|---|
+|已绑定，`Failed`，Pod原因是`UnexpectedAdmissionError`|节点接纳出错，可能还没有容器状态|看Pod消息与同一UID的事件，找具体分配失败的资源|
 |已绑定，`Pending`，同期有`FailedMount`|本次卷准备没有走通|查卷名、驱动和目标挂载|
 |沙箱条件为真，应用容器在`ImagePullBackOff`|沙箱已可用，应用镜像拉取处在退避中|核对镜像引用和较早的拉取错误|
 |`Running`，容器就绪为假|至少需要再看应用和探针|核对模型初始化进度及健康响应|

@@ -38,9 +38,9 @@
 
 ### Kubernetes进阶　从一份清单到八卡服务
 
-**[打开Kubernetes与八卡推理服务](Kubernetes与八卡推理服务.html)**　·　[十章目录](07-容器与云原生基础设施/Kubernetes与八卡推理服务/README.md)　·　[推演新版能放在哪里](Kubernetes与八卡推理服务.html#lab)　·　[十道追问](05-面试题收集/从kubectl-apply到首段回答的追问.md)
+**[打开Kubernetes与八卡推理服务](Kubernetes与八卡推理服务.html)**　·　[十章目录](07-容器与云原生基础设施/Kubernetes与八卡推理服务/README.md)　·　[逐步看第一次启动](Kubernetes与八卡推理服务.html#start)　·　[推演新版能放在哪里](Kubernetes与八卡推理服务.html#lab)　·　[十道追问](05-面试题收集/从kubectl-apply到首段回答的追问.md)
 
-H机上的旧版还在回答，怎么知道刚才那个字来自新版？从[一次提交的两个对象](Kubernetes与八卡推理服务.html#ch01)查到[节点选卡](Kubernetes与八卡推理服务.html#ch07)，再沿[服务网络](Kubernetes与八卡推理服务.html#ch08)找回[首段文字](Kubernetes与八卡推理服务.html#ch09)。有Python就能离线复算，另有本机kubectl模拟实验。
+终端已显示成功，八张H200怎么还没开始算？从[一次提交的两个对象](Kubernetes与八卡推理服务.html#ch01)查到[节点选卡](Kubernetes与八卡推理服务.html#ch07)，再经过[外部HTTPS入口与服务网络](Kubernetes与八卡推理服务.html#ch08)找回[首段文字](Kubernetes与八卡推理服务.html#ch09)。有Python就能离线复算，另有本机kubectl模拟实验。
 
 ## 智算硬件与系统架构
 
