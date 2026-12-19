@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>八条路，谁最后到达？ · 智算网络验收实验</title>
+<style>
+:root{--ink:#142f32;--muted:#475d60;--teal:#006858;--gold:#a13f16;--line:#d2dfd9;--paper:#fffef9;--mint:#d7ede3}
+*{box-sizing:border-box}
+body{margin:0;background:#f0f4ef;color:var(--ink);font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:24px 28px 48px}
+header,footer,.barhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px}
+header{font-size:.9rem;border-bottom:1px solid #c3d5cc;padding-bottom:14px}
+a{color:var(--teal);text-underline-offset:4px}
+h1,h2,p{margin:0}
+h1{font:700 clamp(1.9rem,4.4vw,3.15rem)/1.22 Georgia,"Songti SC",serif;letter-spacing:-.025em;margin:26px 0 12px}
+h2{font-size:1.12rem}
+p{max-width:52em;color:var(--muted)}
+section,.result,aside{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px}
+.options{display:grid;grid-template-columns:1.1fr 1fr 1fr 1.3fr auto;align-items:end;gap:14px;margin:22px 0 16px}
+label{display:grid;font-size:.89rem;font-weight:bold;gap:5px}
+button,select{background:white;border:1px solid #8da69b;font:inherit;color:var(--ink);border-radius:7px;padding:9px 10px;min-width:0;cursor:pointer;min-height:44px}
+button{font-size:.87rem}
+button:hover,select:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid #176697;outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.result{display:grid;gap:2px;line-height:1.45}
+.result strong{font-size:clamp(1.65rem,3vw,2.2rem);font-weight:650;letter-spacing:-.03em}
+.result:first-child{background:#103e39;color:#fcfffd;border-color:#103e39}
+.result:first-child small{color:#d3ece4}
+small{color:var(--muted);font-size:.86rem}
+.result:nth-child(2) strong,.lag{color:var(--gold)}
+.result:nth-child(3) strong,summary{color:var(--teal)}
+.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(260px,1fr);gap:14px;margin:15px 0}
+.switch{display:flex;gap:3px;background:#e4ece6;padding:3px;border-radius:9px}
+.switch button{border:0;background:transparent;font-weight:600;padding:6px 12px;min-height:37px}
+button[aria-pressed=true]{background:var(--teal);color:white}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.91rem;text-align:right}
+th,td{padding:8px 4px;border-bottom:1px solid #e4ebe7}
+th:first-child{text-align:left}
+thead{color:var(--muted);font-size:.83rem}
+td:last-child{width:43%;font-variant-numeric:tabular-nums}
+.track{display:flex;align-items:center;gap:8px}
+.rail{flex:1;background:#e5ede9;height:11px;border-radius:3px}
+.fill{display:block;height:100%;background:#168173;border-radius:3px}
+.lag .fill{background:#b64e22}
+.track b{min-width:56px;font-weight:550}
+aside{background:#e3eee5}
+aside p{margin:10px 0 14px}
+dl{display:grid;grid-template-columns:auto auto;gap:6px;margin:10px 0 20px;border-block:1px solid #bfd2c3;padding:12px 0}
+dd{text-align:right;margin:0;font-weight:700}
+.callout{background:#f4f1e6;border-radius:8px;padding:12px 14px;color:#473e29;font-size:.93rem}
+details{margin-top:15px}
+summary{font-weight:650;cursor:pointer}
+details p{margin-top:9px}
+footer{margin:20px 0;font-size:.89rem}
+@media(max-width:850px){.options{grid-template-columns:1fr 1fr}.options button{grid-column:1/-1}.layout{grid-template-columns:1fr}.result{padding:13px}.grid{gap:8px}}
+@media(max-width:590px){main{padding:14px 12px 28px}section,aside{padding:14px}.options{gap:10px}.grid{grid-template-columns:1fr}.result{grid-template-columns:1fr auto;align-items:center;gap:1px 4px}.result small{grid-column:1/-1}.result strong{font-size:1.55rem}table{font-size:.8rem}thead{font-size:.73rem}th,td{padding:9px 2px}.track{gap:3px}.track b{min-width:45px}td:last-child{width:37%}.switch{width:100%}.switch button{flex:1}select{font-size:.85rem;padding:8px 4px;width:100%}}
+</style>
+</head>
+<body><main>
+<header><a href="硬件课程.html#unit-57">← 硬件课程 · 第13章</a><span>智算网络验收实验　/　离线教学数据</span></header>
+<h1>八条路，谁最后到达？</h1>
+<p>一台八卡服务器同时向对端发出八份数据。试着把一条链路的速率减半，猜猜整批数据要多等多久。再把慢路上的数据分一点给快路。</p>
+<section class="options" aria-label="实验条件">
+<label>组网规模<select id="nodes"><option value="2">2台直连</option><option value="32">32台单层</option><option value="128">128台跨叶</option></select></label>
+<label>每口速率<select id="rate"><option value="100">100Gb/s</option><option value="200" selected>200Gb/s</option><option value="400">400Gb/s</option></select></label>
+<label>单机发送量<select id="size"><option value="64">64MiB</option><option value="512" selected>512MiB</option><option value="1024">1GiB</option></select></label>
+<label>现场变化<select id="fault"><option value="none">全部正常</option><option value="slow" selected>第8口减半</option><option value="spine" disabled>第8路少一台脊</option></select></label>
+<button id="reset" type="button">恢复初始条件</button>
+</section>
+<div class="grid" aria-live="polite" aria-atomic="true">
+<div class="result"><span>单机可用速率合计</span><strong id="sum"></strong><small id="loss"></small></div>
+<div class="result"><span>固定等分 · 最慢一份</span><strong id="fixed"></strong><small id="cost"></small></div>
+<div class="result"><span>按速率分配 · 理想下限</span><strong id="ideal"></strong><small id="saving"></small></div>
+</div>
+<div class="layout">
+<section>
+<div class="barhead"><h2>各份数据何时传完</h2><div class="switch" role="group" aria-label="分片方法">
+<button id="equal" aria-pressed="true">固定等分</button><button id="weighted" aria-pressed="false">按速率分配</button></div></div>
+<table aria-label="每条路径的速率、分片和传输时间">
+<thead><tr><th scope="col">路径</th><th scope="col">Gb/s</th><th scope="col">分片/MiB</th><th scope="col">完成时间/ms</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<p id="verdict" class="callout" aria-live="polite"></p>
+</section>
+<aside><h2>要接多少线？</h2><p id="topology"></p>
+<dl><dt>叶 / 脊交换机</dt><dd id="count"></dd><dt id="edgeLabel">端侧链路</dt><dd id="links"></dd><dt>叶到脊链路</dt><dd id="uplinks"></dd><dt>交换机逻辑口占用</dt><dd id="ports"></dd></dl>
+<h2>下一项查什么</h2><p id="advice"></p>
+<a href="硬件课程.html#unit-60">回到32台和128台的接法 ↗</a></aside>
+</div>
+<section><h2>把下限和实测放在一起读</h2>
+<p id="formula"></p>
+<details><summary>少一条上行和少一台脊，影响范围有多大？</summary>
+<p>切换到128台、400G。每条独立rail有四台叶、两台脊，每台叶32条下行、32条上行。单根上行中断只让一台叶的可用上行从12.8降到12.4Tb/s。该rail一台脊退出则让四台叶各剩6.4Tb/s。表中始终保留安装时的设备和布线数量。</p>
+<p>脊故障场景假定路由已经收敛，32台同时跨叶发送，目的分布均衡，没有额外争用。每台公平分得16条上行的三十二分之一。只在同一叶内通信时不经过脊，单独一台跨叶发也未必降速。这里减少的是可用份额，端口协商速率仍可保持原值。</p></details>
+<details><summary>怎样拿A100与H200做对照？</summary>
+<p>先在各端核实计算口的数量、协议、速率和对应关系。这里假设八对口独立，按单方向计算，忽略协议开销、启动、重排、PCIe争用和排队。分片按连续字节的近似比例计算，表中显示值会四舍五入。总时间不代表AllReduce或训练步耗时。若只有四对口，不要把本页八路下限当作验收目标。</p></details>
+</section>
+<footer><a href="硬件课程.html#unit-64">单对带宽测试</a><a href="硬件课程.html#unit-65">十六卡集合通信</a><a href="硬件课程.html#unit-66">故障定位</a><a href="05-面试题收集/智算网络与高速互连实战追问.md">十二道追问</a></footer>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id), ms=x=>x.toFixed(3)+" ms";
+let weighted=false;
+function draw(){
+ const nodes=+el("nodes").value, rate=+el("rate").value, size=+el("size").value;
+ const fault=el("fault");
+ if(nodes!==128 && fault.value==="spine") fault.value="none";
+ fault.options[2].disabled=nodes!==128;
+ const slow=fault.value!=="none", last=slow?rate/2:rate, total=7*rate+last;
+ const work=size*1048576*8/1e6, base=work/(8*rate), fixed=work/(8*last), ideal=work/total;
+ const put=(id,s)=>{el(id).textContent=s};
+ put("sum",total.toLocaleString("en-US")+" Gb/s");
+ put("loss",slow?"较正常少6.25%":"八条路径都能用满");
+ put("fixed",ms(fixed)); put("ideal",ms(ideal));
+ put("cost","正常需"+ms(base)+(slow?"，本轮翻倍":""));
+ put("saving","比等分少等"+ms(fixed-ideal));
+ el("equal").setAttribute("aria-pressed",String(!weighted));el("weighted").setAttribute("aria-pressed",String(weighted));
+ el("rows").replaceChildren();
+ for(let i=1;i<=8;i++){
+   const speed=i===8?last:rate, portion=weighted?speed/total:1/8, time=work*portion/speed;
+   const row=el("rows").insertRow(), head=document.createElement("th");head.scope="row"; head.textContent="第"+i+"路";row.append(head);
+   if(i===8 && slow) row.className="lag";
+   row.insertCell().textContent=speed;row.insertCell().textContent=(size*portion).toFixed(2);
+   const track=document.createElement("div");track.className="track";
+   const rail=document.createElement("span"),fill=document.createElement("span"),num=document.createElement("b");
+   rail.className="rail";rail.setAttribute("aria-hidden","true");fill.className="fill";fill.style.width=(100*time/fixed)+"%";
+   num.textContent=time.toFixed(3);rail.append(fill);track.append(rail,num);row.insertCell().append(track);
+ }
+ put("verdict",!slow?"八路一样快，等分恰好也是按速率分配。将第8口减半，再观察每一份。":weighted?"第8路只拿十五分之一，其余各拿十五分之二，八份同时完成。若重排本身就比省下的时间贵，等分可能更划算。":"七条快路各等了"+ms(fixed-base)+"。它们不能自动替慢路接管剩下的数据。切换到按速率分配，看看第8路拿了多少。");
+ put("topology",nodes===2?"两台各八口，每条线直接接到另一台。每根线只算一次。":nodes===32?"每条rail用一台交换机。32台服务器各接入一个端口，八条rail彼此独立。":"每条rail四叶两脊。每台叶接32台服务器，再分16条上行给每台脊。按原设计清点。");
+ put("count",nodes===2?"0 / 0":nodes===32?"8 / 0":"32 / 16");
+ put("edgeLabel",nodes===2?"直连链路":"主机至叶链路");
+ put("links",nodes===2?8:nodes*8);put("uplinks",nodes===128?1024:0);put("ports",nodes===2?0:nodes===32?256:3072);
+ put("advice",fault.value==="spine"?"第8路一台脊退出。假设32台同时跨叶发送、均分剩余上行。查路由收敛和实际流量分布，再测同叶对照。":slow?"先读第8路两端的当前速率和通道数，再核对分拆方式。比较同一时间窗的收发增量。":"先确认八个独立计算口同时有流量，再检查主机侧PCIe和集合通信通道。选128台可推演脊故障。");
+ put("formula",size+"MiB乘以1,048,576再乘8，得到总比特数。等分时取其中八分之一除以最慢路径的"+last+"Gb/s。自由分配时用全部比特除以"+total+"Gb/s。表中横条以同条件下的等分完成时间为满格。");
+}
+document.querySelectorAll("select").forEach(s=>s.addEventListener("change",draw));
+el("equal").onclick=()=>{weighted=false;draw()};
+el("weighted").onclick=()=>{weighted=true;draw()};
+el("reset").onclick=()=>{el("nodes").value=2;el("rate").value=200;el("size").value=512;el("fault").value="slow";weighted=false;draw()};
+draw();
+</script>
+</body>
+</html>
