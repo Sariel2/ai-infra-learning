@@ -1,23 +1,97 @@
 """One FP32 vector operator. CPU registration exercise by default; one GPU per process."""
 import argparse
+import json
+import math
+from pathlib import Path
 import statistics
+import sys
 import time
 
-import torch
 
-CUDA_IMPL = False
+RESULT = "BENCH_OK "
+
+
+def read_pair(path, device):
+    # A completion record is emitted only after all checks and both timed runs.
+    with path.open(encoding="utf-8") as log:
+        lines = [line[len(RESULT):] for line in log if line.startswith(RESULT)]
+    if len(lines) != 1:
+        raise ValueError("必须恰好有一条完整的BENCH_OK记录")
+    row = json.loads(lines[0])
+    if not isinstance(row, dict) or type(row.get("device")) is not int or row["device"] != device:
+        raise ValueError("逻辑卡号与文件名不符")
+    if type(row.get("n")) is not int or row["n"] != 4194304 or row.get("capability") not in ([8, 0], [9, 0]):
+        raise ValueError("请核对4194304项输入和A100或H200的计算能力")
+    versions = [row.get(k) for k in ("torch", "triton", "cuda")]
+    if not all(isinstance(v, str) and v.strip() for v in versions):
+        raise ValueError("缺少软件版本")
+    times = row.get("device_us")
+    if not isinstance(times, dict) or set(times) != {"torch.add", "registered"}:
+        raise ValueError("需要原生和注册两组计时，请按八卡示例运行")
+    native, registered = times["torch.add"], times["registered"]
+    if not all(type(t) in (float, int) and math.isfinite(t) and t > 0 for t in times.values()):
+        raise ValueError("计时必须是有限正数")
+    ratio = native / registered
+    if not math.isfinite(ratio) or ratio <= 0:
+        raise ValueError("计时比值无效")
+    return (row["capability"], *versions), (native, registered, ratio)
+
+
+def summarize(directory):
+    rows, errors = [], []
+    reference = None
+    for device in range(8):
+        path = directory / f"{device}.log"
+        try:
+            env, pair = read_pair(path, device)
+            if reference is None:
+                reference = env
+            if env != reference:
+                raise ValueError("计算能力或软件版本与本轮其他卡不一致")
+            rows.append(pair)
+        except (ValueError, OSError, OverflowError) as exc:
+            errors.append(f"{path.name} {exc}")
+    if errors:
+        raise ValueError("\n".join(errors))
+    print("逻辑卡  原生(微秒)  注册(微秒)  原生/注册")
+    for device, (native, registered, ratio) in enumerate(rows):
+        print(f"{device:6d} {native:11.3f} {registered:11.3f} {ratio:10.3f}")
+    print(f"八张卡配对比值的中位数 {statistics.median(r[2] for r in rows):.3f}")
+    print("注册算子用时最长的逻辑卡", max(range(8), key=lambda i: rows[i][1]))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--summarize", type=Path, metavar="DIR", help="只读八份日志，不需要PyTorch或GPU")
     parser.add_argument("--cuda", action="store_true")
-    parser.add_argument("--device", type=int, default=0, help="logical index within the visible GPUs")
+    parser.add_argument("--device", type=int, help="logical index within the visible GPUs (default 0)")
     parser.add_argument("--compile", action="store_true", help="Also check the compiled CUDA path")
     parser.add_argument("--bench", action="store_true", help="Time forward calls after validation")
-    parser.add_argument("--n", type=int, default=1003)
+    parser.add_argument("--n", type=int, help="vector length (default 1003)")
     args = parser.parse_args()
+    if args.summarize is not None:
+        if args.cuda or args.compile or args.bench or args.device is not None or args.n is not None:
+            parser.error("--summarize DIR must be used alone")
+        try:
+            summarize(args.summarize)
+        except ValueError as exc:
+            parser.error(str(exc))
+        sys.exit(0)
+    if args.n is None:
+        args.n = 1003
+    if args.device is None:
+        args.device = 0
     if not 1 <= args.n <= 4194304:
         parser.error("n must be between 1 and 4194304")
     if (args.compile or args.bench) and not args.cuda:
         parser.error("--compile and --bench require --cuda")
+
+
+# Offline reports use only the Python standard library.
+import torch
+
+CUDA_IMPL = False
+if __name__ == "__main__":
     if args.cuda and not torch.cuda.is_available():
         parser.error("CUDA unavailable, GPU experiment did not run")
     if args.cuda:
@@ -109,6 +183,7 @@ def timing(name, op, n):
     med = statistics.median(gpu)
     print(name, "device_us min/median/max", min(gpu), med, max(gpu),
           "wall_us median", statistics.median(wall), "logical_GB/s", 12*n/(med*1000))
+    return med
 
 
 def main(options):
@@ -134,8 +209,13 @@ def main(options):
         print("compiled last", verify(compiled, options.n, device))
         implementations.append(("compiled", compiled))
     if options.bench:
-        for name, op in implementations:
-            timing(name, op, options.n)
+        times = {name: timing(name, op, options.n) for name, op in implementations}
+        print(RESULT + json.dumps({
+            "device": torch.cuda.current_device(), "n": options.n,
+            "capability": torch.cuda.get_device_capability(),
+            "torch": torch.__version__, "cuda": torch.version.cuda,
+            "triton": triton.__version__, "device_us": times,
+        }, allow_nan=False))
 
 
 if __name__ == "__main__":

@@ -1966,21 +1966,51 @@ ncu --set full --kernel-name 'regex:tiled' --launch-skip 6 --launch-count 1 "$ou
 </tbody></table></div>
 <p>假设训练一步原本100毫秒，其中这段独占关键路径的矩阵乘只有8毫秒。即使耗时减半，整步也只是96毫秒，加速比约1.042。若原来这段和通信重叠，能省下的时间可能更少。最后要回到<a href="11-机器学习与深度学习基础/PyTorch底层执行原理/08-用Profiler核对一行训练代码.md">完整训练的时间线</a>验证。</p>
 <h2>两台八卡怎样测才公平</h2>
-<p>第一轮各用一张卡。第二轮在两台机器上分别运行下面的Bash片段，前提是当前作业各自已经分配了8张可见卡。它沿用当前可见设备顺序，在同一台机器上启动八个独立进程。每个进程只向自己的卡提交工作。只拿到一张卡时停在上一轮。</p>
-<pre tabindex="0"><code>logs=$(mktemp -d) || exit 1
-pids=()
-for gpu in 0 1 2 3 4 5 6 7; do
-  python3 operator_lab.py --cuda --device "$gpu" --n 4194304 --bench &gt;"$logs/$gpu.log" 2&gt;&amp;1 &amp;
-  pids+=("$!")
-done
-status=0
-for pid in "${pids[@]}"; do
-  wait "$pid" || status=1
-done
-printf '日志目录 %s，失败标志 %s\n' "$logs" "$status"
-grep -H 'device_us' "$logs"/*.log
+<p>第一轮在A100和H200上各用一张卡。第二轮分别在两台机器上做，每次都要确认当前作业已经分配到八张可见卡。只拿到一张卡时停在上一轮。这里用的是作业内的逻辑编号，沿用调度器给出的顺序。</p>
+<p>假设第3号进程在校验梯度时退出，另外七个进程都打出了计时。你在日志里搜<code>device_us</code>，当然能搜到。但如果把搜索结果当作整批作业的退出状态，调度器就可能把这次失败记成成功。我们分两步检查。先等每个进程退出，再检查每份日志里有没有完整的对照结果。</p>
+<p>在源码目录用Bash执行。最外层的括号让这次实验独立返回状态，失败时不会退出你正在用的交互终端。</p>
+<pre tabindex="0"><code>(
+  logs=$(mktemp -d) || exit 1
+  printf '日志目录 %s\n' "$logs"
+  pids=()
+  for gpu in 0 1 2 3 4 5 6 7; do
+    python3 operator_lab.py --cuda --device "$gpu" --n 4194304 --bench &gt;"$logs/$gpu.log" 2&gt;&amp;1 &amp;
+    pids+=("$!")
+  done
+  status=0
+  for gpu in 0 1 2 3 4 5 6 7; do
+    if ! wait "${pids[$gpu]}"; then
+      printf '进程失败，请检查 %s/%s.log\n' "$logs" "$gpu" &gt;&amp;2
+      status=1
+    fi
+  done
+  if [ "$status" -ne 0 ]; then exit 1; fi
+  python3 operator_lab.py --summarize "$logs"
+)
 </code></pre>
-<p>每份日志都要有完整校验和两种实现的计时。失败标志非0时先查对应日志，缺项不按0计算。这八份进程不做梯度归约，也没有共同的起跑屏障。它们适合筛查单卡与同机并发时的差异。若要报告整机吞吐，还需统一预热后的测量区间和完成计数。</p>
+<p>最后一行只读日志，检查0到7号进程各自的完成记录、输入长度、逻辑卡号、计算能力、软件版本和两组计时。单独复查时，把命令里的<code>"$logs"</code>换成开头打印的目录。复查只能验证日志，进程是否正常退出要看当时的<code>wait</code>。缺一张卡、复制错文件或两轮软件版本混在一起时，先查报错，别用零补齐。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">练习情形</th>
+<th scope="col">怎样读结果</th>
+<th scope="col">下一步</th>
+</tr></thead><tbody>
+<tr>
+<td>第3号日志只有原生加法的时间</td>
+<td>注册算子缺一组，无法配对</td>
+<td>看该进程的错误，重新跑完整一轮</td>
+</tr>
+<tr>
+<td>某卡原生50微秒，注册40微秒</td>
+<td>同卡设备时间之比为50÷40＝1.25，耗时下降20%</td>
+<td>再看主机时间是否也下降</td>
+</tr>
+<tr>
+<td>第6号的两种实现都偏慢</td>
+<td>只知道该进程在这一轮落后</td>
+<td>单独复跑，再检查同卡负载和时钟</td>
+</tr>
+</tbody></table></div>
+<p>表里的数字是假设值。先按同卡配对，再看八个比值的中位数。把两台机器的日志分开放，避免把不同卡型的差异算成代码收益。八个进程没有共同的起跑屏障，也不做梯度归约。如果要报告整机吞吐，还需统一预热后的测量区间和完成计数。</p>
 <div class="scroll" tabindex="0"><table><thead><tr>
 <th scope="col">对照组</th>
 <th scope="col">记录哪些值</th>
