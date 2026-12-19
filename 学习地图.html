@@ -191,6 +191,15 @@ dd button:hover,.path button:hover{box-shadow:inset 0 0 0 1px currentColor}
   </div>
  </section>
 
+ <section class="tracks" id="pytorch" aria-labelledby="pytorch-title">
+  <div class="routeheader"><h2 id="pytorch-title">PyTorch底层执行原理</h2><a href="11-机器学习与深度学习基础/PyTorch底层执行原理/README.md">八节进阶 ↗</a><a href="05-面试题收集/PyTorch底层执行原理追问.md">八组追问 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#955029"><h3><a href="PyTorch底层执行原理.html#unit-01">查一列数据的地址 ↗</a></h3><p>跟着一次预测，看<a href="PyTorch底层执行原理.html#unit-02">算子如何分派</a>，再看<a href="PyTorch底层执行原理.html#unit-03">GPU线程如何分工</a>。</p></article>
+   <article class="route" style="--tone:#006957"><h3><a href="PyTorch底层执行原理.html#unit-04">等数据还是等计算 ↗</a></h3><p>把前向和反向分开，找出<a href="PyTorch底层执行原理.html#unit-05">梯度在哪里汇合</a>，查清<a href="PyTorch底层执行原理.html#unit-06">谁还占着显存</a>。</p></article>
+   <article class="route" style="--tone:#045c78"><h3><a href="PyTorch底层执行原理.html#unit-07">十六卡改同一个权重 ↗</a></h3><p>用64行数据核对梯度，再打开<a href="PyTorch底层执行原理.html#unit-08">Profiler时间线</a>，分清主机提交与设备执行。</p></article>
+  </div>
+ </section>
+
  <section class="tracks" id="training" aria-labelledby="training-title">
   <div class="routeheader"><h2 id="training-title">64张工单，交给哪台机器训练？</h2><a href="训练与调度实验.html">切换八卡现场 ↗</a></div>
   <div class="routes">

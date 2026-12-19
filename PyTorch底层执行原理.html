@@ -1,0 +1,2349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>PyTorch底层执行原理 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+
+.lab{background:#f1f7f4;border:1px solid #a5c4b9;border-radius:16px;padding:20px;margin:24px 0;color:#1c3938;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.lab h2{font-size:21px;line-height:1.45;color:#163e3b;border:0;padding:0;margin:0 0 8px}
+.lab p{margin:8px 0;color:#244841;font-size:15px}
+.lab .tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}
+.lab label{font-size:13px;line-height:1.7;display:grid;gap:4px;min-width:0;font-weight:650;flex:auto}
+.lab select,.lab button{font:inherit;font-weight:600;cursor:pointer;padding:7px 11px;min-height:42px;border-radius:8px;border:1px solid #98b4a8;color:#17443c;background:#fff;min-width:0;max-width:100%}
+.lab .advance{background:#006052;color:white;border-color:#006052}
+.lab button:disabled{opacity:.52;cursor:default}
+.lab .readings{padding:12px 16px;color:#ddf5e9;background:#103e3b;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-size:13px;border-radius:10px}
+.lab .readings b{color:white;display:block;font-size:clamp(17px,2vw,22px);line-height:1.6}
+.lab .scroll{margin:12px 0;background:white}
+.lab table{min-width:0;width:100%;font-size:14px;line-height:1.4}
+.lab td,.lab th{min-width:0;padding:9px 8px;text-align:right;white-space:nowrap}
+.lab td:first-child,.lab th:first-child{text-align:left}
+.lab tr.current td{background:#d6ede4;color:#123d36;font-weight:700}
+.lab .tip{border-left:3px solid #ab7341;padding-left:12px;font-size:14px;color:#6c421b}
+.lab input[type=range]{width:100%;accent-color:#076353;cursor:pointer}
+@media(max-width:550px){
+ .lab{padding:13px}.lab label{flex-basis:40%}.lab button{flex:auto}
+ .lab .readings{grid-template-columns:1fr;padding:10px 13px;gap:1px}
+ .lab .readings span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .lab table{font-size:13px}.lab td,.lab th{padding:8px 4px}
+ #training table{font-size:12px}#training :is(th,td){padding:9px 3px}
+}
+
+.lab .tools label{display:flex;flex-direction:column;flex:1 1 7em}
+.lab output{font-size:15px;display:block;line-height:1.8}
+.lab select{max-width:100%;font:inherit;padding:6px;border:1px solid #64958c;
+ background:#fff;border-radius:6px;color:#163e3b}
+.lab .tools label.tick{display:flex;flex-direction:row;gap:8px;align-items:center}
+.lab input[type=checkbox]{accent-color:#076353;width:18px;height:18px;flex-shrink:0}
+.lab .tip{min-height:3.2em}
+.lab .tools :focus-visible{outline:3px solid #b75b15;outline-offset:3px}
+.lab td,.lab th{white-space:normal;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-01" class="brand"><span>AI Infra</span> PyTorch底层执行原理</a>
+<a href="11-机器学习与深度学习基础/PyTorch底层执行原理/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/PyTorch底层执行原理追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">8节</span>
+<input id="query" type="search" placeholder="搜索算子、实验或章节" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>Tensor怎样找到数据，为什么只留四个数也能占住整块内存</span></a><a href="#unit-02"><b>02</b><span>从Python到算子分派，谁来执行model(x)</span></a><a href="#unit-03"><b>03</b><span>从ATen到CUDA内核，64个预测值是怎样算出来的</span></a><a href="#unit-04"><b>04</b><span>流和事件怎样排队，为什么下一批数据已经到了，上一批还没算完</span></a><a href="#unit-05"><b>05</b><span>Autograd怎样执行反向传播，谁在等最后一份梯度</span></a><a href="#unit-06"><b>06</b><span>张量已经删了，显存什么时候才能再用</span></a><a href="#unit-07"><b>07</b><span>从单卡梯度到十六卡更新，为什么每张卡都能算出同一个新权重</span></a><a href="#unit-08"><b>08</b><span>用Profiler核对一行训练代码，怎样证明GPU做了什么</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-01" data-quiz="05-面试题收集/PyTorch底层执行原理追问.md">
+<div class="meta"><span>存储与视图</span><span>第1节 / 共8节</span></div>
+<h1 tabindex="-1">Tensor怎样找到数据，为什么只留四个数也能占住整块内存</h1><p>假设你在调试一条训练流水线。每处理完一批样本，就从输入里切下最后四行，准备留到训练结束再复盘。你算过，每行只有一个32位浮点数，四行加起来16字节。可一批批存下去，显存占用一直往上涨。删掉原来的大张量也没用。到底是谁还在用那块内存？</p>
+<p>先用普通电脑做一个缩小的实验。我们沿用机器学习第7章的四条作业。每份作业的批块数减2得到输入x，真实运行时间为<code>y = 2 × x + 4</code>秒。四行按序重复16次，得到64行。后面会计算<code>loss = (model(x) - y).square().mean() / 2</code>。在问GPU怎样执行之前，先确定<code>model(x)</code>中的x究竟指向哪64个数。</p>
+<h2>先做一次预测，四行和六十四行各占多少</h2>
+<p>下面几段程序都能在已有PyTorch的CPU环境中单独运行。所有行列从0编号。我们只讨论普通的、非空的、已经分配内存的步长布局张量，代码固定使用FP32。稀疏张量、只有形状没有真实数据的meta张量等需要另行分析。</p>
+<pre tabindex="0"><code>import torch
+
+x = torch.tensor([-1., 0., 0., 1.], dtype=torch.float32).repeat(16).reshape(64, 1)
+tail = x[-4:]
+saved = tail.clone()
+for name, t in [("x", x), ("tail", tail), ("saved", saved)]:
+    print(name, tuple(t.shape), t.stride(), t.storage_offset(),
+          t.numel() * t.element_size(), t.untyped_storage().nbytes())
+print("same object", tail.contiguous() is tail)
+print("same values", torch.equal(tail, saved))
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">名字</th>
+<th scope="col">形状</th>
+<th scope="col">步长</th>
+<th scope="col">起始偏移，单位为元素</th>
+<th scope="col">按逻辑元素算的字节</th>
+<th scope="col">底层存储字节</th>
+</tr></thead><tbody>
+<tr>
+<td>x</td>
+<td>64×1</td>
+<td>1，1</td>
+<td class="right">0</td>
+<td class="right">256</td>
+<td class="right">256</td>
+</tr>
+<tr>
+<td>tail</td>
+<td>4×1</td>
+<td>1，1</td>
+<td class="right">60</td>
+<td class="right">16</td>
+<td class="right">256</td>
+</tr>
+<tr>
+<td>saved</td>
+<td>4×1</td>
+<td>1，1</td>
+<td class="right">0</td>
+<td class="right">16</td>
+<td class="right">16</td>
+</tr>
+</tbody></table></div>
+<p>第一行的<code>repeat(16)</code>把四个值实际重复写出16份。原来的四个值占16字节，这次得到64个值，共256字节。紧接着改形状，把它们看成一列。<code>x[-4:]</code>把读取起点移到第60个元素，留下四行。检查最后两列，tail只需要读16字节，底下整段256字节仍然由它引用。<code>clone()</code>为四行另做一份拷贝，saved才有自己的16字节。</p>
+<p>这里还埋着一个陷阱。最后两个判断都为真。调用<code>tail.contiguous()</code>没有拿到新对象，因为这四行本来就连续。两份张量数值相等，也没告诉你它们是否共用数据。先把<strong>有几个值、值放在哪里、谁还在引用它们</strong>三个问题分开，就能解释训练结束前一直涨的那部分内存。</p>
+<h2>从Python名字往下，哪一层真正管字节</h2>
+<figure><button class="zoom" aria-label="放大图片，两个张量各自描述数据并引用同一份存储"><img src="https://blog.ezyang.com/img/pytorch-internals/slide-11.png" alt="两个张量各自描述数据并引用同一份存储" width="1600" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Edward Z. Yang，PyTorch内部结构讲义原图 · 两个张量各自描述数据并引用同一份存储　<a href="https://blog.ezyang.com/img/pytorch-internals/slide-11.png">看原图</a> · <a href="https://blog.ezyang.com/2019/05/pytorch-internals/">出处</a></figcaption></figure>
+<p>先看右边的Storage，再沿两根箭头向左看。只要还留着灰色的那个张量，黑色的那个即使消失了，右边的数据也必须可用。图中两份张量各自有大小、步长、起点。这正好解释了为什么x和tail可以给出不同的形状。</p>
+<p>这张图来自2019年的讲义。右下角把dtype写在存储一侧，反映了当时的表达方式。对照PyTorch v2.9.1源码，本课通过<code>untyped_storage()</code>看一段无类型的字节，用张量自己的dtype解释每个元素。张量在GPU上时，Python对象、管理信息和指向显存的指针仍可以由主机程序操作。问一次形状通常不需要把64个浮点数传回CPU。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要查的层次</th>
+<th scope="col">这一层保留什么</th>
+<th scope="col">对照v2.9.1的入口</th>
+</tr></thead><tbody>
+<tr>
+<td>Python张量对象</td>
+<td>Python名字引用这个对象，底层包装中有C++张量句柄</td>
+<td><a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/csrc/autograd/python_variable.h#L17-L22">THPVariable中的cdata</a></td>
+</tr>
+<tr>
+<td>C++张量句柄</td>
+<td>通过带引用计数的指针管理TensorImpl，复制句柄无需复制元素</td>
+<td><a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/core/TensorBase.h#L949-L952">TensorBase中的impl_</a></td>
+</tr>
+<tr>
+<td>TensorImpl</td>
+<td>保留形状与步长、存储偏移、元素类型、设备和对存储的引用</td>
+<td><a href="https://github.com/pytorch/pytorch/blob/v2.9.1/c10/core/TensorImpl.h#L2878-L2945">TensorImpl的成员</a></td>
+</tr>
+<tr>
+<td>Storage和StorageImpl</td>
+<td>存储句柄指向被管理的存储对象。可以在其中找到数据指针、字节数和分配器信息</td>
+<td><a href="https://github.com/pytorch/pytorch/blob/v2.9.1/c10/core/StorageImpl.h#L329-L350">StorageImpl的成员</a></td>
+</tr>
+</tbody></table></div>
+<p>试着在程序里加上<code>other = x</code>。这个赋值只是让另一个Python名字也指向x，对应<code>other is x</code>。而<code>tail = x[-4:]</code>创建了另一个张量视图，允许它有不同的元数据。两者底层仍引用同一块存储。把<code>other</code>重新绑定到一个新对象不会改动x，但在tail上原地改一个值，x中对应的那一格也会变。</p>
+<h3>为什么同一块存储能有不同的第一个地址</h3>
+<figure><button class="zoom" aria-label="放大图片，从行列下标和步长算出第三个元素的位置"><img src="https://blog.ezyang.com/img/pytorch-internals/slide-08.png" alt="从行列下标和步长算出第三个元素的位置" width="1600" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Edward Z. Yang，PyTorch内部结构讲义原图 · 从行列下标和步长算出第三个元素的位置　<a href="https://blog.ezyang.com/img/pytorch-internals/slide-08.png">看原图</a> · <a href="https://blog.ezyang.com/2019/05/pytorch-internals/">出处</a></figcaption></figure>
+<p>从左下角的<code>tensor[1, 0]</code>开始读。行索引为1，行步长为2。列索引为0，列步长为1。要从起点往前数<code>1 × 2 + 0 × 1 = 2</code>个元素。索引0的位置放着数字1，再数两格就是数字3。右侧示例地址从十六进制的0x10走到0x18，差8字节。每格4字节，所以和左侧算出的两格一致。</p>
+<p>现在把起始偏移补回来。设存储的起始字节地址是B，每个元素占s字节，二维张量第一格在存储中的元素偏移是o。行、列步长分别叫r和c。张量第i行第j列的元素地址按下面两步得到。</p>
+<ol>
+<li>先数元素，<code>k = o + i × r + j × c</code>。</li>
+<li>再换算成字节，<code>地址 = B + k × s</code>。</li>
+</ol>
+<p>本例tail的o为60，所以<code>tail[2, 0]</code>相对存储起点是<code>(60 + 2 × 1 + 0 × 1) × 4 = 248</code>字节。若手里已经拿到<code>tail.data_ptr()</code>，它指向这份张量的第一格，在本例中已经跨过240字节。此时只需再加8字节，别把60个元素的偏移算两遍。右图用于理解线性存储中的位置。真实程序读到的是当前进程和设备上下文里的指针，不能借此推断显存颗粒的物理地址。</p>
+
+<section class="lab" id="address">
+<h2>试一试，转置后元素搬家了吗</h2>
+<p>同一份FP32存储连续放着0到11，初始排成3行4列。选一个视图，再指定它的行列下标。下标从0开始。</p>
+<div class="tools">
+<label>视图<select id="layout">
+<option>原矩阵</option><option>转置</option><option>第1、3列</option></select></label>
+<label>行<select id="row"></select></label><label>列<select id="col"></select></label>
+</div>
+<div class="readings"><span>形状<b id="dims"></b></span><span>步幅<b id="strides"></b></span>
+<span>字节偏移<b id="bytes"></b></span></div>
+<output id="offset"></output>
+<p class="tip">原矩阵的第1行第2列与转置的第2行第1列，指向同一个6。再试试切片，列下标0会取到原矩阵哪一列？</p></section>
+<h2>抽一列和转置，哪一步真的搬了数据</h2>
+<figure><button class="zoom" aria-label="放大图片，取第一列时如何隔一个元素向前读"><img src="https://blog.ezyang.com/img/pytorch-internals/slide-10.png" alt="取第一列时如何隔一个元素向前读" width="1600" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Edward Z. Yang，PyTorch内部结构讲义原图 · 取第一列时如何隔一个元素向前读　<a href="https://blog.ezyang.com/img/pytorch-internals/slide-10.png">看原图</a> · <a href="https://blog.ezyang.com/2019/05/pytorch-internals/">出处</a></figcaption></figure>
+<p>左边第一列的1和3看起来挨在一起，右边两格中间却隔着2。把读法改成每次跨两格，只记住起点、长度和步长，便可取到这一列。这里有两个独立问题。一个是建立视图时有没有立即复制，另一个是后续读取时访问是否方便。建立视图几乎不用搬数据，下一步的算子依然可能要跨很远读，甚至先做一次重排。</p>
+<p>为了让你能看出访问顺序，先把输入换成位置编号0到11。填成三行四列，第一行的编号是0到3，第二行4到7，第三行8到11。</p>
+<pre tabindex="0"><code>import torch
+
+a = torch.arange(12, dtype=torch.float32).reshape(3, 4)
+u = a[1:, 1::2]
+v = a.t()
+flat_u = u.view(-1)
+flat_v = v.reshape(-1)
+for name, t in [("a", a), ("u", u), ("v", v),
+                ("flat_u", flat_u), ("flat_v", flat_v)]:
+    shared = t.untyped_storage().data_ptr() == a.untyped_storage().data_ptr()
+    print(name, t.stride(), t.storage_offset(), t.is_contiguous(), shared)
+print(flat_u.tolist(), flat_v.tolist())
+u[0, 0] = 50
+print(a[1, 1].item(), flat_u[0].item(), flat_v[4].item())
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">表达式</th>
+<th scope="col">形状</th>
+<th scope="col">步长</th>
+<th scope="col">偏移</th>
+<th scope="col">和a共用存储</th>
+<th scope="col">默认格式连续吗</th>
+</tr></thead><tbody>
+<tr>
+<td>a</td>
+<td>3×4</td>
+<td>4，1</td>
+<td class="right">0</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td>u</td>
+<td>2×2</td>
+<td>4，2</td>
+<td class="right">5</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>v</td>
+<td>4×3</td>
+<td>1，4</td>
+<td class="right">0</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>flat_u</td>
+<td>4</td>
+<td>2</td>
+<td class="right">5</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>flat_v</td>
+<td>12</td>
+<td>1</td>
+<td class="right">0</td>
+<td>否</td>
+<td>是</td>
+</tr>
+</tbody></table></div>
+<p>看u。行从1开始，列从1开始隔列取值。第一个元素的编号是<code>1 × 4 + 1 = 5</code>。沿列向前跨2格，沿行向前跨4格，按行读取依次遇到5、7、9、11。它们不相邻，却有完全相同的间隔。所以<code>u.view(-1)</code>能直接描述成长度4、步长2的一维张量。这是一个非连续张量也可以成功使用view的例子。</p>
+<p>再看v。交换行列只交换了大小和步长。若按新的行序展开，将得到0、4、8、1、5、9、2、6、10、3、7、11。前两步每次加4，第三步却从8回到1。单个固定步长无法表达。此时<code>v.view(-1)</code>会报错，<code>v.reshape(-1)</code>可以先复制成能按新顺序读的数据，再返回所需形状。</p>
+<p>程序最后一行应输出50、50、5。位置5通过u改写之后，a和flat_u立即看到改动。flat_v中原来排第5位的那个数仍是5。这里比较的是同一进程、同一设备、同时存活的普通非空张量。看到存储起点相同，仍不能直接断言两个切片的元素互相覆盖，例如前四行和后四行就能各用各的区域。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">想做的事</th>
+<th scope="col">应该先看哪条规则</th>
+<th scope="col">能验证什么</th>
+</tr></thead><tbody>
+<tr>
+<td>只改形状，不允许复制</td>
+<td><a href="https://docs.pytorch.org/docs/2.9/generated/torch.Tensor.view.html">view的步长条件</a></td>
+<td>本例合并u的两维满足4＝2×2，v中1和4×3不相等</td>
+</tr>
+<tr>
+<td>允许在必要时复制</td>
+<td><a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/TensorShape.cpp#L2064-L2101">reshape的实现</a></td>
+<td>能复用就用新步长，不能复用时可走连续副本。不要依赖每次都会复制</td>
+</tr>
+<tr>
+<td>让后续算子看到特定内存格式</td>
+<td><a href="https://docs.pytorch.org/docs/2.9/generated/torch.Tensor.contiguous.html">contiguous的返回条件</a></td>
+<td>已经符合时可以返回原张量</td>
+</tr>
+<tr>
+<td>明确保留一份独立内容</td>
+<td><a href="https://docs.pytorch.org/docs/2.9/tensor_view.html">视图和索引规则</a></td>
+<td>用clone。基本切片通常共享，使用整数索引张量取一组行则会复制</td>
+</tr>
+</tbody></table></div>
+<p><code>torch.strided</code>描述这里使用的步长布局。<code>is_contiguous()</code>默认检查标准连续格式。四维图像还可以按channels_last内存格式排列，逻辑形状依旧按批、通道、高、宽读，却把一个像素的多个通道相邻存放。判断连续性时要说明检查的是哪种格式。还有一个常见例外，长度为1的维度上没有第二格可以访问，它的步长通常不影响连续性。拿主例64×1做转置，很可能前后都显示连续。因此上面特意选了两维都大于1的矩阵。</p>
+<h2>设备、类型和共享关系要分别检查</h2>
+<pre tabindex="0"><code>import torch
+
+x = torch.tensor([-1., 0., 0., 1.], dtype=torch.float32).repeat(16).reshape(64, 1)
+row = x[:1]
+many = row.expand(64, 1)
+own = row.repeat(64, 1)
+print(many.stride(), own.stride())
+row.fill_(7)
+print(many[-1, 0].item(), own[-1, 0].item(), x[-1, 0].item())
+print(x.to("cpu") is x, x.to("cpu", copy=True) is x)
+print(x.element_size(), x.to(torch.bfloat16).element_size())
+</code></pre>
+<p><code>expand</code>沿第一维的步长是0。64个逻辑位置都落在同一个元素上。<code>repeat</code>则真的写出了64份。把第一格改为7，最后一行分别读到7、−1、1。若向展开后的各行写不同的值，多个写入会落到同一格，某些原地算子会直接拒绝。需要逐行修改时，先做独立拷贝。这个实验用的是临时张量，做完重新创建主例的x，不要把改动过的数据带进训练。</p>
+<p><a href="https://docs.pytorch.org/docs/2.9/generated/torch.Tensor.to.html">Tensor.to的规则</a>也值得专门试一次。设备和类型都符合默认请求时，<code>x.to("cpu")</code>可以原样返回，显式要求复制才得到另一个对象。把FP32转换成BF16，数值经过类型转换，每个元素从4字节变成2字节。把CPU张量送到CUDA设备，目标数据要在相应设备上可用。记得接住返回值，单独写一行<code>x.to(device)</code>不会把Python名字x自动改绑到新张量。</p>
+<h3>只看第一步的损失，能发现标签的形状不对吗</h3>
+<p>现在重新生成x和标签y，两者形状都是64×1。线性层初始权重和偏置都是0，预测也是64×1。若有人把y的最后一维去掉，变成长度64的向量，做减法时会从末尾维度对齐。预测沿列重复，标签沿行重复，每条预测都会与全部标签比较。广播可以借助步长为0的读法，避免预先做两份大拷贝。普通即时执行下，显式保留的减法结果却真有4096个元素，占16384字节。正确结果只有64个元素，合计256字节。</p>
+<p>初始预测全是0，标签平方每个被多算了64次，分母也恰好扩大64倍。两边损失都是9。此时每一行都在学习相同的标签均值4，输入均值又是0，斜率梯度会从−1变成0。最省事的排查办法是在做减法前断言预测与目标形状相同，再检查残差元素个数和第一步梯度。内存突然增大和训练学不动，可能来自同一处形状错误。</p>
+<h3>回到两台八卡机，先把四行的账算对</h3>
+<p>假设纯数据并行，每个进程一张卡。每个进程先从全局样本编号中挑出自己的一段，再只为本地输入构造独立连续的FP32列向量。表里只统计x的逻辑数据，未计标签、参数、激活、分配器对齐和缓存。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">运行方式</th>
+<th scope="col">每进程行数</th>
+<th scope="col">每进程x</th>
+<th scope="col">全组合计</th>
+</tr></thead><tbody>
+<tr>
+<td>单进程</td>
+<td class="right">64</td>
+<td class="right">256字节</td>
+<td class="right">256字节</td>
+</tr>
+<tr>
+<td>八卡A100或八卡H200</td>
+<td class="right">8</td>
+<td class="right">32字节</td>
+<td class="right">256字节</td>
+</tr>
+<tr>
+<td>两机联合十六卡</td>
+<td class="right">4</td>
+<td class="right">16字节</td>
+<td class="right">256字节</td>
+</tr>
+</tbody></table></div>
+<p>如果每个进程先把完整的64行送到自己的GPU，再各自切出四行并长期保留视图，十六份完整存储合计会有4096字节。换回开头的问题，先核对<a href="https://docs.pytorch.org/docs/2.9/storage.html">底层存储大小</a>，再看还留着哪些切片。如果目的只是保留一份小样本做复盘，用<code>x[-4:].detach().clone()</code>能同时隔离求导历史和底层数据。只做<code>detach()</code>仍会共享存储。旧存储没有使用者之后，分配器也可能先把空间留下复用。进程显存没有立刻回落，需要再去第6节区分活跃分配和保留空间。</p>
+<p>现在可以去追下一行了。形状、步长、类型、设备都明确以后，究竟哪段代码读到了它们，并决定让谁执行<code>model(x)</code>？</p>
+<footer><span></span><a href="#unit-02">下一节<br><strong>从Python到算子分派，谁来执行model(x)</strong></a></footer></article>
+<article id="unit-02" data-quiz="05-面试题收集/PyTorch底层执行原理追问.md">
+<div class="meta"><span>算子分派</span><span>第2节 / 共8节</span></div>
+<h1 tabindex="-1">从Python到算子分派，谁来执行model(x)</h1><p>你给线性层的<code>forward</code>打了断点。它只执行一行就返回了。把CPU上的运行记录展开，会看到<code>linear</code>、<code>t</code>、<code>addmm</code>。再看预测张量的求导历史，最先看到的却是<code>AddmmBackward0</code>。同一次预测，为什么看到了四个不同的名字？</p>
+<p>先把问题缩到一个进程。PyTorch 2.9.1，普通稠密FP32张量，即时执行，保留梯度记录，关闭自动混合精度，不启用编译、追踪和自定义张量子类。沿用第7章的四行数据，按顺序重复16遍，输入和标签都不求梯度。只有<code>nn.Linear(1, 1)</code>的权重和偏置需要训练。先用CPU跟完整批64条的调用，最后再换到A100和H200。</p>
+<h3>为什么在模型名字后面加一对括号就能运行</h3>
+<p>先做个小实验。给模块装一个前向钩子。它是一段注册给模块的函数，每次模块正常完成前向调用后，帮我们记下输出形状。我们让同一个模块算两次，看记录本里有几行。</p>
+<pre tabindex="0"><code>import torch
+
+model = torch.nn.Linear(1, 1)
+with torch.no_grad():
+    model.weight.zero_()
+    model.bias.zero_()
+x = torch.tensor([-1., 0., 0., 1.]).repeat(16).reshape(64, 1)
+seen = []
+
+def record(module, inputs, output):
+    seen.append(tuple(output.shape))
+
+handle = model.register_forward_hook(record)
+a = model(x)
+b = model.forward(x)
+handle.remove()
+print(seen, torch.equal(a, b))
+print(x.requires_grad, a.requires_grad, b.requires_grad)
+with torch.no_grad():
+    print(model(x).grad_fn)
+</code></pre>
+<p>第一行输出<code>[(64, 1)] True</code>。两次预测数值相同，钩子只记到一次。第二行是<code>False True True</code>。直接调用前向方法绕过了这一层的模块钩子，里面用到的参数依旧参与自动求导。最后在<code>no_grad</code>里调用一次，预测的<code>grad_fn</code>才变成<code>None</code>。这三个开关可以分别验证，换成<code>model.eval()</code>也不会自动关掉求导。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">到哪个入口看</th>
+<th scope="col">本例里做了什么</th>
+<th scope="col">排查时该问什么</th>
+</tr></thead><tbody>
+<tr>
+<td><code>model(x)</code></td>
+<td>Python通过模块类型的<code>__call__</code>处理调用</td>
+<td>是否走了模块调用入口</td>
+</tr>
+<tr>
+<td><code>_wrapped_call_impl</code></td>
+<td>没有编译后的调用实现，进入<code>_call_impl</code></td>
+<td>是否真的在看即时执行</td>
+</tr>
+<tr>
+<td><code>_call_impl</code></td>
+<td>有钩子时按次序处理，平时没有钩子可以直接调用前向方法</td>
+<td>观察点放在哪个模块上</td>
+</tr>
+<tr>
+<td><code>Linear.forward</code></td>
+<td>把输入、权重、偏置交给<code>F.linear</code></td>
+<td>传入的形状和参数是否正确</td>
+</tr>
+</tbody></table></div>
+<p>可以同时打开<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/nn/modules/module.py#L1771-L1786">模块的调用分支</a>和<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/nn/modules/linear.py#L134">线性层的前向方法</a>。后者写得如此短，是因为权重和偏置已经作为模块的参数保存好了。<code>F.linear</code>也能独立使用，这时谁持有参数、谁把它们交给优化器，就要由调用者安排。调试时直接改成<code>model.forward(x)</code>，有可能恰好漏掉你想观察的那段处理。</p>
+<h3>Python函数在哪里变成了张量算子</h3>
+<p>继续点进<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/nn/functional.py#L2302-L2304">函数式接口</a>，会看到<code>torch._C._nn.linear</code>。<code>_C</code>是编译好的扩展模块。在这里继续找一个写着两层循环的Python函数，已经找错了地方。许多这样的入口由构建工具根据声明生成。看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/tools/autograd/gen_python_functions.py#L235-L236">生成器对神经网络接口的归类</a>，再去<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/native_functions.yaml#L3360-L3365">原生算子声明</a>搜索<code>linear(</code>，就能把<code>python_module: nn</code>和刚才的<code>_nn</code>对应起来。</p>
+<p>ATen是PyTorch实现张量运算的核心C++库。绑定层负责把Python传来的对象和参数整理成底层接口能接收的形式。以普通张量为例，传入一个张量时可以借助已有的底层张量句柄。跨一次语言边界无需把64行数字读回Python，也无需把显存里的权重先复制到主机。下一件事才是找到符合这次请求的实现。</p>
+<figure><button class="zoom" aria-label="放大图片，算子定义、按键注册的实现和通用后备处理"><img src="https://blog.ezyang.com/img/pytorch-dispatcher/slide-12.png" alt="算子定义、按键注册的实现和通用后备处理" width="1600" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Edward Z. Yang，PyTorch分派器讲义原图 · 算子定义、按键注册的实现和通用后备处理　<a href="https://blog.ezyang.com/img/pytorch-dispatcher/slide-12.png">看原图</a> · <a href="https://blog.ezyang.com/2020/09/lets-talk-about-the-pytorch-dispatcher/">出处</a></figcaption></figure>
+<p>读图从上往下看。上面一段给取负运算<code>neg</code>登记名字、参数和返回值，中间一段说CPU遇到它时可以调用哪个函数，下面一段展示某类处理怎样给许多算子共用一个后备入口。后备处理可以做记录再转交，不能把它理解成任何算子在GPU失败后都会自动转到CPU。图里拿取负做示范，下面我们把同样的三个问题问一遍<code>linear</code>。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">声明里的一段</th>
+<th scope="col">它规定了什么</th>
+<th scope="col">它没有规定什么</th>
+</tr></thead><tbody>
+<tr>
+<td><code>aten::linear</code></td>
+<td>命名空间和算子名字</td>
+<td>实现是否只做一次计算</td>
+</tr>
+<tr>
+<td><code>Tensor input, Tensor weight</code></td>
+<td>两个必需的张量参数</td>
+<td>二者在哪张卡、矩阵维度是否相容</td>
+</tr>
+<tr>
+<td><code>Tensor? bias=None</code></td>
+<td>第三个参数可为空，默认不传偏置</td>
+<td>传了偏置后具体走哪条计算分支</td>
+</tr>
+<tr>
+<td><code>-&gt; Tensor</code></td>
+<td>返回一个张量</td>
+<td>结果形状和求导历史</td>
+</tr>
+</tbody></table></div>
+<p>这份接口约定叫schema。比如把最后一维为2的输入送给只接收1个特征的线性层，参数类型完全可以符合声明，里面做矩阵乘法时依然会发现尺寸不匹配。遇到这种错误，优先对照<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.Linear.html">线性层的输入输出约定</a>核对维度，来回更换CUDA版本没有解决形状问题。</p>
+<h3>每个算子有自己的分派表</h3>
+<p>想象给<code>linear</code>和<code>addmm</code>分别准备一本登记册。查找时先确定算子与重载，再根据输入和当前线程的状态选出一项。这个选择过程叫分派。它能解释一个看似奇怪的现象，同一个CPU张量先传给<code>linear</code>，再传给<code>addmm</code>，两次选中的处理方式可以完全不同。</p>
+<figure><button class="zoom" aria-label="放大图片，用分派键在单个算子的表中查找处理函数"><img src="https://blog.ezyang.com/img/pytorch-dispatcher/slide-06.png" alt="用分派键在单个算子的表中查找处理函数" width="1600" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Edward Z. Yang，PyTorch分派器讲义原图 · 用分派键在单个算子的表中查找处理函数　<a href="https://blog.ezyang.com/img/pytorch-dispatcher/slide-06.png">看原图</a> · <a href="https://blog.ezyang.com/2020/09/lets-talk-about-the-pytorch-dispatcher/">出处</a></figcaption></figure>
+<p>看左边指向表格的箭头。一次查找会选中一项，右侧黑点表示可以去调用的函数。上面列着求导、追踪之类的处理，下面列着设备相关的处理。别沿着表格从上往下念成时间顺序。一眼看不到的关键是，某项处理完自己的部分后，还可以把后续工作再交还给分派器。</p>
+<p>在本机可以直接查看。下面带下划线的接口用于排查内部行为，输出会随版本、构建选项而变。这里仅打印CPU有关的注册类别，避免把编译时的文件路径也带出来。</p>
+<pre tabindex="0"><code>import torch
+
+x = torch.tensor([-1., 0., 0., 1.]).repeat(16).reshape(64, 1)
+print(torch.ops.aten.linear.default._schema)
+print(x.requires_grad, torch._C._dispatch_keys(x))
+for name in ("aten::linear", "aten::addmm"):
+    print(name)
+    for row in torch._C._dispatch_dump_table(name).splitlines():
+        if row.startswith(("CPU:", "AutogradCPU:")):
+            print(row.split(":")[0], row.rsplit("[", 1)[-1].rstrip("]"))
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">这次CPU实验查到的行</th>
+<th scope="col"><code>aten::linear</code></th>
+<th scope="col"><code>aten::addmm</code></th>
+</tr></thead><tbody>
+<tr>
+<td>CPU</td>
+<td><code>math kernel</code></td>
+<td><code>kernel</code></td>
+</tr>
+<tr>
+<td>AutogradCPU</td>
+<td><code>math kernel</code></td>
+<td><code>autograd kernel</code></td>
+</tr>
+</tbody></table></div>
+<p>这里的kernel泛指在该项下执行工作的函数。CPU上也能打印出这个词。<code>linear</code>两行都指向可由已有运算表达的数学实现，<code>addmm</code>把设备计算与自动求导的处理分开登记。注册表能告诉我们某项对应什么程序。要确认这一次真走了哪条路径，还得结合输入和运行记录。</p>
+<h3>为什么x不求梯度，身上还有AutogradCPU</h3>
+<p>上个实验同时打印了<code>False</code>和含有<code>AutogradCPU</code>的键集合。键可以理解为参与分派的标记。一个张量带有处理某类工作的能力，和这次运算是否真的需要为它计算梯度，是两件可以分别检查的事。何况输入还有权重和偏置，分派器也得看它们。</p>
+<figure><button class="zoom" aria-label="放大图片，合并张量和线程状态中的键，再排除已处理的键"><img src="https://blog.ezyang.com/img/pytorch-dispatcher/slide-07.png" alt="合并张量和线程状态中的键，再排除已处理的键" width="1600" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Edward Z. Yang，PyTorch分派器讲义原图 · 合并张量和线程状态中的键，再排除已处理的键　<a href="https://blog.ezyang.com/img/pytorch-dispatcher/slide-07.png">看原图</a> · <a href="https://blog.ezyang.com/2020/09/lets-talk-about-the-pytorch-dispatcher/">出处</a></figcaption></figure>
+<p>先看原图里几个有色的横条。每条表示一组开关，相同位置的开关只要有一个打开，合并后就保留。再看下方被去掉的部分，已处理过或临时禁用的类别可以排除。图作于2020年，作者在原文里补充过一处变化，图中把Autograd放在全局集合的画法已经过时。现在普通张量自身就携带相关键。图中拿CPU和CUDA两种颜色解释合并，也没有承诺两个设备上的矩阵能直接相乘。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">按本例追一次</th>
+<th scope="col">要看什么</th>
+<th scope="col">常见误判</th>
+</tr></thead><tbody>
+<tr>
+<td>合并输入</td>
+<td>输入、权重、偏置都能贡献键</td>
+<td>只看第一个参数</td>
+</tr>
+<tr>
+<td>合并线程状态</td>
+<td>当前线程可以额外开启或排除某些处理</td>
+<td>张量带有自动混合精度的键就一定会降精度</td>
+</tr>
+<tr>
+<td>略过空处理</td>
+<td>对这个算子只表示继续往下走的项可以跳过</td>
+<td>所有键都要各执行一次</td>
+</tr>
+<tr>
+<td>按优先级查表</td>
+<td>选出本轮调用的入口</td>
+<td>从注册表就能读出实际耗时</td>
+</tr>
+</tbody></table></div>
+<p>源码里可以先看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/core/dispatch/DispatchKeyExtractor.h#L17-L49">合并和排除的运算</a>，再看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/core/dispatch/DispatchKeyExtractor.h#L185-L198">按算子过滤的地方</a>。线程状态只作用于当前执行上下文。不同线程里用同一个模型观察到不同精度，值得先查每个线程是否都进入了预期的自动混合精度上下文。</p>
+<p>以<code>addmm</code>为例，自动求导的处理要判断本次是否需要建立反向连接，决定为反向保留什么，再让设备实现把数值算出来。如果再次从头选，可能又选中自己。为此，处理函数可以交给分派器一组已经去掉本层处理的键，这叫重新分派。对比<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/core/dispatch/Dispatcher.h#L777-L789">首次调用</a>和<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/core/dispatch/Dispatcher.h#L834-L849">重新分派</a>，后者直接使用传入的集合。这样，前向计算期间就能安排好反向需要的信息，真正沿连接计算梯度要等到<code>backward()</code>。</p>
+<h3>找到本例真正走的分支</h3>
+<p>回到原生声明，<code>linear</code>登记在<code>CompositeImplicitAutograd</code>下面。把这个长名字分开理解。组合实现能继续调用其他张量算子，自动求导可以沿这些内部运算建立反向路径。因此预测结果未必带着一个叫LinearBackward的节点。某些特殊设备或布局还有单独登记的实现，这里沿着普通CPU和CUDA稠密输入来读。</p>
+<p>打开<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/Linear.cpp#L68-L115">Linear.cpp里选择计算方式的代码</a>。先排除特殊布局和移动端分支，然后检查输入是不是二维、偏置是否存在。本例两个条件都满足，得到<code>at::addmm(*bias, input, weight.t())</code>。如果重新创建层时写了<code>bias=False</code>，同一份普通二维输入会走到下面的<code>matmul</code>。比较两份运行记录前，先确认模型配置相同。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">传到<code>addmm</code>的参数</th>
+<th scope="col">本例形状</th>
+<th scope="col">怎样参与计算</th>
+</tr></thead><tbody>
+<tr>
+<td><code>self</code>即偏置</td>
+<td>[1]</td>
+<td>按输出形状广播，每一行都加上b</td>
+</tr>
+<tr>
+<td><code>mat1</code>即输入</td>
+<td>[64, 1]</td>
+<td>第i行给出该作业的x</td>
+</tr>
+<tr>
+<td><code>mat2</code>即转置后的权重</td>
+<td>[1, 1]</td>
+<td>把输入特征映射为预测值</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>[64, 1]</td>
+<td>每行得到一个运行秒数估计</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.pytorch.org/docs/2.9/generated/torch.addmm.html">addmm的定义</a>允许给偏置和矩阵积分别乘上系数，默认均为1。这里权重只有一格，转置前后看不出变化。试想每个作业提取3个特征，预测2个量。层里的权重形状会是[2, 3]，每行对应一个输出。要让[64, 3]乘上它，右边必须改读成[3, 2]。上一节的步长就在这里派上用场，转置可以先给出视图，具体计算库如何读它要继续往下查。</p>
+<p>看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/native_functions.yaml#L7095-L7120">addmm和带输出参数的变体</a>，普通版本通过<code>structured_delegate</code>复用<code>addmm.out</code>的结构化实现。这样可以共享输出准备和设备计算的逻辑。对照其中的CPU与CUDA两行，可以分别找到<code>addmm_out_cpu</code>和<code>addmm_out_cuda</code>。调用者用的依旧是返回新结果的接口，无需手动传入<code>out=</code>。</p>
+<h3>用运行记录对照推导</h3>
+<pre tabindex="0"><code>import torch
+
+x = torch.tensor([-1., 0., 0., 1.]).repeat(16).reshape(64, 1)
+y = 2*x + 4
+model = torch.nn.Linear(1, 1)
+with torch.no_grad():
+    model.weight.zero_()
+    model.bias.zero_()
+with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU]) as trace:
+    p = model(x)
+    loss = (p - y).square().mean() / 2
+keep = {"aten::linear", "aten::t", "aten::addmm", "aten::sub",
+        "aten::square", "aten::mean", "aten::div"}
+print([e.name for e in trace.events() if e.name in keep])
+print(type(p.grad_fn).__name__, loss.item())
+loss.backward()
+print(model.weight.grad.item(), model.bias.grad.item())
+</code></pre>
+<p>在2.9.1的CPU环境中，筛选后依次读到<code>linear</code>、<code>t</code>、<code>addmm</code>、<code>sub</code>、<code>square</code>、<code>mean</code>、<code>div</code>。这里特意只保留了七种名字。前三项有嵌套关系，父算子的总时间可能已经包含子算子的时间，不能直接把三项总时间加起来。预测张量显示<code>AddmmBackward0</code>，初始损失9，两个参数的梯度分别为−1和−4。</p>
+<p>最后一个数字可以反过来验证分派过程。对每行预测的导数是<code>(pᵢ−yᵢ)/64</code>，64行都加过同一个偏置，所以反向时必须把这64个贡献加回那一个位置，合计−4。再乘上各行的输入求和，就得到权重梯度−1。对照<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/tools/autograd/derivatives.yaml#L256-L262">addmm的求导定义</a>，还能看出为什么输入自身不求梯度，反向算权重时仍然要用到它。若随后让学习率0.5的普通SGD更新一次，权重变为0.5，偏置变为2。</p>
+<h3>切换到八卡或十六卡，哪一步会改变</h3>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">数据并行配置</th>
+<th scope="col">一个进程交给线性层的输入</th>
+<th scope="col">要核实的事</th>
+</tr></thead><tbody>
+<tr>
+<td>单进程CPU对照</td>
+<td>[64, 1]</td>
+<td>先核对形状、损失与梯度</td>
+</tr>
+<tr>
+<td>一台八卡A100或一台八卡H200</td>
+<td>[8, 1]</td>
+<td>各进程的输入、标签、参数放在各自的同一张卡</td>
+</tr>
+<tr>
+<td>两机十六卡</td>
+<td>[4, 1]</td>
+<td>各进程都计算本地预测，由分布式训练层协调梯度同步</td>
+</tr>
+</tbody></table></div>
+<p>这里按顺序等分，每份都含完整的四行循环，所以各进程恰好能算出相同的局部梯度。就算漏掉同步，初始结果也可能看起来正确。验证多卡时还得换一种切分，让各进程先看到不同的数据，再对照同步后的梯度。分派器选择本进程里的实现，不负责给十六张卡分样本。</p>
+<p>两种卡都可能选到CUDA实现，表中出现相同的名字，也无法保证最后运行相同的GPU程序。一次<code>addmm</code>是否需要额外准备偏置，<code>square</code>和<code>mean</code>各自怎样读写显存，真正向GPU提交了多少次工作，都要继续看设备端实现和时间线。这正是下一节要接着追的部分。</p>
+<footer><a href="#unit-01">上一节<br><strong>Tensor怎样找到数据，为什么只留四个数也能占住整块内存</strong></a><a href="#unit-03">下一节<br><strong>从ATen到CUDA内核，64个预测值是怎样算出来的</strong></a></footer></article>
+<article id="unit-03" data-quiz="05-面试题收集/PyTorch底层执行原理追问.md">
+<div class="meta"><span>CUDA内核</span><span>第3节 / 共8节</span></div>
+<h1 tabindex="-1">从ATen到CUDA内核，64个预测值是怎样算出来的</h1><p>同事把<code>nn.Linear(1, 1)</code>放到H200，发现性能记录里，矩阵乘前面还有一次拷贝。输入在显存，权重也在显存，为什么还要拷贝？如果把H200换成A100，这次拷贝就会消失吗？</p>
+<p>先把问题缩到一个位置。第0行输入是−1，斜率和偏置都是0。完成线性层后，显存里要有一个地方存下预测值0。计算<code>p = x×w + b</code>时，谁提供最初的b，谁把新结果写回去？弄清这个问题，就能看懂记录里的很多额外工作。</p>
+<h2>一、先把一条Python语句拆成五件事</h2>
+<p>本章沿用第7章的作业耗时实验。单进程先看64行，输入x由−1、0、0、1重复16次，目标y为2x＋4，形状都是[64,1]。x和y不求梯度，模型参数求梯度。默认FP32，普通连续张量，关闭自动混合精度，按PyTorch v2.9.1的即时执行路径推演。示例在CPU上核对数值。跟踪CUDA路径时，假定模型、输入和目标已在同一张卡上，计算不包含数据从主存进卡的过程。</p>
+<pre tabindex="0"><code>import torch
+
+x = torch.tensor([-1., 0., 0., 1.]).repeat(16).reshape(64, 1)
+y = 2 * x + 4
+model = torch.nn.Linear(1, 1)
+with torch.no_grad():
+    model.weight.zero_()
+    model.bias.zero_()
+p = model(x)
+r = p - y
+q = r.square()
+avg = q.mean()
+loss = avg / 2
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">步骤</th>
+<th scope="col">前四行或标量的初值</th>
+<th scope="col">输出形状</th>
+<th scope="col">主要困难</th>
+</tr></thead><tbody>
+<tr>
+<td>带偏置的矩阵乘</td>
+<td>0、0、0、0</td>
+<td>[64,1]</td>
+<td>先确定偏置在哪里相加</td>
+</tr>
+<tr>
+<td>减去标签</td>
+<td>−2、−4、−4、−6</td>
+<td>[64,1]</td>
+<td>两份输入怎样找到相同位置</td>
+</tr>
+<tr>
+<td>逐项平方</td>
+<td>4、16、16、36</td>
+<td>[64,1]</td>
+<td>怎样让相邻线程高效读取</td>
+</tr>
+<tr>
+<td>取均值</td>
+<td>18</td>
+<td>零维</td>
+<td>多处的结果怎样汇到一个地方</td>
+</tr>
+<tr>
+<td>除以2</td>
+<td>9</td>
+<td>零维</td>
+<td>只有一个数也可能需要提交一次工作</td>
+</tr>
+</tbody></table></div>
+<p>ATen提供的是张量操作及其实现入口。真正交给GPU并行执行的一段程序叫CUDA内核。程序可以通过矩阵计算库间接启动内核，也可以由PyTorch的CUDA代码直接启动。上表有五行，只说明数学上要算什么。要数实际启动了几次，还得继续读具体实现，再用现场轨迹确认。</p>
+<h2>二、从addmm追到那次额外拷贝</h2>
+<p>先约定矩阵乘的三个尺寸。M是输入有多少行，K是每行有多少特征，N是每行要输出多少数。线性层权重按[N,K]保存，计算时把它当作[K,N]来读。这里M＝64，K＝1，N＝1。底层库为了配合行列布局可能交换操作数和转置标记，库调用里的字母顺序不一定与纸面一致。</p>
+<p>带偏置的二维线性层可走<code>addmm</code>。它计算<code>β×self + α×mat1×mat2</code>。这里self是偏置，mat1是x，mat2是转置后的权重，α和β都是1。通用矩阵乘通常简称GEMM。它可以把矩阵乘的结果和输出缓冲区里已有的数相加。现在的问题恰好是，偏置只有一个数，输出缓冲区却要有64行。</p>
+<p>打开<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/cuda/Blas.cpp#L336-L438">CUDA版addmm的分支判断</a>，从<code>useLtInterface</code>的初值往下读。这里区分两种处理方式。第一种把偏置的地址告诉cuBLASLt，让矩阵计算在收尾时处理偏置。第二种先准备一块已经填入偏置的结果，再按普通GEMM的方式累加。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">依次检查的条件</th>
+<th scope="col">本例</th>
+<th scope="col">换成输入和输出各有4096个特征</th>
+</tr></thead><tbody>
+<tr>
+<td>独立输出，允许使用带偏置的Lt路径</td>
+<td>假设允许</td>
+<td>假设允许</td>
+</tr>
+<tr>
+<td>β为1，偏置为一维，长度与输出宽度相同</td>
+<td>长度1</td>
+<td>长度4096</td>
+</tr>
+<tr>
+<td>偏置和二维输出连续，数据类型受支持</td>
+<td>FP32，满足</td>
+<td>假设同样满足</td>
+</tr>
+<tr>
+<td>转置权重的两个维度是否都大于1</td>
+<td>[1,1]，不满足</td>
+<td>[4096,4096]，满足</td>
+</tr>
+</tbody></table></div>
+<p>两列都假设使用按CUDA 12.1或以上构建的NVIDIA版本。源码的旧构建分支还有尺寸与步幅检查。旧分支同样要求转置权重的两个维度大于1。代码注释解释了这个限制的背景，某些单行或单列输入会在向库询问算法时遇到参数错误。</p>
+<p><strong>因此，单纯把64行加到六万行也过不了这一关。</strong> 变大的是M，条件检查的却是K和N。只把输出改成4096，仍然保留单个输入特征，也过不了。更换GPU型号不会改变[1,1]的形状。</p>
+<p>接下来对照源码第417至433行。<code>expand_size</code>先把同一个偏置逻辑上扩展到64行。可以把它理解成每一行都指向同一处原始数据。随后<code>copy_</code>才把展开后的值写进实际的输出缓冲区。前者可以只改变看法，后者需要做数据工作。本次β等于1，偏置恰好初始化为0也不会把β改成0。下一步矩阵乘便能把结果加到这里。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察到的现象</th>
+<th scope="col">能得出的判断</th>
+<th scope="col">还要查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>有<code>aten::expand</code></td>
+<td>存在形状扩展</td>
+<td>底层存储是否共用</td>
+</tr>
+<tr>
+<td>有<code>aten::copy_</code></td>
+<td>有写入目标张量的操作</td>
+<td>源与目标设备、形状、是否广播</td>
+</tr>
+<tr>
+<td>看到一个GPU逐元素内核</td>
+<td>可能正在填充输出</td>
+<td>与哪一次主机操作关联</td>
+</tr>
+<tr>
+<td>有主机到设备传输记录</td>
+<td>确有跨主机和设备的搬运</td>
+<td>检查取数、类型转换及临时输入</td>
+</tr>
+</tbody></table></div>
+<p>在本例中，把一个显存中的数复制到64个位置可以由GPU线程完成。只凭<code>copy_</code>就去换网卡或给数据加载器多加进程，容易找错地方。</p>
+<h3>cuBLAS和cuBLASLt还在哪一步做选择</h3>
+<p>普通路径在<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/cuda/Blas.cpp#L574-L635">矩阵乘调用处</a>把指针、尺寸、转置标志和相邻行列的间距交给封装层。再看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/cuda/CUDABlas.cpp#L1282-L1300">FP32后端选择</a>，若优先后端选了cuBLASLt，普通GEMM也有走Lt实现的入口。按传统cuBLAS实现继续追，则能找到<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/cuda/CUDABlas.cpp#L1037-L1047">单精度矩阵乘cublasSgemm</a>。所以我们刚才排除的是这个算例的带偏置Lt分支，不能顺带断言整个程序从未使用Lt。</p>
+<p>大矩阵通过初筛后，程序还要描述数据类型、矩阵布局、偏置和可用工作空间。看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/cuda/CUDABlas.cpp#L1530-L1716">带偏置的算法查询与调用</a>，库会依据这些条件找可用算法。若没有找到合适算法，或者执行返回了可回退的失败标志，调用者可以<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/cuda/Blas.cpp#L551-L577">关闭该分支再试</a>。进入判断分支、算法查询成功、最终采用哪一个内核，是三个不同的观察点。</p>
+<h2>三、把矩阵乘交给一组线程</h2>
+<figure><button class="zoom" aria-label="放大图片，线程块怎样协作计算输出矩阵的一小块"><img src="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/_images/matrix-multiplication-with-shared-memory.png" alt="线程块怎样协作计算输出矩阵的一小块" width="550" height="558" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUDA编程指南原图 · 线程块怎样协作计算输出矩阵的一小块　<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/_images/matrix-multiplication-with-shared-memory.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html">出处</a></figcaption></figure>
+<p>先盯住右下方黄色的C小块。要算出其中的一个数，沿左边A取一行，沿上方B取一列，对应位置分别相乘再求和。相邻的输出共享许多输入。若每个线程都独自从远处读完整的一行一列，就会重复取数。</p>
+<p>图中一个线程块负责一块输出。沿A的横向和B的纵向，每次各取一小块，先合作放进同一块内线程可用的共享内存。等数据齐了，每个线程取出需要的部分，把局部乘积累加在寄存器里。等大家读完，再把下一批输入搬进来。最后只写一次累积结果。图中的两个等待分别防止读到没搬完的数据、覆盖别人还没读完的数据。</p>
+<p>假设每个小块都是16乘16。只看一次搬运，读进A和B各256个元素，计算16×16×16＝4,096次乘加。若每个输出都各自取16对数，朴素算法会发出8,192次标量读取。协作后只需为这两块输入取512个元素。差异来自重复使用，实际高带宽显存流量还取决于缓存。这个例子用来解释原理，无法据此认定某版cuBLAS也选16乘16。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">概念</th>
+<th scope="col">放到这次乘法里怎样理解</th>
+</tr></thead><tbody>
+<tr>
+<td>网格Grid</td>
+<td>这次启动总共安排多少线程块</td>
+</tr>
+<tr>
+<td>线程块Block</td>
+<td>一组能共享片上暂存区、能在块内同步的线程</td>
+</tr>
+<tr>
+<td>流式多处理器SM</td>
+<td>容纳线程块，分配寄存器、共享内存等资源</td>
+</tr>
+<tr>
+<td>线程束Warp</td>
+<td>32个线程组成的调度单位，遇到边界时部分线程可能不参与</td>
+</tr>
+<tr>
+<td>寄存器</td>
+<td>线程保留中间累加值的常用位置，需求过大时可能溢出到其他存储</td>
+</tr>
+</tbody></table></div>
+<p>主机向流提交一次内核启动，把网格、块大小、所需的动态共享内存和参数交给运行时。GPU把可执行的线程块分配到能容纳它们的SM。一个SM可以同时容纳多个块，实际数量受每块资源需求限制。某个线程束等数据时，调度器可以给另一个就绪线程束发指令。只有一小块工作时，再多的空闲SM也不能凭空多出独立任务。</p>
+<h2>四、减法和平方为什么换了一套实现</h2>
+<p>减法不必让每行读一整列。给定一处输出，只需找两处输入。打开<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/BinaryOps.cpp#L433-L437">减法的实现入口</a>，会看见它把系数取负后交给加法入口。再看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/UnaryOps.cpp#L772">平方的实现</a>以及<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/cuda/PowKernel.cu#L146-L155">CUDA幂运算对指数2的处理</a>，普通浮点平方最终可以直接写成元素自身相乘。</p>
+<p>这类运算经常共用TensorIterator。可以把它理解为一份遍历说明，描述输出需要多少个位置、每个位置如何找到输入，以及数值类型如何配合。<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/TensorIterator.cpp#L1497-L1523">构建过程</a>先处理形状、类型和设备，能快速设置时就直接完成。否则计算广播后的步幅，尝试改变遍历次序、合并相邻维度，减少地址计算。</p>
+<p>用CPU做一个小实验。四个数相同，但排列方式不同。左侧地址连续，右侧每隔一个值取一次，−99只用来填空。</p>
+<pre tabindex="0"><code>import torch
+
+p = torch.zeros(4, 1)
+packed = torch.tensor([2., 4., 4., 6.]).view(4, 1)
+storage = torch.tensor([2., -99., 4., -99., 4., -99., 6., -99.])
+spaced = storage[::2].view(4, 1)
+for target in (packed, spaced):
+    loss = (p - target).square().mean() / 2
+    print(target.shape, target.stride(0), loss.item())
+</code></pre>
+<p>两次结果都是9。第一维步幅分别为1和2，表示相邻行相隔几个元素。FP32每个元素4字节，所以两份标签的相邻行地址分别相隔4和8字节。减法的输出还可以重新连续排列，后续平方不一定继承标签的步幅。</p>
+<p>在GPU上，对照<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/cuda/CUDALoops.cuh#L637-L667">无类型转换时的两种遍历路径</a>。连续情形有机会一次处理多个相邻元素，仍要检查地址对齐和末尾是否剩下零头。另一种路径可以按输出编号计算各自的字节偏移。再看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/cuda/CUDALoops.cuh#L288-L349">提交内核的代码</a>，当前CUDA流作为启动参数传入。64个数不一定正好分给64个线程，一个线程可以处理多个数，末尾也可能有空闲线程。</p>
+<h3>从每条线程的地址算到整个线程束</h3>
+<figure><button class="zoom" aria-label="放大图片，连续读数的起点偏移后多触及一个扇区"><img src="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/_images/misaligned-sequential-addresses.png" alt="连续读数的起点偏移后多触及一个扇区" width="341" height="69" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUDA最佳实践指南原图 · 连续读数的起点偏移后多触及一个扇区　<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/_images/misaligned-sequential-addresses.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/index.html">出处</a></figcaption></figure>
+<p>图中的横轴是字节地址，每格32字节。红格表示这一组读数触及的范围。以A100和H200上的一条普通标量加载指令为例，假定32个线程都在工作，每个读4字节。若第一处地址在32字节边界上，连续的128字节正好落在四个扇区内。整体向右挪4字节，用到的数没增加，首尾却各占了一个不完整的扇区。</p>
+<figure><button class="zoom" aria-label="放大图片，相邻线程隔一个元素读取时的地址分布"><img src="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/_images/adjacent-threads-accessing-memory-with-stride-of-2.png" alt="相邻线程隔一个元素读取时的地址分布" width="360" height="203" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUDA最佳实践指南原图 · 相邻线程隔一个元素读取时的地址分布　<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/_images/adjacent-threads-accessing-memory-with-stride-of-2.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/index.html">出处</a></figcaption></figure>
+<p>第二张图看箭头落点。相邻线程隔一个数取下一个，红框里一半元素被跳过。以起点对齐为例，第0个线程取字节0至3，第31个线程取248至251。合并请求时要覆盖八个32字节扇区。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">读取方式</th>
+<th scope="col">有用字节</th>
+<th scope="col">涉及扇区</th>
+<th scope="col">有用字节占所涉及扇区的比例</th>
+</tr></thead><tbody>
+<tr>
+<td>对齐连续</td>
+<td class="right">128</td>
+<td class="right">4</td>
+<td class="right">100%</td>
+</tr>
+<tr>
+<td>连续但偏移4字节</td>
+<td class="right">128</td>
+<td class="right">5</td>
+<td class="right">80%</td>
+</tr>
+<tr>
+<td>起点对齐，步幅2</td>
+<td class="right">128</td>
+<td class="right">8</td>
+<td class="right">50%</td>
+</tr>
+</tbody></table></div>
+<p>这些数字属于一次假设的访问。相邻线程束可能复用越界的扇区，缓存也可能直接命中。表里的50%不能直接换算成训练速度减半。是否值得先做一次连续拷贝，还要看后面会重复使用多少次。</p>
+<h2>五、64个平方怎样汇成一个损失</h2>
+<p>本例每四行平方和为72，16组共1,152。取均值需要把所有行的意见合在一起。看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/cuda/ReduceMomentKernel.cu#L38-L65">均值实现</a>，缩放因子由输出元素数除以输入元素数得到。这里是1/64，均值18。最后的除以2属于另一个张量操作，得到9。</p>
+<p><a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/cuda/Reduce.cuh#L635-L665">归约内核</a>给出了一种协作方式。线程先在自己手里累加若干值。若参与同一结果的线程跨越多个线程束，可以先借共享内存存放部分和，在块内同步后逐步合并。剩下一个线程束内的部分可以通过线程束交换指令传递寄存器里的数。更大的任务若要跨块汇总，还可能用到<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/cuda/Reduce.cuh#L781-L827">额外的部分结果缓冲区</a>。这些步骤按配置选择，小样本不一定全部经过。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">按本课连续分片</th>
+<th scope="col">每进程输入行数</th>
+<th scope="col">平方和</th>
+<th scope="col">本地均值</th>
+<th scope="col">本地损失</th>
+</tr></thead><tbody>
+<tr>
+<td>一张卡</td>
+<td class="right">64</td>
+<td class="right">1,152</td>
+<td class="right">18</td>
+<td class="right">9</td>
+</tr>
+<tr>
+<td>一台八卡A100或H200</td>
+<td class="right">8</td>
+<td class="right">144</td>
+<td class="right">18</td>
+<td class="right">9</td>
+</tr>
+<tr>
+<td>两台合计十六卡</td>
+<td class="right">4</td>
+<td class="right">72</td>
+<td class="right">18</td>
+<td class="right">9</td>
+</tr>
+</tbody></table></div>
+<p>每个进程在本卡完成这次均值计算。各卡恰好都有完整的四行组合，所以本地结果相同。把全部64行按输入大小排序后再跨进程分片，这个等式就可能消失。卡内归约、跨卡同步梯度和额外汇总日志要分开查。</p>
+<p><strong>最后做一次数量级判断。</strong> 仍用64行，只把输入与输出宽度都换成4096。按每次乘加算两次浮点运算，矩阵乘从约128次变成约21.47亿次，未另计偏置。前者适合验证结果，后者才有更多独立计算可以分配。即便如此，也要分别记录两机实际采用的算法、数值精度、内核时长和读写情况。不能根据A100和H200的峰值规格推断一个只有两个参数的模型会快多少。</p>
+<footer><a href="#unit-02">上一节<br><strong>从Python到算子分派，谁来执行model(x)</strong></a><a href="#unit-04">下一节<br><strong>流和事件怎样排队，为什么下一批数据已经到了，上一批还没算完</strong></a></footer></article>
+<article id="unit-04" data-quiz="05-面试题收集/PyTorch底层执行原理追问.md">
+<div class="meta"><span>流与事件</span><span>第4节 / 共8节</span></div>
+<h1 tabindex="-1">流和事件怎样排队，为什么下一批数据已经到了，上一批还没算完</h1><p>给训练程序添了两行计时，屏幕上显示前向只用了几十微秒。于是你顺手打印损失，打印这一行反而等得最久。把这行移到循环外，前向的计时仍然很短，但一轮训练的总时间明显变了。计算到底发生在哪儿？</p>
+<p>把第3节的五个操作重新放回一行。<code>loss = (model(x) - y).square().mean() / 2</code>。主机需要知道那五次计算怎么安排，优化器需要等梯度可用，屏幕上的数字则要等结果能被CPU读到。三件事发生在不同的时间。</p>
+<h2>一、先读懂一条流里的先后次序</h2>
+<p>假设模型与数据都在一张A100的显存里。Python运行在主机，底层库把工作提交给GPU。CUDA流是设备工作的一条有序队列。同一条流中，先后提交的操作遵守顺序，后面的工作可以使用前面产生的结果。主机提交成功后通常就能接着安排下一件事。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">主机走到的位置</th>
+<th scope="col">设备端已经有了什么保证</th>
+<th scope="col">还不能据此断定什么</th>
+</tr></thead><tbody>
+<tr>
+<td><code>p = model(x)</code>返回</td>
+<td>取得指向预测结果的张量，可以安排同流后续操作</td>
+<td>矩阵乘已经执行完毕</td>
+</tr>
+<tr>
+<td><code>loss</code>这个张量构造完</td>
+<td>同流中平方、求均值、除法有顺序</td>
+<td>主机已经知道损失是9</td>
+</tr>
+<tr>
+<td><code>loss.backward()</code>返回</td>
+<td>普通单流例子里可以接着排优化器更新</td>
+<td>所有设备工作均已完成</td>
+</tr>
+<tr>
+<td><code>loss.item()</code>返回</td>
+<td>该标量已可供Python使用</td>
+<td>其他流上的无关任务都已结束</td>
+</tr>
+</tbody></table></div>
+<p>如果<code>loss.item()</code>排在优化器后面，同一条流上为了读回这个标量，还可能等到更新也做完。拿到的仍然是这次前向的旧损失。等待时间属于读取这行代码，数值属于更新前的模型。每步强行读取一次，会改变主机能提前提交多少工作。</p>
+<p>换成H200，队列规则不变。把程序交给八个进程之后，每个进程各管本机分配给它的设备。进程0的Python执行到下一轮，不代表进程7的GPU也完成了相同的步骤。</p>
+<h3>当前流是谁选的</h3>
+<p>若没有切换，通常从设备的默认流开始。进入<code>with torch.cuda.stream(side)</code>，后续遵守当前流的操作转到side上。退出作用域时恢复之前的流。看看PyTorch v2.9.1的<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/__init__.py#L661-L687">流上下文实现</a>，进入时保存原流，退出时切回去。这里没有要求side把队列清空。</p>
+<p>一条流也不独占若干SM。两条流的工作没有相互依赖时，硬件才有机会让它们同时进行。内核已占满资源、任务过短、两边争用同一段带宽，都会让实际重叠比预想少。</p>
+<h2>二、让第2批的拷贝与第1批的计算相遇</h2>
+<figure><button class="zoom" aria-label="放大图片，把整批拷贝与计算拆成四段后的理想时间线"><img src="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/_images/timeline-comparison-for-copy-and-kernel-execution.png" alt="把整批拷贝与计算拆成四段后的理想时间线" width="408" height="173" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUDA最佳实践指南原图 · 把整批拷贝与计算拆成四段后的理想时间线　<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/_images/timeline-comparison-for-copy-and-kernel-execution.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/index.html">出处</a></figcaption></figure>
+<p>上半图先做完整的绿色拷贝，再做整段红色计算。下半图把数据分成四份。第一份拷完后，就可以在它上面开始计算，同时搬第二份。图中红块与绿块沿水平方向的交叠才是可以省掉的等待。第一份数据到来之前，计算仍然要等。最后一份拷完之后，还有一段计算才能收尾。</p>
+<p>换一组便于手算的数字。每批从主存到GPU用3毫秒，每批训练计算用5毫秒。假定批次独立准备，拷贝有专用的传输资源，计算每次只用一条流，忽略提交、等待和资源争用开销。计算仍按顺序更新同一套参数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">批次</th>
+<th scope="col">拷贝区间，毫秒</th>
+<th scope="col">可用数据的时间</th>
+<th scope="col">计算区间，毫秒</th>
+<th scope="col">计算从何时开始</th>
+</tr></thead><tbody>
+<tr>
+<td>第1批</td>
+<td>0至3</td>
+<td class="right">3</td>
+<td>3至8</td>
+<td>等自己的数据</td>
+</tr>
+<tr>
+<td>第2批</td>
+<td>3至6</td>
+<td class="right">6</td>
+<td>8至13</td>
+<td>还要等第1次更新</td>
+</tr>
+<tr>
+<td>第3批</td>
+<td>6至9</td>
+<td class="right">9</td>
+<td>13至18</td>
+<td>还要等第2次更新</td>
+</tr>
+<tr>
+<td>第4批</td>
+<td>9至12</td>
+<td class="right">12</td>
+<td>18至23</td>
+<td>还要等第3次更新</td>
+</tr>
+</tbody></table></div>
+<p>串行需要4×(3＋5)＝32毫秒，理想重叠后为23毫秒。第4批在第2批尚未算完时就开始拷贝，这张表默认有足够多的空闲缓冲区。若只有两个缓冲区交替使用，第3批想复用第1批的显存，就得等第1批最后一次读取完成，不能直接照搬表里的拷贝起点。</p>
+<p>用下面的普通Python程序试试。先给四个缓冲区，再减成两个和一个。第三个参数是计算耗时，所有单位都按毫秒处理。</p>
+<pre tabindex="0"><code>def timeline(slots, copy_ms, compute_ms):
+    free = [0] * slots
+    copy_end = compute_end = 0
+    rows = []
+    for i in range(4):
+        k = i % slots
+        copy_begin = max(copy_end, free[k])
+        copy_end = copy_begin + copy_ms
+        compute_begin = max(copy_end, compute_end)
+        compute_end = compute_begin + compute_ms
+        free[k] = compute_end
+        rows.append((copy_begin, copy_end, compute_begin, compute_end))
+    return rows
+
+for slots in (4, 2, 1):
+    plan = timeline(slots, 3, 5)
+    print(slots, plan[2], plan[-1][-1])
+</code></pre>
+<p>两个缓冲区把第3次拷贝推迟到第8至11毫秒，仍赶得上第13毫秒开始的计算，因此总时间依旧为23毫秒。只有一个时，必须等上批计算完成才能写下一批，又回到32毫秒。再把计算时间改成1毫秒，四个和两个缓冲区都需要13毫秒。此时继续加快计算，仍然绕不过总共12毫秒的拷贝。</p>
+<h2>三、为什么写了non_blocking，时间线还是首尾相接</h2>
+<p>普通主存中的页可能被操作系统换出。设备要通过直接内存访问搬数据，系统需要保证参与传输的那段主存能在传输期间稳定使用。对于可分页的源，运行库有时要先经过内部的锁页暂存区。这个准备过程可能让主机在拷贝调用里停留相当长时间。提前准备好的锁页主存可以减少这种不确定性。</p>
+<p>只看同类型、连续的CPU与GPU之间的直接复制。打开<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/cuda/Copy.cu#L397-L424">PyTorch v2.9.1的Copy.cu</a>。这段实现取得当前CUDA流。非阻塞路径调用<code>cudaMemcpyAsync</code>，还会为主机分配器登记流上的使用情况。另一条路径使用带同步的复制。参数<code>non_blocking=True</code>让框架尝试异步提交，实际能否把工作重叠起来还要再查三件事。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">检查项</th>
+<th scope="col">为什么重要</th>
+<th scope="col">一个常见反例</th>
+</tr></thead><tbody>
+<tr>
+<td>主存是否已锁页</td>
+<td>影响从主机发起传输时能否及时返回</td>
+<td>每步临时调用<code>pin_memory()</code>，主机先花时间另做一份拷贝</td>
+</tr>
+<tr>
+<td>复制和计算是否有独立的流及资源</td>
+<td>不同队列才有机会重叠</td>
+<td>所有操作仍在同一条流里依次排队</td>
+</tr>
+<tr>
+<td>计算是否用的是另一批已就绪的数据</td>
+<td>依赖关系不能省掉</td>
+<td>刚拷贝的x正是这次计算要读的x</td>
+</tr>
+</tbody></table></div>
+<figure><button class="zoom" aria-label="放大图片，使用独立流拷贝可分页内存的时间线"><img src="https://docs.pytorch.org/tutorials/_images/trace_streamed1_pinned0.png" alt="使用独立流拷贝可分页内存的时间线" width="1889" height="308" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch锁页内存教程原图 · 使用独立流拷贝可分页内存的时间线　<a href="https://docs.pytorch.org/tutorials/_images/trace_streamed1_pinned0.png">看原图</a> · <a href="https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html">出处</a></figcaption></figure>
+<p>先看上方CPU线程里长长的<code>cudaMemcpyAsync</code>。再看下方，stream 13上的传输标成Pageable，stream 7上的计算集中在其右侧。这次拷贝已经单独用了一条流，仍未和那段计算有效重叠。</p>
+<figure><button class="zoom" aria-label="放大图片，使用独立流拷贝锁页内存的时间线"><img src="https://docs.pytorch.org/tutorials/_images/trace_streamed1_pinned1.png" alt="使用独立流拷贝锁页内存的时间线" width="1894" height="309" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch锁页内存教程原图 · 使用独立流拷贝锁页内存的时间线　<a href="https://docs.pytorch.org/tutorials/_images/trace_streamed1_pinned1.png">看原图</a> · <a href="https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html">出处</a></figcaption></figure>
+<p>再找相同的两行。stream 13里的蓝条这次标成Pinned，stream 7里的短计算块落在蓝条的时间范围内。这里复用存储课中的锁页示例，换一张可分页轨迹与它配对。两图的时间坐标和任务提交开销不同，不能拿图片上两条线的像素长度计算加速倍数。原教程用的是互相独立的传输和计算，下面把它们换成需要交接数据的训练批次。</p>
+<h2>四、给一块显存安排两种不同的保护</h2>
+<p>假定搬运流叫copy，计算流叫main。copy刚刚把第1批的x搬进显存，main要读取x。此时有两个不同的错误可能发生。</p>
+<p>第一，main跑得太快，在数据搬完前就开始读取。解决办法是copy在拷贝之后记录一个事件，main在第一次读取之前等待这个事件。事件相当于队列里的完成标记。主机调用等待方法后通常仍能继续向下执行，真正被约束的是main中随后排入的工作。</p>
+<p>第二，main已经拿到正确的x并排好了读取它的内核，Python马上把变量换成第2批。旧张量的最后一个引用可能消失，缓存分配器若只知道原分配流上的工作，就可能过早把这块空间交给别的张量。给x调用<code>record_stream(main)</code>，让分配器也考虑计算流上已经排队的使用。它不能代替第一步的数据就绪等待。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">操作</th>
+<th scope="col">它让谁等，或把什么信息记在哪里</th>
+<th scope="col">容易漏掉的边界</th>
+</tr></thead><tbody>
+<tr>
+<td><code>ready.record(copy)</code></td>
+<td>把完成标记排在copy已有工作后面</td>
+<td>之后再提交的拷贝不在这个标记里</td>
+</tr>
+<tr>
+<td><code>main.wait_event(ready)</code></td>
+<td>让main后续工作等到标记完成</td>
+<td>不会让主机暂停，也不会补救已提交的读取</td>
+</tr>
+<tr>
+<td><code>main.wait_stream(copy)</code></td>
+<td>等待调用时copy已经提交的工作</td>
+<td>若提前排完十批，可能连后九批也一起等了</td>
+</tr>
+<tr>
+<td><code>x.record_stream(main)</code></td>
+<td>通知显存分配器这个张量还在另一条流上使用</td>
+<td>不阻止自己的代码原地覆盖x</td>
+</tr>
+<tr>
+<td><code>ready.query()</code></td>
+<td>主机立即查询标记是否完成</td>
+<td>返回假时还不能假设数据已经可用</td>
+</tr>
+<tr>
+<td><code>ready.synchronize()</code></td>
+<td>主机等到这个事件完成</td>
+<td>其他未纳入依赖的流可能仍在工作</td>
+</tr>
+</tbody></table></div>
+<p>看看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/streams.py#L42-L86">streams.py中等待另一条流的实现</a>，它在对方流上记录事件，再让本流等待。再看<a href="https://docs.pytorch.org/docs/2.9/generated/torch.Tensor.record_stream.html">张量生命周期说明</a>。如果你明确保留了张量，直到所有读取都已结束，也可以自行管理生命周期。两者都得回答同一个问题，这块内存最后一次被谁读过，什么时候才允许重新分配？</p>
+<p>对于固定的两个缓冲区，还有第三个问题。用户代码一直持有两个张量，主动调用<code>copy_</code>覆盖其中一个。分配器根本没有收到释放请求。此时要由main在最后一次使用后记录“已用完”事件，copy在下次覆盖这个位置之前等它。训练时反向传播可能仍要读前向输入，不能看到线性层前向结束就立刻覆盖。</p>
+<h2>五、从两批输入跟到两次参数更新</h2>
+<p>在一张已经分配给本进程的可用GPU上，可以用下面的代码核对交接。先在主存做好两批数据，每批64行，分别拥有独立的锁页缓冲区。内容都是第7章的四行样本重复16次。两批相同是为了验证原来的更新公式，暂时不检验拿错批次的问题。</p>
+<p>这里每次传输都创建新的设备张量，原始主存保留到最后。计算依次使用同一个模型。只执行定义不会申请GPU。确认环境具备CUDA版PyTorch和已分配设备后，在同一个Python会话中调用<code>two_batches()</code>。</p>
+<pre tabindex="0"><code>def two_batches():
+    import torch
+    if not torch.cuda.is_available():
+        raise RuntimeError("需要已分配的CUDA设备")
+
+    def make_batch():
+        x = torch.tensor([-1., 0., 0., 1.]).repeat(16).view(64, 1)
+        return x.pin_memory(), (2 * x + 4).pin_memory()
+
+    host = [make_batch(), make_batch()]
+    main = torch.cuda.current_stream()
+    copy = torch.cuda.Stream()
+    model = torch.nn.Linear(1, 1).cuda()
+    with torch.no_grad():
+        model.weight.zero_()
+        model.bias.zero_()
+    opt = torch.optim.SGD(model.parameters(), lr=0.5)
+    start = torch.cuda.Event(enable_timing=True)
+    end = torch.cuda.Event(enable_timing=True)
+
+    def send(pair):
+        with torch.cuda.stream(copy):
+            x, y = (t.to("cuda", non_blocking=True) for t in pair)
+            ready = copy.record_event()
+        return x, y, ready
+
+    losses = []
+    start.record(main)
+    copy.wait_event(start)
+    batch = send(host[0])
+    for i in range(2):
+        x, y, ready = batch
+        main.wait_event(ready)
+        x.record_stream(main)
+        y.record_stream(main)
+        if i == 0:
+            batch = send(host[1])
+        opt.zero_grad(set_to_none=True)
+        loss = (model(x) - y).square().mean() / 2
+        losses.append(loss.detach())
+        loss.backward()
+        opt.step()
+
+    end.record(main)
+    end.synchronize()
+    values = torch.stack(losses).cpu()
+    torch.testing.assert_close(values, torch.tensor([9., 2.5625]))
+    assert abs(model.weight.item() - 0.875) &lt; 1e-5
+    assert abs(model.bias.item() - 3) &lt; 1e-5
+    print(values.tolist(), start.elapsed_time(end), "ms")
+</code></pre>
+<p>主机调用<code>send(host[1])</code>时，第1批的计算还没提交。为什么不必等两批都到齐？因为main第一次等待的事件排在第1批拷贝之后、第2批拷贝之前。第2批如果仍在传输，第1批的计算就有机会与它重叠。第二次更新必须使用第一次更新后的权重，两个优化步骤始终排在main里。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">检查点</th>
+<th scope="col">预期值</th>
+<th scope="col">偏离时先看哪里</th>
+</tr></thead><tbody>
+<tr>
+<td>第1次前向</td>
+<td>损失9</td>
+<td>初值、输入准备和形状</td>
+</tr>
+<tr>
+<td>第2次前向</td>
+<td>损失2.5625</td>
+<td>是否完成第一次反向与更新</td>
+</tr>
+<tr>
+<td>两次更新后</td>
+<td>w为0.875，b为3</td>
+<td>梯度是否清除，更新次序是否正确</td>
+</tr>
+</tbody></table></div>
+<p><strong>加一道能抓错批的检查。</strong> 只把第2批目标全部加1，其他设置不变。第1步后，第二批的四个残差变成−1.5、−3、−3、−4.5，所以第二个损失应为5.0625，第二步后的偏置应为3.5，斜率仍为0.875。如果仍看到2.5625，应检查传入的批次及标签。修改实验时也要同时改掉代码里原来的两个预期值。</p>
+<h2>六、怎样给上面的等待计时</h2>
+<p>上面使用两个开启计时的事件。copy先等start，main最后等过两批的就绪事件才记录end。这样两次拷贝和两次更新都落在测量的依赖范围之内。若另开一条流做独立的回传，却没有让main在end之前等它，计时结果就不含完成那项回传的保证。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">目标</th>
+<th scope="col">建议测量边界</th>
+<th scope="col">不应混入的工作</th>
+</tr></thead><tbody>
+<tr>
+<td>只测计算</td>
+<td>输入已在显存，计算流在前向前和更新后记事件</td>
+<td>主机准备样本和锁页</td>
+</tr>
+<tr>
+<td>测流水线</td>
+<td>起点约束首批搬运，终点等所有相关流</td>
+<td>测量后打印、断言和绘表</td>
+</tr>
+<tr>
+<td>测端到端</td>
+<td>主机计时包含取数、传输、计算和结果就绪</td>
+<td>未声明的冷启动成本</td>
+</tr>
+<tr>
+<td>比较多卡</td>
+<td>同一批次范围，分别记录进程耗时并检查最慢进程</td>
+<td>把不同设备的事件当作同一只时钟相减</td>
+</tr>
+</tbody></table></div>
+<p><code>elapsed_time</code>的单位为毫秒。两个事件之间即使GPU空闲，时间也会流逝。第一次构造优化步骤、在主机上准备后续调用，都会让设备可能等不到工作。正式比较前应预热、重复多轮，交替做串行和双流对照，保留相同的样本顺序和训练初值。不要用一次冷启动数字评价硬件。</p>
+<p>本题每行输入和标签各一个FP32数，64行合计512字节。单机八卡平均每进程只有64字节，双机十六卡时只有32字节。用如此小的输入测试，很可能只能看到调度开销。先在A100和H200上分别验证数据和更新正确，再换成符合实际规模的批次。若计算已经很快，先查主机有没有及时把下一批数据送到设备，再决定是否值得增加流和缓冲区。</p>
+<footer><a href="#unit-03">上一节<br><strong>从ATen到CUDA内核，64个预测值是怎样算出来的</strong></a><a href="#unit-05">下一节<br><strong>Autograd怎样执行反向传播，谁在等最后一份梯度</strong></a></footer></article>
+<article id="unit-05" data-quiz="05-面试题收集/PyTorch底层执行原理追问.md">
+<div class="meta"><span>反向传播</span><span>第5节 / 共8节</span></div>
+<h1 tabindex="-1">Autograd怎样执行反向传播，谁在等最后一份梯度</h1><p>执行<code>loss.backward()</code>之前，把预测结果留给两个不同的打分函数。一个关心预测时间差了多少秒，另一个想让所有预测整体偏小一点。两条路都会改变同一份权重。先算完的那条能不能直接改参数？另一条迟到时，程序怎么知道该把它加到哪里？</p>
+<p>先把第二条路拿掉，认清一个损失怎样把梯度送到参数。再加回第二条，找出负责等待和相加的地方。最后故意在反向开始前改掉一份数据，看引擎能发现哪些错误。</p>
+<h2>前向运行时，PyTorch已经在准备反向</h2>
+<p>沿用预测作业耗时的小模型。每行一个特征x，目标秒数y。四行<code>x = [−1, 0, 0, 1]</code>按顺序重复16遍，整理成64行1列，<code>y = 2x + 4</code>。权重w和偏置b从0开始，输入和目标不求导。下面按PyTorch 2.9.1普通即时执行模式讲，先在CPU上复算。</p>
+<figure><button class="zoom" aria-label="放大图片，输入、权重、偏置和损失之间的依赖"><img src="https://docs.pytorch.org/tutorials/_images/comp-graph.png" alt="输入、权重、偏置和损失之间的依赖" width="1008" height="347" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch自动求导入门原图 · 输入、权重、偏置和损失之间的依赖　<a href="https://docs.pytorch.org/tutorials/_images/comp-graph.png">看原图</a> · <a href="https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html">出处</a></figcaption></figure>
+<p>从图左到右读。x与w相乘，加b得到z。虚线框内是会学习的参数。图右的CE用分类目标y计算交叉熵。我们保留左边的线性变换，把右边改成适合预测秒数的半均方误差。只换这几步，前向的结果和反向需要的中间值都会改变。</p>
+<pre tabindex="0"><code>import torch
+from torch import nn
+
+x = torch.tensor([-1., 0., 0., 1.]).repeat(16).reshape(64, 1)
+y = 2 * x + 4
+model = nn.Linear(1, 1)
+with torch.no_grad():
+    model.weight.zero_()
+    model.bias.zero_()
+
+p = model(x)
+r = p - y
+loss = r.square().mean() / 2
+for t in (x, model.weight, p, r, loss):
+    print(tuple(t.shape), t.requires_grad, t.is_leaf,
+          type(t.grad_fn).__name__)
+</code></pre>
+<p>把后面的Python代码按顺序接在这一段后面。先关注最后三列。<code>requires_grad</code>表示是否需要对这个张量跟踪梯度。<code>is_leaf</code>帮助区分从外部给出的参数与由可求导操作产生的结果。<code>grad_fn</code>指向生成这个结果所对应的反向节点。x也被归为叶子，但不要求导。看见叶子标志，还要检查它是否真的要求梯度。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">张量</th>
+<th scope="col">需要梯度</th>
+<th scope="col">叶子</th>
+<th scope="col">此例的grad_fn</th>
+<th scope="col">要留意什么</th>
+</tr></thead><tbody>
+<tr>
+<td>x</td>
+<td>否</td>
+<td>是</td>
+<td>空</td>
+<td>算权重梯度时仍然要读取x</td>
+</tr>
+<tr>
+<td>weight</td>
+<td>是</td>
+<td>是</td>
+<td>空</td>
+<td>由优化器管理，梯度最终累加到这里</td>
+</tr>
+<tr>
+<td>p</td>
+<td>是</td>
+<td>否</td>
+<td>AddmmBackward0</td>
+<td>需要把误差信号拆给偏置和权重</td>
+</tr>
+<tr>
+<td>r</td>
+<td>是</td>
+<td>否</td>
+<td>SubBackward0</td>
+<td>预测与目标相减</td>
+</tr>
+<tr>
+<td>loss</td>
+<td>是</td>
+<td>否</td>
+<td>DivBackward0</td>
+<td>求导从标量损失开始</td>
+</tr>
+</tbody></table></div>
+<p>普通前向中，启用梯度记录且某个可微输入需要梯度时，相关运算会留下反向节点。分支由本轮Python实际走过的路径决定。假如偶数步额外做一次平方，奇数步跳过，反向图也会不同。下一轮前向会建立新的运算关系，模型参数则可以反复使用。</p>
+<h2>从一个节点走到下一条边</h2>
+<p>把节点Node想成一段要执行的反向计算。它接收损失对本操作输出的梯度，结合前向留下的必要信息，算出损失对各个输入的梯度。比如r平方的局部导数是2r，传进来的数是g，就送出<code>2r × g</code>。这种沿计算链反复传递的办法，避免为每一层显式建立所有输入和输出两两之间的导数矩阵。</p>
+<p>边Edge要说清两件事。下一次找哪个节点，还要把结果交给它的第几个输入槽。设前向某一步产生两个输出，后续都参与了损失，反向要分清一个梯度属于第一个输出，另一个属于第二个输出。若同一输出被多处使用，各条路送来的贡献会落在同一槽里相加。源码里的<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/csrc/autograd/edge.h">Edge定义</a>把这两个信息记成<code>function</code>和<code>input_nr</code>。</p>
+<pre tabindex="0"><code>def walk(node, seen):
+    if node is None or node in seen:
+        return
+    seen.add(node)
+    edges = node.next_functions
+    print(type(node).__name__,
+          [(type(n).__name__, slot) for n, slot in edges])
+    for n, _ in edges:
+        walk(n, seen)
+
+walk(loss.grad_fn, set())
+</code></pre>
+<p>这段只是查看相连的节点，并不驱动反向。顺着本机2.9.1的输出，用下表把实际数字代进去。这里64项残差的平方和是1152，平均18，除以2得到9。标量<code>loss.backward()</code>的起点是损失对自身的导数1。若改为对整列p求导，要给出形状匹配的起始梯度，告诉引擎各行各占多大权重。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">反向节点</th>
+<th scope="col">收到什么</th>
+<th scope="col">送给谁</th>
+</tr></thead><tbody>
+<tr>
+<td>DivBackward0</td>
+<td>标量1</td>
+<td>除以2，向均值节点送0.5</td>
+</tr>
+<tr>
+<td>MeanBackward0</td>
+<td>标量0.5</td>
+<td>分给64行，每行1/128</td>
+</tr>
+<tr>
+<td>PowBackward0</td>
+<td>每行1/128</td>
+<td>乘2r，得到每行r/64</td>
+</tr>
+<tr>
+<td>SubBackward0</td>
+<td>每行r/64</td>
+<td>原样传给预测，目标不求导</td>
+</tr>
+<tr>
+<td>AddmmBackward0</td>
+<td>一列预测梯度</td>
+<td>按行求和给偏置，用输入和这列梯度计算转置权重的梯度</td>
+</tr>
+<tr>
+<td>TBackward0</td>
+<td>对转置结果的梯度</td>
+<td>转回原权重的布局</td>
+</tr>
+<tr>
+<td>AccumulateGrad</td>
+<td>叶子参数各自收到的梯度</td>
+<td>更新相应参数的.grad缓冲</td>
+</tr>
+</tbody></table></div>
+<p>看到<code>AddmmBackward0</code>的三条记录，其中一条是<code>NoneType</code>，它对应无需梯度的输入x。模型正向用了权重的转置，因而梯度还要走过<code>TBackward0</code>。本例矩阵只有1行1列，转置前后数值一样，换成多输入多输出就不能忽略这一步。节点名字会随运算实现和后端变化，检查时以参数归属与梯度数值为准。</p>
+<h3>把一个非标量输出的起始权重算明白</h3>
+<p>假设只关心第一项和最后一项作业，把p首尾两个预测相加，其他行不计。可以给p传入一列64个起始权重，首尾为1，其余为0。两个输入分别为−1和1，斜率梯度相加为0，偏置贡献却是1加1，合计2。把这两个权重换成0.5，偏置梯度就变成1。这里没有用y，也没经过平方损失，不能拿这个结果去对照训练时的−4。</p>
+<p>换回损失，偏置梯度是所有残差的平均值−4，斜率梯度则是所有<code>x × r</code>的平均值。算出−1和−4后，学习率0.5的SGD若执行一次更新，w会变成0.5，b会变成2。下面为了让两次反向可比较，故意不执行这一步。</p>
+<h2>共享结果被用两次，谁来等</h2>
+<figure><button class="zoom" aria-label="放大图片，前向保留的数值怎样交给反向节点"><img src="https://raw.githubusercontent.com/pytorch/pytorch.github.io/master/assets/images/augmented_computational_graph.png" alt="前向保留的数值怎样交给反向节点" width="1262" height="1079" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch计算图构造原图 · 前向保留的数值怎样交给反向节点　<a href="https://raw.githubusercontent.com/pytorch/pytorch.github.io/master/assets/images/augmented_computational_graph.png">看原图</a> · <a href="https://pytorch.org/blog/computational-graphs-constructed-in-pytorch/">出处</a></figcaption></figure>
+<p>图左蓝色是前向。先把两个输入相乘得到a，取对数得到y1，另一支对第二个输入取正弦得到y2。两支相乘后继续往上。右边绿色按反方向工作。看从蓝色区域伸向右边的线，乘法反向需要另一因子的值，求对数的反向需要a，正弦的反向需要原来的角度。再找右下角，第二个输入同时走过乘法和正弦，两条路都要贡献梯度。图中的两个函数换成真实网络的两个任务头，道理相同。</p>
+<p>回到作业时间。先算<code>loss.backward()</code>，然后在新一轮增加<code>p.mean()</code>作为第二项。这个故意设计的偏移项只用于观察梯度如何汇合，不建议用它优化作业预测。</p>
+<pre tabindex="0"><code>p.retain_grad()
+loss.backward()
+print(p.grad[0].item(), model.weight.grad.item(), model.bias.grad.item())
+
+model.zero_grad(set_to_none=True)
+p = model(x)
+p.retain_grad()
+main = (p - y).square().mean() / 2
+extra = p.mean()
+(main + extra).backward()
+print(p.grad[0].item(), model.weight.grad.item(), model.bias.grad.item())
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">第一行x为−1</th>
+<th scope="col">主损失传回</th>
+<th scope="col">额外均值项传回</th>
+<th scope="col">相加后</th>
+</tr></thead><tbody>
+<tr>
+<td>对第一行预测的梯度</td>
+<td class="right">−2/64</td>
+<td class="right">1/64</td>
+<td class="right">−1/64</td>
+</tr>
+<tr>
+<td>对斜率的梯度，合计全部64行</td>
+<td class="right">−1</td>
+<td class="right">所有x的平均值0</td>
+<td class="right">−1</td>
+</tr>
+<tr>
+<td>对偏置的梯度，合计全部64行</td>
+<td class="right">−4</td>
+<td class="right">1</td>
+<td class="right">−3</td>
+</tr>
+</tbody></table></div>
+<p>初始预测全为0，额外项的值也是0。两次总损失都是9，但偏置收到的梯度从−4变成了−3。一个函数在某一点取值为0，斜率仍然可以非零。若要排查两个训练脚本是否相同，只比较损失数值会漏掉这类差别。</p>
+<h3>进入C++引擎看一次交接</h3>
+<p><a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/csrc/autograd/engine.cpp">2.9.1版Engine源码</a>中，可以先找<code>Engine::execute</code>、<code>compute_dependencies</code>和<code>evaluate_function</code>。把它们当成一次反向的入口、准备和执行。下面只跟随普通的一阶反向，忽略钩子、重入和编译路径。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阶段</th>
+<th scope="col">引擎做什么</th>
+<th scope="col">在双分支例子里看什么</th>
+</tr></thead><tbody>
+<tr>
+<td>创建GraphTask</td>
+<td>为这一次反向保存依赖、未就绪的输入、完成状态等</td>
+<td>模型没换，第二次调用仍有自己的任务状态</td>
+</tr>
+<tr>
+<td>统计依赖</td>
+<td>从反向起点遍历相关边，记录各节点还要等多少份贡献</td>
+<td>p对应的线性层反向有两路输入贡献</td>
+</tr>
+<tr>
+<td>第一支算完</td>
+<td>沿边找到目标节点，将梯度按槽放入InputBuffer，减少剩余计数</td>
+<td>还差一路，暂留在未就绪记录里</td>
+</tr>
+<tr>
+<td>第二支算完</td>
+<td>相同槽的贡献相加，剩余依赖降为0</td>
+<td>完整的预测梯度终于到齐</td>
+</tr>
+<tr>
+<td>进入ReadyQueue</td>
+<td>把节点及已备好的输入封装成可执行任务，送入对应就绪队列</td>
+<td>线性层反向现在才可继续</td>
+</tr>
+<tr>
+<td>运行与收尾</td>
+<td>工作线程取出任务，执行局部反向，继续投递，按需释放保存值</td>
+<td>两条叶子路径分别得到−1和−3</td>
+</tr>
+</tbody></table></div>
+<p>可以对照<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/csrc/autograd/graph_task.h">GraphTask字段</a>里的<code>dependencies_</code>与<code>not_ready_</code>。前者记还差几份，后者帮忙保存已经到手的东西。就绪队列调度的是反向节点。CUDA流负责设备上的执行顺序，一个节点可能发起多个设备操作。反向返回时主机端的引擎已完成这次调度工作，GPU仍可能有排队的计算。计时和跨流消费还要按上一章的方法处理。</p>
+<h2>两种相加容易混淆，别让上一步的结果混进来</h2>
+<p>第一次相加发生在本次反向内部，两个任务头共享p。第二种发生在叶子上，<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/csrc/autograd/functions/accumulate_grad.cpp">AccumulateGrad</a>会把本轮贡献累加进已有梯度。若两轮实验之间忘记清除，最后看到的会是−2和−7。正常训练中也可以刻意利用这一点，把多个小批的梯度累起来，再统一更新。要得到全批均值，应按每批有效目标数加权，不能把任意多个小批均值直接相加。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">想完成的事</th>
+<th scope="col">可用操作</th>
+<th scope="col">会多保留什么</th>
+</tr></thead><tbody>
+<tr>
+<td>检查第一行预测的梯度</td>
+<td>在反向前调用<code>p.retain_grad()</code></td>
+<td>中间张量p自己的梯度，普通非叶子默认不留</td>
+</tr>
+<tr>
+<td>在同一份前向上做两次反向</td>
+<td>第一次传<code>retain_graph=True</code>，最后一次按默认释放</td>
+<td>下一次还要用到的反向保存值</td>
+</tr>
+<tr>
+<td>继续研究梯度本身的导数</td>
+<td>用<code>torch.autograd.grad</code>并按需设置<code>create_graph=True</code></td>
+<td>对可微的求导运算继续建图</td>
+</tr>
+<tr>
+<td>只拿返回值检查某个参数</td>
+<td>调用<code>torch.autograd.grad(loss, model.weight)</code></td>
+<td>默认返回梯度元组，不为该叶子额外累加到.grad</td>
+</tr>
+<tr>
+<td>切断一条路径、保留数值</td>
+<td>用<code>p.detach()</code></td>
+<td>与原张量共享存储，若还要隔离修改则再做clone</td>
+</tr>
+</tbody></table></div>
+<p>表中对loss求导的操作都要在可用的图上执行。上一个代码块已经反向完毕，再对这份损失直接调用，通常会遇到保存值已释放的错误。手里仍能打印<code>loss.grad_fn</code>，也不能据此判断中间值还在。两项损失可以一起求导时，像前面那样先加起来做一次反向，通常更省事。接口区别见<a href="https://docs.pytorch.org/docs/2.9/generated/torch.autograd.backward.html">backward</a>与<a href="https://docs.pytorch.org/docs/2.9/generated/torch.autograd.grad.html">grad</a>。</p>
+<p>这里再区分两种节省工作的方法。在<code>torch.no_grad()</code>里跑整段评估，进入这段代码时就不为普通运算记录反向图。先做一次完整训练前向，再对结果调用<code>detach()</code>，前向建图开销已经发生，其他引用也可能继续持有原图。若想把某一支接到新的学习任务上，同时阻止它改动原模型，可以只把这条支路的输入分离，再让后面的新参数正常求导。</p>
+<h2>没有给x求导，为什么改x也会报错</h2>
+<p>斜率梯度需要把每一行输入乘上对应的预测梯度。引擎必须能找到前向当时的x。类似地，平方的反向还需要当时的残差r。保存张量有时只保留对底层数据的引用，也可能经过打包或解包。不能把每次保存都当成复制一整份，也不能假定以后拿到的Python对象必然相同。</p>
+<p>下面故意借一个共享存储的别名修改输入。使用副本保护原练习数据，最后清掉这次失败可能留下的部分梯度。</p>
+<pre tabindex="0"><code>model.zero_grad(set_to_none=True)
+local_x = x.clone()
+bad = (model(local_x) - y).square().mean() / 2
+local_x.detach().add_(1)
+try:
+    bad.backward()
+except RuntimeError as exc:
+    if "modified by an inplace operation" not in str(exc):
+        raise
+    print("前向输入已被修改，丢弃本次结果")
+else:
+    raise AssertionError("预期出现版本冲突")
+finally:
+    model.zero_grad(set_to_none=True)
+</code></pre>
+<p>普通张量的原地写入会推进版本计数。在本例的默认保存路径中，<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/csrc/autograd/saved_variable.cpp">SavedVariable</a>解包时发现当前版本与保存时不同，拒绝继续使用已经变过的输入。修复办法是等反向结束再改，或者先复制出独立存储供另一段代码修改。没有需要解包的旧值时，可能不会触发这个检查，所以还要独立验证计算语义。</p>
+<p>回到两台机器。先在A100和H200上分别用一张卡做主损失，核对−1、−4，再运行双分支对照−1、−3。单机八卡每进程连续取8条，两机16卡每进程取4条。因为当前数据按四行循环，各进程的局部均值相同，漏同步也可能碰巧正确。换成按x排序再分配，才能观察不同局部梯度怎样在多卡间汇合。第7章继续看这项通信工作。下一章先解决眼前的事，反向已经用完的那些值，什么时候才真的腾出了显存？</p>
+<footer><a href="#unit-04">上一节<br><strong>流和事件怎样排队，为什么下一批数据已经到了，上一批还没算完</strong></a><a href="#unit-06">下一节<br><strong>张量已经删了，显存什么时候才能再用</strong></a></footer></article>
+<article id="unit-06" data-quiz="05-面试题收集/PyTorch底层执行原理追问.md">
+<div class="meta"><span>显存管理</span><span>第6节 / 共8节</span></div>
+<h1 tabindex="-1">张量已经删了，显存什么时候才能再用</h1><p>第一次跑训练，程序占了8GiB显存。一次反向结束，打印张量占用只剩3GiB，设备面板却仍显示约8GiB。有人判断泄漏了5GiB，另一个人打算把批量加大，理由是正好空出5GiB。两种判断都缺一份证据。空出来的是哪些块？谁还能用它们？</p>
+<p>这里分三层看。Python变量负责让你找到张量，底层存储保存数值，分配器向设备申请空间再分给许多张量。删除一个变量、归还一个块、让其他进程能申请这段显存，可能发生在三个不同的时刻。</p>
+<p>本章讲PyTorch 2.9.1、CUDA原生缓存分配器的普通即时执行路径。默认舍入策略、没有图捕获和私有内存池、未启用可扩展段。若使用<code>cudaMallocAsync</code>或其他分配器，要回到对应实现，有些统计项也会改变含义。全文设备数字为教学算例，实机以分配器后端、可见设备与实际采样为准。</p>
+<h2>先算出小模型究竟需要多少字节</h2>
+<p>上一章用64行一个特征，初始斜率和偏置都为0。令<code>p = model(x)</code>、<code>r = p − y</code>，再算<code>loss = r.square().mean() / 2</code>。假定全程FP32，一个元素4字节。先只数每份逻辑数据的大小。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">数值</th>
+<th scope="col">形状</th>
+<th scope="col">数据大小</th>
+<th scope="col">反向时还要它吗</th>
+</tr></thead><tbody>
+<tr>
+<td>x和y</td>
+<td>各64行1列</td>
+<td class="right">各256字节</td>
+<td>线性层需要x计算权重梯度，减法本身不必保留y的值</td>
+</tr>
+<tr>
+<td>斜率和偏置</td>
+<td>各1个元素</td>
+<td class="right">合计8字节</td>
+<td>它们是长期存在的参数</td>
+</tr>
+<tr>
+<td>p和r</td>
+<td>各64行1列</td>
+<td class="right">各256字节</td>
+<td>平方反向要用r，p若只用来做减法未必需要留下原值</td>
+</tr>
+<tr>
+<td>平方的结果</td>
+<td>64行1列</td>
+<td class="right">256字节</td>
+<td>求均值的反向需要元素数等信息，通常不需要每一项平方值</td>
+</tr>
+<tr>
+<td>最后的损失</td>
+<td>标量</td>
+<td class="right">4字节</td>
+<td>用于报告，同一份训练图若不再使用就不必长期持有</td>
+</tr>
+<tr>
+<td>斜率与偏置的梯度</td>
+<td>各1个元素</td>
+<td class="right">合计8字节</td>
+<td>优化器更新前需要，何时清理由训练循环决定</td>
+</tr>
+</tbody></table></div>
+<p>表里没有给出峰值，因为不同数据的存活时间没有完全重叠。表达式里的平方结果可以很快失去最后一个引用，写成<code>squared = r.square()</code>并让这个变量一直存在，就可能多留一份。反过来，把x改成一个大张量的前64行视图，表里仍只有256字节，却可能让整个大张量的存储都无法释放。</p>
+<pre tabindex="0"><code>import torch
+
+big = torch.zeros(1024, 1024, dtype=torch.float32)
+part = big[:64, :1]
+print(part.numel() * part.element_size(), part.untyped_storage().nbytes())
+del big
+print(part.untyped_storage().nbytes())
+independent = part.clone()
+del part
+print(independent.untyped_storage().nbytes())
+</code></pre>
+<p>在CPU上可以看见第一行输出256与4194304。删掉big后，第二行仍是4194304。最后只保留新复制的64个值，存储大小才变成256。复制的一瞬间两份数据会同时存在。若只想把预测留下做分析，<code>detach()</code>能切断求导联系，还得考虑是否仍共享大存储。需要长期保留少量数据时，可以把所需的小片复制到主存。</p>
+<h2>从一次分配认识段、块和池</h2>
+<p>假设训练代码向GPU申请6MiB。每来一个张量就向CUDA申请一块，用完马上交回，重复的设备分配与释放会增加开销，还可能引入等待。缓存分配器会优先在自己手里的空间中查找能用的部分。理解它需要认识三个名字。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">概念</th>
+<th scope="col">可以在快照里怎样找</th>
+<th scope="col">本次例子</th>
+</tr></thead><tbody>
+<tr>
+<td>段Segment</td>
+<td>通常对应一次底层设备分配获得的大块地址范围</td>
+<td>一次取回20MiB</td>
+</tr>
+<tr>
+<td>块Block</td>
+<td>段内一片连续的空间，可以正在使用，也可以空闲</td>
+<td>给申请者6MiB，余下14MiB</td>
+</tr>
+<tr>
+<td>池Pool</td>
+<td>管理一类块的查找和复用，受设备、流和大小等条件限制</td>
+<td>6MiB从大块池申请</td>
+</tr>
+</tbody></table></div>
+<p>在<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/c10/cuda/CUDACachingAllocator.cpp">2.9.1原生分配器源码</a>里，先看<code>DeviceCachingAllocator::malloc</code>。请求大小经舍入后选择池，尝试从合适的空闲块里找一块足够大、又尽量小的空间。找到后还要判断剩余空间是否值得切分。只有缓存满足不了请求时，才进一步考虑向设备申请新段。</p>
+<p>下面摘出<code>get_allocation_size</code>在本章默认条件下的分界。1MiB等于1024乘1024字节，先按默认512字节粒度对普通非零请求向上取整。表中数字是缓存没有合适块时计划申请的段大小。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">舍入后请求</th>
+<th scope="col">所在池</th>
+<th scope="col">新段大小</th>
+<th scope="col">例子</th>
+</tr></thead><tbody>
+<tr>
+<td>不超过1MiB</td>
+<td>小块池</td>
+<td>2MiB</td>
+<td>256字节的小张量可以占一个512字节块</td>
+</tr>
+<tr>
+<td>大于1MiB且小于10MiB</td>
+<td>大块池</td>
+<td>20MiB</td>
+<td>申请6MiB，剩余14MiB可继续切分</td>
+</tr>
+<tr>
+<td>至少10MiB</td>
+<td>大块池</td>
+<td>向上对齐到2MiB的倍数</td>
+<td>10MiB申请10MiB，11MiB申请12MiB</td>
+</tr>
+</tbody></table></div>
+<p>这些大小描述的是一版软件的策略。A100和H200的物理显存容量不同，也不能据此把表中数字按容量同比放大。把本章的256字节乘张量个数，算不出第一次使用CUDA时的设备占用。舍入、新段、运行上下文和库的工作区分别都可能带来差距。</p>
+<h3>用纸笔做一次碎片实验</h3>
+<p>在同一设备同一流上，只有一个20MiB段。三份张量A、B、C依次申请6、4、8MiB。假设都能按要求切分，没有其他使用者。表中用半开区间记位置，<code>[6,10)</code>表示从第6MiB开始，到第10MiB之前。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">活跃块</th>
+<th scope="col">空闲块</th>
+<th scope="col">总空闲</th>
+<th scope="col">最大连续空闲块</th>
+</tr></thead><tbody>
+<tr>
+<td>分完三份</td>
+<td>A占[0,6)，B占[6,10)，C占[10,18)</td>
+<td>[18,20)</td>
+<td class="right">2MiB</td>
+<td class="right">2MiB</td>
+</tr>
+<tr>
+<td>释放B</td>
+<td>A与C</td>
+<td>[6,10)和[18,20)</td>
+<td class="right">6MiB</td>
+<td class="right">4MiB</td>
+</tr>
+<tr>
+<td>再释放C</td>
+<td>只剩A</td>
+<td>相邻空闲块合并为[6,20)</td>
+<td class="right">14MiB</td>
+<td class="right">14MiB</td>
+</tr>
+<tr>
+<td>新张量D取6MiB</td>
+<td>A与D</td>
+<td>[12,20)</td>
+<td class="right">8MiB</td>
+<td class="right">8MiB</td>
+</tr>
+</tbody></table></div>
+<p>第二行正好有6MiB空闲，D如果这时就来，两个不相邻的块无法直接拼成它所需的连续块。其他段有合适的块，或设备还能给新段，分配依然可能成功。只有所有可用路径都无法满足，才会报显存不足。先释放C再申请D，结果就变了。看见总空闲量足够时，多问一句，哪一块现在能给我用？</p>
+<h2>另一条CUDA流还在读，谁来保住这块数据</h2>
+<p>同一条流中的操作按顺序执行。即使GPU还在跑先前的操作，后面再次使用同一地址的操作也排在它之后。因此分配器可以在原流上复用一块已归还的空间，不必每次都让主机等到GPU完全空闲。若另一条流也在访问这块数据，这个保证就不够了。</p>
+<p>下面是单卡上的选做练习，需要已分配的CUDA教学环境，单独运行。生产流创建x，计算流读取x，结果再交回原流。这里刻意让Python在计算流可能尚未读完时就丢掉x。</p>
+<pre tabindex="0"><code>import torch
+
+if not torch.cuda.is_available():
+    raise SystemExit("请在已分配的CUDA教学环境单独运行")
+producer = torch.cuda.current_stream()
+consumer = torch.cuda.Stream()
+x = torch.ones(1024, device="cuda")
+consumer.wait_stream(producer)
+with torch.cuda.stream(consumer):
+    result = x.sum()
+    x.record_stream(consumer)
+del x
+producer.wait_stream(consumer)
+print(result.item())
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">语句</th>
+<th scope="col">解决的具体问题</th>
+<th scope="col">去掉它要重新证明什么</th>
+</tr></thead><tbody>
+<tr>
+<td><code>consumer.wait_stream(producer)</code></td>
+<td>计算流先等生产流此前提交的填充操作</td>
+<td>读到的一定是已经填好的1吗</td>
+</tr>
+<tr>
+<td><code>x.record_stream(consumer)</code></td>
+<td>告诉分配器，x还在另一条流上使用</td>
+<td>最后一个引用消失后，如何防止原流提前复用这块地址</td>
+</tr>
+<tr>
+<td><code>producer.wait_stream(consumer)</code></td>
+<td>原流在消费结果前等待计算流此前提交的工作</td>
+<td>后续操作何时能安全使用result</td>
+</tr>
+</tbody></table></div>
+<p>预期结果为1024。偶然得到这个数，不能证明移除等待也安全。<code>wait_stream</code>安排设备工作顺序，<code>record_stream</code>补充分配器需要的使用记录，二者回答的问题不同。也可以由调用方自行保留引用并安排完整的流间同步，具体条件见<a href="https://docs.pytorch.org/docs/2.9/generated/torch.Tensor.record_stream.html">record_stream说明</a>。</p>
+<p>沿源码找<code>free</code>、<code>insert_events</code>与<code>process_events</code>。释放时若发现其他流使用过这个块，分配器会记录事件，暂缓把块交给空闲池。之后处理事件，确认相关工作完成，再由<code>free_block</code>尝试合并相邻空间。即使事件已经完成，分配器也可能还没处理它。这就是删除变量之后，某些统计量不同时下降的原因。</p>
+<h2>为什么设备面板和PyTorch说的数字不同</h2>
+<p>先回到开头的8GiB。下面把假设再说完整，假设某次读取的是同一进程、同一设备的原生分配器统计，已保留8GiB，仍分配给使用者3GiB，活跃块共4GiB。这样才有条件做减法。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">读数</th>
+<th scope="col">从哪里看</th>
+<th scope="col">这次代表什么</th>
+</tr></thead><tbody>
+<tr>
+<td>已分配allocated</td>
+<td><code>torch.cuda.memory_allocated()</code></td>
+<td>3GiB，已分配的块，包含块大小取整等开销</td>
+</tr>
+<tr>
+<td>活跃active</td>
+<td><code>memory_stats()</code>里的<code>active_bytes.all.current</code></td>
+<td>4GiB，其中约1GiB已请求释放，仍在等待复用条件</td>
+</tr>
+<tr>
+<td>已保留reserved</td>
+<td><code>torch.cuda.memory_reserved()</code></td>
+<td>8GiB，另外约4GiB是当前不活跃的块，还要看它们能否满足本次请求</td>
+</tr>
+<tr>
+<td>拆分后不活跃的空间</td>
+<td><code>inactive_split_bytes.all.current</code></td>
+<td>帮助判断有多少空闲空间被困在部分使用的切分段里</td>
+</tr>
+<tr>
+<td>设备范围空闲和总量</td>
+<td><code>torch.cuda.mem_get_info()</code></td>
+<td>受其他进程、通信库和运行上下文等影响，不等于本进程可回收的缓存</td>
+</tr>
+</tbody></table></div>
+<p>若开头的8GiB只来自设备面板，不能用它替代reserved。比如NCCL直接向设备申请的显存可能没有经过PyTorch分配器，在其快照里就找不到。再如同一块显存被两个视图引用，把两个张量的逻辑大小相加，会把同一个地址范围多算一次。</p>
+<p><code>torch.cuda.empty_cache()</code>可将可释放的空闲缓存交还给设备，以便其他进程使用。它无法替你删除还被引用的张量，也无法单独归还上例中夹在A与C之间的那块空闲区。每步都清缓存会削弱复用效果，先找出实际增长的是哪一项。</p>
+<h3>先看时间，再看空间</h3>
+<figure><button class="zoom" aria-label="放大图片，一轮计算中活跃显存的分配时间线"><img src="https://docs.pytorch.org/docs/2.9/_images/active_memory_timeline.png" alt="一轮计算中活跃显存的分配时间线" width="1018" height="1056" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch显存快照原图 · 一轮计算中活跃显存的分配时间线　<a href="https://docs.pytorch.org/docs/2.9/_images/active_memory_timeline.png">看原图</a> · <a href="https://docs.pytorch.org/docs/2.9/torch_cuda_memory.html">出处</a></figcaption></figure>
+<p>上图展示一段计算期间的活跃分配。横向看分配出现与消失的先后，纵向看同时存在的分配合计有多大。中间较长的色带大部分时间都在，靠近上沿的短色带曾把峰值推得更高。选中一个块，下面能追到分配时的调用栈。不能凭颜色认定哪个是参数、哪个是激活。先找峰值附近突然冒出的块，再用栈和相同训练阶段的对照解释它。</p>
+<figure><button class="zoom" aria-label="放大图片，在一次释放事件附近查看段内分块"><img src="https://docs.pytorch.org/docs/2.9/_images/allocator_state_history.png" alt="在一次释放事件附近查看段内分块" width="1036" height="1068" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch分配器历史原图 · 在一次释放事件附近查看段内分块　<a href="https://docs.pytorch.org/docs/2.9/_images/allocator_state_history.png">看原图</a> · <a href="https://docs.pytorch.org/docs/2.9/torch_cuda_memory.html">出处</a></figcaption></figure>
+<p>第二张原图左侧是分配和释放事件，右侧展示所选时刻的段与块。每条横条代表一段，里面有色部分是使用中的空间，空白部分显示间隙。尝试重做前面的6MiB申请题。先找对应设备、池与流的可用块，再问它们是否分散在几个段里。快照展示的是当时的布局，单张图不能证明长期泄漏。</p>
+<h3>在小范围采样时保留哪些证据</h3>
+<p>以下是单GPU、独立教学进程中的短窗口示例，需要PyTorch 2.9.1和CUDA。它运行一轮本课线性模型，在反向后保留一份内存中的快照。真实排障应在完成预热后测指定步骤。这里特意保留首次运行，方便观察初始化开销。跟踪会占用主存并影响性能，不要和正式测速混在一起。</p>
+<pre tabindex="0"><code>import torch
+from torch import nn
+
+if not torch.cuda.is_available():
+    raise SystemExit("需要已分配的CUDA设备")
+mem = torch.cuda.memory
+if mem.get_allocator_backend() != "native":
+    raise SystemExit("本例按原生分配器解释")
+model = nn.Linear(1, 1, device="cuda")
+with torch.no_grad():
+    model.weight.zero_()
+    model.bias.zero_()
+x = torch.tensor([-1., 0., 0., 1.], device="cuda").repeat(16).reshape(64, 1)
+y = 2 * x + 4
+torch.cuda.synchronize()
+torch.cuda.reset_peak_memory_stats()
+mem._record_memory_history(max_entries=2000)
+try:
+    loss = (model(x) - y).square().mean() / 2
+    loss.backward()
+    torch.cuda.synchronize()
+    snap = mem._snapshot()
+    stats = torch.cuda.memory_stats()
+    for field in ("allocated_bytes", "active_bytes", "reserved_bytes",
+                  "inactive_split_bytes"):
+        print(field, stats.get(field + ".all.current"))
+    print("peak", torch.cuda.max_memory_allocated())
+    print("segments", len(snap["segments"]))
+finally:
+    mem._record_memory_history(enabled=None)
+</code></pre>
+<p>程序先将峰值计数重置到当前使用水平，已有的模型和输入还在。若想求这段计算在原有基础上多占多少，应在重置时另记当前分配量，用峰值减去它。短窗口中的同步会改变重叠与等待，分析跨流堆积时还应观察未强制同步的自然执行窗口。</p>
+<p>带下划线的接口按<a href="https://docs.pytorch.org/docs/2.9/torch_cuda_memory.html">2.9.1显存快照说明</a>及<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py">对应源码</a>核对，升级后要重新确认。<code>snap["segments"]</code>中逐段看<code>blocks</code>。<code>active_allocated</code>表示仍已分配，<code>active_awaiting_free</code>表示正在等其他流，<code>inactive</code>表示已空闲。若需离线追溯，可在关闭记录前用<code>mem._dump_snapshot</code>保存到独立的新文件。快照可能含调用栈、机器路径和地址，留在受控本地环境。记录有长度上限，过早的事件可能已被覆盖。</p>
+<h2>两台八卡机出现OOM时，怎样沿证据往回找</h2>
+<p>先按设备分别做预算。假设某次较大任务为单个进程分配了36GiB预算，参数12GiB、梯度12GiB、优化器8GiB，前向保存的激活6GiB，临时工作区2GiB。如果这些项目在同一时刻都存在，合计40GiB，会超4GiB。若6GiB激活在优化器状态首次出现前就已释放，峰值就要按阶段重算。还要为通信、上下文、缓存和其他实际占用留下余量。36GiB只是假设的进程预算，与A100或H200的标称容量无关。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">第一次出现异常的位置</th>
+<th scope="col">先拿什么证据</th>
+<th scope="col">下一轮只改一个条件</th>
+</tr></thead><tbody>
+<tr>
+<td>某个长序列前向中</td>
+<td>当步长度、激活峰值、请求块大小</td>
+<td>固定其他条件，缩短序列或减小微批</td>
+</tr>
+<tr>
+<td>第一次反向或第一次更新</td>
+<td>梯度缓冲和优化器状态何时首次出现</td>
+<td>分开记录前向、反向、更新三个峰值</td>
+</tr>
+<tr>
+<td>每轮结束后allocated继续抬高</td>
+<td>相同步骤、形状和清梯度时刻的存活块及调用栈</td>
+<td>移除保存整批输出的列表，改记标量或小样本</td>
+</tr>
+<tr>
+<td>allocated稳定，reserved先升后稳</td>
+<td>热身与稳定阶段的缓存差异</td>
+<td>固定形状再跑若干轮，看是否反复复用</td>
+</tr>
+<tr>
+<td>切换形状后反复申请大块失败</td>
+<td>拆分空间、最大可用块、失败事件、设备余量和重试次数</td>
+<td>把相近长度放进同一批，观察重试和峰值是否一起下降</td>
+</tr>
+<tr>
+<td>设备占用高，分配器却解释不了</td>
+<td>同卡其他进程、通信初始化前后差值</td>
+<td>在独立实验里做有无通信组的对照</td>
+</tr>
+</tbody></table></div>
+<p>原生分配器申请失败时会尝试释放满足条件的缓存并重试。故障后再看现场，一部分证据可能已变化。提前开启有限历史记录的实验，可在捕获<code>torch.cuda.OutOfMemoryError</code>时先保留故障快照，再让本轮失败明确退出。多进程训练里一个进程单独跳过反向，其他进程可能一直在等集合通信，恢复要由整组协调。</p>
+<p>在八卡A100上先做同形状的单卡与八卡对照，在八卡H200上按同样规则再来一遍。全局64条，单机八路每卡8条，联合16路每卡4条。普通数据并行下，每卡的参数仍然是一整份，能随本地样本数变小的主要是部分激活。若单机八卡能跑，联合后却有一张卡失败，先找第一个报错的进程，核对本地批量、输入长度、进程与GPU映射和额外通信开销。另一台机器空着的显存不能自动帮这张卡完成分配。</p>
+<p><strong>验收题。</strong> 删除一个张量后，allocated下降了，active还没动。先查其他流的未完成使用和事件处理。若active也降了，reserved仍不变，接着看缓存块的大小与位置。只有分清引用何时消失、块何时可复用、段何时能归还设备，才能决定下一步该改代码、安排流，还是重新做容量预算。</p>
+<footer><a href="#unit-05">上一节<br><strong>Autograd怎样执行反向传播，谁在等最后一份梯度</strong></a><a href="#unit-07">下一节<br><strong>从单卡梯度到十六卡更新，为什么每张卡都能算出同一个新权重</strong></a></footer></article>
+<article id="unit-07" data-quiz="05-面试题收集/PyTorch底层执行原理追问.md">
+<div class="meta"><span>多卡同步</span><span>第7节 / 共8节</span></div>
+<h1 tabindex="-1">从单卡梯度到十六卡更新，为什么每张卡都能算出同一个新权重</h1><p>假设你在第一台八卡机上打开第一个进程的日志，看到损失为2。另一台机器的最后一个进程却报18。再往下看，两个进程里的权重都从0变成了0.5。哪一步把它们拉到了一起？</p>
+<p>先亲手算一次，再走进PyTorch。这里用最普通的分布式数据并行（DistributedDataParallel，下文用DDP）。一个进程用一张卡，每张卡有完整的模型，各自只看一部分样本。两台机器分别有8张A100和8张H200。先各自做单机实验，再把两台合成一个进程组。全程固定64条样本和一次更新，避免换了机器又换了题。</p>
+<h2>一台机器里，谁把梯度变成了参数</h2>
+<p>回到第5节得到的两个数。线性层的预测是<code>w*x+b</code>。起点<code>w=b=0</code>，损失是所有残差平方的平均值再除以2。反向结束后，权重和偏置的<code>.grad</code>里分别是−1和−4。此时立刻再做一次前向，损失还是9。模型还没动。</p>
+<pre tabindex="0"><code>opt = torch.optim.SGD(model.parameters(), lr=0.5, foreach=False)
+opt.zero_grad(set_to_none=True)
+loss = (model(x) - y).square().mean() / 2
+loss.backward()
+opt.step()
+</code></pre>
+<p><code>opt</code>保存的是模型参数对象的引用。这组设置没有动量、权重衰减和混合精度。SGD在关闭梯度记录的常规更新路径里，逐个取出有梯度的参数，做相当于<code>p.add_(p.grad, alpha=-0.5)</code>的原地更新。已有参数的存储能复用，下一步前向会读到新内容。第5节中在反向需要旧值时覆盖张量会出错，这里等本次反向使用完旧值才更新。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">暂停处</th>
+<th scope="col">权重和偏置</th>
+<th scope="col">两份梯度</th>
+<th scope="col">怎样验证</th>
+</tr></thead><tbody>
+<tr>
+<td>第一次清梯度后</td>
+<td>0，0</td>
+<td>None，None</td>
+<td>检查两个叶子参数，区分没有梯度与梯度恰好是0</td>
+</tr>
+<tr>
+<td><code>loss.backward()</code>后</td>
+<td>0，0</td>
+<td>−1，−4</td>
+<td>模型没变，梯度已经写入</td>
+</tr>
+<tr>
+<td><code>opt.step()</code>后</td>
+<td>0.5，2</td>
+<td>−1，−4</td>
+<td>旧梯度还在。此时再调一次step会沿同一方向多走一步</td>
+</tr>
+<tr>
+<td>用新参数重新前向</td>
+<td>0.5，2</td>
+<td>还没清除</td>
+<td>新损失2.5625，旧标量<code>loss</code>仍保存9</td>
+</tr>
+</tbody></table></div>
+<p>在CUDA上，“后”指代码和相关流的依赖顺序。CPU从<code>step</code>返回时，GPU可能还没把新权重写完。同一流上随后提交的前向要等前面的写入。若想在主机端打印这个标量，<code>.item()</code>需要等它可读。细节见第4节。</p>
+<h2>先让不同的卡算出不同的答案</h2>
+<p>课内<a href="11-机器学习与深度学习基础/torch_lab.py">对照程序</a>里的<code>--skew</code>会把64条样本按输入从小到大排好，再连续分片。这里让每组卡看到的内容不同，故意放大漏同步的后果。直接均匀发给各卡时，每卡可能恰好看见相同比例的三种输入，即使删掉梯度同步也能得到正确的首步，看不出错误。</p>
+<p>起点的预测是0。对任意一行，残差<code>e = -y</code>，它给权重的贡献是<code>e*x</code>，给偏置的贡献是<code>e</code>。同一个进程里各行取平均，就得到该进程送去归约的梯度。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">输入与目标</th>
+<th scope="col">全局行数</th>
+<th scope="col">单机8进程编号</th>
+<th scope="col">双机16进程全局编号</th>
+<th scope="col">本地损失</th>
+<th scope="col">本地权重、偏置梯度</th>
+</tr></thead><tbody>
+<tr>
+<td>−1，2</td>
+<td class="right">16</td>
+<td>0至1</td>
+<td>0至3</td>
+<td class="right">2</td>
+<td>+2，−2</td>
+</tr>
+<tr>
+<td>0，4</td>
+<td class="right">32</td>
+<td>2至5</td>
+<td>4至11</td>
+<td class="right">8</td>
+<td>0，−4</td>
+</tr>
+<tr>
+<td>1，6</td>
+<td class="right">16</td>
+<td>6至7</td>
+<td>12至15</td>
+<td class="right">18</td>
+<td>−6，−6</td>
+</tr>
+</tbody></table></div>
+<p>把16份等长分片放回去，权重梯度是<code>(4×2 + 8×0 + 4×(−6))/16 = −1</code>。偏置梯度是<code>(4×(−2) + 8×(−4) + 4×(−6))/16 = −4</code>。如果进程0只用自己的梯度，它会把权重改成−1，进程15则会改成3。现在每个进程都拿到了−1这一份权重梯度，自己乘学习率，自己把权重更新到0.5。</p>
+<p>本地损失仍然可以一个是2、一个是18。全局损失9来自程序里另一次显式<code>all_reduce</code>，在分离并复制的标量上做求和再除进程数。去掉指标归约会改变日志，梯度还会照常同步。把损失平均后仅用于打印，也不能修好漏掉的梯度同步。</p>
+
+<section class="lab" id="ranks">
+<h2>挑一个进程，算它能看见的梯度</h2>
+<p>每次都从零参数开始。全局批量64，学习率0.5。选择进程，比较漏掉同步与正确归约的区别。</p>
+<div class="tools">
+<label>进程总数<select id="world"><option>1</option><option>8</option>
+<option selected>16</option></select></label>
+<label>全局编号<select id="rank"></select></label>
+<label class="tick"><input id="skew" type="checkbox" checked>按输入排序分片</label>
+</div>
+<output id="partition"></output>
+<div class="scroll"><table><thead><tr><th>使用范围</th><th>损失</th><th>权重梯度</th>
+<th>偏置梯度</th><th>新权重</th></tr></thead><tbody id="means"></tbody></table></div>
+<output class="tip" id="warning"></output></section>
+<h2>backward里面，哪一刻轮到通信</h2>
+<figure><button class="zoom" aria-label="放大图片，Python封装、梯度归约器与进程组"><img src="https://user-images.githubusercontent.com/16999635/72313120-4e7c1c80-3658-11ea-9c6d-44336b2daeac.png" alt="Python封装、梯度归约器与进程组" width="724" height="498" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch分布式训练设计原图 · Python封装、梯度归约器与进程组　<a href="https://user-images.githubusercontent.com/16999635/72313120-4e7c1c80-3658-11ea-9c6d-44336b2daeac.png">看原图</a> · <a href="https://docs.pytorch.org/docs/2.9/notes/ddp.html">出处</a></figcaption></figure>
+<p>沿图从上往下看。上层的Python包装知道要管理哪些参数。中间的Reducer负责把零散梯度组织起来。底层进程组提供跨进程的集合通信接口。本课GPU实验用NCCL，CPU练习用Gloo。图来自早期设计说明，图中列出的后端和文件名用于理解分工，下面按PyTorch 2.9.1追踪一次常规稠密梯度训练。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时机</th>
+<th scope="col">关键动作</th>
+<th scope="col">这件事解决什么问题</th>
+</tr></thead><tbody>
+<tr>
+<td>包装模型时</td>
+<td>默认初始化会核对参数形状，按配置同步初始参数和缓冲区，安排梯度桶，在梯度累积节点上注册钩子</td>
+<td>各进程起跑位置一致，且知道某个梯度属于哪个桶</td>
+</tr>
+<tr>
+<td>调用<code>model(x)</code></td>
+<td>DDP在前向前后准备本轮状态，按配置同步缓冲区并准备反向</td>
+<td>每个进程仍只计算自己的数据。切数据是训练程序的工作</td>
+</tr>
+<tr>
+<td>反向到达一个参数</td>
+<td>累积节点收到需要的贡献，Reducer的钩子把相应位置标为就绪</td>
+<td>已知哪个梯度能交给通信，不用轮询整张卡</td>
+</tr>
+<tr>
+<td>桶内梯度齐备</td>
+<td>在共同的桶序满足后提交异步归约，保留完成凭据</td>
+<td>有机会让后续反向计算和前一个桶的传输重叠</td>
+</tr>
+<tr>
+<td>反向收尾</td>
+<td>等待所需通信结果，建立与计算流的依赖，把结果放回或关联到参数梯度</td>
+<td>随后优化器可安全使用归约后的梯度，无须应用层再平均一次</td>
+</tr>
+</tbody></table></div>
+<p>看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/nn/parallel/distributed.py#L1168-L1225">Python初始化与分桶</a>时，留意首次分桶与后续依据实际就绪顺序重建的差别。看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/csrc/distributed/c10d/reducer.cpp#L650">C++梯度钩子</a>时，先找它收到的参数编号，再向下追<code>mark_variable_ready</code>。钩子是CPU侧得知工作已排到这里的机会。CUDA结果是否能读，由流之间的依赖保证，无须每个参数都让CPU等待GPU。</p>
+<h3>先齐的桶为什么还要等</h3>
+<figure><button class="zoom" aria-label="放大图片，各进程按相同桶序归约梯度"><img src="https://user-images.githubusercontent.com/16999635/72401724-d296d880-371a-11ea-90ab-737f86543df9.png" alt="各进程按相同桶序归约梯度" width="1458" height="688" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch分布式训练设计原图 · 各进程按相同桶序归约梯度　<a href="https://user-images.githubusercontent.com/16999635/72401724-d296d880-371a-11ea-90ab-737f86543df9.png">看原图</a> · <a href="https://docs.pytorch.org/docs/2.9/notes/ddp.html">出处</a></figcaption></figure>
+<p>图里有两个进程、四组参数。靠近网络输出的梯度2和3在桶0，梯度0和1在桶1。把图中的红箭头理解为各进程对同一桶参加同一次归约。假如一个进程先准备好桶1，另一个先准备好桶0，各发各的会怎样？</p>
+<p>通信库按进程组里的调用次序配对，无法靠Python变量名替你辨认两组数。长度不匹配可能报错或等待，长度恰好一致甚至可能合错对象。因此常规Reducer在<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/csrc/distributed/c10d/reducer.cpp#L1028">检查就绪桶</a>时保留下一桶编号。桶1就绪可以先登记，等桶0也满足条件，再按约定次序连续发出。模型在各进程中的参数注册顺序也要一致。</p>
+<p>小桶较早凑齐，发起次数可能更多。大桶能摊薄一次提交的固定代价，最后一个桶却可能等到反向快结束才能发出。真正拖长一步的是没有被计算盖住的那段等待。这里只训练两个FP32标量，梯度的逻辑数据总共8字节，通常只够一个桶，既不能推算网线上传了8字节，也测不出多桶重叠收益。想追交换机和跨机路径，再读<a href="06-智算硬件与系统架构/09-智算网络与RDMA/13-从反向传播到十六张卡更新参数.md">十六张卡如何交换梯度</a>。</p>
+<h2>进程平均有时会算错题</h2>
+<p>上面的等式依赖一个前提，每个进程参与平均的项数相等。假设进程甲只有一条<code>x=−1</code>，进程乙有三条<code>x=1</code>。甲的本地权重梯度是2，乙的是−6。两份均值再平均得−2，四条样本一起算却是<code>(2−18)/4=−4</code>。这次偏差没有任何网络故障。</p>
+<p>设进程数为W，所有进程在本次更新中共有N个有效项。默认DDP按进程平均梯度，若每个进程先把本地损失<strong>求和</strong>再乘<code>W/N</code>，经过DDP平均，恰好得到全局总和除以N。这个平均是数学效果，具体实现可以先除再归约。自定义通信钩子可能改变缩放，不能假设框架又替你除了一次。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">训练情形</th>
+<th scope="col">该核对的分母</th>
+<th scope="col">容易遗漏的动作</th>
+</tr></thead><tbody>
+<tr>
+<td>本例每卡4行或8行</td>
+<td>每行一个目标，本地行数相等</td>
+<td>直接用本地均值，无须再次除以卡数</td>
+</tr>
+<tr>
+<td>按有效词元计损失</td>
+<td>所有进程本次更新实际参与训练的词元总数</td>
+<td>排除填充位和屏蔽位，先跨进程合计计数，避免对空集合取均值</td>
+</tr>
+<tr>
+<td>一次更新拆成多个小批次</td>
+<td>所有小批次合起来的有效项数</td>
+<td>只在开头清梯度，前几次用<code>no_sync()</code>包住前向及反向，最后一次正常同步再更新</td>
+</tr>
+<tr>
+<td>某进程提前没有数据</td>
+<td>连参加集合通信的次数都可能不同</td>
+<td>先统一迭代安排。单纯改分母无法修复缺席的集合通信</td>
+</tr>
+</tbody></table></div>
+<p>若全组的有效项为0，所有进程需一致跳过这次更新。若仅一张卡没有有效项，它仍需和其他卡走一致的同步流程，可让与模型相连的损失和贡献0。直接在这一卡<code>continue</code>，别的卡可能卡在归约。参阅<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.parallel.DistributedDataParallel.html">DDP的同步约定</a>和<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/nn/parallel/distributed.py#L1437">no_sync作用范围</a>。</p>
+<h2>在两台八卡服务器上逐级核对</h2>
+<p>使用<a href="11-机器学习与深度学习基础/07-一次训练如何交给PyTorch和GPU.md">机器学习基础第7章</a>中已经给出的启动命令，在同一个<code>torch_lab.py</code>上启用<code>--skew</code>并指定<code>--steps 2</code>，保留相应启动方式和设备选项。只在作业已分配相应资源、两台机器能正常会合时做双机步骤。进程编号由启动器给出，第二台的全局编号8至15依旧映射到它自己的本地编号0至7。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">实验顺序</th>
+<th scope="col">进程数与本地行数</th>
+<th scope="col">这一次只改变什么</th>
+<th scope="col">应该得到什么</th>
+</tr></thead><tbody>
+<tr>
+<td>本机CPU或已分配的单卡</td>
+<td>1×64</td>
+<td>建立参考值</td>
+<td>起点损失9，第一次更新后2.5625</td>
+</tr>
+<tr>
+<td>A100单机</td>
+<td>8×8</td>
+<td>加入机内同步</td>
+<td>每份本地梯度可以不同，更新后各进程权重都为0.5</td>
+</tr>
+<tr>
+<td>H200单机</td>
+<td>8×8</td>
+<td>换机器，固定数据、精度、参数与步数</td>
+<td>同样的第二次更新后权重0.875，偏置3</td>
+</tr>
+<tr>
+<td>A100与H200双机</td>
+<td>16×4</td>
+<td>加入跨机同步</td>
+<td>第二次更新后全局损失0.81640625，不能单看一个进程的本地损失</td>
+</tr>
+</tbody></table></div>
+<p>程序先汇总样本编号排除重漏，再在每个进程检查参数、全局损失和两份梯度。只由进程0打印结果。最后一行做验证，不再更新。CPU上的多进程练习能核对这套数学关系，不能证明NCCL已经走了某个网卡或跨机链路。</p>
+<p>如果两台各跑八卡都正确，联合时变慢，先比较相同步骤中各进程最后一个梯度就绪的时刻。若某组进程更晚进入通信，先查数据准备和反向计算。若都及时进入，尾部仍长，再查通信量和路径。不同主机的原始时钟未必对齐，先按步号、桶序和各自的相对时长比较。第8节会教你怎样在时间线上把这几段分开。</p>
+<footer><a href="#unit-06">上一节<br><strong>张量已经删了，显存什么时候才能再用</strong></a><a href="#unit-08">下一节<br><strong>用Profiler核对一行训练代码，怎样证明GPU做了什么</strong></a></footer></article>
+<article id="unit-08" data-quiz="05-面试题收集/PyTorch底层执行原理追问.md">
+<div class="meta"><span>时间线</span><span>第8节 / 共8节</span></div>
+<h1 tabindex="-1">用Profiler核对一行训练代码，怎样证明GPU做了什么</h1><p>有人看了下面这一行，说有五个操作，所以GPU一定启动五个内核。你会用什么证据检查他的判断？</p>
+<pre tabindex="0"><code>loss = (model(x) - y).square().mean() / 2
+</code></pre>
+<p>先分清三个计数单位。Python写了几次调用，PyTorch处理了哪些算子，GPU队列里实际出现几份工作，这三个数可以都不同。一次矩阵运算可能要先整理布局，再调用库函数。一次转置可能只改元数据。编译器也可能把相邻的逐元素工作合在一起。最后还得把反向传播和更新参数分开看，这一行只算出了前向损失。</p>
+<h2>用六个数检查训练，再打开时间线</h2>
+<p>在课程根目录，用有PyTorch的Python运行<a href="11-机器学习与深度学习基础/PyTorch底层执行原理/trace_step.py">单步实验程序</a>。它只构造64条合成数据，默认在CPU执行，不拉取模型。每次启动都把模型参数重新置零。前两次预热只执行前向和反向，随后清梯度。打印计算图用的是单独的一次前向。真正记录的只有一轮前向、反向和SGD更新。</p>
+<pre tabindex="0"><code>python3 11-机器学习与深度学习基础/PyTorch底层执行原理/trace_step.py
+python3 11-机器学习与深度学习基础/PyTorch底层执行原理/trace_step.py --broadcast
+python3 11-机器学习与深度学习基础/PyTorch底层执行原理/trace_step.py --capture
+</code></pre>
+<p>请先遮住右边两列。把标签从<code>[64,1]</code>改成<code>[64]</code>，哪些数字会变？以下是同一版程序在PyTorch 2.9.1上用CPU跑出的结果。程序另用普通数值运算检查全部六个数，两条路径都通过各自的对照，错误路径的通过只说明复现成功。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">比较项</th>
+<th scope="col">逐行配对</th>
+<th scope="col">故意展平标签</th>
+</tr></thead><tbody>
+<tr>
+<td>残差形状</td>
+<td class="right">64×1</td>
+<td class="right">64×64</td>
+</tr>
+<tr>
+<td>起始损失</td>
+<td class="right">9</td>
+<td class="right">9</td>
+</tr>
+<tr>
+<td>权重梯度</td>
+<td class="right">−1</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>偏置梯度</td>
+<td class="right">−4</td>
+<td class="right">−4</td>
+</tr>
+<tr>
+<td>更新后权重</td>
+<td class="right">0.5</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>更新后偏置</td>
+<td class="right">2</td>
+<td class="right">2</td>
+</tr>
+<tr>
+<td>按各自原来的目标再算损失</td>
+<td class="right">2.5625</td>
+<td class="right">3</td>
+</tr>
+</tbody></table></div>
+<p>为什么错误路径也降了6？所有预测都从0移到了2，更靠近目标的平均数4，所以偏置仍在学习。错误配对让每个输入同时去预测全部标签。对于每一行，目标均值都变成4，输入与正确标签的对应关系消失。权重梯度里的平均乘积变成“输入均值乘以标签均值”，正好是0。即使再看几轮下降曲线，你也可能一直没发现模型丢了斜率。</p>
+<p>按FP32计算，一个已经写出的残差张量需要256字节或16384字节。扩展视图本身可以不复制，减法结果却真的多了4032个元素。若采用融合执行，中间结果未必单独落在显存里。这两个数是按形状推算的逻辑数据量，不能拿它们冒充显存峰值。实际训练可在做减法前明确检查<code>prediction.shape == target.shape</code>，阻止这类误配对。</p>
+
+<section class="lab" id="chain">
+<h2>逐步执行，找出两次训练最早的分歧</h2>
+<p>表中的数字按64行样本直接计算。切换标签形状，在同一行比较结果。这里没有计时或连接设备。</p>
+<div class="tools"><label class="tick"><input id="flat" type="checkbox">故意展平标签</label>
+<button id="back" type="button">上一步</button>
+<button id="next" type="button" class="advance">下一步</button></div>
+<div class="readings"><span>权重与偏置<b id="params"></b></span>
+<span>两份梯度<b id="grads"></b></span><span>最近算出的损失<b id="value"></b></span></div>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>观察结果</th></tr></thead>
+<tbody id="operations"></tbody></table></div>
+<output class="tip" id="explain"></output></section>
+<h2>沿着执行记录走一遍</h2>
+<p>先读程序打印的<code>node</code>。从<code>DivBackward0</code>沿依赖走到<code>MeanBackward0</code>、<code>PowBackward0</code>、<code>SubBackward0</code>、<code>AddmmBackward0</code>。到这里分支了。偏置有一条路通往梯度累积，权重经转置的反向回到另一个累积节点。输入不要求梯度，所以看不到通往输入叶子的那条路。它仍可能因计算权重梯度而被保存。</p>
+<p>接着看<code>events</code>。程序用<code>record_function</code>划出三段主机范围，<code>key_averages()</code>再把同名事件归到一起。下面是正确配对、默认即时执行时的CPU记录节选。读完一行先想这一步对什么对象起作用，再找下一个名字。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">停在哪里</th>
+<th scope="col">本次观察</th>
+<th scope="col">张量或状态发生了什么</th>
+</tr></thead><tbody>
+<tr>
+<td>调用模型</td>
+<td><code>lesson.forward</code>内出现<code>aten::linear</code>和<code>aten::addmm</code>各1次</td>
+<td>两个名字包含上下层调用，只算出一列预测</td>
+</tr>
+<tr>
+<td>计算残差及平方</td>
+<td><code>aten::sub</code>、<code>aten::square</code>各1次</td>
+<td>减法决定逐行对应关系，平方保留与残差相关的反向依赖</td>
+</tr>
+<tr>
+<td>归约到标量</td>
+<td><code>aten::mean</code>出现1次</td>
+<td>64个数缩成一个，再除以2。这里只看前向主路径</td>
+</tr>
+<tr>
+<td>从标量传回参数</td>
+<td><code>lesson.backward</code>内能找到<code>AddmmBackward0</code>和<code>aten::mm</code></td>
+<td>输入转置与上游梯度相乘，另一路沿样本维求和得到偏置梯度</td>
+</tr>
+<tr>
+<td>查看整步的归约</td>
+<td>正常记录<code>aten::sum</code>两次，展平后三次</td>
+<td>额外维度在反向要合并。进入事件的父范围和输入形状复核，不靠次数猜用途</td>
+</tr>
+<tr>
+<td>修改两个参数</td>
+<td><code>lesson.step</code>包含SGD，<code>aten::add_</code>两次</td>
+<td>本例指定了<code>foreach=False</code>。换用多张量或融合优化器，记录方式会变</td>
+</tr>
+</tbody></table></div>
+<p><code>node</code>中的箭头表示反向所需的依赖。Profiler里的嵌套表示一段调用发生在另一段范围里。你不能把宽度为10毫秒的父范围和其中3毫秒、4毫秒的两个不重叠子范围加成17毫秒。这个例子里，扣掉两个子范围后，父范围自己的时间只剩3毫秒。</p>
+<h2>在A100和H200上找到一次真正的内核启动</h2>
+<p>在两台服务器上各取作业分配的一张可见设备，各运行一次。程序只使用进程的默认可见CUDA设备。运行环境需支持CUDA版PyTorch，设备时间线还需要可用的CUPTI采集能力。两条命令分别记录正确和错误输入，请在各自的实验工作区执行。</p>
+<pre tabindex="0"><code>python3 11-机器学习与深度学习基础/PyTorch底层执行原理/trace_step.py --cuda --trace eager-step.json
+python3 11-机器学习与深度学习基础/PyTorch底层执行原理/trace_step.py --cuda --broadcast --trace broadcast-step.json
+</code></pre>
+<p><code>--trace</code>只创建新文件，不覆盖旧记录。若只需检查六个数和事件摘要，可去掉该选项和文件名。原始轨迹可能带有机器和进程信息，留在实验机，用本地可用的Chrome Trace兼容查看器打开。后面三张图来自PyTorch官方文档，帮助你学会读轨迹，均非这两台机器的实测截图。</p>
+<figure><button class="zoom" aria-label="放大图片，CPU算子、CUDA启动和设备内核的三个时间区间"><img src="https://docs.pytorch.org/docs/2.9/_images/kernel_launch_labeled.png" alt="CPU算子、CUDA启动和设备内核的三个时间区间" width="910" height="370" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch编译性能分析原图 · CPU算子、CUDA启动和设备内核的三个时间区间　<a href="https://docs.pytorch.org/docs/2.9/_images/kernel_launch_labeled.png">看原图</a> · <a href="https://docs.pytorch.org/docs/2.9/torch.compiler_profiling_torch_compile.html">出处</a></figcaption></figure>
+<p>图上方绿色的<code>aten::add</code>是主机算子范围，里面标出的粉色小块是主机向CUDA运行时提交工作的区间。下方紫色长条才是设备执行的内核。留意上一段设备工作还在跑，主机已经可以开始处理后一个<code>aten::mul</code>。若拿鼠标沿同一条竖线向下找，可能配错对象。</p>
+<p>在自己的文件中先搜索<code>lesson.forward</code>，展开<code>aten::sub</code>，在其下找运行时启动事件。沿查看器显示的关联线，或用对应启动和设备事件的关联编号定位流上的工作。换到<code>aten::addmm</code>，还可能看见库调用下的一组启动，不能要求内核名带有“linear”。再看<code>lesson.backward</code>和<code>lesson.step</code>，把末尾用于等设备完成的同步等待单独标出来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">想知道什么</th>
+<th scope="col">应该读哪里</th>
+<th scope="col">最容易误读的地方</th>
+</tr></thead><tbody>
+<tr>
+<td>Python和框架发任务花了多久</td>
+<td>主机线程的范围、子调用及自身时间</td>
+<td>父范围包含子调用，主机也可能在等待</td>
+</tr>
+<tr>
+<td>内核本身跑了多久</td>
+<td>同一设备、同一流上对应内核的开始和结束</td>
+<td>多个流重叠，所有内核时长相加可能比整步还长</td>
+</tr>
+<tr>
+<td>启动之后为什么过了一会儿才执行</td>
+<td>看该流之前的工作、等待事件及其他并发流</td>
+<td>运行时返回到设备开工之间的间隔还包含排队</td>
+</tr>
+<tr>
+<td>整轮结果何时能用</td>
+<td>统一起止边界，计时前清掉上轮尾巴，结束时等本轮依赖完成</td>
+<td>只计Python调用返回会漏掉未完成的工作</td>
+</tr>
+<tr>
+<td>空间消耗是不是异常</td>
+<td>对比采样前活跃量、步骤峰值、结束活跃量和保留量</td>
+<td>形状采集会延长部分张量引用的寿命，需关闭采集再复测</td>
+</tr>
+</tbody></table></div>
+<p>如果GPU数值校验通过但设备事件为0，先确认采集活动是否包含CUDA、运行环境的CUPTI是否可用。运行时的CUDA调用与设备活动采集可以分开成功。程序报告的设备事件还包括可能的拷贝，不能直接当成计算内核数。<a href="https://docs.pytorch.org/docs/2.9/profiler.html">Profiler接口说明</a>解释了形状记录和采集的开销。</p>
+<h3>一段空白能证明GPU在等CPU吗</h3>
+<figure><button class="zoom" aria-label="放大图片，主机忙碌时一个GPU流上的空隙"><img src="https://docs.pytorch.org/docs/2.9/_images/cpu_bound.png" alt="主机忙碌时一个GPU流上的空隙" width="2028" height="728" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch编译性能分析原图 · 主机忙碌时一个GPU流上的空隙　<a href="https://docs.pytorch.org/docs/2.9/_images/cpu_bound.png">看原图</a> · <a href="https://docs.pytorch.org/docs/2.9/torch.compiler_profiling_torch_compile.html">出处</a></figcaption></figure>
+<p>看红箭头之前，先把其他流展开。图中主机还在处理反向工作，下面一条流的几个小内核之间却有空隙。若另一条流正在搬数据，单条流的空白不能代表整卡空闲。若设备各流都没有可运行的工作，再回到主机检查下一次启动是何时发出的。</p>
+<p>可以做一个只变一项的对照。把训练循环里每次迭代都取<code>loss.item()</code>的日志移到测量窗口外，保持模型、数据和步数一致。若同步等待少了，下一次提交也提早了，再比较整段用时。若启动本来就已提交，优先查显式事件等待、已有队列和通信依赖。第4节给出的流和事件实验能帮你验证这一点。</p>
+<h2>编译后，眼前是哪一种图</h2>
+<p>运行<code>--capture</code>，留意<code>captured FX</code>这一行。这个程序把前向目标交给TorchDynamo，使用自定义后端打印捕获的节点，再返回图模块自身的前向方法。可以看到参数、输入、目标四个占位项，以及linear、sub、square、mean和除法。这里要求<code>fullgraph=True</code>，捕获不完整就报错。反向和优化器调用不在传入编译器的函数中。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">同样叫“图”</th>
+<th scope="col">记录的对象</th>
+<th scope="col">能回答的问题</th>
+</tr></thead><tbody>
+<tr>
+<td>Autograd反向计算图</td>
+<td>一次执行中连接求导节点的边以及需要保留的值</td>
+<td>误差通过哪些计算传给权重</td>
+</tr>
+<tr>
+<td>FX图</td>
+<td>被捕获的张量操作、输入和输出</td>
+<td>编译后端拿到了哪些可分析的运算</td>
+</tr>
+<tr>
+<td>CUDA Graph</td>
+<td>一次捕获的设备工作和依赖，重放时需满足地址等约束</td>
+<td>能否减少反复从主机逐项提交的开销</td>
+</tr>
+<tr>
+<td>Profiler时间线</td>
+<td>真实采样窗口里的主机事件与设备事件</td>
+<td>本次何时发出，何时执行，哪里在等</td>
+</tr>
+</tbody></table></div>
+<p>正常使用<code>torch.compile</code>的常见训练路径中，Dynamo从Python执行中捕获可处理的片段，并为复用条件设置检查。AOTAutograd可把前向和反向纳入编译流程，Inductor再选择生成内核或调用已有库。当前实验的后端只返回<code>graph_module.forward</code>，没有测量这些优化。即使前向被完整捕获，也不能从五个节点推断只启动一个内核。</p>
+<figure><button class="zoom" aria-label="放大图片，编译区域中嵌套的帧与执行片段"><img src="https://docs.pytorch.org/docs/2.9/_images/graph_breaks_with_torch_compiled_region.png" alt="编译区域中嵌套的帧与执行片段" width="2056" height="272" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch编译性能分析原图 · 编译区域中嵌套的帧与执行片段　<a href="https://docs.pytorch.org/docs/2.9/_images/graph_breaks_with_torch_compiled_region.png">看原图</a> · <a href="https://docs.pytorch.org/docs/2.9/torch.compiler_profiling_torch_compile.html">出处</a></figcaption></figure>
+<p>图中外层编译区域夹着几段分开的执行范围，中间能看到普通算子。读这种图要区分两件事。一次执行中遇到无法继续捕获的Python行为，默认配置可能先执行已有片段，再回到Python，随后重新捕获，这称为图中断。另一次调用传来新形状，原有复用条件不再成立，找不到可复用版本时可能触发重新编译。同一种输入反复运行与交替输入两种形状，分别观察首次和后续事件，才能区分两者。具体行为取决于动态形状和编译配置，见<a href="https://docs.pytorch.org/docs/2.9/generated/torch.compile.html">编译接口</a>和<a href="https://docs.pytorch.org/docs/2.9/torch.compiler_profiling_torch_compile.html">官方编译分析示例</a>。</p>
+<h2>两台八卡服务器上，什么证据足够下结论</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要回答的问题</th>
+<th scope="col">固定条件与对照</th>
+<th scope="col">交付证据</th>
+</tr></thead><tbody>
+<tr>
+<td>两种卡是否算对了同一道题</td>
+<td>各用一张卡，相同权重、目标形状、精度和版本</td>
+<td>逐项比对六个数。先排除广播，再解释数值误差</td>
+</tr>
+<tr>
+<td>开销在主机还是设备</td>
+<td>同一设备，先采一轮定位，再关采集，使用第4节的重复计时方法</td>
+<td>分别记录启动次数、主机等待、设备区间和整轮用时，首次执行单列</td>
+</tr>
+<tr>
+<td>融合是否真的减少工作</td>
+<td>另做默认编译后端与即时执行的对照，重置参数，先验算再计时</td>
+<td>比较预热后相同输入的内核关联和时间。不能用本例的捕获后端代替</td>
+</tr>
+<tr>
+<td>扩成八卡、十六卡后谁在等</td>
+<td>回到第7节的分布式程序，按相同步号核对样本和梯度；要看通信需在各进程另采轨迹</td>
+<td>分别记录各进程反向末尾、归约等待和更新的先后，注明全局批量与每卡行数</td>
+</tr>
+</tbody></table></div>
+<p>本节的单步程序没有启动进程组。不要把它复制16份当成一次分布式训练。这个只有两个参数的模型让你有机会把每个数字算到底，它的内核小，提交和等待很容易主导耗时。要评估生产吞吐，还要换成有代表性的矩阵规模、序列长度和批量，并报告重复测量的分布。</p>
+<p>回到最初的问题。请从自己的轨迹里挑一个残差减法，指出输入形状、所在的主机范围、对应的启动和设备工作，再从反向找到权重梯度，最后用更新后的损失核验。如果手上只有CPU记录，就停在主机算子和数值证据这一步。</p>
+<footer><a href="#unit-07">上一节<br><strong>从单卡梯度到十六卡更新，为什么每张卡都能算出同一个新权重</strong></a><a href="05-面试题收集/PyTorch底层执行原理追问.md">复盘<br><strong>PyTorch面试追问</strong></a></footer></article></main>
+<aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
+  document.title = title.textContent + ' · PyTorch底层执行原理';
+  headings = [...current.querySelectorAll(current.querySelector('h2') ? 'h2' : 'h3')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '节';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+
+{
+  const get = id => document.getElementById(id);
+  function choices(id, count) {
+    const node = get(id), keep = Math.min(+node.value, count - 1);
+    node.replaceChildren(...Array.from({length:count}, (_, n) => new Option(n,n)));
+    node.value = keep;
+    return keep;
+  }
+  function locate() {
+    const [rows,cols,rs,cs,base] = [[3,4,4,1,0],[4,3,1,4,0],[3,2,4,2,1]][get('layout').selectedIndex];
+    const i = choices('row',rows), j = choices('col',cols);
+    const at = base + i*rs + j*cs;
+    get('dims').textContent = rows+' × '+cols;
+    get('strides').textContent = '('+rs+', '+cs+')';
+    get('bytes').textContent = 4*at+' B';
+    get('offset').textContent = '元素偏移 = '+base+' + '+i+' × '+rs+' + '+j+' × '+cs+' = '+at+
+      '。FP32每个元素4字节，底层存储共48字节。';
+  }
+  get('address').onchange = locate;
+  locate();
+  const xs = Array.from({length:64}, (_,i) => [-1,0,0,1][i%4]);
+  function stats(batch,flat=false,w=0,b=0) {
+    let n=0,loss=0,dw=0,db=0;
+    for (const x of batch) for (const z of (flat ? batch : [x])) {
+      const err=w*x+b-(2*z+4);
+      n++;loss+=err*err/2;dw+=err*x;db+=err;
+    }
+    return [loss/n,dw/n,db/n];
+  }
+  function showRank() {
+    const count=+get('world').value, rank=choices('rank',count), size=xs.length/count;
+    const sorted=get('skew').checked, data=sorted ? [...xs].sort((a,b)=>a-b) : xs;
+    const batch=data.slice(rank*size,(rank+1)*size);
+    const local=stats(batch), global=stats(data);
+    const row=(name,[loss,w,b])=>'<tr><td>'+name+'</td><td>'+loss+'</td><td>'+w+
+      '</td><td>'+b+'</td><td>'+(-w/2)+'</td></tr>';
+    get('means').innerHTML=row('只看本地',local)+row('全局平均',global);
+    get('partition').textContent='该进程共'+size+'行。输入为−1、0、1的各有'+
+      [-1,0,1].map(x=>batch.filter(v=>v===x).length).join('、')+'行。';
+    get('warning').textContent=count===1?'单进程看见所有样本，先用它检查参考值。':
+      sorted?'若漏掉归约，本进程会把权重改成'+(-local[1]/2)+'。换个编号，观察最后一列。全局损失需要另外统计。':
+      '每个进程碰巧拿到相同比例的三种输入。即使没有通信，这一轮也能算对。勾选排序分片再验证。';
+  }
+  get('ranks').onchange=showRank;
+  showRank();
+  let step=0;
+  function advance(delta) {
+    step+=delta;
+    const flat=get('flat').checked, [loss,dw,db]=stats(xs,flat), w=-dw/2,b=-db/2;
+    const after=stats(xs,flat,w,b)[0];
+    const ops=[
+      ['准备批次',flat?'标签 [64]':'标签 [64,1]','检查两个张量的维度，元素总数相等仍然可能配错。'],
+      ['线性层','预测 [64,1]','起点的权重、偏置都为0，64行预测全为0。'],
+      ['残差',flat?'64×64，16384 B':'64×1，256 B',flat?'每个预测减去了全部64个目标。':'一个预测只减自己的目标。'],
+      ['平方',flat?'4096项':'64项','保留误差的大小。反向还需要误差的符号。'],
+      ['平均再除以2',loss,'两种配对的起始损失相同，此时无法仅靠标量发现问题。'],
+      ['反向传播','梯度 '+dw+'，'+db,flat?'错误配对使权重梯度为0，偏置依然会动。':'梯度齐了，参数还没有动。'],
+      ['SGD更新','参数 '+w+'，'+b,'先前算出的损失值仍是9，需要对新参数再做前向。'],
+      ['重新预测','新损失 '+after,flat?'损失下降，但斜率仍为0。取消展平后对比。':'斜率第一次向2靠近，偏置也在向4靠近。']
+    ];
+    get('params').textContent=step<6?'0，0':w+'，'+b;
+    get('grads').textContent=step<5?'尚未计算':dw+'，'+db;
+    get('value').textContent=step<4?'尚未计算':step===7?after:loss;
+    get('operations').innerHTML=ops.map(([n,v],i)=>'<tr'+(i===step?' class="current"':'')+'><td>'+
+      (i+1)+'. '+n+'</td><td>'+(i>step?'—':v)+'</td></tr>').join('');
+    get('explain').textContent=ops[step][2];
+    get('back').disabled=step===0;
+    get('next').disabled=step===ops.length-1;
+  }
+  get('back').onclick=()=>advance(-1);
+  get('next').onclick=()=>advance(1);
+  get('flat').onchange=()=>advance(0);
+  advance(0);
+}
+</script>
+</body></html>
