@@ -200,6 +200,15 @@ dd button:hover,.path button:hover{box-shadow:inset 0 0 0 1px currentColor}
   </div>
  </section>
 
+ <section class="tracks" id="cuda" aria-labelledby="cuda-title">
+  <div class="routeheader"><h2 id="cuda-title">CUDA编程与算子开发</h2><a href="11-机器学习与深度学习基础/CUDA编程与算子开发/README.md">八节课与六份源码 ↗</a><a href="05-面试题收集/CUDA编程与算子开发追问.md">八组追问 ↗</a></div>
+  <div class="routes">
+   <article class="route" style="--tone:#955029"><h3><a href="CUDA编程与算子开发.html#unit-01">把循环交给GPU ↗</a></h3><p>让1003个位置各写一次，追到<a href="CUDA编程与算子开发.html#unit-02">编译产物和设备执行</a>，再写<a href="CUDA编程与算子开发.html#unit-03">第一个矩阵乘</a>。</p></article>
+   <article class="route" style="--tone:#006957"><h3><a href="CUDA编程与算子开发.html#unit-04">把重复读取移到块内 ↗</a></h3><p>比较<a href="CUDA编程与算子开发.html#unit-05">线程束协作的矩阵乘加</a>和<a href="CUDA编程与算子开发.html#unit-06">Triton分块</a>，用非整齐尺寸找错误。</p></article>
+   <article class="route" style="--tone:#045c78"><h3><a href="CUDA编程与算子开发.html#unit-07">边读边算注意力 ↗</a></h3><p>合并两个键块，检查未来位置，再把加法<a href="CUDA编程与算子开发.html#unit-08">注册到PyTorch测量性能</a>。</p></article>
+  </div>
+ </section>
+
  <section class="tracks" id="training" aria-labelledby="training-title">
   <div class="routeheader"><h2 id="training-title">64张工单，交给哪台机器训练？</h2><a href="训练与调度实验.html">切换八卡现场 ↗</a></div>
   <div class="routes">

@@ -1,0 +1,2188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>CUDA编程与算子开发 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+
+.lab{background:#f1f7f4;border:1px solid #a5c4b9;border-radius:16px;padding:20px;margin:24px 0;color:#1c3938;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.lab h2{font-size:21px;line-height:1.45;color:#163e3b;border:0;padding:0;margin:0 0 8px}
+.lab p{margin:8px 0;color:#244841;font-size:15px}
+.lab .tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}
+.lab label{font-size:13px;line-height:1.7;display:grid;gap:4px;min-width:0;font-weight:650;flex:auto}
+.lab select,.lab button{font:inherit;font-weight:600;cursor:pointer;padding:7px 11px;min-height:42px;border-radius:8px;border:1px solid #98b4a8;color:#17443c;background:#fff;min-width:0;max-width:100%}
+.lab .advance{background:#006052;color:white;border-color:#006052}
+.lab button:disabled{opacity:.52;cursor:default}
+.lab .readings{padding:12px 16px;color:#ddf5e9;background:#103e3b;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-size:13px;border-radius:10px}
+.lab .readings b{color:white;display:block;font-size:clamp(17px,2vw,22px);line-height:1.6}
+.lab .scroll{margin:12px 0;background:white}
+.lab table{min-width:0;width:100%;font-size:14px;line-height:1.4}
+.lab td,.lab th{min-width:0;padding:9px 8px;text-align:right;white-space:nowrap}
+.lab td:first-child,.lab th:first-child{text-align:left}
+.lab tr.current td{background:#d6ede4;color:#123d36;font-weight:700}
+.lab .tip{border-left:3px solid #ab7341;padding-left:12px;font-size:14px;color:#6c421b}
+.lab input[type=range]{width:100%;accent-color:#076353;cursor:pointer}
+@media(max-width:550px){
+ .lab{padding:13px}.lab label{flex-basis:40%}.lab button{flex:auto}
+ .lab .readings{grid-template-columns:1fr;padding:10px 13px;gap:1px}
+ .lab .readings span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .lab table{font-size:13px}.lab td,.lab th{padding:8px 4px}
+ #training table{font-size:12px}#training :is(th,td){padding:9px 3px}
+}
+
+.lab .tools label{display:flex;flex-direction:column;flex:1 1 7em}
+.lab output{font-size:15px;display:block;line-height:1.8}
+.lab select{max-width:100%;font:inherit;padding:6px;border:1px solid #64958c;
+ background:#fff;border-radius:6px;color:#163e3b}
+.lab .tools label.tick{display:flex;flex-direction:row;gap:8px;align-items:center}
+.lab input[type=checkbox]{accent-color:#076353;width:18px;height:18px;flex-shrink:0}
+.lab .tip{min-height:3.2em}
+.lab .tools :focus-visible{outline:3px solid #b75b15;outline-offset:3px}
+.lab td,.lab th{white-space:normal;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-01" class="brand"><span>AI Infra</span> CUDA编程与算子开发</a>
+<a href="11-机器学习与深度学习基础/CUDA编程与算子开发/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/CUDA编程与算子开发追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">8节</span>
+<input id="query" type="search" placeholder="搜索内核、算子或实验" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>亲手写第一个CUDA内核，1003个数为什么要开1024个线程</span></a><a href="#unit-02"><b>02</b><span>从源码到GPU执行，怎样查出A100和H200各自能用哪份代码</span></a><a href="#unit-03"><b>03</b><span>从三重循环到矩阵乘内核，谁来算右下角那个数</span></a><a href="#unit-04"><b>04</b><span>共享内存与分块优化，没有输出的线程还要做什么</span></a><a href="#unit-05"><b>05</b><span>Tensor Core怎样做矩阵乘，32个线程怎样写对256个数</span></a><a href="#unit-06"><b>06</b><span>用Triton实现分块矩阵乘，右下角只剩5行21列怎么办</span></a><a href="#unit-07"><b>07</b><span>从在线Softmax到FlashAttention，亲手写一个分块注意力内核</span></a><a href="#unit-08"><b>08</b><span>把算子接回PyTorch，怎样证明一次优化真的有用</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-01" data-quiz="05-面试题收集/CUDA编程与算子开发追问.md">
+<div class="meta"><span>线程与索引</span><span>第1节 / 共8节</span></div>
+<h1 tabindex="-1">亲手写第一个CUDA内核，1003个数为什么要开1024个线程</h1><p>有两列数，每列1003个。第一列从0开始逐个加1，第二列从1开始逐个加2。把同一行的两项相加，第一行应该得到1，最后一行应该得到3007。如果你只检查程序能跑完、第一行也对，有一种很常见的写法会悄悄丢掉最后235行。</p>
+<p>这一节就拿这235行练手。先在纸上算出哪个线程会读它们，再写出程序，把它送到一张A100或H200上。最后再给自己出一道难题，万一程序算出了3007，怎样检查它有没有多写一格？</p>
+<p>完整程序在本课的<a href="11-机器学习与深度学习基础/CUDA编程与算子开发/vector_add.cu">vector_add.cu</a>。K03里也有一个同名短例，用1000项和固定的加数2解释线程束。本节换成两列都变化的数据，增加边界用例、CPU核对和错误处理。下面的命令都在<code>CUDA编程与算子开发</code>目录运行。没有GPU也能先把下标算对。</p>
+<h2>从一行普通循环开始</h2>
+<p>数组下标从0算起。第i行的两个输入分别是i和2i＋1，所以结果应为3i＋1。先写CPU上最自然的循环。</p>
+<pre tabindex="0"><code>for (unsigned i = 0; i &lt; n; ++i) {
+    c[i] = a[i] + b[i];
+}
+</code></pre>
+<p>假设第515行比第514行更早做完，会出错吗？不会。它只读自己的两个输入，只写自己的输出。这里约定三个数组各有自己的存储，长度相同，都是连续排列的单精度浮点数。只要每个有效位置有且只有一个写入者，各行先后次序就无关紧要。换成<code>c[i] = c[i-1] + a[i]</code>就不行了。前一项还没算完，后一项可能已经把旧值读走。</p>
+<p>CUDA让我们为一批线程写同一段函数，称为内核。每个线程按自己的编号选取一行。编写时要分清两处程序各自能做什么。负责构造数组、发起调用和检查结果的CPU一侧称为主机。负责并行计算的GPU一侧称为设备。</p>
+<figure><button class="zoom" aria-label="放大图片，主机程序如何提交两次独立的网格"><img src="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/_images/heterogeneous-programming.png" alt="主机程序如何提交两次独立的网格" width="432" height="596" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUDA C++编程指南原图 · 主机程序如何提交两次独立的网格　<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/_images/heterogeneous-programming.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html">出处</a></figcaption></figure>
+<p>图左边是主机程序的书写顺序。找第一次出现三对尖括号的位置，再向右看。绿色区域是一次内核启动产生的整个网格，黄色小格是线程块，黑色箭头表示块内线程。沿图向下，第二次启动可以用完全不同的网格。本节只发起一次启动，便于把每个动作对回源码。图里的上下排列也不能当作计时记录，主机发出请求后，可以在GPU完成前继续往下走。</p>
+<h2>把循环里的i交给线程自己算</h2>
+<p>先把下面这个内核抄一遍。试着遮住计算i的那行，自己补出来。<code>__global__</code>告诉CUDA编译器，这是一个可以从主机发起、在设备上执行的内核。<code>const float*</code>表示通过这个指针只读输入，<code>float* c</code>给出写回的位置。调用者从c里取结果，所以函数本身返回<code>void</code>。</p>
+<pre tabindex="0"><code>__global__ void vector_add(const float* a, const float* b, float* c, unsigned n) {
+    unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i &gt;= n) return;
+    c[i] = a[i] + b[i];
+}
+</code></pre>
+<p>要让很多线程领到不同下标，可以把一长排编号切成等长小段。每段是一块，段长暂定256。段内编号每到新块就从0重新数。如果直接用<code>threadIdx.x</code>，每块都会重复算最前面的256项，后面的项却没有人碰。补上前面所有完整块的长度，才得到这次启动里唯一的一维编号。</p>
+<figure><button class="zoom" aria-label="放大图片，第2块的3号线程为什么负责第515号元素"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2017/01/Even-easier-intro-to-CUDA-image.png" alt="第2块的3号线程为什么负责第515号元素" width="1366" height="618" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA开发者博客原图 · 第2块的3号线程为什么负责第515号元素　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2017/01/Even-easier-intro-to-CUDA-image.png">看原图</a> · <a href="https://developer.nvidia.com/blog/even-easier-introduction-cuda/">出处</a></figcaption></figure>
+<p>图中各色框内的编号都从0到255。上方的4096是这张原图里的块数。顺着黄色标记看，第2块前面已有两块，共跳过512个位置，块内再走3格，得到515。本例只开4块，前面这段推算完全相同。现在能直接预测<code>c[515]</code>等于515加1031，结果1546。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">内核里能读到的名字</th>
+<th scope="col">它回答的问题</th>
+<th scope="col">负责第515号元素时</th>
+</tr></thead><tbody>
+<tr>
+<td><code>gridDim.x</code></td>
+<td>一共有多少块</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td><code>blockDim.x</code></td>
+<td>每块多少线程</td>
+<td class="right">256</td>
+</tr>
+<tr>
+<td><code>blockIdx.x</code></td>
+<td>我在哪一块</td>
+<td class="right">2</td>
+</tr>
+<tr>
+<td><code>threadIdx.x</code></td>
+<td>我是块内第几号</td>
+<td class="right">3</td>
+</tr>
+</tbody></table></div>
+<p>主机怎么知道开几块？1003整除256只得到3，余235。这正是开头那个漏算问题的来源。只要还有余数，就需要再开一整块。源码用<code>n / block + (n % block != 0)</code>，括号里的判断为真时贡献1，否则贡献0。它也避免了先把n加到接近整数上限再做除法。这里的256方便按32个线程一组拆开观察，实际优化还得比较不同块大小。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">块号</th>
+<th scope="col">可能得到的i</th>
+<th scope="col">实际处理的i</th>
+<th scope="col">写回个数</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">0</td>
+<td>0到255</td>
+<td>0到255</td>
+<td class="right">256</td>
+</tr>
+<tr>
+<td class="right">1</td>
+<td>256到511</td>
+<td>256到511</td>
+<td class="right">256</td>
+</tr>
+<tr>
+<td class="right">2</td>
+<td>512到767</td>
+<td>512到767</td>
+<td class="right">256</td>
+</tr>
+<tr>
+<td class="right">3</td>
+<td>768到1023</td>
+<td>768到1002</td>
+<td class="right">235</td>
+</tr>
+</tbody></table></div>
+<p>最后一块最容易写错。块内234号线程拿到1002，刚好写最后一项。235号线程拿到1003，已经越过数组末尾。所以保护条件是<code>i &gt;= n</code>。把等号漏掉，前1003个答案仍可能全部正确。保护还必须发生在第一次读数组之前，不能先取出a和b，只在写c之前才做判断。</p>
+<p>这21个多出来的线程会计算编号，随后退出。最后一个线程束覆盖992到1023，只有992到1002这11个位置参与加法。这里没有线程要等同伴提供中间结果，也没有块内集体同步操作，越界线程可以直接返回。后面写共享内存分块时，要重新检查每个线程能否按要求到达同步点。</p>
+
+<section class="lab" id="threads">
+<h2>找出最后一个该写入的线程</h2>
+<p>设每个线程处理一个元素，a[i]为i，b[i]为2i+1。选择输入长度和块大小，试试向下取整的错误。</p>
+<div class="tools">
+<label>元素个数<select id="elements"><option>0</option><option>1</option><option>255</option>
+<option>256</option><option>257</option><option selected>1003</option><option>1024</option></select></label>
+<label>每块线程数<select id="block"><option>64</option><option>128</option>
+<option selected>256</option><option>512</option></select></label>
+<label class="tick"><input id="floor" type="checkbox">故意丢掉余数</label>
+</div>
+<div class="readings"><span>线程块<b id="grid"></b></span>
+<span>越界跳过<b id="idle"></b></span><span>漏写元素<b id="missing"></b></span></div>
+<output id="edge"></output><p class="tip" id="problem"></p>
+</section>
+<h2>保存着地址的变量，和地址指向的数据</h2>
+<p>打开源文件，找到GPU版本的<code>run</code>。主机上先有三个普通的C++数组，<code>a.data()</code>给出第一列的起始地址。再声明三个指针da、db、dc，初始都为空。此时只准备了存放地址的变量，GPU上还没给这三个数组分配空间。</p>
+<pre tabindex="0"><code>const std::size_t bytes = n * sizeof(float);
+float *da = nullptr, *db = nullptr, *dc = nullptr;
+</code></pre>
+<p>在<code>cudaMalloc(&amp;da, bytes)</code>中，<code>&amp;da</code>把主机变量da自己的位置交给运行时。分配成功后，运行时把设备地址写回这个变量。随后<code>cudaMemcpy(da, a, bytes, cudaMemcpyHostToDevice)</code>要往那块设备空间里写东西，第一项就改成了da。记住拷贝参数的顺序，先写目的地，再写来源。这里用显式分配和拷贝，让每一笔数据移动都能查到。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">主机安排的动作</th>
+<th scope="col">默认长度下的数量</th>
+<th scope="col">这时能相信什么</th>
+</tr></thead><tbody>
+<tr>
+<td>三个<code>cudaMalloc</code></td>
+<td class="right">每次4012字节，共12036字节</td>
+<td>三段设备存储已申请，里面没有可靠初值</td>
+</tr>
+<tr>
+<td>两次输入拷贝</td>
+<td class="right">合计8024字节</td>
+<td>在这条默认流中，后续内核能按顺序读取两列数据</td>
+</tr>
+<tr>
+<td><code>cudaMemset(dc, 0, bytes)</code></td>
+<td class="right">4012字节</td>
+<td>把输出区每个字节预填为0</td>
+</tr>
+<tr>
+<td>启动内核</td>
+<td class="right">4块，每块256线程</td>
+<td>已发出工作请求，需要继续检查</td>
+</tr>
+<tr>
+<td>等待并拷回c</td>
+<td class="right">4012字节</td>
+<td>成功返回后可以在主机上逐项比较</td>
+</tr>
+<tr>
+<td>三个<code>cudaFree</code></td>
+<td class="right">逐段释放</td>
+<td>之后不再使用这些指针访问数据</td>
+</tr>
+</tbody></table></div>
+<p>每个FP32占4字节。把1003直接当作拷贝长度，连251个完整的数都传不过去。<code>cudaMemset</code>也按字节处理。这里全填0正好得到浮点数0，而本题最小正确值是1，漏写就容易暴露。若把填充值改为1，各字节都会变成十六进制01，凑出的四个字节和浮点数1的表示完全不同。</p>
+<p>上表的数字是请求的数据大小。即使两列输入加一列输出只在主机和设备间传了12036字节，也不能由此推断显存总流量，因为设备内部还有清零、读输入、写输出等操作。另一个容易混淆的地方是，主机何时可以继续执行，和设备上的下一次操作何时能看到数据，并非同一个问题。这里依靠同一条默认流的先后顺序。需要交叠传输时，再逐条查<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-runtime-api/api-sync-behavior.html">拷贝的同步条件</a>。</p>
+<h2>启动成功、执行完成和答案正确，分三次查</h2>
+<pre tabindex="0"><code>vector_add&lt;&lt;&lt;grid, block&gt;&gt;&gt;(da, db, dc, n);
+ok = CHECK(cudaGetLastError()) &amp;&amp;
+     CHECK(cudaDeviceSynchronize()) &amp;&amp;
+     CHECK(cudaMemcpy(c, dc, bytes, cudaMemcpyDeviceToHost));
+</code></pre>
+<p>尖括号里先放网格的块数4，再放每块的线程数256。圆括号里才是函数实参。两组数字乘出来相同，含义却可能不同。把4和256交换，这道题也能覆盖1024个位置，但每块只有4个线程，连一组32个线程都填不满，性能含义已经变了。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察点</th>
+<th scope="col">能排查什么</th>
+<th scope="col">还没有证明什么</th>
+</tr></thead><tbody>
+<tr>
+<td><code>cudaGetLastError()</code></td>
+<td>读取并清除当前主机线程的运行时最近错误，包括无效启动配置等</td>
+<td>这个内核已经正确执行完</td>
+</tr>
+<tr>
+<td><code>cudaDeviceSynchronize()</code></td>
+<td>等待当前设备对应上下文中先前提交的工作，检查执行期间报告的错误</td>
+<td>每行算式和下标正确</td>
+</tr>
+<tr>
+<td>逐项检查回传值</td>
+<td>找到第一处偏离<code>3*i+1</code>的位置</td>
+<td>末尾以外没有被错误访问</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-runtime-api/group__CUDART__ERROR.html">最近错误</a>也可能来自更早的异步任务。源文件给申请、复制、清零、启动后的查询、等待和释放都加了检查。<code>CHECK</code>打印失败调用、源码行号和错误描述。连续的<code>&amp;&amp;</code>遇到失败就停止后续步骤，已拿到的设备内存仍会逐个尝试释放。排查时保留第一条错误，别只看清理阶段最后打印的那条。</p>
+<p>这里特意加了一次<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-runtime-api/group__CUDART__DEVICE.html">设备同步</a>，把执行问题尽量截在回传之前。生产算子若在每次启动后都这样等，会失去不少并行机会。还要注意，静默越界未必触发运行时错误。第二节会用专门工具检查访问范围。</p>
+<h2>先在CPU做边界练习，再上两台八卡机</h2>
+<p>在有C++17编译器的环境里，先运行下面一组命令。<code>CPU_ONLY</code>让预处理器选中两层普通循环，外层走块号，内层走块内线程号。它额外为每个位置记下写入次数。这样，两个线程恰好写出相同答案的情况也有机会在索引推演时发现。这个分支不会编译GPU内核，也不会模拟设备的并发和访存行为。</p>
+<pre tabindex="0"><code>c++ -std=c++17 -O2 -x c++ -DCPU_ONLY vector_add.cu -o vector_add_cpu
+./vector_add_cpu
+for n in 0 1 31 32 33 255 256 257 1003; do
+    ./vector_add_cpu "$n" || break
+done
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">输入长度</th>
+<th scope="col">块数</th>
+<th scope="col">不参与读写的线程</th>
+<th scope="col">预期观察</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td>直接跳过，不发起零块启动</td>
+</tr>
+<tr>
+<td class="right">1</td>
+<td class="right">1</td>
+<td class="right">255</td>
+<td>只有下标0写回1</td>
+</tr>
+<tr>
+<td class="right">32</td>
+<td class="right">1</td>
+<td class="right">224</td>
+<td>恰好一整个线程束有数据</td>
+</tr>
+<tr>
+<td class="right">255</td>
+<td class="right">1</td>
+<td class="right">1</td>
+<td>最后一个线程退出</td>
+</tr>
+<tr>
+<td class="right">256</td>
+<td class="right">1</td>
+<td class="right">0</td>
+<td>整除，没有多开一块</td>
+</tr>
+<tr>
+<td class="right">257</td>
+<td class="right">2</td>
+<td class="right">255</td>
+<td>第二块只有第0号线程写回769</td>
+</tr>
+<tr>
+<td class="right">1003</td>
+<td class="right">4</td>
+<td class="right">21</td>
+<td>最后一个答案为3007</td>
+</tr>
+</tbody></table></div>
+<p>程序把n限定到4194304以内，包括上限。这是为验证选的范围。此时最大的答案12582910仍在FP32能逐个精确表示的整数范围内，所以可以直接比较相等。换成包含小数的实际模型计算，要根据运算和精度另定容差。输入负数、非整数或超过上限会在分配前返回状态码2。</p>
+<p>接着在两台服务器各自已分配的一张测试卡上运行。以下按Linux和CUDA Toolkit 12.9系列写，编译器要支持两种目标架构。程序选择当前进程可见的设备0，保留调度系统给出的设备可见范围。先看<code>nvcc</code>本身的版本，再看程序输出的设备名与<a href="https://developer.nvidia.com/cuda-gpus">计算能力</a>。A100应对上8.0，H200应对上9.0。八卡整机里运行一个这样的进程，仍只使用一张卡。</p>
+<pre tabindex="0"><code>nvcc --version
+nvcc -std=c++17 -O2 -lineinfo \
+  -gencode arch=compute_80,code=sm_80 \
+  -gencode arch=compute_90,code=sm_90 \
+  -gencode arch=compute_80,code=compute_80 \
+  vector_add.cu -o vector_add &amp;&amp; ./vector_add
+</code></pre>
+<p>三行<code>-gencode</code>让同一份程序带上两种设备的机器码和一份可再编译的中间代码。先保留这些选项，下一节亲手把它们从文件里找出来。默认长度成功时，GPU版应打印下面这行。它是验收目标。看到<code>CPU_INDEX_CHECK</code>只代表CPU推演通过。</p>
+<pre tabindex="0"><code>CUDA PASS n=1003 block=256 grid=4 skipped=21 first=1 last=3007
+</code></pre>
+<p>最后做一次安全的反例。只在个人练习副本里把块数改成<code>n / block</code>，保持输入1003。CPU版会在768号位置报告写入次数为0。GPU版若正常完成并回传，那里应为0，正确答案却是2305。你能解释为什么开头几百项全对、运行时也可能没报错吗？下标768合法，只是从来没有一个线程负责它。把块数恢复后，再去检查另一类更隐蔽的问题，合法位置全写对了，却有一条指令访问了第1004个数。</p>
+<footer><span></span><a href="#unit-02">下一节<br><strong>从源码到GPU执行，怎样查出A100和H200各自能用哪份代码</strong></a></footer></article>
+<article id="unit-02" data-quiz="05-面试题收集/CUDA编程与算子开发追问.md">
+<div class="meta"><span>编译与执行</span><span>第2节 / 共8节</span></div>
+<h1 tabindex="-1">从源码到GPU执行，怎样查出A100和H200各自能用哪份代码</h1><p>上一节的<a href="11-机器学习与深度学习基础/CUDA编程与算子开发/vector_add.cu">向量加法程序</a>里只有一个<code>vector_add</code>内核，编译命令却写了三行<code>-gencode</code>。如果去掉中间给H200准备的那一行，拿到H200上运行，程序还会算出3007吗？</p>
+<p>有可能。只要保留了兼容的PTX，驱动也能把它编译成当前GPU能执行的代码。单看答案，分不清哪份代码起了作用。这一节先拆开刚才生成的可执行文件，再用两个只影响当前命令的开关，分别验证预编译代码和即时编译。最后追到一条具体的加载指令，解释为什么全部1003个答案都通过，仍有必要检查内存访问。</p>
+<h2>在可执行文件里找三份设备代码</h2>
+<p>假设已在Linux环境里用上一节的<code>nvcc</code>命令生成<code>vector_add</code>。先别运行它，进入放着程序的目录，使用CUDA Toolkit自带的<code>cuobjdump</code>。下面是<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-binary-utilities/index.html">二进制工具手册</a>里的五种检查方式。这里只读文件，不需要启动内核。CPU练习版没有编入CUDA设备代码，拿它来查不会得到这三份内容。</p>
+<pre tabindex="0"><code>cuobjdump --list-elf ./vector_add
+cuobjdump --list-ptx ./vector_add
+cuobjdump --dump-ptx ./vector_add
+cuobjdump --dump-sass ./vector_add
+cuobjdump --dump-resource-usage ./vector_add
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">先看哪一份输出</th>
+<th scope="col">要找的证据</th>
+<th scope="col">看到以后能下什么结论</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--list-elf</code></td>
+<td>与内核对应的<code>sm_80</code>和<code>sm_90</code>设备二进制</td>
+<td>构建产物里装有两种架构的预编译代码</td>
+</tr>
+<tr>
+<td><code>--list-ptx</code></td>
+<td>嵌入的PTX条目</td>
+<td>存在可以交给驱动再编译的材料</td>
+</tr>
+<tr>
+<td><code>--dump-ptx</code></td>
+<td>目标指令特性、内核入口、参数和指令</td>
+<td>可以顺着虚拟寄存器追踪数据</td>
+</tr>
+<tr>
+<td><code>--dump-sass</code></td>
+<td>架构标题和包含<code>vector_add</code>的函数名</td>
+<td>可以检查文件里现有的真实设备指令</td>
+</tr>
+<tr>
+<td><code>--dump-resource-usage</code></td>
+<td>分别记录各架构下该函数的寄存器和内存用量</td>
+<td>获得静态资源信息，还没测到运行时间</td>
+</tr>
+</tbody></table></div>
+<p>C++编译器常把参数类型等信息编码进符号名，所以内核前后可能夹着一串字母数字。先看架构标题，再找包含<code>vector_add</code>的函数，别拿主机侧的启动包装函数来比较。工具、运行时和链接方式也会影响文件中其他条目的数量，判断时只追这一个内核。</p>
+<figure><button class="zoom" aria-label="放大图片，同一个程序里的主机代码与多份设备代码"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/executable-prebuilt-binary-code-multiple-different-gpus-ptx.jpg" alt="同一个程序里的主机代码与多份设备代码" width="611" height="383" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA开发者博客原图 · 同一个程序里的主机代码与多份设备代码　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/executable-prebuilt-binary-code-multiple-different-gpus-ptx.jpg">看原图</a> · <a href="https://developer.nvidia.com/blog/understanding-ptx-the-assembly-language-of-cuda-gpu-computing/">出处</a></figcaption></figure>
+<p>从图上方紫色框往下读。外框是一个可执行文件，里面有CPU机器码和一组设备代码。内框叫fatbin，即把多份设备代码打包在一起的容器。图里浅绿色的<code>COMPUTE_70 PTX</code>可以继续编译，三条深绿色记录已经分别面向特定架构。这是原图自己的版本组合。现在用上一节的三行选项替换它，看看自己文件里的每一项从何而来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col"><code>arch</code>给出的虚拟架构</th>
+<th scope="col"><code>code</code>要求留下什么</th>
+<th scope="col">为什么要留</th>
+</tr></thead><tbody>
+<tr>
+<td><code>compute_80</code></td>
+<td><code>sm_80</code>的cubin</td>
+<td>A100可使用事先编好的设备机器码</td>
+</tr>
+<tr>
+<td><code>compute_90</code></td>
+<td><code>sm_90</code>的cubin</td>
+<td>H200也有专门编好的设备机器码</td>
+</tr>
+<tr>
+<td><code>compute_80</code></td>
+<td><code>compute_80</code>的PTX</td>
+<td>给兼容且能读懂该PTX版本的驱动保留再编译路径</td>
+</tr>
+</tbody></table></div>
+<p><code>compute_80</code>在这里描述编译时可以依赖的设备特性。它出现在命令行里，展开PTX时头部却可能看到<code>.target sm_80</code>。不能单凭这个拼写就说读到的是机器码，先确认自己正在看哪一类输出。</p>
+<h2>一行加法经过了几次翻译</h2>
+<p>把<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-compiler-driver-nvcc/index.html">编译驱动程序nvcc</a>看成安排各个编译步骤的入口。主机部分需要构造数组、解析参数、检查返回值。它会交给主机C++编译器处理。尖括号那行也需要生成主机代码，准备内核参数和启动配置。设备部分则要把每个线程做的计算翻译成GPU能执行的指令。</p>
+<p>第一步可以生成PTX。它是一套虚拟指令集，能表达读线程号、整数乘加、比较、加载和浮点运算。虚拟寄存器方便描述值怎样传递。假如两个中间量的使用时间错开，后一个完全可以复用前一个曾经占据的位置。所以数PTX里有多少不同的寄存器名字，不能回答硬件要给线程留多少寄存器。</p>
+<p>接下来，<code>ptxas</code>面向具体架构选择指令、分配寄存器、安排指令顺序，生成设备二进制cubin。反汇编看到的机器指令通常称作SASS。想把这两步单独拿出来检查，可以在本课目录另外生成一个中间文件和两份独立的设备文件。</p>
+<pre tabindex="0"><code>nvcc -std=c++17 -O2 -lineinfo -arch=compute_80 -ptx vector_add.cu -o add80.ptx
+nvcc -std=c++17 -O2 -lineinfo -arch=sm_80 -cubin vector_add.cu -o add80.cubin
+nvcc -std=c++17 -O2 -lineinfo -arch=sm_90 -cubin vector_add.cu -o add90.cubin
+nvdisasm add80.cubin
+nvdisasm add90.cubin
+</code></pre>
+<p>这组命令重新编译源码，适合一边改参数一边研究。若要确认一份已经交付的程序到底带了什么，仍要以最前面拆解原文件的结果为准。尤其是现场只有一份旧程序、手边源码已经改过时，重新编出的文件不能替旧程序作证。</p>
+<h2>做一次能分清原因的对照实验</h2>
+<p>保留上一节的完整程序，再给它做一份只删去<code>sm_90</code>的对照版。两者都能使用PTX。这样即使在H200上看到相同的正常结果，也可以继续追问是哪条路径在工作。下面每次只在已分配的一张设备上运行，分别在两台服务器执行同一组命令。先确认当前测试环境没有额外设置强制或禁用JIT的开关。</p>
+<pre tabindex="0"><code>nvcc -std=c++17 -O2 -lineinfo \
+  -gencode arch=compute_80,code=sm_80 \
+  -gencode arch=compute_80,code=compute_80 \
+  vector_add.cu -o add_portable
+</code></pre>
+<p>确认对照版编译成功后再运行下面各行。JIT指即时编译。命令前面的变量只作用于这一次启动，下一次恢复原环境。最后一条在H200上预期会失败，单独运行并保留错误信息。</p>
+<pre tabindex="0"><code>./vector_add
+CUDA_DISABLE_PTX_JIT=1 ./vector_add
+CUDA_FORCE_PTX_JIT=1 ./vector_add
+./add_portable
+CUDA_DISABLE_PTX_JIT=1 ./add_portable
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">运行条件</th>
+<th scope="col">A100预期</th>
+<th scope="col">H200预期</th>
+</tr></thead><tbody>
+<tr>
+<td>完整版，正常运行</td>
+<td>有<code>sm_80</code>可用</td>
+<td>有<code>sm_90</code>可用</td>
+</tr>
+<tr>
+<td>完整版，禁止PTX即时编译</td>
+<td>预编译路径应能通过</td>
+<td>预编译路径应能通过</td>
+</tr>
+<tr>
+<td>完整版，强制PTX即时编译</td>
+<td>验证PTX能否用于8.0</td>
+<td>验证同一份PTX能否用于9.0</td>
+</tr>
+<tr>
+<td>对照版，正常运行</td>
+<td>可直接使用<code>sm_80</code></td>
+<td>需要兼容PTX和支持它的驱动</td>
+</tr>
+<tr>
+<td>对照版，禁止PTX即时编译</td>
+<td>仍有兼容的设备机器码</td>
+<td>没有可用的设备代码，预期启动失败</td>
+</tr>
+</tbody></table></div>
+<p>先假设工具链和驱动匹配，主机程序也能在当前机器上运行。A100和H200跨了计算能力的大版本，不能把面向8.0的cubin直接当作9.0的设备程序。H200的驱动可以为兼容PTX重新生成机器码。反过来，如果只留依赖9.0特性的PTX，8.0的设备不具备那些能力。另一个独立条件是驱动能否理解工具链生成的PTX版本。遇到不支持PTX版本的提示，先核对工具链和驱动，再看目标架构。</p>
+<p><a href="https://docs.nvidia.com/cuda/archive/12.9.1/hopper-compatibility-guide/index.html">Hopper兼容性指南</a>建议用强制即时编译检查PTX路径，<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html">编程指南</a>还给出了禁用即时编译的方法。两次分开验证，可以判断每条路径能否独立工作。已经编译过的结果还可能被驱动缓存。单看哪次启动慢，无法分辨它花在上下文初始化、模块加载还是即时编译上。文件里没有<code>sm_90</code>的对照版，即使在H200执行成功，从原文件反汇编也读不到驱动临时生成的那份机器码。</p>
+<h2>盯住末尾两个相邻线程</h2>
+<p>回到完整版。在PyTorch课里，我们追过框架如何选择算子实现。这里根本没有调用PyTorch。CPU将三个设备指针和n作为参数提交，指定4块、每块256个线程。运行时与驱动让当前设备获得兼容代码。GPU此时仍要安排这些线程块在哪些流式多处理器上运行，哪些线程束可以发出下一条指令。<strong>选好一份代码、提交一次启动、真正执行一次内存访问</strong>，各自需要不同的证据。</p>
+<p>先用<code>cuobjdump --dump-ptx</code>找到内核入口。下面给的是阅读线索，实际助记符、指令次序和有无跳转取决于编译器。遇到陌生缩写，可以在<a href="https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html">PTX指令手册</a>里查对应条目。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">先定位哪种动作</th>
+<th scope="col">在PTX里可以找什么</th>
+<th scope="col">第3块234号线程的值</th>
+</tr></thead><tbody>
+<tr>
+<td>取编号</td>
+<td><code>%ctaid.x</code>、<code>%ntid.x</code>、<code>%tid.x</code></td>
+<td>3、256、234</td>
+</tr>
+<tr>
+<td>算下标</td>
+<td>整数乘加，如<code>mad.lo.s32</code>或等价组合</td>
+<td>3乘256加234，得到1002</td>
+</tr>
+<tr>
+<td>决定能否继续</td>
+<td><code>setp</code>产生判断值，跳转或带条件的指令使用它</td>
+<td>1002小于1003，可以访问</td>
+</tr>
+<tr>
+<td>求地址</td>
+<td>下标乘4并加上各自的基址</td>
+<td>相对每个数组起点偏移4008字节</td>
+</tr>
+<tr>
+<td>读入并相加</td>
+<td>全局加载和单精度加法</td>
+<td>读出1002和2005，算得3007</td>
+</tr>
+<tr>
+<td>写回</td>
+<td>全局存储</td>
+<td>写入c起点后4008到4011这四个字节</td>
+</tr>
+</tbody></table></div>
+<p>再把块内编号改成235。算出来的偏移是4012，已经等于整段字节数。即使编译器提前做了地址运算，这个线程也不能真的发起对应的越界读写。检查反汇编时沿比较结果往后追，看它是否让线程提前退出，或通过条件限制了内存指令。没有看到与源码一一对应的<code>if</code>，并不说明保护消失了。</p>
+<p>最后一个线程束里还有11个有效位置。这些线程各自需要两份输入才能完成加法。如果其中一次加载的结果尚未返回，依赖它的加法就得等。调度器有机会选取其他已经就绪的线程束。只看到反汇编里有一条浮点加法，既推不出1003次加法用了几个周期，也推不出设备实际从显存搬了多少字节。缓存命中、相邻地址合并和剩余可运行的线程束都会影响观察结果。</p>
+<h2>全部答案正确，为什么还要检查越界</h2>
+<p>假设有人把保护条件从<code>i &gt;= n</code>改成了<code>i &gt; n</code>。我们只在纸面上推演这个错误，下面的工具命令仍作用于原版程序。235号线程会读取两个数组末尾之外的数据，还可能向第三个数组之外写出4字节。主机只拷回前1003个结果，恰好没检查那4字节。</p>
+<figure><button class="zoom" aria-label="放大图片，相邻分配之间没有留空时的地址范围"><img src="https://docs.nvidia.com/compute-sanitizer/_images/no-padding.png" alt="相邻分配之间没有留空时的地址范围" width="801" height="81" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA Compute Sanitizer手册原图 · 相邻分配之间没有留空时的地址范围　<a href="https://docs.nvidia.com/compute-sanitizer/_images/no-padding.png">看原图</a> · <a href="https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html">出处</a></figcaption></figure>
+<p>原图里每个灰色圆角框代表一次分配。按左闭右开区间读，第一段从十六进制2000开始，到3000之前结束。地址3000属于第二段。若有人拿第一段的起点加上整段长度，算出的指针正好落在第二段开头。从地址本身看，那里也有一段有效存储。没有足够的额外信息，检查工具就可能漏掉这类跨界访问。</p>
+<figure><button class="zoom" aria-label="放大图片，每次分配后额外留出32字节用于检查越界"><img src="https://docs.nvidia.com/compute-sanitizer/_images/padding.png" alt="每次分配后额外留出32字节用于检查越界" width="801" height="81" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA Compute Sanitizer手册原图 · 每次分配后额外留出32字节用于检查越界　<a href="https://docs.nvidia.com/compute-sanitizer/_images/padding.png">看原图</a> · <a href="https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html">出处</a></figcaption></figure>
+<p>对照第二张图，第一段之后，第二段起点从3000移到了3020。十六进制20等于十进制32，新增的32字节是专门留给检查工具辨认越界的空隙。这样，刚才那次访问落在不可用区间里了。图里的地址只用来解释原理，分配器不保证本例的三个数组也恰好紧邻。</p>
+<p>在测试设备上运行<a href="https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html">Compute Sanitizer</a>。第一条让memcheck在受支持的分配之后加128字节保护区，并检查泄漏。第二条在第一条无误后再运行，检查是否读取了未初始化的设备全局内存。先用<code>--help</code>确认本机工具支持这些选项。<code>-lineinfo</code>已经在编译阶段加入，可帮助工具把报告的位置对应回源码。</p>
+<pre tabindex="0"><code>compute-sanitizer --help
+compute-sanitizer --tool memcheck --padding 128 --leak-check full --error-exitcode 86 ./vector_add 1003
+compute-sanitizer --tool initcheck --error-exitcode 86 ./vector_add 1003
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察结果或疑问</th>
+<th scope="col">优先看什么</th>
+<th scope="col">还要补哪一种检查</th>
+</tr></thead><tbody>
+<tr>
+<td>报告非法读写</td>
+<td>访问大小、块号、线程号和源码行</td>
+<td>把报告里的编号代回地址公式</td>
+</tr>
+<tr>
+<td>没有越界却读到未初始化的数据</td>
+<td>用initcheck查输入覆盖范围</td>
+<td>逐次核对拷贝的字节数和方向</td>
+</tr>
+<tr>
+<td>输出漏了一段</td>
+<td>看最早出错的下标和网格范围</td>
+<td>本例预先清零，initcheck也可能完全正常</td>
+</tr>
+<tr>
+<td>后续共享内存代码偶发错误</td>
+<td>用racecheck查共享内存访问冲突</td>
+<td>它不能证明全局数组只有一个写入者</td>
+</tr>
+<tr>
+<td>后续块内线程在不同路径上同步</td>
+<td>用synccheck查同步原语的使用</td>
+<td>仍需手工核对控制流和参与线程</td>
+</tr>
+</tbody></table></div>
+<p><code>--error-exitcode 86</code>的用途很具体。假如应用自己返回成功，但工具发现错误，就让外层脚本也收到失败状态。应用原本就失败时，还要阅读应用本身的返回码和首条报错。保护区会额外消耗显存，检查也会改变运行开销，别把这次耗时拿来比较A100和H200。</p>
+<p>收尾时，请在两台机器上分别回答三个问题。可执行文件给本机带了哪种设备代码？关掉即时编译还能否完成这1003项？最后一个线程束中，谁写了第4011号字节，谁必须停在访问之前？三个问题都能拿出证据后，再把同一组线程的地址放在一起，研究为什么有些读法会额外搬来一批用不到的数据。</p>
+<footer><a href="#unit-01">上一节<br><strong>亲手写第一个CUDA内核，1003个数为什么要开1024个线程</strong></a><a href="#unit-03">下一节<br><strong>从三重循环到矩阵乘内核，谁来算右下角那个数</strong></a></footer></article>
+<article id="unit-03" data-quiz="05-面试题收集/CUDA编程与算子开发追问.md">
+<div class="meta"><span>矩阵乘</span><span>第3节 / 共8节</span></div>
+<h1 tabindex="-1">从三重循环到矩阵乘内核，谁来算右下角那个数</h1><p>如果有人给你一个矩阵乘内核，只让你看一个数，你会选哪个？最右下角似乎是个好选择。算到那里，行和列都到了边界，输入的最后一个元素也会被读到。可在这次实验里，内核即使<strong>整整漏掉最后一轮乘加</strong>，右下角的结果依然正确。</p>
+<p>我们用<a href="11-机器学习与深度学习基础/CUDA编程与算子开发/gemm.cu">矩阵乘实验源码</a>找出原因。先把三重循环翻译成能并行运行的CUDA程序，再设计一个能抓到这种错误的检查办法。今天只用一张卡。两台八卡服务器各取一张已分配的卡，便能在A100和H200上重复同一项实验。</p>
+<h2>一、先在纸上完成一行预测</h2>
+<p>回到机器学习里的线性层。一份输入可以同时预测运行时间、耗电量等多个数。为了得到其中一个预测值，把这一行的每个特征和相应的权重相乘，再把乘积加起来。暂时去掉偏置，改用确定的合成数据，便可以单独研究这个计算。</p>
+<p>假设一行输入是[2, 3]，希望得到两个数。第一组权重是[4, 5]，第二组是[−1, 2]。把两组权重竖着放，矩阵B的第一行就成了[4, −1]，第二行是[5, 2]。同一行输入分别和两列相乘求和，得到2×4＋3×5＝23和2×(−1)＋3×2＝4。两列都要用到输入里的3，却谁也不用等对方算完。</p>
+<figure><button class="zoom" aria-label="放大图片，一个输出元素需要读取A的一行和B的一列"><img src="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/_images/matrix-multiplication-without-shared-memory.png" alt="一个输出元素需要读取A的一行和B的一列" width="557" height="613" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUDA编程指南原图 · 一个输出元素需要读取A的一行和B的一列　<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/_images/matrix-multiplication-without-shared-memory.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html">出处</a></figcaption></figure>
+<p>先找图中右下角C里的橙色点。顺着虚线往左看，A里有一整行橙色。往上看，B里有一整列橙色。把手指分别放在这行的最左边和这列的最上边，每次一个向右、一个向下，各走一格。两根手指同时走完，要求A的宽度等于B的高度，这个共同的长度叫K。点往右挪一格，A这一行可以继续用。点往下挪一格，B这一列可以继续用。下一章加共享内存，利用的就是这两个方向的重复。</p>
+<p>这里实现的是通用矩阵乘法GEMM中直接写入新结果的一种情形，C＝A×B。和前面PyTorch课程里的线性层相比，B已经按计算需要排成K行N列，不再转置。三个矩阵都按行紧密排列，使用32位浮点数，每个数占4字节。下标从0开始。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">矩阵</th>
+<th scope="col">形状</th>
+<th scope="col">最后一个位置</th>
+<th scope="col">元素总数</th>
+<th scope="col">字节数</th>
+</tr></thead><tbody>
+<tr>
+<td>输入A</td>
+<td>M×K＝37×29</td>
+<td>A[36,28]</td>
+<td>1073</td>
+<td>4292</td>
+</tr>
+<tr>
+<td>权重B</td>
+<td>K×N＝29×53</td>
+<td>B[28,52]</td>
+<td>1537</td>
+<td>6148</td>
+</tr>
+<tr>
+<td>输出C</td>
+<td>M×N＝37×53</td>
+<td>C[36,52]</td>
+<td>1961</td>
+<td>7844</td>
+</tr>
+</tbody></table></div>
+<p>程序接收参数的顺序是<code>M N K</code>，默认值是<code>37 53 29</code>。特意把三个数选得不同。若拿方阵练习，把B的行宽N写成K也能得到正确的地址，错误会一直藏到换模型那天。</p>
+<h2>二、三个循环，哪一个先留在每个线程里</h2>
+<p>先看CPU参考计算。i选输入行，j选输出列，p沿着刚才两根手指走过的方向移动。每换一对i和j，局部累加器acc都从0开始。</p>
+<pre tabindex="0"><code>for (int i = 0; i &lt; m; ++i)
+    for (int j = 0; j &lt; n; ++j) {
+        double acc = 0.0;
+        for (int p = 0; p &lt; k; ++p)
+            acc += double(a[i*k+p]) * b[p*n+j];
+        ref[i*n+j] = static_cast&lt;float&gt;(acc);
+    }
+</code></pre>
+<p>把最外面两层循环的迭代顺序打乱，结果照旧。因为只有负责(i,j)的那一次迭代会写<code>ref[i*n+j]</code>，A和B只读。把最里层也直接分给不同线程呢？两个线程可能同时读到旧的acc，分别加上一个乘积，再互相覆盖。沿K拆开要先保存部分和，再安全地合并。第一版选择让一个线程从头算到尾，每个线程只保留自己的acc。</p>
+<pre tabindex="0"><code>__global__ void naive(const float* a, const float* b, float* c,
+                      int m, int n, int k) {
+    const int i = blockIdx.y * blockDim.y + threadIdx.y;
+    const int j = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i &gt;= m || j &gt;= n) return;
+    float acc = 0.0f;
+    for (int p = 0; p &lt; k; ++p)
+        acc += a[i*k+p] * b[p*n+j];
+    c[i*n+j] = acc;
+}
+</code></pre>
+<p>读指针表达式时，先说出要跨过几整行，再补列号。A的每一行有K个数，B和C的每一行有N个数。指针的下标已经按元素计数，只有换算成字节地址时才再乘4。把这三句话分别套到C[36,52]，C的下标是36×53＋52＝1960，起始字节偏移7840，最后一个字节正好是7843。</p>
+<h2>三、从一个输出位置反推线程编号</h2>
+<figure><button class="zoom" aria-label="放大图片，二维网格中的线程块与块内线程"><img src="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/_images/grid-of-thread-blocks.png" alt="二维网格中的线程块与块内线程" width="3620" height="1720" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUDA编程指南原图 · 二维网格中的线程块与块内线程　<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/_images/grid-of-thread-blocks.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html">出处</a></figcaption></figure>
+<p>图中的Grid表示一次启动交给设备的网格。先沿横向数白色的Thread Block，能数到4块，纵向有2排。接着在其中一块里看绿色的小箭头，那才是块里的各个线程。两层编号都有x和y。同样一个块内位置放进另一块，全局位置会跟着变。图上排在前面的块没有优先执行的保证。</p>
+<p>本例用16列、16行的线程块，x负责列，y负责行。横向53列可以排满3块，还有5列要再开一块。纵向37行可以排满2块，还有5行。沿用图上的横向4块，纵向要增加到3排。主机端启动方式如下，da、db和dc已经指向设备缓冲区。</p>
+<pre tabindex="0"><code>constexpr int T = 16;
+const dim3 block(T, T), grid((n+T-1)/T, (m+T-1)/T);
+naive&lt;&lt;&lt;grid, block&gt;&gt;&gt;(da, db, dc, m, n, k);
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从目标倒推</th>
+<th scope="col">列方向x</th>
+<th scope="col">行方向y</th>
+</tr></thead><tbody>
+<tr>
+<td>C的目标下标</td>
+<td>52</td>
+<td>36</td>
+</tr>
+<tr>
+<td>除以16取整数部分，得到块号</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>除以16取余数，得到块内线程号</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>用内核公式还原</td>
+<td>3×16＋4＝52</td>
+<td>2×16＋4＝36</td>
+</tr>
+</tbody></table></div>
+<p>块内线程沿x优先编号，所以这个线程排在编号4×16＋4＝68的位置。每32个线程组成一个线程束，按0起算，它在第2个线程束的第4个位置。线程束内的位置也叫lane。一个线程束横跨两行，后面分析内存读取时要记住这一点。</p>
+<p>总共启动12×256＝3072个线程，其中1961个负责有效输出，另外1111个在边界判断处返回。最右下角那一块只有5×5＝25个输出。这里只有拿到有效坐标的线程需要继续工作，整个内核没有块内协作。这是可以放心提前返回的关键。到了下一章，同一块要有更多线程留下来。</p>
+<h2>四、动手走完一次点积，再找一个会漏报的检查</h2>
+<p>源码用行列编号生成输入。A的分子为<code>(7*i + 3*p) % 17 - 8</code>，B的分子为<code>(5*p + 11*j) % 19 - 9</code>，都除以8。这样即使没有GPU，也可以复算任意位置。表里列的是算完这一项后的累计值，中间省略的项也已计入。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">p</th>
+<th scope="col">A的下标和值</th>
+<th scope="col">B的下标和值</th>
+<th scope="col">C[36,52]的累计值</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>1044，0.75</td>
+<td>52，−0.875</td>
+<td>−0.65625</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1045，−1</td>
+<td>105，−0.25</td>
+<td>−0.40625</td>
+</tr>
+<tr>
+<td>15</td>
+<td>1059，0</td>
+<td>847，−1</td>
+<td>−2.703125</td>
+</tr>
+<tr>
+<td>16</td>
+<td>1060，0.375</td>
+<td>900，−0.375</td>
+<td>−2.84375</td>
+</tr>
+<tr>
+<td>27</td>
+<td>1071，0.25</td>
+<td>1483，−0.625</td>
+<td>−3.46875</td>
+</tr>
+<tr>
+<td>28</td>
+<td>1072，0.625</td>
+<td>1536，0</td>
+<td>−3.46875</td>
+</tr>
+</tbody></table></div>
+<p>看最后两行。B[28,52]刚好为0，循环少算一项也不会改变这个点。换成C[0,0]试试。前28项的和是3.109375，最后一项是1×(−0.25)，加完变成2.859375。只看右下角会放过的错误，左上角能抓住。换一批数据，左上角也可能碰巧为0。</p>
+<p>因此程序逐项核对1961个数，打印首尾值只为方便手算。每个GPU版本单独接受一次检查，启动前把C的每个字节都写成<code>0xff</code>，按FP32解释会得到非数值NaN。假如下一个内核漏写了一行，残留的位置很容易暴露。否则前一个版本留下来的正确答案可能会掩盖漏写。</p>
+<p>为什么这里能直接用相等判断？每个乘积都是1/64的整数倍。即便把K增到程序允许的4096，任意部分和以1/64为单位，其绝对值也不会超过4096×8×9＝294912。FP32能精确表示这个范围内的每个整数，除以64又只是移动二进制小数点。换成一般训练数据就失去了这个条件。应依据输入范围、累加长度和目标精度设定绝对与相对容差，先检查非有限值，再比较<code>绝对误差 ≤ atol + rtol × 参考值的绝对值</code>。</p>
+<h2>五、先在CPU复算，再上两种卡</h2>
+<p>进入课程的CUDA编程与算子开发目录。下面用普通C++编译器走源码中的CPU分支。它在同一个进程里用双精度三重循环算参考结果，再用分块方式模拟下一章的索引，逐点对照。输出目录单独创建，后面的命令在同一终端里执行。</p>
+<pre tabindex="0"><code>out=$(mktemp -d)
+c++ -x c++ -std=c++17 -O2 gemm.cu -o "$out/gemm_cpu"
+"$out/gemm_cpu" 37 53 29
+</code></pre>
+<p>默认形状的CPU复算结果如下。第一行的工作量按一次乘法和一次加法合计两次浮点操作来算，2×37×53×29＝113738。</p>
+<pre tabindex="0"><code>M=37 N=53 K=29 grid=4x3 useful_FLOP=113738
+cpu_tile checked=1961 first=2.859375 last=-3.46875
+</code></pre>
+<p>CPU分支可以检验数学和边界，无法检查GPU上的并发、同步和设备指针。到有CUDA工具链的服务器上，分别申请一张卡，保持作业系统分配的可见设备范围。程序使用进程可见的0号设备。对照<a href="https://developer.nvidia.com/cuda-gpus">计算能力表</a>和<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-compiler-driver-nvcc/index.html">nvcc目标架构说明</a>，A100选择<code>sm_80</code>，H200选择<code>sm_90</code>。下面先给A100的完整命令。</p>
+<pre tabindex="0"><code>out=$(mktemp -d)
+nvcc -std=c++17 -O3 -lineinfo -arch=sm_80 gemm.cu -o "$out/gemm_gpu"
+"$out/gemm_gpu" 37 53 29
+compute-sanitizer --tool memcheck "$out/gemm_gpu" 37 53 29
+</code></pre>
+<p>H200上在同一个源码目录执行另一组命令。看到编译器不识别架构时，先检查<code>nvcc --version</code>和<code>nvcc --list-gpu-code</code>，确认作业环境提供相应目标。</p>
+<pre tabindex="0"><code>out=$(mktemp -d)
+nvcc -std=c++17 -O3 -lineinfo -arch=sm_90 gemm.cu -o "$out/gemm_gpu"
+"$out/gemm_gpu" 37 53 29
+compute-sanitizer --tool memcheck "$out/gemm_gpu" 37 53 29
+</code></pre>
+<p>程序依次跑朴素版naive和分块版tiled。每次启动后检查提交错误，第一次单独运行还要等待设备完成，捕捉执行期间的错误。每版在计时前后各检查一次，所以同一个名字出现两次<code>checked=1961</code>是正常的。额外的<a href="https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html">内存检查</a>用于发现越界和非对齐访问，检查工具会扰动速度，性能数据取普通运行的输出。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">另试一组M N K</th>
+<th scope="col">想隔离的问题</th>
+<th scope="col">优先看哪里</th>
+</tr></thead><tbody>
+<tr>
+<td>1 1 1</td>
+<td>只有一个输出，一个乘积</td>
+<td>预期1.125，检查初始化和写回</td>
+</tr>
+<tr>
+<td>16 16 16</td>
+<td>恰好整块</td>
+<td>先确认基本下标和累加</td>
+</tr>
+<tr>
+<td>16 17 16</td>
+<td>只多一列</td>
+<td>第16列是否被正确覆盖</td>
+</tr>
+<tr>
+<td>17 16 16</td>
+<td>只多一行</td>
+<td>第16行是否被正确覆盖</td>
+</tr>
+<tr>
+<td>16 16 17</td>
+<td>只有K跨过边界</td>
+<td>输出形状完全没变，检查最后一项</td>
+</tr>
+</tbody></table></div>
+<h2>六、从一次读取走到下一章</h2>
+<p>把视线从一个线程移到第一块的第一个线程束。设p＝0，前16个线程分别算第0行的16个输出，它们都要A[0,0]，还分别需要B[0,0]到B[0,15]。后16个线程换成第1行，改读A[1,0]，B仍是相同的16个数。把p加1，B的起点就移到第1行，跨过了53个数。</p>
+<p>这解释了一个容易混淆的现象。单个线程沿B的一列走，看起来步子很大。把同一条读指令交给相邻线程看，它们却沿B的一行取数。分析合并访存，要按同一条指令下各个线程的地址来判断。行首对齐、缓存命中和相同地址请求的合并还会改变实际流量。</p>
+<p>按源码计，每个有效输出都读取29对输入，合计113738个浮点输入。两张输入矩阵加起来只有2610个数。能否让一块线程把需要的数据凑齐一次，其他线程就地反复使用？下一章从这个问题开始，也会解释为什么在右下角直接沿用<code>return</code>会把结果算错。</p>
+<footer><a href="#unit-02">上一节<br><strong>从源码到GPU执行，怎样查出A100和H200各自能用哪份代码</strong></a><a href="#unit-04">下一节<br><strong>共享内存与分块优化，没有输出的线程还要做什么</strong></a></footer></article>
+<article id="unit-04" data-quiz="05-面试题收集/CUDA编程与算子开发追问.md">
+<div class="meta"><span>共享内存</span><span>第4节 / 共8节</span></div>
+<h1 tabindex="-1">共享内存与分块优化，没有输出的线程还要做什么</h1><p>第3章最后一个线程块只有25个有效输出。假如只让这25个线程继续工作，其余231个线程一进内核就返回，在朴素矩阵乘里完全可行。现在我们稍微换个写法，让线程互相提供输入。还是那个右下角的数C[36,52]，它需要的一个乘积是0.5×1。负责把这两个数搬进来的线程，恰好都在准备返回的231个线程里。</p>
+<p>本章用同一份<a href="11-机器学习与深度学习基础/CUDA编程与算子开发/gemm.cu">矩阵乘实验源码</a>，打开<code>tiled</code>函数，看看共享内存怎样省下重复的读取，又给计算带来了哪些新要求。</p>
+<h2>一、把同一行数据分给16个线程</h2>
+<figure><button class="zoom" aria-label="放大图片，计算输出块的一行时怎样重复使用输入"><img src="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/_images/computing-row-of-tile.png" alt="计算输出块的一行时怎样重复使用输入" width="211" height="210" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUDA最佳实践指南原图 · 计算输出块的一行时怎样重复使用输入　<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/_images/computing-row-of-tile.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/index.html">出处</a></figcaption></figure>
+<p>先看右边绿色矩阵C中那块很小的灰色方块，里面有一条黑色横线。沿横线向左，A里也有一条黑线。沿灰色方块向上，B里却是一整块黑色区域。为什么两边不一样宽？C里的黑线包含一排输出，它们都和A里的同一行相乘，但每个输出要选B里不同的一列。把这些列拼在一起，正好是一整块B。</p>
+<p>原图出自NVIDIA的<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/index.html#shared-memory-in-matrix-multiplication-c-ab">分块矩阵乘例子</a>，图中的w取32，A的宽度就是w，一个线程束能负责C中整条黑线。本实验把输出块边长T改成16。一个线程束横跨两行，K又有29，所以图里的工作要沿K做两轮。第一轮算前16项，第二轮算剩余13项，两轮用同一个累加器。</p>
+<p>可以在完整的16×16输出块上算一笔账。只看第一轮，256个线程各做16次乘加，按朴素写法一共要取8192个浮点输入。A的16行各要16个数，B的16列各要16个数，一共只需512个不同的数。每个线程领回一个A和一个B，整个块需要的输入就齐了。</p>
+<p>这些数要放在同一块的其他线程能读到的地方。CUDA的<code>__shared__</code>数组可以由块内线程共同访问。这里每个线程块各有一对数组，左右两个16×16的FP32方块，共占2×16×16×4＝2048字节。每个输出的累加器仍由所属线程自己保存。两个块即使用到了同一个A元素，也各自负责取得它，代码没有让不同的块互相等待。</p>
+<h2>二、把一轮工作拆开，先看谁搬，再看谁用</h2>
+<pre tabindex="0"><code>__shared__ float left[T][T], right[T][T];
+const int x = threadIdx.x, y = threadIdx.y;
+const int i = blockIdx.y*T + y, j = blockIdx.x*T + x;
+float acc = 0.0f;
+for (int p = 0; p &lt; k; p += T) {
+    left[y][x] = load_or_zero(a, i, p+x, m, k);
+    right[y][x] = load_or_zero(b, p+y, j, k, n);
+    __syncthreads();
+    #pragma unroll
+    for (int t = 0; t &lt; T; ++t)
+        acc += left[y][t] * right[t][x];
+    __syncthreads();
+}
+if (i &lt; m &amp;&amp; j &lt; n) c[i*n+j] = acc;
+</code></pre>
+<p>先把循环里的p理解成这一轮从K的第几项开始，再把t理解成块内的第几项。两者相加才是原来的乘积编号。<code>load_or_zero</code>会先判断行列是否合法，只有合法时才读对应地址。越过输入边界的位置要写0，不能直接略过赋值，否则上一轮的数会留在那里。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阶段</th>
+<th scope="col">线程(x,y)负责的地址</th>
+<th scope="col">为什么这样安排</th>
+</tr></thead><tbody>
+<tr>
+<td>取A</td>
+<td>从A[i,p＋x]放进left[y,x]</td>
+<td>相邻的x读A的相邻列</td>
+</tr>
+<tr>
+<td>取B</td>
+<td>从B[p＋y,j]放进right[y,x]</td>
+<td>相邻的x也沿B的一行走</td>
+</tr>
+<tr>
+<td>第t次乘加</td>
+<td>读left[y,t]和right[t,x]</td>
+<td>此时才取一行与一列的交点</td>
+</tr>
+<tr>
+<td>写回</td>
+<td>只在i和j合法时写C[i,j]</td>
+<td>无效输出不覆盖下一行或越界内存</td>
+</tr>
+</tbody></table></div>
+<p>这里最容易写错的是B。单个输出确实要取B的一列，但搬运时每个线程只取一个数。大家按行取，算的时候再从共享内存里按列取。这样既照顾了相邻地址的读取，又没有改变矩阵的含义。</p>
+<p>第一处<code>__syncthreads()</code>保证同一块中本轮的数据都写好后再读。设某个线程束已经取好了自己的两行，另一个线程束还没取到B的第6行。直接往下算，前者可能读到尚未写好的值。只等当前线程束里的伙伴无法解决这个问题。</p>
+<p>第二处同步保护的是刚才那些读者。完成16次乘加的线程束准备开始下一轮，会覆盖同一对数组。还有线程束在读旧数据时，就可能把两轮的数字掺在一起。代码为了简单，每轮结束都同步一次，最后一轮虽然没有下一次覆盖，也保留了这道同步。<code>#pragma unroll</code>只是请求编译器展开循环，代替不了任何一次等待。</p>
+<h2>三、追到那两个没有输出的线程</h2>
+<p>右下角的块号是(x＝3，y＝2)，输出从第32行、第48列开始。K的第二轮从p＝16开始。先数要搬的数，再数要写的结果，两个答案相差很大。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">右下角的块</th>
+<th scope="col">A里能读到的元素</th>
+<th scope="col">B里能读到的元素</th>
+<th scope="col">每个共享数组补0的位置数</th>
+</tr></thead><tbody>
+<tr>
+<td>第一轮p＝0</td>
+<td>5行×16列＝80</td>
+<td>16行×5列＝80</td>
+<td>256−80＝176</td>
+</tr>
+<tr>
+<td>第二轮p＝16</td>
+<td>5行×13列＝65</td>
+<td>13行×5列＝65</td>
+<td>256−65＝191</td>
+</tr>
+</tbody></table></div>
+<p>盯住C[36,52]，它属于块内的(4,4)。第二轮取t＝6，对应原矩阵的第22项。谁把这项乘积送到它手里？</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">块内线程(x,y)</th>
+<th scope="col">假如它有输出，会写哪里</th>
+<th scope="col">本轮承担的具体工作</th>
+</tr></thead><tbody>
+<tr>
+<td>(6,4)</td>
+<td>C[36,54]，列超界</td>
+<td>把A[36,22]＝0.5放进left[4,6]</td>
+</tr>
+<tr>
+<td>(4,6)</td>
+<td>C[38,52]，行超界</td>
+<td>把B[22,52]＝1放进right[6,4]</td>
+</tr>
+<tr>
+<td>(4,4)</td>
+<td>C[36,52]，有效</td>
+<td>从两个位置取数，把0.5计入acc</td>
+</tr>
+</tbody></table></div>
+<p><strong>能否写C，不能决定能否读A或B。</strong> 先按各自的边界处理两次读取，让整个块遵守相同的同步顺序，最后再判断能否写C。这一条还可以用手算复核。第3章得到前16项合计−2.703125，后13项合计−0.765625。补的3个零不会改答案，两轮相加仍是−3.46875。</p>
+
+<section class="lab" id="reuse">
+<h2>同一份矩阵，分块后要读多少数</h2>
+<p>固定M=37，N=53，K=29。源码使用16，另两档只按相同规则推算。每块在每一轮合作搬入A和B各一个方块。</p>
+<div class="tools"><label>方块边长<select id="side">
+<option>8</option><option selected>16</option><option>32</option></select></label></div>
+<div class="readings"><span>网格宽×高<b id="shape"></b></span><span>K分段数<b id="rounds"></b></span>
+<span>每块共享内存<b id="shared"></b></span></div>
+<div class="scroll"><table><thead><tr><th>读取项数</th><th>朴素版本</th><th>分块版本</th></tr></thead>
+<tbody id="reads"></tbody></table></div>
+<output id="corner"></output>
+<p class="tip">只统计程序对有效输入的读取。片上补零不读显存。表中没有算缓存、访存合并、同步开销和实际事务数。读数少不保证运行时间短。</p>
+</section>
+<h2>四、共享内存也会排队吗</h2>
+<figure><button class="zoom" aria-label="放大图片，共享内存里的乱序、广播和多组广播读取"><img src="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/_images/examples-of-irregular-shared-memory-accesses.png" alt="共享内存里的乱序、广播和多组广播读取" width="483" height="731" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUDA编程指南原图 · 共享内存里的乱序、广播和多组广播读取　<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/_images/examples-of-irregular-shared-memory-accesses.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html">出处</a></figcaption></figure>
+<p>图里的Threads是一个线程束里的32个位置。右边黄色的Banks是共享内存中可以并行服务的存储体。看左图，箭头乱，但每个存储体只收到一个读取位置。看中图，好几个线程同时指向5号存储体中的同一个字，硬件可以把同一个值广播给它们。最右图又分成两组，分别要12号和20号里的同一个字。这三幅图都能避免存储体冲突，也叫bank conflict。</p>
+<p>冲突出现在同一条访问指令里，多个线程要的是同一个存储体上的<strong>不同字</strong>。以这里的普通32位标量读取为例，相邻的32位字依次落到32个存储体里，编号循环使用。忽略数组起点带来的统一平移，<code>left[y][x]</code>所在的编号就等于<code>(16*y + x) % 32</code>。具体指令若变成更宽的访问，还要按硬件拆出的请求分别分析。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">一个线程束做的事</th>
+<th scope="col">前16个线程</th>
+<th scope="col">后16个线程</th>
+<th scope="col">按标量地址判断</th>
+</tr></thead><tbody>
+<tr>
+<td>往左数组写两行</td>
+<td>连续16个字</td>
+<td>接下来的16个字</td>
+<td>各落到不同存储体</td>
+</tr>
+<tr>
+<td>读left[y,t]</td>
+<td>要同一行的第t个字</td>
+<td>要下一行的第t个字</td>
+<td>两次广播对应的编号相差16</td>
+</tr>
+<tr>
+<td>读right[t,x]</td>
+<td>要同一行的16个字</td>
+<td>再要完全相同的16个字</td>
+<td>每一个字各有两个读者</td>
+</tr>
+</tbody></table></div>
+<p>学过矩阵转置的人可能想给共享数组多加一列。先算地址。若行宽是32，32个线程分别读32行的第0列，字偏移是0、32、64等，全部落在同一个存储体里。把行宽改成33，就能让这32个位置分散开来。</p>
+<p>本例原本是16列。改成17列后，一个线程束写前两行时，第0行第0列偏移0，第1行第15列偏移32。这两个不同的字反倒挤到了同一个存储体。是否补列取决于线程怎样走过数组，可以先写出冲突的两条地址，再决定要不要改。</p>
+<h2>五、判断一个优化值不值得继续做</h2>
+<p>先算源码里的有效输入读取次数。沿列有4个输出块，同一个A元素会被4个块各读一次。沿行有3个输出块，所以B元素会被读3次。这里只统计读全局输入和写最终结果，不包含共享数组里的往返，也不把补0算成全局读取。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">默认形状</th>
+<th scope="col">朴素版</th>
+<th scope="col">分块版</th>
+</tr></thead><tbody>
+<tr>
+<td>读取A的浮点数</td>
+<td>37×53×29＝56869</td>
+<td>4×37×29＝4292</td>
+</tr>
+<tr>
+<td>读取B的浮点数</td>
+<td>56869</td>
+<td>3×29×53＝4611</td>
+</tr>
+<tr>
+<td>写C的浮点数</td>
+<td>1961</td>
+<td>1961</td>
+</tr>
+<tr>
+<td>按以上次数乘4字节</td>
+<td>462796字节</td>
+<td>43456字节</td>
+</tr>
+</tbody></table></div>
+<p>不能把最后一行直接换算成HBM带宽或提速倍数。朴素版的重复请求可能在缓存里命中。分块版则多了共享内存访问和块内同步。按源码循环次数计算，3072个线程各走32次乘加，一共98304次，其中只有56869次对应有效乘积。实际生成的指令还要看编译器和硬件。形状很小时，能同时干活的块也只有12个。</p>
+<p>在第3章编译好的同一个终端中，先查共享内存读写竞争和同步用法，再离开检查工具计时。下面的256与257只差一行、一列和一个内积项，却会让三个方向都多出一块或一轮，适合观察边界代价。</p>
+<pre tabindex="0"><code>compute-sanitizer --tool racecheck "$out/gemm_gpu" 37 53 29
+compute-sanitizer --tool synccheck "$out/gemm_gpu" 37 53 29
+"$out/gemm_gpu" 37 53 29
+"$out/gemm_gpu" 256 256 256
+"$out/gemm_gpu" 257 257 257
+"$out/gemm_gpu" 512 512 512
+</code></pre>
+<p>每个版本先单独运行验算，再预热5次，然后在同一条流里放起始事件、连续50次启动和结束事件。等结束事件完成后，用<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-runtime-api/group__CUDART__EVENT.html">CUDA事件接口</a>读出两事件之间的毫秒数。除以50得到<code>mean_ms</code>。按有效工作量计算的<code>useful_GFLOP/s</code>等于2×M×N×K除以单次毫秒数，再除以一百万，补零部分不计功劳。</p>
+<p>这个区间不含CPU参考计算和主机到设备的初次拷贝。小内核完成得太快，后续启动若赶不上，队列空闲时间也会进入区间。A100和H200两台机器各自先固定一张已分配的卡，使用相同数据和工具链设置，重复几轮再比较中位数。先在每张卡内算<code>naive耗时 ÷ tiled耗时</code>，小于1就表示本次分块更慢。分别保留形状、检查结果和绝对耗时。两台机器一共16张卡，不会自动分担这一个内核。</p>
+<h2>六、下一步怎样改才有机会更快</h2>
+<p><strong>向量化读取。</strong> 一次拿4个连续的FP32数，可能减少加载指令。先检查起始地址是不是16字节对齐，再检查这一行还有没有4个有效数。即使显存分配的首地址对齐，A一行116字节，B一行212字节，换到下一行都会多偏4字节。直接把每行开头当作<code>float4</code>读取会遇到错位。第二轮A从第28列开始更只剩一个数，先读四个再丢掉三个已经太晚。</p>
+<p>一种做法是对齐前和末尾用标量，中间满足条件的部分再向量化。另一种是重新排布数据，把A的物理行宽补到32，B补到56，依然用29和53判断逻辑边界。此时索引公式要分别接收物理行宽，还要把重新排布的代价计入端到端实验。一个完整行段的16个数只需4个线程各搬4个，其他线程仍要参加后面的块内同步和计算。</p>
+<p><strong>双缓冲。</strong> 现在所有线程读完第0轮，才开始搬第1轮。如果准备两对共享数组，读取第一对时就有机会往第二对搬。数据区每块从2048字节增到4096字节，另需记录各轮进度。用<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html#multi-stage-asynchronous-data-copies-using-cuda-pipeline">CUDA多阶段流水线</a>时，至少要保证下面的次序。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">第一对数组</th>
+<th scope="col">第二对数组</th>
+<th scope="col">要守住的条件</th>
+</tr></thead><tbody>
+<tr>
+<td>启动</td>
+<td>提交第0轮拷贝</td>
+<td>空闲</td>
+<td>先取得可写空间，再提交</td>
+</tr>
+<tr>
+<td>开始计算</td>
+<td>等第0轮完成后读</td>
+<td>提前提交第1轮</td>
+<td>拷贝完成且块内读者能看到数据</td>
+</tr>
+<tr>
+<td>下一轮</td>
+<td>所有读者完成后释放</td>
+<td>等第1轮完成后读</td>
+<td>不能提前覆盖仍在读的空间</td>
+</tr>
+<tr>
+<td>收尾</td>
+<td>有第2轮才复用</td>
+<td>完成最后计算后释放</td>
+<td>本例只有两轮，不再预取</td>
+</tr>
+</tbody></table></div>
+<p><code>producer_acquire</code>和<code>producer_commit</code>管理可写空间及提交，<code>consumer_wait</code>等最早一轮的异步操作完成，读者用完后才<code>consumer_release</code>。普通的块内会合不能单独替代异步拷贝完成通知，尾部补零和各线程的等待顺序也要重新核对。</p>
+<p><a href="https://docs.nvidia.com/cuda/archive/12.9.1/ampere-tuning-guide/index.html">Ampere的异步拷贝</a>和<a href="https://docs.nvidia.com/cuda/archive/12.9.1/hopper-tuning-guide/index.html">Hopper的张量内存加速器</a>都值得结合更长的K继续试。先确认对齐、编译目标和实际生成的指令，再用时间线观察数据搬运和计算有没有重叠。这份程序只实现了朴素版和同步分块版，向量化和双缓冲留作扩展。完成这里的比较后，再把注意力从怎样送数据转到怎样让一个线程束共同完成矩阵乘加。</p>
+<footer><a href="#unit-03">上一节<br><strong>从三重循环到矩阵乘内核，谁来算右下角那个数</strong></a><a href="#unit-05">下一节<br><strong>Tensor Core怎样做矩阵乘，32个线程怎样写对256个数</strong></a></footer></article>
+<article id="unit-05" data-quiz="05-面试题收集/CUDA编程与算子开发追问.md">
+<div class="meta"><span>Tensor Core</span><span>第5节 / 共8节</span></div>
+<h1 tabindex="-1">Tensor Core怎样做矩阵乘，32个线程怎样写对256个数</h1><p>你把上一节的矩阵乘改成了半精度输入。测试时让A和B全等于1，256个输出全是16。接着把B的布局从按行存改成按列存，重新编译，测试依然通过。这个结果能证明两种写法都对吗？</p>
+<p>把一张写满1的表转置，得到的还是同一张表。错误藏在样本里。今天换一组用笔就能检查的数据，先预言一个写错布局的程序会得到什么，再写出一整个线程束共同执行的矩阵乘。</p>
+<p>K03已经解释过输入舍入和Tensor Core的工作方式。这里固定输入为FP16、累加和输出为FP32，重点看CUDA代码怎样把数据交给硬件。PyTorch进阶课里那层<code>Linear(1, 1)</code>只有一个输入特征。这里另取16个特征和16个输出通道，专门练习一个完整矩阵块。不能据此断定原来的线性层也走这条路径。</p>
+<h2>一、让一格结果暴露三种读法</h2>
+<p>矩阵乘加的式子是<code>D = A × B + C</code>。A有M行K列，B有K行N列。C给每个输出提供初值，D是最终结果。这里M、N、K都取16，C全部为0。沿用从0开始的下标。</p>
+<figure><button class="zoom" aria-label="放大图片，一整个线程束协作计算十六阶矩阵乘加"><img src="https://developer.nvidia.com/blog/parallelforall/wp-content/uploads/2017/10/WMMA16x16x16.png" alt="一整个线程束协作计算十六阶矩阵乘加" width="1024" height="254" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA开发者博客原图 · 一整个线程束协作计算十六阶矩阵乘加　<a href="https://developer.nvidia.com/blog/parallelforall/wp-content/uploads/2017/10/WMMA16x16x16.png">看原图</a> · <a href="https://developer.nvidia.com/blog/programming-tensor-cores-cuda-9/">出处</a></figcaption></figure>
+<p>先找紫色的B。图中第一个下标表示行，第二个下标表示列，下标直接从1跳到15，省略了中间很多项。算D[2,3]时，从青色A的第2行取16个数，分别乘紫色B第3列的16个数，求和后加绿色C[2,3]。图下方的精度标注给出了选择范围，这份代码取FP32累加。图里没有标哪个线程持有D[2,3]。</p>
+<p>把B从左到右、从上到下写入0到255，<code>B[k,j] = 16k + j</code>。A的每一行只留两个非零项。在对角线上填2，往右一格填−1，最后一行的−1绕回第0列。你可以把A想成一组取数规则，每个结果等于本行B的两倍减去下一行B。这样能用两种独立办法验算，通用的三层循环算一遍，特制的取数规则再算一遍。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要核对的位置</th>
+<th scope="col">A选中了B的哪两行</th>
+<th scope="col">用B的哪两个值</th>
+<th scope="col">预期结果</th>
+</tr></thead><tbody>
+<tr>
+<td>D[0,0]</td>
+<td>0和1</td>
+<td>0、16</td>
+<td>2×0−16＝−16</td>
+</tr>
+<tr>
+<td>D[2,3]</td>
+<td>2和3</td>
+<td>35、51</td>
+<td>2×35−51＝19</td>
+</tr>
+<tr>
+<td>D[3,2]</td>
+<td>3和4</td>
+<td>50、66</td>
+<td>2×50−66＝34</td>
+</tr>
+<tr>
+<td>D[15,15]</td>
+<td>15和0</td>
+<td>255、15</td>
+<td>2×255−15＝495</td>
+</tr>
+</tbody></table></div>
+<p>现在故意把同一块B内存当成按列存。原本代表B[2,3]的地址偏移是2×16＋3。按列读却用了3×16＋2，取到50。下一项取到51。结果变成2×50−51＝49。若B读对了，却在最后按列写D，又按行查D[2,3]，你会读到D[3,2]的34。<strong>19、49、34这三个数，是给同一个位置设计的排错线索。</strong> 如果多处同时改错，单点可能碰巧正确，所以程序必须逐项检查。</p>
+<h2>二、一个线程束拿到什么</h2>
+<p>普通写法可以让一个线程算一格，局部变量<code>sum</code>从头加到尾。CUDA的线程束矩阵乘加接口简称WMMA。调用它时，32个线程共同持有输入和输出的一部分。CUDA把某个线程持有的那份表示叫作<code>fragment</code>。代码里每个线程都声明自己的变量，整个线程束一起才能完成这次运算。</p>
+<figure><button class="zoom" aria-label="放大图片，从共享内存取片段并在一个线程束内累加"><img src="https://developer.nvidia.com/blog/parallelforall/wp-content/uploads/2017/12/wmma-warp-tile-structure.png" alt="从共享内存取片段并在一个线程束内累加" width="1600" height="1232" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUTLASS技术博客原图 · 从共享内存取片段并在一个线程束内累加　<a href="https://developer.nvidia.com/blog/parallelforall/wp-content/uploads/2017/12/wmma-warp-tile-structure.png">看原图</a> · <a href="https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/">出处</a></figcaption></figure>
+<p>沿粉色竖条和黄色横条看，二者在右边组成绿色输出区域。右侧有四段粉色、两段黄色，可以配成八个绿色小块。固定一段粉色输入，和两段黄色输入分别相乘，就能为相邻两块贡献结果。这张CUTLASS原图展示了一种把多个小块交给同一线程束的办法。图的左侧还有共享内存暂存步骤。为了先检查最小的计算单元，本例只做其中一个小块，直接从全局内存加载，没有自己声明共享内存。</p>
+<p>256个输出分给32个线程，平均每线程8个数。这个除法只告诉你平均数量。不能用<code>lane_id * 8 + t</code>推断第t个寄存器里的数对应哪一个矩阵位置。<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html#warp-matrix-functions">CUDA编程指南的WMMA接口</a>允许硬件采用不同的片段映射。如果想给每一列加不同的偏置，初学时可以先按已知布局存回矩阵，再根据行列号加偏置。把片段跨不同编译架构直接传递也有风险，模块之间优先传带布局说明的普通缓冲区。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">代码位置</th>
+<th scope="col">32个线程共同完成什么</th>
+<th scope="col">写代码时要核对的事</th>
+</tr></thead><tbody>
+<tr>
+<td><code>fragment</code>声明</td>
+<td>确定A、B与累加器的用途</td>
+<td>三个形状参数都按M、N、K顺序写</td>
+</tr>
+<tr>
+<td><code>fill_fragment</code></td>
+<td>让初始的C全为0</td>
+<td>每次开始新输出块时清零，沿K续算时保留</td>
+</tr>
+<tr>
+<td><code>load_matrix_sync</code></td>
+<td>按布局读取一整块输入</td>
+<td>同一线程束传同一首地址和步长</td>
+</tr>
+<tr>
+<td><code>mma_sync(acc, fa, fb, acc)</code></td>
+<td>将乘积加到旧的acc上并覆盖acc</td>
+<td>最后一个参数给出原来的部分和</td>
+</tr>
+<tr>
+<td><code>store_matrix_sync</code></td>
+<td>把分散的结果排回矩阵</td>
+<td>输出行主序由<code>mem_row_major</code>指定</td>
+</tr>
+</tbody></table></div>
+<p>千万别把这五步包在<code>if (threadIdx.x == 0)</code>里。线程0单独执行不了整组的矩阵操作。名字里的<code>sync</code>要求组内线程到达同一个调用，不能用它等另一个线程束填完共享内存。若以后改成多个线程束一起搬数据，仍要安排块内同步，确保所有参与计算的数据都已写好。</p>
+<h2>三、先核地址，再启动一个线程束</h2>
+<p>传给<code>load_matrix_sync</code>的第三个参数叫主维步长。行主序时，它回答一个问题，从第一行的起点走到第二行的起点，要跨过多少个元素？例如在一张每行有64个元素的大矩阵里取一个16列宽的小块，步长仍然是64。传16会把第一行后面的数字当成下一行。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">对象</th>
+<th scope="col">本例行步长</th>
+<th scope="col">相邻两行相隔字节</th>
+<th scope="col">CUDA 12.9.1接口约束</th>
+</tr></thead><tbody>
+<tr>
+<td>A、B输入</td>
+<td>16个半精度数</td>
+<td>32</td>
+<td>步长是8个半精度元素的整数倍</td>
+</tr>
+<tr>
+<td>D输出</td>
+<td>16个单精度数</td>
+<td>64</td>
+<td>步长是4个单精度元素的整数倍</td>
+</tr>
+<tr>
+<td>每个加载或存储的起点</td>
+<td>单独核对地址</td>
+<td>地址能被32整除</td>
+<td>指针需要256位对齐</td>
+</tr>
+</tbody></table></div>
+<p>这里每个缓冲区都从<code>cudaMalloc</code>返回的首地址开始。如果把半精度指针向右移动8个元素，起点向后移16字节，原先的32字节对齐就被破坏了。即便步长还是合法的16，也不能直接调用。步长、起点、可访问范围要逐一核对。例如末尾只剩9列，即使起点对齐，整块读取也可能访问别的行或超出分配范围。</p>
+<p>下面是完整的<code>wmma.cu</code>。先找<code>one_tile</code>读计算，再看<code>main</code>怎样制造输入和检查输出。用普通C++编译时只运行CPU检查，使用<code>nvcc</code>才会包含GPU部分。</p>
+<pre tabindex="0"><code>// One 16x16x16 row-major product. c++ builds just the CPU layout test.
+#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstdlib&gt;
+#ifdef __CUDACC__
+#include &lt;cuda_runtime.h&gt;
+#include &lt;cuda_fp16.h&gt;
+#include &lt;mma.h&gt;
+namespace wm = nvcuda::wmma;
+using Input = __half;
+#else
+using Input = float;  // All sample inputs are exactly representable in FP16.
+#endif
+
+constexpr int T = 16;
+constexpr int Count = T*T;
+
+#ifdef __CUDACC__
+void check(cudaError_t err, int line) {
+    if (err != cudaSuccess) {
+        std::fprintf(stderr, "CUDA line %d: %s\n", line, cudaGetErrorString(err));
+        std::exit(2);
+    }
+}
+#define CHECK(call) check((call), __LINE__)
+
+__global__ void one_tile(const Input* a, const Input* b, float* out) {
+    wm::fragment&lt;wm::matrix_a, T, T, T, Input, wm::row_major&gt; fa;
+    wm::fragment&lt;wm::matrix_b, T, T, T, Input, wm::row_major&gt; fb;
+    wm::fragment&lt;wm::accumulator, T, T, T, float&gt; acc;
+    wm::fill_fragment(acc, 0.0f);
+    wm::load_matrix_sync(fa, a, T);
+    wm::load_matrix_sync(fb, b, T);
+    wm::mma_sync(acc, fa, fb, acc);
+    wm::store_matrix_sync(out, acc, T, wm::mem_row_major);
+}
+#endif
+
+int main() {
+    Input a[Count], b[Count];
+    float ref[Count], out[Count];
+    for (int i = 0; i &lt; T; ++i) {
+        for (int j = 0; j &lt; T; ++j) {
+            a[i*T+j] = float(2*(j == i) - (j == (i+1)%T));
+            b[i*T+j] = float(i*T+j);
+        }
+    }
+    for (int i = 0; i &lt; T; ++i) {
+        for (int j = 0; j &lt; T; ++j) {
+            float sum = 0.0f;
+            for (int k = 0; k &lt; T; ++k)
+                sum += float(a[i*T+k]) * float(b[k*T+j]);
+            ref[i*T+j] = sum;
+            float exact = float(2*(i*T+j) - (((i+1)%T)*T+j));
+            if (sum != exact) {
+                std::fprintf(stderr, "CPU reference mismatch at %d,%d\n", i, j);
+                return 1;
+            }
+        }
+    }
+#ifdef __CUDACC__
+    Input *da, *db;
+    float *dc;
+    CHECK(cudaMalloc(&amp;da, sizeof(a)));
+    CHECK(cudaMalloc(&amp;db, sizeof(b)));
+    CHECK(cudaMalloc(&amp;dc, sizeof(out)));
+    CHECK(cudaMemcpy(da, a, sizeof(a), cudaMemcpyHostToDevice));
+    CHECK(cudaMemcpy(db, b, sizeof(b), cudaMemcpyHostToDevice));
+    CHECK(cudaMemset(dc, 0xff, sizeof(out)));  // Unwritten FP32 entries stay NaN.
+    one_tile&lt;&lt;&lt;1, 32&gt;&gt;&gt;(da, db, dc);
+    CHECK(cudaGetLastError());
+    CHECK(cudaDeviceSynchronize());
+    CHECK(cudaMemcpy(out, dc, sizeof(out), cudaMemcpyDeviceToHost));
+    CHECK(cudaFree(dc));
+    CHECK(cudaFree(db));
+    CHECK(cudaFree(da));
+    const char* mode = "GPU WMMA";
+#else
+    for (int t = 0; t &lt; Count; ++t) out[t] = ref[t];
+    const char* mode = "CPU layout only";
+#endif
+    for (int t = 0; t &lt; Count; ++t) {
+        if (!std::isfinite(out[t]) || out[t] != ref[t]) {
+            std::fprintf(stderr, "D[%d,%d]: got %g expected %g\n",
+                         t/T, t%T, out[t], ref[t]);
+            return 1;
+        }
+    }
+    std::printf("%s: PASS 256  D[0,0]=%g D[2,3]=%g D[15,15]=%g\n",
+                mode, out[0], out[2*T+3], out[Count-1]);
+    return 0;
+}
+</code></pre>
+<h2>四、先排除样本错误，再查设备错误</h2>
+<p>在源码所在目录执行。没有CUDA环境时，第一组命令可以独立完成。检查输出中的模式名，避免把CPU检查记成GPU运行记录。</p>
+<pre tabindex="0"><code>c++ -x c++ -std=c++17 -O2 wmma.cu -o wmma_cpu
+./wmma_cpu
+</code></pre>
+<p>CPU检查的结果应为<code>CPU layout only: PASS 256 D[0,0]=-16 D[2,3]=19 D[15,15]=495</code>。它验证输入规则、三层循环和手算答案。CPU分支用浮点数存输入。这些整数都能被半精度准确表示，乘积和部分和也足够小，所以这个特例要求逐项相等。换成随机小数，要用实际交给GPU的半精度输入构造参考值，先查非有限数，再根据数据范围、累加长度和精度设绝对与相对容差。</p>
+<p>在已分配单卡且工具链支持目标架构的环境里，按实际机器选一行编译。<a href="https://developer.nvidia.com/cuda/gpus">NVIDIA计算能力表</a>可用于核对目标版本。两台服务器使用同一份源码，分别编译，运行本机生成的文件。</p>
+<pre tabindex="0"><code># A100
+nvcc -std=c++17 -O2 -lineinfo -arch=sm_80 wmma.cu -o wmma_a100
+./wmma_a100
+</code></pre>
+<p>换到H200的实验环境，按对应架构重新编译这份源码。</p>
+<pre tabindex="0"><code># H200
+nvcc -std=c++17 -O2 -lineinfo -arch=sm_90 wmma.cu -o wmma_h200
+./wmma_h200
+</code></pre>
+<p>成功时应看到<code>GPU WMMA: PASS 256</code>和相同的三个检查点。程序启动前把输出的每个字节填成全1，按FP32读是NaN。漏写的格子会在检查时暴露，哪怕那格的正确答案恰好是0。启动后的<code>cudaGetLastError</code>检查发射阶段可见的错误。<code>cudaDeviceSynchronize</code>等待设备完成，执行中出现的非法访问可能到这里才报告。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察到什么</th>
+<th scope="col">先做哪一步</th>
+<th scope="col">为什么先查这里</th>
+</tr></thead><tbody>
+<tr>
+<td>CPU通过，GPU报告某一格不符</td>
+<td>记录首个失败坐标，用纸笔复算，必要时打印D[2,3]</td>
+<td>程序遇首错即停，不保证先看到第2行</td>
+</tr>
+<tr>
+<td>整个矩阵像转置了一样</td>
+<td>单独核对存储时的布局与主机下标</td>
+<td>读错B和写错D会产生不同结果</td>
+</tr>
+<tr>
+<td>启动后报非法地址</td>
+<td>检查起点对齐、步长、分配范围，再用内存检查器</td>
+<td>合法步长不能保证最后一次访问有效</td>
+</tr>
+<tr>
+<td>给每块增加到64线程后结果偶尔正确</td>
+<td>恢复32线程，重新设计第二个线程束对应的输出坐标</td>
+<td>现有代码没有按线程束偏移，两个线程束会争写同一块</td>
+</tr>
+</tbody></table></div>
+<p>最后做一次安全的反例实验。另存副本，只把<code>matrix_b</code>声明中的<code>row_major</code>改成<code>col_major</code>，数据和步长保持原样。由于这里是完整正方形，两种布局都能在原缓冲区内合法读完。按列解释B时，程序应在D[0,0]报告得到−1、期望−16。你也能在返回前打印D[2,3]检查49。这个实验能说明为什么内存检查器没报错，计算却错了。</p>
+<h2>五、两台八卡机器各自要留下什么证据</h2>
+<p>先在八卡A100服务器和八卡H200服务器各取一张已分配的卡。记录编译器版本、目标架构、模式名、三个检查点与全量结果。在安装了CUDA二进制工具的机器上，可用<code>cuobjdump --dump-sass wmma_a100</code>查看A100程序的机器指令，H200换成对应文件。定位<code>one_tile</code>后再查矩阵指令。静态指令只能证明生成了什么，实际走过哪条路径还要看运行记录。H200支持更大范围的协作，这份代码依然只请求一个线程束。一个WMMA调用也可能被编译成多条机器指令。</p>
+<p>按每个乘加计算两次浮点运算，这里总共只有2×16×16×16＝8192次。整个网格只发一个线程块，同一时刻至多用到一个SM。给它八张卡也不会自动扩大网格。若在每台服务器的八张卡上各启动一个独立进程，得到的是十六份相同输入的设备检查。要让一份大矩阵利用更多计算单元，先把输出分成很多互不重叠的块。下一节就把矩阵改成37行、53列，让最后一块故意装不满。</p>
+<footer><a href="#unit-04">上一节<br><strong>共享内存与分块优化，没有输出的线程还要做什么</strong></a><a href="#unit-06">下一节<br><strong>用Triton实现分块矩阵乘，右下角只剩5行21列怎么办</strong></a></footer></article>
+<article id="unit-06" data-quiz="05-面试题收集/CUDA编程与算子开发追问.md">
+<div class="meta"><span>Triton</span><span>第6节 / 共8节</span></div>
+<h1 tabindex="-1">用Triton实现分块矩阵乘，右下角只剩5行21列怎么办</h1><p>一段分块矩阵乘，在32×32的例子上完全正确。换成37行、53列，第一行看着没问题，右下角却成了−0.765625。有人怀疑半精度误差。先别改精度。这个数恰好等于最后一轮的部分和，前16项很可能被丢掉了。</p>
+<p>本节写一个可以逐步检查的Triton算子。A有37行29列，B有29行53列，C有37行53列。三个矩阵都按行连续存放。输入为FP16，做乘加的累加器和输出都是FP32。这里C表示最终输出，起始的部分和是0，等价于上一节把加数清零。</p>
+<p>程序在本节同目录的<a href="11-机器学习与深度学习基础/CUDA编程与算子开发/triton_gemm.py">triton_gemm.py</a>。这次沿用前面通用矩阵乘<code>gemm.cu</code>的输入生成规则，便于对照下标。与上一节那个专查转置的16阶样本分开。先拿一张纸，画出四个程序实例各自负责的坐标范围，再读代码会容易很多。</p>
+<h2>一、先给每块输出分配唯一的主人</h2>
+<p>用CUDA C++时，我们自己安排线程号、共享内存下标和同步位置。写Triton时，先写一个程序实例要处理的一整块数据，再指定启动多少个实例。编译器会安排块内工作怎样分给线程，部分数据存放在哪里。程序员仍然要保证每个实例的读写地址正确，也要负责检查不同实例是否争写同一位置。</p>
+<figure><button class="zoom" aria-label="放大图片，沿着共同维度分段更新同一个输出块"><img src="https://developer.nvidia.com/blog/parallelforall/wp-content/uploads/2017/12/fig-03-gemm-tile-structure.png" alt="沿着共同维度分段更新同一个输出块" width="1600" height="1479" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUTLASS技术博客原图 · 沿着共同维度分段更新同一个输出块　<a href="https://developer.nvidia.com/blog/parallelforall/wp-content/uploads/2017/12/fig-03-gemm-tile-structure.png">看原图</a> · <a href="https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/">出处</a></figcaption></figure>
+<p>这张NVIDIA原图讲的是通用分块方法。先看右下方的绿色结果，再往左找粉色矩阵中的一段，往上找黄色矩阵中的一段。两段沿K轴的位置必须配对。粉色向右推进，黄色向下推进，绿色块的位置始终不变。图上的<code>BlockItemsY</code>和<code>BlockItemsX</code>分别对应这里的输出块行数和列数。不要从这张图推断Triton给某个线程分配了哪些寄存器。</p>
+<p>设输出块高BM＝32、宽BN＝32，每次沿共同维度处理BK＝16项。要覆盖37行，需要向上取整得到2个行块。53列同样需要2个列块。网格就是<code>(2, 2)</code>。这里规定第0轴管行，第1轴管列，四个程序实例完全可以按不同顺序执行。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">实例坐标</th>
+<th scope="col">试着覆盖的行与列</th>
+<th scope="col">在C里实际写入的范围</th>
+<th scope="col">有效个数</th>
+</tr></thead><tbody>
+<tr>
+<td>(0,0)</td>
+<td>行0～31，列0～31</td>
+<td>32行×32列</td>
+<td>1024</td>
+</tr>
+<tr>
+<td>(0,1)</td>
+<td>行0～31，列32～63</td>
+<td>32行×21列</td>
+<td>672</td>
+</tr>
+<tr>
+<td>(1,0)</td>
+<td>行32～63，列0～31</td>
+<td>5行×32列</td>
+<td>160</td>
+</tr>
+<tr>
+<td>(1,1)</td>
+<td>行32～63，列32～63</td>
+<td>5行×21列</td>
+<td>105</td>
+</tr>
+</tbody></table></div>
+<p>加起来正好1961。再找C[36,52]。它在实例(1,1)里，第4行、第20列，局部下标从0开始。把它放回整张矩阵，元素偏移是36×53＋52＝1960。存的是单精度数，所以字节偏移为7840。若错把块宽32当成整张表的步长，这格会写到1204，落在别的输出位置。程序未必崩溃，结果却会被破坏。</p>
+<h2>二、怎样让一条加法生成一整块地址</h2>
+<p>读到<code>tl.arange(0, TM)</code>时，先想成一排从0到31的整数。实例(1,1)给这一排都加上32，得到行号向量i。列号向量j也从32到63。处理第二轮时，k向量是16到31。</p>
+<p>刚接触Triton的人容易把<code>i[:, None]</code>里的<code>None</code>当成空值。它实际是在增加一个长度为1的维度。i变成32行1列，k通过<code>k[None, :]</code>变成1行16列。两者相加时，每个行号都会配上全部16个k值。这叫广播。结果是32行16列的偏移量，一次描述A这一块的所有位置。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">这一轮要访问的对象</th>
+<th scope="col">偏移表达式</th>
+<th scope="col">算出的形状</th>
+<th scope="col">哪个条件不成立时要屏蔽</th>
+</tr></thead><tbody>
+<tr>
+<td>A的左输入块</td>
+<td><code>i[:, None] * K + k[None, :]</code></td>
+<td>32×16</td>
+<td>i小于M并且k小于K</td>
+</tr>
+<tr>
+<td>B的右输入块</td>
+<td><code>k[:, None] * N + j[None, :]</code></td>
+<td>16×32</td>
+<td>k小于K并且j小于N</td>
+</tr>
+<tr>
+<td>C的输出块</td>
+<td><code>i[:, None] * N + j[None, :]</code></td>
+<td>32×32</td>
+<td>i小于M并且j小于N</td>
+</tr>
+</tbody></table></div>
+<p>拿A[36,28]代入，偏移是36×29＋28＝1072，这是A最后一项。若换成A[35,29]，偏移是1044，仍在整块内存里，却已经指向下一行A[36,0]。所以不能只检查线性下标有没有超过总元素数。矩阵的每个维度都要分别检查。</p>
+<p><a href="https://triton-lang.org/main/python-api/generated/triton.language.load.html">Triton的加载接口</a>对所有掩码为假的位置跳过读取，<code>other=0.0</code>指定交给计算的替代值。直接省略<code>other</code>会让这些位置的值未定义。K维越界的项会参与有效输出的求和，即使写回的坐标正确，也得在加载阶段处理。M和N上的越界结果则在<a href="https://triton-lang.org/main/python-api/generated/triton.language.store.html">写回接口</a>里直接跳过。写一个0到越界地址，同样是越界写。</p>
+<h2>三、在最后一格跟踪两轮累加</h2>
+<p>为了让输入可复现，A[i,k]取<code>((7i + 3k) 除以17的余数 − 8) ÷ 8</code>，B[k,j]取<code>((5k + 11j) 除以19的余数 − 9) ÷ 8</code>。这里下标非负。例如k＝16时，A[36,16]是3÷8，B[16,52]是−3÷8，这一项贡献−9÷64。</p>
+<p>K＝29，每轮处理16个位置，向上取整后要做两轮。<a href="https://triton-lang.org/main/python-api/generated/triton.language.dot.html">tl.dot</a>接收两个输入块和一个累加器，算出这一轮的矩阵乘积，再加上此前的部分和。代码把返回值重新赋给acc。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">检查C[36,52]</th>
+<th scope="col">实际参与计算的k</th>
+<th scope="col">这一轮的贡献</th>
+<th scope="col">acc中这格的数</th>
+</tr></thead><tbody>
+<tr>
+<td>循环前</td>
+<td>还没读输入</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>第1轮</td>
+<td>0～15</td>
+<td>−173÷64</td>
+<td>−2.703125</td>
+</tr>
+<tr>
+<td>第2轮</td>
+<td>16～28，另3项补0</td>
+<td>−49÷64</td>
+<td>−3.46875</td>
+</tr>
+<tr>
+<td>写回后</td>
+<td>无需再遍历K</td>
+<td>没有新贡献</td>
+<td>C[36,52]＝−3.46875</td>
+</tr>
+</tbody></table></div>
+<p>如果把<code>tl.zeros</code>移到循环里面，或者每次只保留当前轮乘积，最终就会得到开头的−0.765625。若用整除计算循环次数，29整除16只有1轮，结果会停在−2.703125。这个差别提供了一个很实用的检查顺序，先查循环范围和新旧累加器，再去讨论数值精度。</p>
+<h2>四、把内核、核验和计时放到同一份程序里</h2>
+<p>下面是完整文件。先读<code>gemm_kernel</code>，再读<code>launch</code>里给出的网格和块形状。<code>TM</code>、<code>TN</code>、<code>TK</code>带有<code>tl.constexpr</code>，编译时就知道块尺寸，方便生成固定形状的向量和矩阵。<code>num_warps=4</code>指定这个程序实例使用四个线程束。一个实例负责1024个输出位置，编译器可以让每个线程持有多个位置。</p>
+<pre tabindex="0"><code>"""One GPU, row-major A[M,K] and B[K,N] in FP16, C[M,N] in FP32."""
+import argparse
+
+import torch
+
+try:
+    import triton
+    import triton.language as tl
+except ImportError:
+    triton = None
+
+BM, BN, BK = 32, 32, 16
+
+if triton is not None:
+    @triton.jit
+    def gemm_kernel(A, B, C, M, N, K,
+                    TM: tl.constexpr, TN: tl.constexpr, TK: tl.constexpr):
+        i = tl.program_id(0) * TM + tl.arange(0, TM)
+        j = tl.program_id(1) * TN + tl.arange(0, TN)
+        acc = tl.zeros((TM, TN), dtype=tl.float32)
+        for block in range(0, tl.cdiv(K, TK)):
+            k = block * TK + tl.arange(0, TK)
+            a = tl.load(A + i[:, None] * K + k[None, :],
+                        mask=(i[:, None] &lt; M) &amp; (k[None, :] &lt; K), other=0.0)
+            b = tl.load(B + k[:, None] * N + j[None, :],
+                        mask=(k[:, None] &lt; K) &amp; (j[None, :] &lt; N), other=0.0)
+            acc = tl.dot(a, b, acc)
+        tl.store(C + i[:, None] * N + j[None, :], acc,
+                 mask=(i[:, None] &lt; M) &amp; (j[None, :] &lt; N))
+
+def inputs(m, n, k):
+    i = torch.arange(m)[:, None]
+    j = torch.arange(n)[None, :]
+    p = torch.arange(k)
+    a = ((7 * i + 3 * p[None, :]) % 17 - 8) / 8
+    b = ((5 * p[:, None] + 11 * j) % 19 - 9) / 8
+    return a.half().contiguous(), b.half().contiguous()
+
+def cpu_tiles(a, b):
+    m, k = a.shape
+    n = b.shape[1]
+    c = torch.full((m, n), float("nan"), dtype=torch.float32)
+    for i in range(0, m, BM):
+        for j in range(0, n, BN):
+            acc = torch.zeros((BM, BN), dtype=torch.float32)
+            for p in range(0, k, BK):
+                rows, cols, q = min(m-i, BM), min(n-j, BN), min(k-p, BK)
+                x = torch.zeros((BM, BK), dtype=torch.float32)
+                y = torch.zeros((BK, BN), dtype=torch.float32)
+                x[:rows, :q] = a[i:i+rows, p:p+q]
+                y[:q, :cols] = b[p:p+q, j:j+cols]
+                acc += x @ y
+            c[i:i+rows, j:j+cols] = acc[:rows, :cols]
+    return c
+
+def verify(c, ref, mode):
+    got = c.cpu()
+    torch.testing.assert_close(got, ref, rtol=0, atol=0)
+    print(mode, "PASS", got.numel(), "first", got[0, 0].item(),
+          "last", got[-1, -1].item())
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("dims", type=int, nargs="*", metavar="DIM")
+    parser.add_argument("--cpu", action="store_true", help="check tiling only")
+    parser.add_argument("--iters", type=int, default=100)
+    args = parser.parse_args()
+    dims = args.dims or [37, 53, 29]
+    if len(dims) != 3 or not all(1 &lt;= d &lt;= 4096 for d in dims):
+        parser.error("supply M N K, each in [1, 4096]")
+    if args.iters &lt; 1:
+        parser.error("--iters must be positive")
+    if not args.cpu and (triton is None or not torch.cuda.is_available()):
+        parser.error("need Triton and CUDA, or select --cpu for a CPU layout check")
+    m, n, k = dims
+    a, b = inputs(m, n, k)
+    ref = a.float() @ b.float()  # CPU reference from the actual half inputs.
+    print("M N K", *dims, "tiles", BM, BN, BK, "torch", torch.__version__)
+    if args.cpu:
+        verify(cpu_tiles(a, b), ref, "CPU tiles only")
+        return
+
+    a, b = a.cuda(), b.cuda()
+    c = torch.full((m, n), float("nan"), device="cuda", dtype=torch.float32)
+    grid = (triton.cdiv(m, BM), triton.cdiv(n, BN))
+
+    def launch():
+        gemm_kernel[grid](a, b, c, m, n, k, BM, BN, BK, num_warps=4)
+
+    launch()
+    verify(c, ref, "GPU Triton")
+    print(torch.cuda.get_device_name(), "CUDA", torch.version.cuda,
+          "Triton", triton.__version__, "grid", grid)
+    for _ in range(10):
+        launch()
+    start = torch.cuda.Event(enable_timing=True)
+    end = torch.cuda.Event(enable_timing=True)
+    start.record()
+    for _ in range(args.iters):
+        launch()
+    end.record()
+    end.synchronize()
+    ms = start.elapsed_time(end) / args.iters
+    print("iterations", args.iters, "mean_ms", ms)
+    verify(c, ref, "GPU after timing")
+
+if __name__ == "__main__":
+    main()
+</code></pre>
+<p>检查时有两条相互独立的计算路线。参考值先把已经量化的输入转回FP32，在CPU上一次乘完。<code>--cpu</code>分支把同样的矩阵切开，每轮显式补零，算完只复制有效部分。它能核对分块规则和边角数值，不能验证Triton装载、代码生成或GPU的实际访存。选择GPU分支时，脚本会检查Triton和CUDA是否可用，不可用就报告原因。</p>
+<p>这里要求逐项相等有特殊依据。输入全是八分之一的整数倍，单项乘积的绝对值至多72÷64。程序把K限制在4096以内，所有部分和按六十四分之一计，分子绝对值都不会超过294912，FP32足以准确表示这些数。这让漏项和错位很显眼。切换到真实模型数据时，要另外评估参考精度、误差分布和容差，不能直接照搬这组零容差设置。</p>
+<h2>五、把一次失败缩到最小形状</h2>
+<p>在本节源码目录运行。位置参数依次为M、N、K，省略时采用37、53、29。普通电脑有PyTorch就能执行以下CPU练习。先看最后一项，再看全量比较是否通过。</p>
+<pre tabindex="0"><code>python3 triton_gemm.py --cpu
+python3 triton_gemm.py 32 32 16 --cpu
+python3 triton_gemm.py 37 53 16 --cpu
+python3 triton_gemm.py 37 53 17 --cpu
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">输入尺寸M、N、K</th>
+<th scope="col">增加了哪种难度</th>
+<th scope="col">CPU参考值的最后一项</th>
+</tr></thead><tbody>
+<tr>
+<td>32、32、16</td>
+<td>一块恰好装满</td>
+<td>−0.671875</td>
+</tr>
+<tr>
+<td>37、53、16</td>
+<td>增加输出边界，K没有余数</td>
+<td>−2.703125</td>
+</tr>
+<tr>
+<td>37、53、17</td>
+<td>多开一轮，只多一项</td>
+<td>−2.84375</td>
+</tr>
+<tr>
+<td>37、53、29</td>
+<td>第2轮有13个有效项</td>
+<td>−3.46875</td>
+</tr>
+</tbody></table></div>
+<p>第2行到第3行只增加k＝16这一项。把−2.703125减去9÷64，正好得到−2.84375。若前两行通过，第三行开始失败，先检查K循环和补零。若尺寸全都整齐时仍失败，回到行列步长、输入顺序和累加器类型。只测方阵很难发现M和N互换的问题，最好再试一次63、65、19，让行块数和列块数也不一样。</p>
+<h2>六、A100与H200怎样做一次能解释的比较</h2>
+<p>在两台八卡服务器上分别申请一张空闲测试卡，保留作业给出的可见设备设置。在相同的PyTorch和Triton环境中，先运行小尺寸，确认每个输出一致，再扩大到有足够多独立输出块的尺寸。下面给的是实验命令，不包含机器实测耗时。</p>
+<pre tabindex="0"><code>python3 triton_gemm.py
+python3 triton_gemm.py 63 65 19
+python3 triton_gemm.py 1024 1024 1024 --iters 100
+</code></pre>
+<p>默认例只有4个程序实例。四块合计的矩形范围相当于64×64个输出位置，每个位置按32项考虑。有用的乘加只占37×53×29÷(64×64×32)，约43.4%。这个比例是分块几何上的有效份额，无法直接当作GPU利用率或实际指令占比。换到1024立方的例子，网格变成32×32，共1024个实例，三个维度都没有余数。这次同时改变了问题规模和边界比例。若想单独研究边界，可在固定块配置下比较1024和1025行，再检查网格多了几块。</p>
+<p>首次调用可能触发编译，脚本先调用一次并拷回结果核验，再预热10轮。两个<a href="https://docs.pytorch.org/docs/2.9/generated/torch.cuda.Event.html">CUDA事件</a>夹住重复发射的区间，等待结束事件完成，再用总毫秒数除以次数。这个区间不计输入上传、参考计算和结果回传。如果主机提交太慢，设备等待下一次发射的空隙也可能落在区间内。它回答的是连续发射时每次平均隔多久，单个内核持续几微秒则要回到时间线确认。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">记录项</th>
+<th scope="col">两台机器分别记录</th>
+<th scope="col">用来排除什么误判</th>
+</tr></thead><tbody>
+<tr>
+<td>执行环境</td>
+<td>实际卡型、驱动、框架和编译器版本</td>
+<td>把环境差异混进硬件比较</td>
+</tr>
+<tr>
+<td>数值证据</td>
+<td>形状、首尾值、计时前后全量检查</td>
+<td>只看到速度，没发现写错地址</td>
+</tr>
+<tr>
+<td>任务规模</td>
+<td>块尺寸、网格、每实例线程束数</td>
+<td>仅有4个实例时就给整张卡排名</td>
+</tr>
+<tr>
+<td>时间与负载</td>
+<td>多次运行的均值、当时是否共享GPU</td>
+<td>把邻近作业干扰解释成算子退化</td>
+</tr>
+</tbody></table></div>
+<h2>七、为什么把输出块重新编号也可能变快</h2>
+<figure><button class="zoom" aria-label="放大图片，计算九个输出块时两种编号方式需要的输入块"><img src="https://triton-lang.org/main/_images/grouped_vs_row_major_ordering.png" alt="计算九个输出块时两种编号方式需要的输入块" width="1346" height="958" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Triton矩阵乘教程原图 · 计算九个输出块时两种编号方式需要的输入块　<a href="https://triton-lang.org/main/_images/grouped_vs_row_major_ordering.png">看原图</a> · <a href="https://triton-lang.org/main/getting-started/tutorials/03-matrix-multiplication.html">出处</a></figcaption></figure>
+<p>这张<a href="https://triton-lang.org/main/getting-started/tutorials/03-matrix-multiplication.html">Triton官方教程</a>的图换成了更大的问题。每一小格都代表一个块。先看右上角C，编号0到8占据同一行。要准备这九块，需要A的一行共9块，B的九列共81块，合计90个不同输入块。再看右下角，编号0到8挤进3×3区域，只涉及A的三行和B的三列，合计27＋27＝54块。</p>
+<p>两个方案算一样多的输出。第二种让编号相近的实例更可能在短时间内需要同一份输入，增加从二级缓存重用数据的机会。图里的90和54统计的是这组选定输出涉及的不同输入块，不代表实际显存读请求数。GPU调度也不保证按编号依次执行。先用本节简单的二维网格把结果做对，再比较分组编号时的缓存命中率和实际传输字节，才知道这项改动在A100和H200上各自值不值得。</p>
+<p>最后把这段程序想成一个后端任务。每个实例负责一块互不重叠的输出，全部K项由同一个实例收齐。这是它不需要跨实例同步就能正确写回的原因。若把K也拆给不同实例，两个实例可能同时写同一格，必须另行合并部分和。将来把任务分到两台八卡服务器时，也要先回答同一个问题，哪几份结果能直接拼接，哪几份必须相加。</p>
+<footer><a href="#unit-05">上一节<br><strong>Tensor Core怎样做矩阵乘，32个线程怎样写对256个数</strong></a><a href="#unit-07">下一节<br><strong>从在线Softmax到FlashAttention，亲手写一个分块注意力内核</strong></a></footer></article>
+<article id="unit-07" data-quiz="05-面试题收集/CUDA编程与算子开发追问.md">
+<div class="meta"><span>FlashAttention</span><span>第7节 / 共8节</span></div>
+<h1 tabindex="-1">从在线Softmax到FlashAttention，亲手写一个分块注意力内核</h1><p>把第6节的矩阵乘用两次，能不能做出注意力？先拿一行查询和所有键做点积，得到一排分数。把分数变成和为1的权重，再乘各位置的值向量，就有了这一行输出。写成PyTorch很短。</p>
+<pre tabindex="0"><code>scores = (q @ k.T) / math.sqrt(q.shape[1])
+weights = scores.softmax(dim=-1)
+out = weights @ v
+</code></pre>
+<p>假设这次只算一条序列、一个头，暂时允许每行看见所有位置。Q、K、V各有N行，每行64个数。序列从4096增至8192时，输入只大了一倍，为什么把刚才的三个操作分开做，显存压力却可能接近原来的四倍？</p>
+<h2>先算清楚究竟省掉哪一次读写</h2>
+<p>第一步的输出有N行N列，第二步需要读这些分数。若它们分别做成独立的内核，前一个内核通常要把结果写入全局内存，后一个再取走。第二步和第三步之间，概率矩阵又要经历类似的交接。各级缓存会改变真正到达显存的流量，但在程序层面我们已经要求两份平方级的中间结果各自拥有存储。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">单头，按每个元素2字节估算</th>
+<th scope="col">N等于4096</th>
+<th scope="col">N等于8192</th>
+<th scope="col">N等于32768</th>
+</tr></thead><tbody>
+<tr>
+<td>一份Q，形状N×64</td>
+<td class="right">512 KiB</td>
+<td class="right">1 MiB</td>
+<td class="right">4 MiB</td>
+</tr>
+<tr>
+<td>一份完整分数矩阵</td>
+<td class="right">32 MiB</td>
+<td class="right">128 MiB</td>
+<td class="right">2 GiB</td>
+</tr>
+<tr>
+<td>分数和概率都同时保留</td>
+<td class="right">64 MiB</td>
+<td class="right">256 MiB</td>
+<td class="right">4 GiB</td>
+</tr>
+<tr>
+<td>32×32分数块，单独按FP32计算</td>
+<td class="right">4 KiB</td>
+<td class="right">4 KiB</td>
+<td class="right">4 KiB</td>
+</tr>
+</tbody></table></div>
+<p>这是按形状算出的数据体积。某个实现也许只同时保留一份矩阵，也许会转成FP32，还可能保留反向所需的数据。上表最后一行只算一个分数块，片上还要容纳其他输入、累加器和流水线缓冲，不能拿4 KiB直接推断能同时跑几个块。</p>
+<figure><button class="zoom" aria-label="放大图片，分块注意力中的片上计算与显存读写"><img src="https://tridao.me/assets/img/2024-07-11-flash3/flash_recap_diagram.png" alt="分块注意力中的片上计算与显存读写" width="5864" height="2966" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>FlashAttention作者Tri Dao原图 · 分块注意力中的片上计算与显存读写　<a href="https://tridao.me/assets/img/2024-07-11-flash3/flash_recap_diagram.png">看原图</a> · <a href="https://tridao.me/blog/2024/flash3/">出处</a></figcaption></figure>
+<p>先看左侧Q和上方两块不同颜色的K。沿着红色的一列从上往下读，先算这块分数，再求指数，立刻拿它乘对应的V。橙色虚线框内的中间量在片上消费。换到蓝色的一列，新数据到达后需要修正前面的结果。图右边的公式把部分输出写成已归一化的形式。下面为了少做除法，选择保留未除分母的分子，最后统一除一次。</p>
+<p>现在能理解为什么把三行代码分别换成三个很快的库函数还不够。分块注意力改变了它们交换数据的方式。只要知道怎样合并两个局部结果，就能在一个程序实例里连续算完一批查询的所有键块，最后写出真正需要的输出。</p>
+<h2>让两个看起来一样重的块恢复正确比例</h2>
+<p>沿用<a href="02-知识点/K05-分块注意力.md">K05的四个值</a>，V的一列为2、4、8、10。已经缩放过的四个分数为1000、1000、1000加ln(2)、1000加ln(2)。第一块单算平均值是3，第二块是9。若直接把两块的平均值再平均，就会给出6。问题出在第二块每个位置的真实权重是第一块的两倍。</p>
+<p>直接求1000的指数会溢出。给所有分数同时减去同一个数，分子和分母都乘上同一因子，最终比值不受影响。于是可以用目前见过的最大值作为原点。后面来了更大的分数怎么办？先把以前的权重换到新原点，再把这次贡献加进来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每行独立保留的状态</th>
+<th scope="col">含义</th>
+<th scope="col">新块到达时做什么</th>
+</tr></thead><tbody>
+<tr>
+<td>m</td>
+<td>这行已经见过的最大分数</td>
+<td>取旧m和新块最大值中的较大者m新</td>
+</tr>
+<tr>
+<td>l</td>
+<td>所有已处理位置相对m的指数和</td>
+<td>先乘<code>exp(m旧−m新)</code>，再加新块的指数和</td>
+</tr>
+<tr>
+<td>u</td>
+<td>以这些指数为权重的V之和，实际有64个分量</td>
+<td>同样乘旧值缩放因子，再加新块指数与V的矩阵乘积</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>每个分量都除以同一行的l</td>
+<td>扫完可用位置，写回<code>u/l</code></td>
+</tr>
+</tbody></table></div>
+<p>这里的“在线”指每读完一块就更新统计量，不需要先收齐整行。具体拿第二块算一次。新的最大值高了ln(2)，旧状态要乘0.5。第一块留下的分母2变成1，分子6变成3。第二块在新原点下的两个指数都是1，所以再加分母2、分子18。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">处理范围</th>
+<th scope="col">旧值缩放</th>
+<th scope="col">合并后的l</th>
+<th scope="col">合并后的u</th>
+<th scope="col">输出</th>
+</tr></thead><tbody>
+<tr>
+<td>只看前两个位置</td>
+<td class="right">初始为空</td>
+<td class="right">2</td>
+<td class="right">6</td>
+<td class="right">3</td>
+</tr>
+<tr>
+<td>四个位置都可见</td>
+<td class="right">0.5</td>
+<td class="right">3</td>
+<td class="right">21</td>
+<td class="right">7</td>
+</tr>
+<tr>
+<td>从第一块重新开始，第二块只看值8</td>
+<td class="right">0.5</td>
+<td class="right">2</td>
+<td class="right">11</td>
+<td class="right">5.5</td>
+</tr>
+</tbody></table></div>
+<p>最后一行对应从0编号的查询2。它能看见键0、1、2，不能看见未来的键3。把未来位置的V改成0却保留它的分数，会把分子变成11、分母仍留在3，结果只有约3.67。正确做法是在求最大值和指数之前把禁用位置的分数屏蔽。</p>
+
+<section class="lab" id="attention">
+<h2>亲手合并两个键块</h2>
+<p>第一块含2和4，分数都是1000。第二块含8和10，分数是1000加上倍率的自然对数。改变倍率或屏蔽最后一个位置。</p>
+<div class="tools"><label>第二块权重倍率<select id="factor">
+<option>0.5</option><option>1</option><option selected>2</option><option>4</option></select></label>
+<label class="tick"><input type="checkbox" id="causal">查询2看不见键3</label></div>
+<div class="readings"><span>旧状态缩放<b id="scale"></b></span>
+<span>正确结果<b id="answer"></b></span><span>两块等权平均<b id="wrong"></b></span></div>
+<div class="scroll"><table><thead><tr><th>更新过程</th><th>分母</th><th>分子</th></tr></thead>
+<tbody id="progression"></tbody></table></div>
+<output class="tip" id="reason"></output>
+</section>
+<h2>把公式变成一个Triton程序</h2>
+<p><a href="11-机器学习与深度学习基础/CUDA编程与算子开发/attention_tiles.py">attention_tiles.py</a>带有普通Python手算、CPU分块实现和可以单独运行的Triton前向内核。先看最容易把行列写反的地方。Q、K、V连续存成<code>[N,64]</code>，每个程序实例固定32行查询。K从第0行开始，每轮往后走32行。在片上把K转置后做点积。所以两个矩阵乘之间，哪一边留下、哪一边换块，已经有了清晰的分工。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">程序里的变量</th>
+<th scope="col">形状</th>
+<th scope="col">为什么这样排</th>
+</tr></thead><tbody>
+<tr>
+<td><code>qtile</code></td>
+<td>32×64</td>
+<td>32个查询各固定64个分量，循环开始前读入</td>
+</tr>
+<tr>
+<td><code>ktile</code>、<code>vtile</code></td>
+<td>各32×64</td>
+<td>同一组键和值要一起前进，键的行号也就是值的行号</td>
+</tr>
+<tr>
+<td><code>s</code>与<code>w</code></td>
+<td>各32×32</td>
+<td>每个查询和这32个键逐个配对，保留本块分数和指数</td>
+</tr>
+<tr>
+<td><code>peak</code>、<code>mass</code></td>
+<td>各32个FP32数</td>
+<td>每行一个最大值、一个分母，沿键这一维归约</td>
+</tr>
+<tr>
+<td><code>acc</code></td>
+<td>32×64，FP32</td>
+<td>每行输出有64个分量，跨越所有键块保留</td>
+</tr>
+</tbody></table></div>
+<p>完整程序用<code>row*64+dim</code>和<code>col*64+dim</code>生成地址。下面是循环里最重要的一段，先假设32行查询都有效，省去读写和尾块保护。除以头维平方根在这里就是乘0.125。</p>
+<pre tabindex="0"><code>s = tl.dot(qtile, tl.trans(ktile)) * 0.125
+s = tl.where(valid, s, -float("inf"))
+new = tl.maximum(peak, tl.max(s, axis=1))
+scale = tl.exp(peak - new)
+w = tl.exp(s - new[:, None])
+mass = mass * scale + tl.sum(w, axis=1)
+acc = acc * scale[:, None] + tl.dot(w.to(tl.float16), vtile)
+peak = new
+</code></pre>
+<p><code>new[:, None]</code>把每行最大值扩成一列，只在同一行的32个分数之间共享。第二次矩阵乘把这32个权重投到V的64个分量上。为了和FP16的V一起进入点积，示例把指数临时降为FP16。最大值、分母和输出累加器仍用FP32。它与直接算完整矩阵代表相同的注意力公式，但浮点舍入、分块次序和降精度都可能改变末尾几位。</p>
+<h3>长度故意取65，最后一个块究竟怎样算</h3>
+<p>三个程序实例各负责32行。最后一个实例只有查询64有效。它依次看到键0至31、32至63、64至95。第三轮只有键64属于输入。这个例子同时考验加载、分数、输出三个位置的边界。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">如果漏掉检查</th>
+<th scope="col">为什么错</th>
+<th scope="col">源程序怎样处理</th>
+</tr></thead><tbody>
+<tr>
+<td>只在写回时检查</td>
+<td>前面加载K和V已经可能越界</td>
+<td><code>tl.load</code>用行号判定，越界处返回0</td>
+</tr>
+<tr>
+<td>加载补0就认为没有贡献</td>
+<td>点积为0的键取指数后仍可能分走概率</td>
+<td>把无效分数设为负无穷；因果模式还要求键编号不超过查询编号</td>
+</tr>
+<tr>
+<td>把一整行负无穷直接减行最大值</td>
+<td>负无穷相减产生NaN</td>
+<td>填充的查询行临时用0作原点、1作分母，写回时屏蔽</td>
+</tr>
+<tr>
+<td>跳过本块后把旧状态也清零</td>
+<td>早期查询看不到后面的键，但之前的有效键仍应保留</td>
+<td>有旧最大值时，全遮罩新块令缩放因子为1，增加的分子分母均为0</td>
+</tr>
+</tbody></table></div>
+<p>这里真实查询总可以看见第0个键。若改成允许整行都无效的自定义遮罩，需要另外定义空行的结果，并在每块更新时识别“到目前为止没有有效键”的情形。手算程序<code>scan</code>采用空行输出0的约定。GPU内核只支持同长度自注意力的普通与因果两种模式。</p>
+<h2>从能算对到更快，三代工作分别改了哪里</h2>
+<p><a href="https://arxiv.org/abs/2205.14135">第一篇论文</a>把全局内存和片上存储之间的搬运量摆到算法设计的中心。为了避免在反向时再去读整张概率表，可以保留每行的归一化信息，再用Q、K分块重算概率。多算一些乘法是否值得，取决于省下的搬运能不能抵掉这部分开销。</p>
+<p>例如上游传来<code>dO</code>，本块有<code>dP = dO × Vᵀ</code>，还需要同一行的<code>sum(P*dP)</code>。因为<code>O = P × V</code>，把求和顺序交换，就能用该行<code>sum(O*dO)</code>得到这个数。每块用它算<code>dS = P * (dP − sum(O*dO))</code>，再求Q、K、V的梯度。这里星号表示逐元素乘，S指缩放后的分数。传回Q和K时还需乘那一份缩放系数。示例停在前向，不能直接替代训练内核。</p>
+<p><a href="https://arxiv.org/abs/2307.08691">FlashAttention-2</a>进一步减少非矩阵运算，让不同查询块并行。假设只有一个头、一条长序列，若只按批次和头拆任务，许多SM分不到工作。现在可把查询行也拆出去。在线程块内部，分给不同warp各自的查询行，复用相同K和V，就能减少合并局部输出时的共享内存交换。</p>
+<figure><button class="zoom" aria-label="放大图片，两个阶段如何交叠矩阵乘与Softmax"><img src="https://tridao.me/assets/img/2024-07-11-flash3/2_stage_pipelining.png" alt="两个阶段如何交叠矩阵乘与Softmax" width="652" height="140" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>FlashAttention作者Tri Dao原图 · 两个阶段如何交叠矩阵乘与Softmax　<a href="https://tridao.me/assets/img/2024-07-11-flash3/2_stage_pipelining.png">看原图</a> · <a href="https://tridao.me/blog/2024/flash3/">出处</a></figcaption></figure>
+<p>横着追图中的编号0、1、2。看见不同编号占据相同时间区间，就知道作者在安排相邻数据块的工作交叠。第一个块要先准备好分数，最后一个块还要等结果排空。中间稳定运行时，可以在进行某一块Softmax的同时推进另一块的矩阵运算。为此需要暂存更多中间量，寄存器压力可能上升。</p>
+<p>A100上先练查询分块和复用，观察块数、共享内存与寄存器限制。H200属于Hopper架构，还可研究<a href="https://tridao.me/blog/2024/flash3/">FlashAttention-3作者讲解</a>中的异步搬运TMA与线程束组矩阵乘WGMMA。前者能承担按描述符搬运张量块的工作，后者让一组warp合作发起矩阵乘。要验证实际生成的指令，仍需看编译产物和分析器。上图是作者的调度设计，教学内核没有实现这套专用流水线。</p>
+<h2>动手复核三种结果</h2>
+<p>先进入本节源码目录。第一条只依赖Python标准库。第二条在已具备PyTorch的环境中比较CPU分块计算与双精度<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.functional.scaled_dot_product_attention.html">缩放点积注意力</a>。第三条才需要可用的CUDA版PyTorch与Triton，分别在两台机器上分配一张卡执行。</p>
+<pre tabindex="0"><code>python3 attention_tiles.py
+python3 attention_tiles.py --check --n 65
+python3 attention_tiles.py --cuda --n 65
+</code></pre>
+<p>先找到手算的7和5.5。再把长度依次换为1、31、32、33、65，普通和因果各跑一次。参考值基于同一份舍入到FP16的合成输入，用FP64计算。CPU绝对和相对容差各为1e−11，GPU教学实现用0.003和0.003。若只在33或65出错，优先查尾块。若只有因果结果错，把查询2能看见的键列出来。绝对误差与相对误差要一起看，接近0的分量只看相对误差会误导判断。</p>
+<p>最后再打开<a href="https://triton-lang.org/main/getting-started/tutorials/06-fused-attention.html">Triton官方融合注意力实现</a>。先找它在哪里更新行最大值和分母，再看它如何跳过完整的未来区域。教学内核仍会遍历所有键块，因果遮罩并不自动把执行量减半。这里用自然指数，换成以2为底的指数时应把分数乘上<code>log₂(e)</code>，不能只替换函数名。</p>
+<p>在两台八卡服务器上，把相同测试分给各卡只说明每张卡能独立算对。若让不同卡各持有一部分键和值，参与合并的查询必须相同。各卡先归约行最大值，再按共同原点缩放各自分子分母，最后分别求和并相除。若只是把八个局部输出取平均，就又回到了开始时把3和9错合成6的问题。</p>
+<footer><a href="#unit-06">上一节<br><strong>用Triton实现分块矩阵乘，右下角只剩5行21列怎么办</strong></a><a href="#unit-08">下一节<br><strong>把算子接回PyTorch，怎样证明一次优化真的有用</strong></a></footer></article>
+<article id="unit-08" data-quiz="05-面试题收集/CUDA编程与算子开发追问.md">
+<div class="meta"><span>算子与性能</span><span>第8节 / 共8节</span></div>
+<h1 tabindex="-1">把算子接回PyTorch，怎样证明一次优化真的有用</h1><p>第1节已经能在独立程序里算出1003个和。现在训练代码想写成<code>z = vector_add(x, y)</code>，后面继续算损失，再调<code>backward()</code>。直接把两个地址交给内核，结果看起来对了，为什么还要写一层包装？</p>
+<p>框架需要知道几件事。输入能否是切片，两个长度不同的向量能否广播，输出是否覆盖某个输入，梯度往哪里传，编译时能否推断输出形状。我们先把这些要求写清，再去比速度。最终目标是让你能解释哪次改动值得保留。</p>
+<h2>先把第一个内核变成可调用的算子</h2>
+<p>本节<a href="11-机器学习与深度学习基础/CUDA编程与算子开发/operator_lab.py">配套程序operator_lab.py</a>重新用Triton表达第1节的向量加法。它没有把独立的C++可执行文件加载到Python里。这样可以先在普通电脑上验证框架行为，再在GPU上换成真正的设备实现。若要直接封装已有的CUDA C++函数，还需要编译扩展、注册实现、取得当前设备与流并处理张量生命周期。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">约定</th>
+<th scope="col">为什么这样选</th>
+<th scope="col">违反时怎样发现</th>
+</tr></thead><tbody>
+<tr>
+<td>两个一维连续FP32向量，形状完全相同</td>
+<td>用同一个线性偏移读两份输入</td>
+<td>把长度257的向量替换成256，应该在提交前被拒绝</td>
+</tr>
+<tr>
+<td>输入位于同一设备，GPU练习用进程选定的卡</td>
+<td>两个地址必须在对应设备上下文里可用</td>
+<td>先查两份张量的device和进程可见设备</td>
+</tr>
+<tr>
+<td>输出独立分配，不改输入</td>
+<td>调用者可能还要使用原值</td>
+<td><code>mutates_args={}</code>声明无原地写入，另做注册检查</td>
+</tr>
+<tr>
+<td>空向量返回空输出，非空向量每块最多256项</td>
+<td>长度为0时不启动空网格</td>
+<td>检查0、1、255、256、257和1003</td>
+</tr>
+<tr>
+<td>上限4194304个元素</td>
+<td>把程序限制在本课合成样本范围</td>
+<td>超出范围明确报错，换大规模要重新评估索引和参考值</td>
+</tr>
+</tbody></table></div>
+<p>下面是设备部分的核心。第1节里每个线程计算一个编号，这里每个程序实例用<code>tl.arange</code>表达一组逻辑位置。编译器再决定这些位置交给多少线程执行。256个位置不等于必须启动256个物理线程。</p>
+<pre tabindex="0"><code>@triton.jit
+def add_kernel(X, Y, Out, N, BLOCK: tl.constexpr):
+    i = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)
+    valid = i &lt; N
+    x = tl.load(X+i, mask=valid, other=0.0)
+    y = tl.load(Y+i, mask=valid, other=0.0)
+    tl.store(Out+i, x+y, mask=valid)
+</code></pre>
+<p>外层函数用<code>@torch.library.triton_op("course_cuda::vector_add", mutates_args={})</code>注册。前半是命名空间，后半是算子名。CPU路径调用<code>torch.add</code>。CUDA路径先用<code>torch.empty_like(x)</code>取得输出，再调用包装过的内核。下面只摘录非空输入对应的几行。</p>
+<pre tabindex="0"><code>grid = (triton.cdiv(n, 256),)
+torch.library.wrap_triton(add_kernel)[grid](x, y, out, n, BLOCK=256)
+</code></pre>
+<p><code>wrap_triton</code>让依赖框架追踪机制的工具能看见这次启动。<code>triton_op</code>让编译系统有机会理解内部由哪些操作组成。注册可以让调用进入PyTorch的算子分派流程，不能保证后续一定融合。需要追到具体分派表时回看<a href="11-机器学习与深度学习基础/PyTorch底层执行原理/02-从Python到算子分派.md">PyTorch算子分派</a>。接口和示例可对照<a href="https://docs.pytorch.org/docs/2.9/library.html">PyTorch注册说明</a>及<a href="https://docs.pytorch.org/tutorials/recipes/torch_compile_user_defined_triton_kernel_tutorial.html">Triton接入教程</a>。</p>
+<h2>正向结果一样，反向仍可能是错的</h2>
+<p>设<code>z[i] = x[i] + y[i]</code>。后续计算的损失L对<code>z[i]</code>的导数为<code>g[i]</code>。改变<code>x[i]</code>一个很小的量，<code>z[i]</code>就改变同样的量，所以损失对<code>x[i]</code>的导数也是<code>g[i]</code>。对<code>y[i]</code>同理。本题没有广播，也不用保留输入数值。</p>
+<pre tabindex="0"><code>def backward(ctx, grad):
+    return grad, grad
+
+vector_add.register_autograd(backward)
+</code></pre>
+<p>如果只测<code>z.sum().backward()</code>，传入的梯度刚好全是1。有人把反向写死成两份全1，测试照样通过。配套程序改用<code>i % 7 − 3</code>作上游梯度，这就同时覆盖了负数、零和正数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">位置i</th>
+<th scope="col">x</th>
+<th scope="col">y</th>
+<th scope="col">z</th>
+<th scope="col">上游梯度</th>
+<th scope="col">预期两份输入梯度</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">1</td>
+<td class="right">1</td>
+<td class="right">−3</td>
+<td>−3，−3</td>
+</tr>
+<tr>
+<td class="right">3</td>
+<td class="right">3</td>
+<td class="right">7</td>
+<td class="right">10</td>
+<td class="right">0</td>
+<td>0，0</td>
+</tr>
+<tr>
+<td class="right">6</td>
+<td class="right">6</td>
+<td class="right">13</td>
+<td class="right">19</td>
+<td class="right">3</td>
+<td>3，3</td>
+</tr>
+<tr>
+<td class="right">1002</td>
+<td class="right">1002</td>
+<td class="right">2005</td>
+<td class="right">3007</td>
+<td class="right">−2</td>
+<td>−2，−2</td>
+</tr>
+</tbody></table></div>
+<p>换一道题就会看出约定的价值。如果允许y是一个标量，它会被所有输出使用。此时传给y的梯度要把所有位置的g相加，直接原样返回一整个向量已经不符合这个标量的形状。放宽输入限制时要同步修改公式和测试。</p>
+<p>先在源码目录执行<code>python3 operator_lab.py</code>。在PyTorch 2.9.1的CPU环境中，空向量不读最后一项，1003项的最后一个数为3007。程序验证两份非均匀梯度，拒绝错误长度、隔列切片和双精度输入，再检查注册是否符合框架预期。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">检查项</th>
+<th scope="col">它能说明什么</th>
+<th scope="col">还需自己证明什么</th>
+</tr></thead><tbody>
+<tr>
+<td>直接比对<code>3*i+1</code></td>
+<td>写到了正确的元素</td>
+<td>随机输入下也要和框架算子比较</td>
+</tr>
+<tr>
+<td><code>torch.autograd.grad</code></td>
+<td>这次给定梯度传到了两个输入</td>
+<td>新运算要重新推导并检验导数</td>
+</tr>
+<tr>
+<td><code>torch.library.opcheck</code></td>
+<td>核对声明、自动求导注册、虚拟张量与编译相关行为</td>
+<td>它不验证导数公式本身，也不能证明设备内存安全</td>
+</tr>
+<tr>
+<td><code>torch.compile</code>与即时执行对照</td>
+<td>指定路径能否捕获并给出相同结果</td>
+<td>首次编译成本和稳定运行收益要另测</td>
+</tr>
+</tbody></table></div>
+<h2>怎样给这次优化计时</h2>
+<p>在A100和H200上各申请一张卡。两端先运行第一条检查小输入。第二条把长度改为4194304，比较原生加法、注册算子、编译后的注册算子。示例需要支持相应接口的CUDA版PyTorch与Triton。第三条只用来单独复测不含编译路径的前两项。</p>
+<pre tabindex="0"><code>python3 operator_lab.py --cuda --n 1003
+python3 operator_lab.py --cuda --n 4194304 --bench --compile
+python3 operator_lab.py --cuda --n 4194304 --bench
+</code></pre>
+<p>先解释一次输出。<code>device_us</code>在当前CUDA流上用两个事件夹住100次前向，等待末尾事件后除以100。<code>wall_us</code>另起一组，主机计时从提交前开始，到当前流完成100次调用为止。每种实现预热20次，分别记录9组。保留了每次申请输出的路径，复用了输入，不含读文件、从主机拷贝输入或把完整结果拷回主机的开销。</p>
+<p>设备事件之间也会包含主机提交不及时导致的空隙。两套计时来自不同轮次，不能直接相减就称为精确的Python耗时。每组算的是连续调用的均摊开销，不能当成一次请求的尾延迟。第一次编译发生在预热或校验阶段，因此若关心冷启动，要新开进程单独记录首次调用到同步完成的时间，并注明编译缓存状态。</p>
+<h3>算清楚逻辑带宽，再决定要不要改内核</h3>
+<p>向量加法每项读取两个FP32、写一个FP32，一共12字节，只有一次加法。4194304项逻辑流量是50331648字节，即48 MiB。假设某一组平均每次50微秒，逻辑带宽是<code>50331648 ÷ 50 ÷ 1000 ≈ 1006.63 GB/s</code>。这是练习数字，未在任一服务器上测得。</p>
+<p>为什么叫逻辑带宽？输入反复使用可能命中缓存，输出分配也可能复用之前的地址。物理显存上不一定真的走了这么多字节。若把50微秒改成25微秒，算出的逻辑带宽翻倍，也还不能宣称显存带宽翻倍。</p>
+<figure><button class="zoom" aria-label="放大图片，从运算强度和实测点读Roofline"><img src="https://docs.nvidia.com/nsight-compute/_images/roofline-overview.png" alt="从运算强度和实测点读Roofline" width="1007" height="610" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA Nsight Compute原图 · 从运算强度和实测点读Roofline　<a href="https://docs.nvidia.com/nsight-compute/_images/roofline-overview.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">出处</a></figcaption></figure>
+<p>在图下方找横轴，每搬一字节能做多少浮点运算。向量加法按上面的逻辑估计只有1/12。纵轴是每秒实际完成的运算量。左侧斜线受带宽限制，右侧横线受计算吞吐限制。具体点到达哪条线，需要使用同一层存储的流量、匹配精度的峰值以及一致的操作数口径。图中的圆点离上界很远，光凭它位于左边还不能断言带宽已经跑满。</p>
+<p>把第4节的分块矩阵乘放在旁边想。多次复用一份输入，理论上能让同一层传输的每字节承担更多运算。但若为此增加的寄存器太多、可驻留的线程块变少，等待未必能藏住。下一步要看数据在哪一层重复流动。</p>
+<figure><button class="zoom" aria-label="放大图片，A100示例中的缓存与显存流量"><img src="https://docs.nvidia.com/nsight-compute/_images/memory-chart-a100.png" alt="A100示例中的缓存与显存流量" width="1513" height="740" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA Nsight Compute原图 · A100示例中的缓存与显存流量　<a href="https://docs.nvidia.com/nsight-compute/_images/memory-chart-a100.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">出处</a></figcaption></figure>
+<p>先顺着Global看L1/TEX，再看L2与Device Memory之间的箭头。注意图中L2命中率为98.06%，它描述的是这个官方示例中相应缓存的访问，不能移到你的程序里。左边出现的指令数、请求数和右边的字节数也不能直接画等号。下方还有从全局内存向共享内存搬运的路径。读报告时先选要比较的两层，再取两版内核同口径的数。</p>
+<h2>用同一份矩阵给优化找证据</h2>
+<p>若已按第3节编译<code>gemm.cu</code>并保留了Bash变量<code>out</code>，用下列命令分别抓一个预热后的内核。先确认环境已允许访问性能计数器。命令中的跳过次数针对匹配的启动，程序为每种实现先启动1次核验结果，再预热5次，因此各跳过6次。编译器显示的名字不匹配时，先查实际内核名再调整过滤条件。参阅<a href="https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html">Nsight Compute命令说明</a>。</p>
+<pre tabindex="0"><code>ncu --set full --kernel-name 'regex:naive' --launch-skip 6 --launch-count 1 "$out/gemm_gpu" 512 512 512
+ncu --set full --kernel-name 'regex:tiled' --launch-skip 6 --launch-count 1 "$out/gemm_gpu" 512 512 512
+</code></pre>
+<p>分析器可能为不同计数器重放同一内核，改变缓存状态。用它解释现象，最终延迟回到无分析器的运行中测。机器没有采集权限时，保留正确性与独立计时结果，把硬件计数器留空。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察结果</th>
+<th scope="col">先查哪一项</th>
+<th scope="col">下一次只改一个条件</th>
+</tr></thead><tbody>
+<tr>
+<td>分块后全局请求少了，时间却没降</td>
+<td>共享内存冲突、屏障等待、寄存器和驻留块</td>
+<td>保持形状和类型一致，只调整分块或共享布局</td>
+</tr>
+<tr>
+<td>小矩阵慢，大矩阵快</td>
+<td>网格块数、尾块浪费、主机提交间隙</td>
+<td>固定K，对比37×53与较大输出</td>
+</tr>
+<tr>
+<td>FP16版本很快但误差变大</td>
+<td>输入是否已舍入、累加和输出精度是否变化</td>
+<td>给参考实现同一份舍入后输入，再报告误差</td>
+</tr>
+<tr>
+<td>单次内核提速但整步没变化</td>
+<td>它在整步里占多少，是否与别的工作重叠</td>
+<td>对照同一批输入下整步完成时间</td>
+</tr>
+</tbody></table></div>
+<p>假设训练一步原本100毫秒，其中这段独占关键路径的矩阵乘只有8毫秒。即使耗时减半，整步也只是96毫秒，加速比约1.042。若原来这段和通信重叠，能省下的时间可能更少。最后要回到<a href="11-机器学习与深度学习基础/PyTorch底层执行原理/08-用Profiler核对一行训练代码.md">完整训练的时间线</a>验证。</p>
+<h2>两台八卡怎样测才公平</h2>
+<p>第一轮各用一张卡。第二轮在两台机器上分别运行下面的Bash片段，前提是当前作业各自已经分配了8张可见卡。它沿用当前可见设备顺序，在同一台机器上启动八个独立进程。每个进程只向自己的卡提交工作。只拿到一张卡时停在上一轮。</p>
+<pre tabindex="0"><code>logs=$(mktemp -d) || exit 1
+pids=()
+for gpu in 0 1 2 3 4 5 6 7; do
+  python3 operator_lab.py --cuda --device "$gpu" --n 4194304 --bench &gt;"$logs/$gpu.log" 2&gt;&amp;1 &amp;
+  pids+=("$!")
+done
+status=0
+for pid in "${pids[@]}"; do
+  wait "$pid" || status=1
+done
+printf '日志目录 %s，失败标志 %s\n' "$logs" "$status"
+grep -H 'device_us' "$logs"/*.log
+</code></pre>
+<p>每份日志都要有完整校验和两种实现的计时。失败标志非0时先查对应日志，缺项不按0计算。这八份进程不做梯度归约，也没有共同的起跑屏障。它们适合筛查单卡与同机并发时的差异。若要报告整机吞吐，还需统一预热后的测量区间和完成计数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">对照组</th>
+<th scope="col">记录哪些值</th>
+<th scope="col">允许得出的结论</th>
+</tr></thead><tbody>
+<tr>
+<td>A100单卡和H200单卡</td>
+<td>相同版本、形状、数据类型、正确性、设备与主机中位数</td>
+<td>这一种工作负载在哪一段时间有差异</td>
+</tr>
+<tr>
+<td>每台机器各自八卡</td>
+<td>每卡中位数、最慢卡、失败项和实际运行重叠区间</td>
+<td>同机并发时是否出现持续落后的进程</td>
+</tr>
+<tr>
+<td>两台合计十六份结果</td>
+<td>按卡型分别汇总，保留各进程的运行条件</td>
+<td>独立算子重复运行是否一致。跨机训练收益另测</td>
+</tr>
+</tbody></table></div>
+<p>最后写一条能被别人复核的结论。先交代输入、版本、精度和参考答案，再给出原版与改动版的多轮时间，最后说明哪一项计数器或时间线支持你的解释。若优化没有带来稳定收益，保留原生实现也是一次完整的开发结论。</p>
+<footer><a href="#unit-07">上一节<br><strong>从在线Softmax到FlashAttention，亲手写一个分块注意力内核</strong></a><a href="05-面试题收集/CUDA编程与算子开发追问.md">复盘<br><strong>CUDA算子面试追问</strong></a></footer></article></main>
+<aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
+  document.title = title.textContent + ' · CUDA编程与算子开发';
+  headings = [...current.querySelectorAll('h2')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '节';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+
+{
+  const el = id => document.getElementById(id);
+  const write = (id,number) => {el(id).textContent=String(number)};
+  const line = (label,a,b) => '<tr><td>'+label+'</td><td>'+a+'</td><td>'+b+'</td></tr>';
+  function grid() {
+    const n=+el('elements').value, b=+el('block').value;
+    const blocks=el('floor').checked ? Math.floor(n/b) : Math.ceil(n/b);
+    const done=Math.min(blocks*b,n);
+    write('grid',blocks);
+    write('idle',blocks*b-done);
+    write('missing',n-done);
+    write('edge',done===0?'本次没有线程写入。':'最后写入第'+(done-1)+'项。块号'+
+          Math.floor((done-1)/b)+'，块内线程号'+((done-1)%b)+'，结果为'+(3*(done-1)+1)+'。');
+    write('problem',n===0?'空向量直接返回，避免启动零个块。':done<n?
+          '从编号'+done+'开始漏写。若算出0块，应先拒绝这个无效配置。':'所有位置各写一次。恰好整除时，看不出向下取整的错误。');
+  }
+  function tile() {
+    const m=37,n=53,k=29,s=+el('side').value;
+    const gx=Math.ceil(n/s),gy=Math.ceil(m/s),steps=Math.ceil(k/s);
+    write('shape',gx+' × '+gy);
+    write('rounds',steps);
+    write('shared',2*s*s*4+' B');
+    const a=gx*m*k,b=gy*k*n,one=m*n*k;
+    el('reads').innerHTML=line('A',one,a)+line('B',one,b)+line('合计',one*2,a+b);
+    const rows=m-(gy-1)*s,cols=n-(gx-1)*s,remain=k-(steps-1)*s;
+    write('corner','右下角只有'+rows+'行、'+cols+'列，写出'+(rows*cols)+'个结果。最后一轮K还剩'+
+      remain+'项。这个块要读A的'+(rows*remain)+'个数，读B的'+(cols*remain)+'个数。');
+  }
+  function attention() {
+    const f=+el('factor').value, masked=el('causal').checked;
+    const unit=Math.max(1,f), old=1/unit, next=f/unit, count=masked?1:2;
+    const l=2*old+count*next, u=6*old+(masked?8:18)*next;
+    const correct=u/l, wrong=(3+(masked?8:9))/2;
+    write('scale',old);
+    write('answer',Number(correct.toFixed(6)));
+    write('wrong',wrong);
+    el('progression').innerHTML=line('第一块',2,6)+line('旧值换原点',2*old,6*old)+
+      line('新块贡献',count*next,(masked?8:18)*next)+line('合并',l,u);
+    write('reason','两个块原始权重之和分别为2和'+(f*count)+'。'+
+      (Math.abs(correct-wrong)<1e-9?'两块恰好等重，错误算法也能通过这次测试。换一个倍率试试。':
+      '把分子、分母分别合并后再相除，才能保留相对权重。'));
+  }
+  for (const [id,fn] of [['threads',grid],['reuse',tile],['attention',attention]]) {
+    el(id).onchange=fn;
+    fn();
+  }
+}
+</script>
+</body></html>

@@ -28,6 +28,16 @@
 |为什么Python返回了，GPU还在忙|[流与事件](PyTorch底层执行原理.html#unit-04) · [Autograd反向图](PyTorch底层执行原理.html#unit-05) · [显存复用](PyTorch底层执行原理.html#unit-06)|
 |损失看起来正常，怎么确认权重真的学对了|[单卡到十六卡](PyTorch底层执行原理.html#unit-07) · [Profiler实战](PyTorch底层执行原理.html#unit-08) · [单步实验程序](11-机器学习与深度学习基础/PyTorch底层执行原理/trace_step.py)|
 
+### CUDA编程与算子开发
+
+**[写第一个CUDA内核](CUDA编程与算子开发.html#unit-01)**　·　[八节目录和六份程序](11-机器学习与深度学习基础/CUDA编程与算子开发/README.md)　·　[八组追问](05-面试题收集/CUDA编程与算子开发追问.md)
+
+|练习|动手顺序|
+|---|---|
+|把循环交给GPU|[1003个数做加法](CUDA编程与算子开发.html#unit-01) · [从源码到机器指令](CUDA编程与算子开发.html#unit-02)|
+|把一个矩阵乘写出几种实现|[朴素内核](CUDA编程与算子开发.html#unit-03) · [共享内存](CUDA编程与算子开发.html#unit-04) · [Tensor Core](CUDA编程与算子开发.html#unit-05) · [Triton](CUDA编程与算子开发.html#unit-06)|
+|开发一个能验证的算子|[分块注意力与FlashAttention](CUDA编程与算子开发.html#unit-07) · [PyTorch注册、反向与性能分析](CUDA编程与算子开发.html#unit-08)|
+
 ## Linux、Ubuntu与国产环境适配
 
 两台八卡机都要等40秒才能接请求。给磁盘提速一倍，一台省了16秒，另一台只省1秒。先到第08模块拆开时间线，再跟着[一条2048字节的推理请求](Linux内核与推理请求.html)，看前端早交了1.5毫秒，为什么第一段回答还在原地。到第09模块查一条尾号为`0097`的请求，判断换过系统、数据库与加速卡后，返回结果为什么少了两个零。
