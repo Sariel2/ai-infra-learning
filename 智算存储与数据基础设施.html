@@ -1,0 +1,2298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>智算存储与数据基础设施 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+
+#placement{border:1px solid #9fbeb7;background:#f5faf7;color:#183a36;border-radius:15px;padding:19px;margin:22px 0;font-size:15px;line-height:1.65}
+#placement h2{margin:0 0 9px;font-size:21px;color:#163e3b}
+#placement p{color:#375853;margin:8px 0;font-size:15px}
+#placement .choices{display:grid;grid-template-columns:1fr 1fr;gap:11px 16px;margin:17px 0}
+#placement label{font-size:14px;display:grid;gap:4px;font-weight:600;color:#294d46;min-width:0}
+#placement select,#placement button{border:1px solid #8daea5;color:#17443c;background:white;padding:9px 7px;font:inherit;min-width:0;max-width:100%;border-radius:7px;min-height:42px}
+#placement button{cursor:pointer}
+#placement .readout{border-radius:11px;padding:13px;background:#103e3b;color:white;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#placement .readout b{display:block;color:#f3fff7;font-size:clamp(18px,2.1vw,24px);font-variant-numeric:tabular-nums}
+#placement .readout span{font-size:13px;color:#d3ebe3}
+#placement #where{padding:9px 12px;background:#e2efe8;border-left:3px solid #117967;overflow-wrap:anywhere}
+#placement #why{font-variant-numeric:tabular-nums}
+@media(max-width:550px){
+ #placement{padding:12px}#placement .choices{grid-template-columns:1fr;gap:8px}
+ #placement .readout{grid-template-columns:1fr}
+ #placement .readout div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-01" class="brand"><span>AI Infra</span> 智算存储与数据基础设施</a>
+<a href="10-智算存储与数据基础设施/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/智算存储与数据基础设施追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">13节</span>
+<input id="query" type="search" placeholder="搜索标题、正文或器件" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>NAND怎样记住一个比特</span></a><a href="#unit-02"><b>02</b><span>SSD控制器和闪存映射</span></a><a href="#unit-03"><b>03</b><span>从PCIe到NVMe队列</span></a><a href="#unit-04"><b>04</b><span>Linux怎样读出一个文件</span></a><a href="#unit-05"><b>05</b><span>从共享目录到对象存储</span></a><a href="#unit-06"><b>06</b><span>并行文件系统怎样分担请求</span></a><a href="#unit-07"><b>07</b><span>从SSD到显存，哪一段能绕开主存</span></a><a href="#unit-08"><b>08</b><span>只拿权重的一部分，应该从文件的第几个字节读起</span></a><a href="#unit-09"><b>09</b><span>一份384GiB的模型，怎样装进两台机器的十六张卡</span></a><a href="#unit-10"><b>10</b><span>下一批数据到了，GPU为什么还在等</span></a><a href="#unit-11"><b>11</b><span>第31次更新结束了，检查点什么时候才算写完</span></a><a href="#unit-12"><b>12</b><span>从16张卡缩到8张，怎样证明训练从中断处接上了</span></a><a href="#unit-13"><b>13</b><span>十六张卡都说加载成功，怎样证明没有少一片</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-01" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>介质与设备</span><span>第1节 / 共13节</span></div>
+<h1 tabindex="-1">NAND怎样记住一个比特</h1><p>一台八卡A100服务器和一台八卡H200服务器都关机了。明早重新上电，GPU显存里的权重得重新加载，断电前已经可靠保存到固态硬盘的模型文件却还能读出来。拔掉电源之后，盘里究竟留下了什么？</p>
+<p>先把问题缩小。这一卷用一份合成模型做练习。24个权重文件，每个文件的有效数据为16GiB，总计384GiB。我们暂时只看第一个文件开头的一小段权重。假设这段数据已经持久化在一块使用NAND闪存的SSD上，读它时没有命中任何缓存。无论这块盘插在计算服务器里，还是装在远处的存储节点里，最后都要有人把闪存里的状态还原成数字。</p>
+<h2>断电前究竟改变了什么</h2>
+<p>把晶体管想成一条可以控制电流的通道。源极和漏极之间具备合适的电压条件时，给栅极施加的电压会影响沟道能否导电。我们约定一个判断标准，让器件刚好达到规定导电程度的栅极电压，叫<strong>阈值电压</strong>。</p>
+<p>假设两个原本相同的存储单元，给其中一个单元的存储层放进一些电子。它们带负电，会影响栅极对沟道的控制。在下面这类器件中，需要把栅极电压调得更高，沟道才会达到相同的导电程度。于是，两个单元即使外观一样，用同一个电压去读，电流也可能不同。</p>
+<figure><button class="zoom" aria-label="放大图片，浮栅与氮化物电荷陷阱怎样围绕沟道"><img src="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27192225/SK_hynix_Comparison_of_2D-NAND_and_3D-NAND.png" alt="浮栅与氮化物电荷陷阱怎样围绕沟道" width="624" height="470" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SK海力士结构对照图 · 浮栅与氮化物电荷陷阱怎样围绕沟道　<a href="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27192225/SK_hynix_Comparison_of_2D-NAND_and_3D-NAND.png">看原图</a> · <a href="https://news.skhynix.com/en/flashback-the-evolution-of-nand-flash-technology/">出处</a></figcaption></figure>
+<p>先看左图的D、S和中间的沟道，浮栅在控制栅和沟道之间。再看右图，控制栅包围圆柱形的沟道，图中Nitride指氮化物层。电子可以被局部的陷阱束缚在绝缘材料中。电源断开后，器件中仍能保留这种电荷分布。两幅图展示两种具体结构，不能凭平面或立体这一个特征推断所有产品的存储材料。</p>
+<p>这里的“读”很巧。单元的电荷不用逐个取出来数。感测电路只要判断在给定条件下，电流有没有达到判据，就能推断阈值位于参考电压的哪一边。</p>
+<p>假设有两个单元，阈值分别为0.8V和1.8V。先忽略器件差异、通道串联和噪声，用下表中的教学数字判断。真实芯片的电压由器件设计决定。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">施加的参考电压</th>
+<th scope="col">阈值0.8V的单元</th>
+<th scope="col">阈值1.8V的单元</th>
+<th scope="col">能区分吗</th>
+</tr></thead><tbody>
+<tr>
+<td>0.5V</td>
+<td>未达到判据</td>
+<td>未达到判据</td>
+<td>不能</td>
+</tr>
+<tr>
+<td>1.3V</td>
+<td>达到判据</td>
+<td>未达到判据</td>
+<td>能</td>
+</tr>
+<tr>
+<td>2.1V</td>
+<td>达到判据</td>
+<td>达到判据</td>
+<td>不能</td>
+</tr>
+</tbody></table></div>
+<p>读出一个比特，需要先把器件状态分成两个可区分的范围，再约定各自代表哪个数字。这也解释了为什么写入需要额外的控制过程。编程时，芯片用电压脉冲改变电荷分布，反复校验目标状态是否达到。若本该停在中间一档却写过了头，就可能被读成相邻的编码。</p>
+<h2>一只晶体管怎样放下三个比特</h2>
+<p>现在把参考电压增加到三个，按从低到高的顺序比较。阈值可能落在最左边、两个中间区间之一或最右边。四种结果够区分四个编码，正好能表示两位二进制数。</p>
+<figure><button class="zoom" aria-label="放大图片，从SLC到QLC的阈值分布与比特编码"><img src="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27192218/SK_hynix_MLC_Cell_States.png" alt="从SLC到QLC的阈值分布与比特编码" width="624" height="558" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SK海力士存储单元状态图 · 从SLC到QLC的阈值分布与比特编码　<a href="https://d18r0a86za96sg.cloudfront.net/wp-content/uploads/2026/05/27192218/SK_hynix_MLC_Cell_States.png">看原图</a> · <a href="https://news.skhynix.com/en/flashback-the-evolution-of-nand-flash-technology/">出处</a></figcaption></figure>
+<p>沿横向读第二行。图中四档从左到右分别写着11、10、00、01。假设读出的状态位于第三档，用这张表解码就是00。这里不能照着普通二进制从小到大点数。把同一行中相邻两档的编码比较一下，看看有几位发生了变化。</p>
+<p>每个峰有宽度，因为写入相同编码的一群单元，阈值也会有差异。参考值要放在相邻分布之间，才有机会把左右两群单元分开。图中的曲线是示意，不能据此读出某款SSD的实测误码率。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">常见标法</th>
+<th scope="col">每单元承载的比特</th>
+<th scope="col">需区分的状态</th>
+<th scope="col">完整划分这些状态的边界数</th>
+</tr></thead><tbody>
+<tr>
+<td>SLC</td>
+<td class="right">1</td>
+<td class="right">2</td>
+<td class="right">1</td>
+</tr>
+<tr>
+<td>两位MLC</td>
+<td class="right">2</td>
+<td class="right">4</td>
+<td class="right">3</td>
+</tr>
+<tr>
+<td>TLC</td>
+<td class="right">3</td>
+<td class="right">8</td>
+<td class="right">7</td>
+</tr>
+<tr>
+<td>QLC</td>
+<td class="right">4</td>
+<td class="right">16</td>
+<td class="right">15</td>
+</tr>
+</tbody></table></div>
+<p>从TLC到QLC，每个单元可多放三分之一的数据，但要区分的状态从8种增加到16种。在相似的阈值窗口中，相邻状态更难分开。上表的15条边界不代表读一次QLC一定串行比较15次。目标页需要哪些参考值，取决于编码和读出策略。</p>
+<p>再想想模型里的BF16权重。它在文件里占16个比特。TLC则描述介质中一个单元可区分多少状态。把同一份文件从TLC盘复制到QLC盘，权重的精度不会自动改变。控制器还会做编码、纠错和跨芯片布局，不能到电镜图里圈出一个连续小区域就说找到了某个参数。</p>
+<h2>显微镜里的层数和容量</h2>
+<figure><button class="zoom" aria-label="放大图片，321层NAND的垂直沟道分段与源极板"><img src="https://www.techinsights.com/sites/default/files/2023-08/SK-hynix-321-Fig-1.jpg" alt="321层NAND的垂直沟道分段与源极板" width="584" height="970" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>SK海力士FMS展示截面，TechInsights图1 · 321层NAND的垂直沟道分段与源极板　<a href="https://www.techinsights.com/sites/default/files/2023-08/SK-hynix-321-Fig-1.jpg">看原图</a> · <a href="https://www.techinsights.com/blog/sk-hynix-321-layer-4d-nand">出处</a></figcaption></figure>
+<p>这是SK海力士公布的321层结构截面，TechInsights在原资料上标出了VC1、VC2、VC3和两处段间交界。顺着图从最下方的源极板向上读，可以看到纵向结构如何分段。图里的三段代表制造上的堆叠分段。一个单元能放几位，要回到前面的阈值分布判断。</p>
+<figure><button class="zoom" aria-label="放大图片，美光232层NAND的垂直沟道俯视图"><img src="https://www.techinsights.com/sites/default/files/2023-08/SK-hynix-321-Fig-2.jpg" alt="美光232层NAND的垂直沟道俯视图" width="600" height="450" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>TechInsights扫描电镜图2 · 美光232层NAND的垂直沟道俯视图　<a href="https://www.techinsights.com/sites/default/files/2023-08/SK-hynix-321-Fig-2.jpg">看原图</a> · <a href="https://www.techinsights.com/blog/sk-hynix-321-layer-4d-nand">出处</a></figcaption></figure>
+<p>换成美光232层产品的俯视电镜图。沿黄色标注找出相邻的圆形结构，再看上下两条标为slit的狭缝。俯视图能帮助理解同一平面有许多垂直通道。它和上一张截面取自不同产品，两者的间距、层数和工艺参数不能拼在一起算容量。</p>
+<p>一条竖直通道沿途被多层栅极控制，多个单元串联形成一串。选中某层的字线后，其余串联单元需要加上适合通过的偏压，让电流能经过它们。感测电路才有机会从位线上的响应判断目标单元的状态。许多串可以一同接受选择，读出一组数据。<a href="https://news.skhynix.com/en/how-sk-hynixs-advanced-4d-nand-technologies-are-overcoming-stacking-limitations/">SK海力士的堆叠工艺说明</a>还解释了层数增加后，为何加工深孔和维持各层特性一致会越来越难。</p>
+<h2>读一个权重时，为何会动到一整页</h2>
+<p>NAND里的页和擦除块决定了读写工作的基本尺度。读出时，选中的单元组先把数据交给芯片内部的页缓冲区，控制器再取走需要的部分并处理纠错。写过的位置想自由地恢复到擦除态，通常得以更大的块为单位擦除。若块里其他内容还有效，就要先妥善保存它们。<a href="https://spdk.io/doc/ssd_internals.html">SPDK的闪存内部结构说明</a>把这种限制与主机看到的逻辑块联系起来。</p>
+<p>拿四个容易混淆的单位做一次练习，容量均为假设。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">对象</th>
+<th scope="col">题设大小</th>
+<th scope="col">它约束哪一步</th>
+</tr></thead><tbody>
+<tr>
+<td>一个BF16参数</td>
+<td class="right">2字节</td>
+<td>模型如何解释数据</td>
+</tr>
+<tr>
+<td>盘向主机暴露的一个逻辑块</td>
+<td class="right">4KiB</td>
+<td>主机按什么单位描述盘上地址</td>
+</tr>
+<tr>
+<td>一个闪存数据页</td>
+<td class="right">16KiB</td>
+<td>本题中芯片一次感测的数据范围</td>
+</tr>
+<tr>
+<td>一个含256页的擦除块</td>
+<td class="right">4MiB</td>
+<td>本题中重新擦除的范围</td>
+</tr>
+</tbody></table></div>
+<p>若这次只要4KiB，且刚好落在一页内，简化模型下感测16KiB就够。若从一页最后2KiB开始取连续4KiB，就要碰到两页。第二个例子说的是芯片数据范围，并不声称可以给4KiB逻辑块设备直接提交半块起步的命令。主机可能先扩大读取范围，再截出所需数据。</p>
+<p>按16KiB整齐排放，单个16GiB文件的净荷等于1,048,576个数据页的容量。24个文件就是25,165,824页的容量。<strong>这是数据量的换算。</strong> 纠错冗余、未对齐边界、映射变化、跨芯片并行以及上层缓存都会影响真实读出次数。</p>
+<h2>为什么昨天读得出来，今天可能要重读</h2>
+<p>数据停留时间、温度、擦写磨损和相邻单元的影响，都可能使真实阈值偏离最初位置。一次判断落在错误的一侧时，控制器可尝试利用冗余校验信息恢复数据，必要时改变读取参考条件再试。这就会产生某些读请求格外慢的情况。若仍无法纠正，设备可能向主机报告错误。<a href="https://news.skhynix.com/en/research-inside-ep1/">相邻电荷陷阱的研究案例</a>给出了垂直堆叠带来的干扰实例。</p>
+<p>假设A机加载第一个文件只用两秒，H机偶尔要六秒。此时只知道一次文件读取花的时间。先问两边读的是否同一版本、是否都落到本地盘、是否命中缓存、是否有别的作业在写。还需要设备延迟和错误证据，才能继续往闪存内部追。即使SSD完成了纠错，应用仍应核对模型文件的版本、长度和内容摘要，防止完整读回了错误版本。</p>
+<p><strong>留一道题。</strong> 盘里的一个4KiB逻辑块要更新，同一擦除块里的其他页仍然有用。怎样让主机看到新内容，同时不必每次都搬完整块？下一课拆开SSD，找出谁在记住新位置。</p>
+<footer><span></span><a href="#unit-02">下一节<br><strong>SSD控制器和闪存映射</strong></a></footer></article>
+<article id="unit-02" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>介质与设备</span><span>第2节 / 共13节</span></div>
+<h1 tabindex="-1">SSD控制器和闪存映射</h1><p>接着上一课的难题。训练任务每隔一段时间保存进度。假设系统这次只改了一个4KiB逻辑块，盘上恰好有一整块闪存仍放着别的有效数据。如果每次都读出整块、改掉4KiB、擦除、再写回，训练要等多久？</p>
+<p>固态盘有个方便之处。主机只要求下次读同一个逻辑地址时得到新内容。<strong>它没有要求新内容必须留在原来的闪存单元上。</strong> 可以先去空闲位置写一份新的，再让这个逻辑地址指向新位置。谁负责维护这种对应关系？先看一块拆去外壳的盘。</p>
+<h2>从连接器一直看到储能器件</h2>
+<figure><button class="zoom" aria-label="放大图片，英特尔DC P4500长条形固态盘的电路板"><img src="https://www.servethehome.com/wp-content/uploads/2022/01/Intel-DC-P4500-8TB-Cliffdale-Ruler-SSD-Side-2.jpg" alt="英特尔DC P4500长条形固态盘的电路板" width="800" height="366" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ServeTheHome拆机实拍 · 英特尔DC P4500长条形固态盘的电路板　<a href="https://www.servethehome.com/wp-content/uploads/2022/01/Intel-DC-P4500-8TB-Cliffdale-Ruler-SSD-Side-2.jpg">看原图</a> · <a href="https://www.servethehome.com/inside-the-8tb-intel-dc-p4500-ruler-ssd-edsff-e1-l-micron-kioxia/">出处</a></figcaption></figure>
+<p>顺着照片从右往左看。最右端的板边触点接到主机一侧。它旁边有控制器，再向左是多枚存储封装，最左边排着一组圆柱形器件。这是ServeTheHome拆解的英特尔DC P4500长条形固态盘，适合观察部件分布。今天机房里的盘可能采用完全不同的尺寸和布置，不要拿这张照片给两台八卡机认型号。</p>
+<figure><button class="zoom" aria-label="放大图片，控制器与板边连接器之间的走线和器件"><img src="https://www.servethehome.com/wp-content/uploads/2022/01/Intel-DC-P4500-8TB-Cliffdale-Ruler-SSD-Controller-and-Connector.jpg" alt="控制器与板边连接器之间的走线和器件" width="800" height="420" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ServeTheHome拆机特写 · 控制器与板边连接器之间的走线和器件　<a href="https://www.servethehome.com/wp-content/uploads/2022/01/Intel-DC-P4500-8TB-Cliffdale-Ruler-SSD-Controller-and-Connector.jpg">看原图</a> · <a href="https://www.servethehome.com/inside-the-8tb-intel-dc-p4500-ruler-ssd-edsff-e1-l-micron-kioxia/">出处</a></figcaption></figure>
+<p>把视线放在右边触点和中间较大的方形封装之间。能看到多条平行走线，还有一组供电相关的小器件。蓝色覆盖物挡住了芯片表面的字样。只凭颜色分不清DRAM和NAND，更不能靠数平行走线认定实际启用了几条PCIe通道。要查具体器件，还需板号、芯片丝印、产品手册和系统枚举结果互相印证。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">部件</th>
+<th scope="col">一个读取请求到达时</th>
+<th scope="col">保存训练进度时</th>
+</tr></thead><tbody>
+<tr>
+<td>主机接口</td>
+<td>接收命令，按约定把数据送到主机指定的缓冲区</td>
+<td>从主机指定的缓冲区取数据</td>
+</tr>
+<tr>
+<td>控制器与固件</td>
+<td>查逻辑地址、选闪存通道、安排读取、检查错误</td>
+<td>选择新位置，记录映射变化，管理擦除和后台整理</td>
+</tr>
+<tr>
+<td>片上SRAM或板上DRAM</td>
+<td>可缓存近期映射和临时数据</td>
+<td>可暂存待处理数据、映射更新与队列状态</td>
+</tr>
+<tr>
+<td>NAND封装</td>
+<td>从内部裸晶读出编码后的数据</td>
+<td>保存用户数据和恢复映射所需的信息</td>
+</tr>
+<tr>
+<td>供电与保护电路</td>
+<td>稳定供电，监测电压变化</td>
+<td>带相应保护的产品可在掉电后完成必要的收尾</td>
+</tr>
+</tbody></table></div>
+<p>盘里的DRAM和服务器的主存各自归不同的控制器管理。盘上也未必有独立DRAM。有的设计依赖片上存储和按需调入的映射页，有的还可以借用主机分配的一小块内存。即使型号写着有DRAM，能留给用户数据的容量也要扣掉控制器自己的工作空间。</p>
+<h2>一张很大的地址表</h2>
+<p>主机用LBA，也就是逻辑块地址，描述要读哪里。SSD内部的闪存转换层通常简称FTL，负责将这些逻辑地址映射到闪存上的实际位置。把控制器看成查询系统，就能估算它要维护多少信息。</p>
+<p>一块假设有4TiB可寻址容量的盘，若按4KiB一项建立映射，一共有1,073,741,824项。即便每项只占4字节，也需要4GiB。这里还没计入校验、空闲块管理和恢复记录。真实产品可以改变映射粒度、分层保存或只把活跃部分留在快速存储中。为什么随机读取散落各处的数据可能比顺序读多做一些事？当映射不在缓存里时，连查地址本身都可能触发额外读取。</p>
+<p>一次查到的物理位置可能涉及通道、裸晶、平面、块、页和页内位置。理解其中的并行性，对后面用八个进程加载模型很有用。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">位置</th>
+<th scope="col">并行机会</th>
+<th scope="col">限制在哪里</th>
+</tr></thead><tbody>
+<tr>
+<td>通道</td>
+<td>不同通道可以同时搬数据</td>
+<td>同一通道上的多个目标会共享传输资源</td>
+</tr>
+<tr>
+<td>封装和裸晶</td>
+<td>封装内可有多个裸晶，一颗在感测时另一颗可能传输</td>
+<td>并行度取决于连线、片选和控制器调度</td>
+</tr>
+<tr>
+<td>平面与页</td>
+<td>满足地址与操作约束的多平面命令可同时处理更多数据</td>
+<td>并非任意两个页都能凑成并行操作</td>
+</tr>
+</tbody></table></div>
+<p>八个进程各看一个文件，不能据此推断正好由八个独立通道处理。<a href="https://spdk.io/doc/ssd_internals.html">SPDK的SSD内部结构说明</a>解释了FTL怎样在裸晶之间分配数据并平衡磨损。</p>
+<h2>改一次地址，旧数据去了哪里</h2>
+<p>暂时把底层写入单位简化成一条映射记录的大小。用B、C表示两个物理擦除块，斜线后面是位置编号。真实盘的逻辑块和闪存页可以大小不同，小写入还可能先被合并。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">主机动作</th>
+<th scope="col">逻辑块7映射到哪里</th>
+<th scope="col">盘内留下什么</th>
+</tr></thead><tbody>
+<tr>
+<td>最初</td>
+<td>读7</td>
+<td>B/2</td>
+<td>读到旧内容甲</td>
+</tr>
+<tr>
+<td>准备更新</td>
+<td>写7，内容乙</td>
+<td>旧版本仍可追溯</td>
+<td>控制器给C/5写入乙并校验</td>
+</tr>
+<tr>
+<td>提交新映射</td>
+<td>更新达到本例要求的持久化条件</td>
+<td>C/5</td>
+<td>记录恢复时应选的版本，B/2可以失效</td>
+</tr>
+<tr>
+<td>下一次读</td>
+<td>读7</td>
+<td>C/5</td>
+<td>返回乙，B/2还没擦除也不影响这次读取</td>
+</tr>
+</tbody></table></div>
+<p>这个顺序用来解释一致性目标。不同固件可能用日志、检查点和受保护缓存来恢复映射。若突然断电，除了能找到乙，还得知道哪个版本可用、上一次更新完成到哪一步。把映射改在易失内存里就忘掉恢复过程，会留下数据实际在盘上却找不到的问题。</p>
+<h2>真正费时间的是回收空间</h2>
+<p>空闲位置耗尽前，控制器要选择一些块，搬走仍有效的数据，擦除旧块，把空间放回空闲池。这个过程叫垃圾回收。选哪一块收益最大？</p>
+<p>假设两个块各有256页，每页16KiB。忽略映射开销，先看看各自搬迁的代价。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">选择</th>
+<th scope="col">仍有效</th>
+<th scope="col">已失效</th>
+<th scope="col">搬走有效页要写多少</th>
+<th scope="col">擦除后净增加的可写页</th>
+</tr></thead><tbody>
+<tr>
+<td>块B</td>
+<td class="right">64页</td>
+<td class="right">192页</td>
+<td class="right">1MiB</td>
+<td class="right">192页</td>
+</tr>
+<tr>
+<td>块C</td>
+<td class="right">224页</td>
+<td class="right">32页</td>
+<td class="right">3.5MiB</td>
+<td class="right">32页</td>
+</tr>
+</tbody></table></div>
+<p>只考虑这一次，B更划算。它释放的192页刚好容纳3MiB新数据。假设这段时间主机写了3MiB，盘内另搬1MiB，则闪存写入量与主机写入量之比为4÷3，约1.33。这个比值称为<strong>写放大系数</strong>。换成C，若以同样口径把净释放的0.5MiB写满，写放大就变成4÷0.5，即8。</p>
+<p>这两次是独立算例。做设备测量时，分子和分母必须来自同一时间窗。若设备只提供主机写入量，缺少介质写入量，就不能反推出写放大。文件系统日志、应用重复保存和存储集群副本也会增加写入，那些发生在不同层，应分开统计。</p>
+<p>把不常改变的模型权重和频繁更新的检查点混在一起，会发生什么？回收时，即使旧检查点已经无效，旁边仍然有效的权重页可能也要跟着搬。把冷热数据分开有机会减少这种搬迁，但在同一文件系统建两个目录，并不能控制FTL把两类数据分到不同闪存块。<a href="https://semiconductor.samsung.com/news-events/tech-blog/a-brief-history-of-data-placement-technologies/">三星的数据放置技术说明</a>比较了主机能够参与到哪一步。</p>
+<p>盘还可能预留主机无法直接使用的物理容量，为回收和替换坏块提供空间。主机删除文件后，只有释放范围的信息实际沿存储栈传到设备，控制器才可能提前知道哪些逻辑块已经不需要保留。支持释放提示的设备也不承诺立刻擦掉原单元。磨损均衡还会考虑哪些块长期闲置、哪些块已经擦写很多次，因此实际选择未必总与上表相同。</p>
+<h2>断电时，七只电容能保护什么</h2>
+<figure><button class="zoom" aria-label="放大图片，电路板另一端的七只电容"><img src="https://www.servethehome.com/wp-content/uploads/2022/01/Intel-DC-P4500-8TB-Cliffdale-Ruler-SSD-Capacitors-and-PCB-Label.jpg" alt="电路板另一端的七只电容" width="800" height="534" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>ServeTheHome拆机特写 · 电路板另一端的七只电容　<a href="https://www.servethehome.com/wp-content/uploads/2022/01/Intel-DC-P4500-8TB-Cliffdale-Ruler-SSD-Capacitors-and-PCB-Label.jpg">看原图</a> · <a href="https://www.servethehome.com/inside-the-8tb-intel-dc-p4500-ruler-ssd-edsff-e1-l-micron-kioxia/">出处</a></figcaption></figure>
+<p>看上面三只、下面四只圆柱形器件。电容充电后能在外部供电消失时短暂供能。带掉电保护的SSD可以用这段时间把必要的数据和映射信息保存到非易失介质。<a href="https://semiconductor.samsung.com/resources/others/Samsung_SSD_845DC_05_Power_loss_protection_PLP.pdf">三星一款企业盘的掉电保护说明</a>给出了工作过程。它展示的是保护机制，不能用来承诺照片中另一款盘的保护范围，更不能从电容数量推算可保存多少字节。</p>
+<ol>
+<li>训练进程把数据写到操作系统的缓存。若数据还在服务器主存，SSD上的电容接触不到它。</li>
+<li>数据到达盘内易失写缓存。需要看设备声明的保护能力与持久化语义。<a href="https://docs.kernel.org/block/writeback_cache_control.html">Linux写缓存控制说明</a>区分了刷新先前写入和要求本次写入落入非易失介质的操作。</li>
+<li>一块盘完成持久化。双机任务仍要核对其他分片、版本与完成标记。某个进程保存成功，无法证明其余十五份状态也能一起恢复。</li>
+</ol>
+<p><strong>交班题。</strong> A机载入模型分片时偶尔停顿，H机恰好在保存训练进度。先查两边是否真用到同一组盘、同一存储服务或同一条网络上行。若只共享网络，就没有理由直接把两台机器的相关性归因于同一SSD的垃圾回收。若确实共享盘组，再对照读写时序、排队时间、温度和设备健康记录。下一课把读请求追到控制器真正收到命令的地方。</p>
+<footer><a href="#unit-01">上一节<br><strong>NAND怎样记住一个比特</strong></a><a href="#unit-03">下一节<br><strong>从PCIe到NVMe队列</strong></a></footer></article>
+<article id="unit-03" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>介质与设备</span><span>第3节 / 共13节</span></div>
+<h1 tabindex="-1">从PCIe到NVMe队列</h1><p>八张GPU等着同一个16GiB权重文件。系统里有人看见了十几条NVMe队列，问能不能每张GPU分一条，这样就有八倍的读取速度？</p>
+<p>先跟一条128KiB读取命令走完全过程。看清楚命令在哪里排队、谁真的在搬数据，再回来回答。这里假设文件在本机的PCIe固态盘上，目标缓冲区先放在主机内存，后面讲GPUDirect Storage时再换目标。</p>
+<h2>看到两个设备名，先别急着加容量</h2>
+<figure><button class="zoom" aria-label="放大图片，双端口固态盘的控制器与命名空间"><img src="https://i.dell.com/assetlink/img/global/7179-005-v1-dl12uk2b-original.png" alt="双端口固态盘的控制器与命名空间" width="1823" height="689" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>戴尔企业级NVMe架构示例 · 双端口固态盘的控制器与命名空间　<a href="https://i.dell.com/assetlink/img/global/7179-005-v1-dl12uk2b-original.png">看原图</a> · <a href="https://www.dell.com/en-us/infohub/articles/an-in-depth-overview-of-nvme-and-nvme-of">出处</a></figcaption></figure>
+<p>从右边的器件外观读到左边的逻辑结构。沿两条不同颜色的路径跟踪Controller 1和Controller 2，看看它们能否指向同一个Namespace A。<strong>命名空间是一组可按逻辑块地址访问的存储空间。</strong> 这个企业盘示例中，同一份数据可以有不同访问路径。若直接把各路径显示的容量相加，就可能把一份空间算两次。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">经常混在一起的名称</th>
+<th scope="col">这里具体指什么</th>
+<th scope="col">读权重时怎样用</th>
+</tr></thead><tbody>
+<tr>
+<td>U.2、M.2、E1.S</td>
+<td>与连接器或盘体规格有关的标识</td>
+<td>先查机箱、背板和盘是否匹配</td>
+</tr>
+<tr>
+<td>PCIe</td>
+<td>主机与设备间传送事务的互连</td>
+<td>查链路代际、宽度和上游共享情况</td>
+</tr>
+<tr>
+<td>NVMe</td>
+<td>主机向非易失存储设备提交命令、取得完成结果的协议体系</td>
+<td>查命名空间、队列和状态码</td>
+</tr>
+<tr>
+<td>文件系统</td>
+<td>把目录、文件和偏移组织到存储空间的机制</td>
+<td>查这个文件实际挂在哪一层</td>
+</tr>
+</tbody></table></div>
+<p>在本地PCIe路径上，设备间传送的内容包括读取命令、完成通知以及实际的数据。NVMe还可以经过网络传输。远端存储节点里装着NVMe盘，不意味着计算节点也能在自己的PCIe树中看到那块盘。</p>
+<h2>先算线能送多少，再算盘能交付多少</h2>
+<p>沿用<a href="06-智算硬件与系统架构/08-PCIe与GPU互连/02-从一对差分线到PCIe链路.md">PCIe物理通道课</a>的算法。假设某块SSD在负载下实际协商到PCIe Gen4、四条通道，每条16GT/s。对这一代使用的信号，单向先按每次传一位计算，再扣除128b/130b编码开销。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">步骤</th>
+<th scope="col">单向结果</th>
+</tr></thead><tbody>
+<tr>
+<td>四条通道合计</td>
+<td class="right">64Gb/s</td>
+</tr>
+<tr>
+<td>扣除线路编码</td>
+<td class="right">约63.02Gb/s</td>
+</tr>
+<tr>
+<td>除以8换成字节</td>
+<td class="right">约7.88GB/s</td>
+</tr>
+<tr>
+<td>再换成二进制GiB/s</td>
+<td class="right">约7.34GiB/s</td>
+</tr>
+</tbody></table></div>
+<p>这个数字还没扣除事务头、链路控制和其他流量。只按上述上限，读16GiB就至少要约2.18秒。假设盘实测给应用交付5GiB/s，同一段净荷便要3.2秒。现在换成Gen5主机，盘仍只支持Gen4，原来的这一段不会随GPU升级自动加倍。</p>
+<p>另一个容易忽略的地方在上游。假设四块盘独跑各有5GiB/s，合计需求20GiB/s。若它们通往主存都必须经过一段Gen4 x8上行，同样算法得到该段单向编码后上限约14.67GiB/s。即使每块盘都健康，四盘并发仍会受限。A机、H机要分别查看实际路径，GPU型号无法告诉我们SSD插在哪个根端口下。</p>
+<h2>两个环里装的分别是什么</h2>
+<figure><button class="zoom" aria-label="放大图片，提交队列与完成队列中各自的头和尾"><img src="https://i.dell.com/assetlink/img/global/7179-013-v1-dl12uk2j-original.png" alt="提交队列与完成队列中各自的头和尾" width="979" height="644" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>戴尔技术文档图9 · 提交队列与完成队列中各自的头和尾　<a href="https://i.dell.com/assetlink/img/global/7179-013-v1-dl12uk2j-original.png">看原图</a> · <a href="https://www.dell.com/en-us/infohub/articles/an-in-depth-overview-of-nvme-and-nvme-of">出处</a></figcaption></figure>
+<p>左边是提交队列SQ，右边是完成队列CQ。环形表示走到数组末尾会绕回开头。这里看常见的主存队列布局。左边由主机放入命令，设备取走。右边由设备放入结果，主机取走。两个环的生产者和消费者刚好相反。</p>
+<p><a href="https://spdk.io/doc/nvme_spec.html">SPDK的NVMe命令讲解</a>使用64字节的命令项和16字节的完成项。两个环若各分配256个位置，分别只占16KiB和4KiB，再另计管理结构。为什么这么小的队列能处理128KiB的一次读取？因为命令只需说清读哪里、读多少、写到哪里。权重本身放在另行准备的缓冲区。</p>
+<p>假设文件系统和块层已经把一次文件访问变成这条命令，控制器允许这么大的单次传输。目标命名空间每个逻辑块4KiB。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">命令里的信息</th>
+<th scope="col">教学值</th>
+<th scope="col">设备如何理解</th>
+</tr></thead><tbody>
+<tr>
+<td>操作类型和命名空间标识</td>
+<td>读，命名空间1</td>
+<td>读取指定的地址空间</td>
+</tr>
+<tr>
+<td>起始逻辑块号</td>
+<td>4096</td>
+<td>从该命名空间起点后16MiB开始</td>
+</tr>
+<tr>
+<td>长度字段NLB</td>
+<td>31</td>
+<td>从零编码，表示32个逻辑块，共128KiB</td>
+</tr>
+<tr>
+<td>命令标识CID</td>
+<td>17</td>
+<td>配合提交队列编号辨认完成的是哪一条命令</td>
+</tr>
+<tr>
+<td>数据指针</td>
+<td>由驱动准备的PRP或SGL描述</td>
+<td>告诉设备这128KiB可写到哪些DMA地址</td>
+</tr>
+</tbody></table></div>
+<p>起始块4096来自这道题给定的块映射，不能把文件偏移直接当作盘上偏移。<a href="https://learn.microsoft.com/en-us/windows/win32/api/nvme/ns-nvme-nvme_cdw12_read_write">读写命令的NLB字段</a>从零开始，一块对应0，三十二块对应31。若目标缓冲区在虚拟地址上连续，背后的物理页也可能分散。驱动按设备可访问的地址准备描述，涉及IOMMU时还要经过地址映射。应用不能把自己的虚拟指针直接填进设备命令。</p>
+<h2>从门铃到完成，谁在主动访问谁</h2>
+<figure><button class="zoom" aria-label="放大图片，内存传输模型中的NVMe命令执行顺序"><img src="https://i.dell.com/assetlink/img/global/7179-018-v1-dl12uk16-original.png" alt="内存传输模型中的NVMe命令执行顺序" width="1664" height="948" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>戴尔技术文档图14 · 内存传输模型中的NVMe命令执行顺序　<a href="https://i.dell.com/assetlink/img/global/7179-018-v1-dl12uk16-original.png">看原图</a> · <a href="https://www.dell.com/en-us/infohub/articles/an-in-depth-overview-of-nvme-and-nvme-of">出处</a></figcaption></figure>
+<p>沿戴尔图中的数字走一遍。只跟踪图里本地PCIe这一种情况。左上角是主机驱动，左侧两个环在主机内存，右侧是控制器与它能访问的命名空间。</p>
+<ol>
+<li><strong>图中1和2，准备命令。</strong> 驱动确保缓冲区可供设备访问，把读取描述写进SQ当前尾部，推进自己维护的尾指针。此时命令已经在内存中，设备还需要知道新增了哪些项。</li>
+<li><strong>图中3，写门铃。</strong> 驱动按规定的顺序保证命令内容可见，再通过内存映射的设备寄存器通知新的队尾位置。一次通知可以覆盖一批新命令。经过寄存器的是队尾更新，128KiB权重没有挤进这个寄存器。</li>
+<li><strong>图中4和5，设备取命令并执行。</strong> 控制器通过直接内存访问，也就是DMA，读取SQ中的命令。若设备缓存未命中，就按上一课的映射去读闪存、纠错，再通过PCIe把数据写到目标缓冲区。应用说“读盘”，在主存这端看到的却是设备写入。</li>
+<li><strong>图中6和7，报告完成。</strong> 控制器在CQ写入完成项。驱动可由中断唤醒，也可在轮询模式下主动检查。完成项里的阶段位帮助判断绕回后看到的是旧记录还是新记录。驱动还要检查命令标识和状态，消费完成项后更新CQ头部门铃，告诉控制器哪些位置可以重用。</li>
+</ol>
+<p>假设命令17比18先提交，18却先完成。若应用按提交顺序认领第一份结果，就有可能读错缓冲区。驱动要根据完成项找到原请求，处理错误并满足内存可见性要求。即使这一条已经成功，文件读取可能还要等另外几条命令。更往上，GPU仍得等对应数据进入显存并确认可用。</p>
+<h2>为什么把队列加深有时有效，有时只会更慢</h2>
+<p>设稳态平均完成一条128KiB命令需要100微秒。如果始终只有一条在途，完成后立即发下一条，每秒约一万次，换算只有约1.22GiB/s。这个数远低于刚才算出的接口上限。</p>
+<p>若打算维持5GiB/s，需要每秒完成40,960条。用平均完成率乘以同一观测范围的平均停留时间，可得平均在途数约4.10。若延迟仍能保持100微秒，最多只容许四条在途就不够了。但把上限设为五条也不保证能达标，设备、内核和应用可能有新的开销。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">记录窗口</th>
+<th scope="col">平均在途数</th>
+<th scope="col">平均延迟</th>
+<th scope="col">按128KiB等长请求推算的吞吐</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td class="right">1</td>
+<td class="right">100微秒</td>
+<td class="right">约1.22GiB/s</td>
+</tr>
+<tr>
+<td>乙</td>
+<td class="right">5</td>
+<td class="right">125微秒</td>
+<td class="right">约4.88GiB/s</td>
+</tr>
+<tr>
+<td>丙</td>
+<td class="right">20</td>
+<td class="right">500微秒</td>
+<td class="right">约4.88GiB/s</td>
+</tr>
+</tbody></table></div>
+<p>乙到丙，多出的请求都在等待。同样的吞吐下，每条请求平均多等375微秒。表里使用的是<strong>实际平均在途数</strong>，配置允许的最大队列深度和队列条数都不能代替它。应用提交数、内核在途数和控制器正在处理的数量也可能不同。<a href="https://docs.kernel.org/block/blk-mq.html">Linux多队列块层</a>还要处理合并、暂存和硬件派发，有时一条大读会被拆开，有时相邻小读会被合并。</p>
+<h2>把读数带回两台八卡服务器</h2>
+<p>在获准查看的Linux实验机上，可以先做下面的只读检查。原始挂载点、设备与拓扑信息留在现场。先从实际权重目录查起，再决定是否值得查本机SSD。</p>
+<pre tabindex="0"><code>read -r -p '本机权重目录 ' model_dir
+findmnt -T "$model_dir" -o TARGET,SOURCE,FSTYPE
+lsblk -o NAME,TYPE,SIZE,LOG-SEC,PHY-SEC,MOUNTPOINTS
+lspci -D -t
+lspci -D -nn | grep -i 'Non-Volatile memory'
+</code></pre>
+<p>若查到本地PCIe设备，再从上一组输出中选出相应设备的完整总线地址。在具备相应工具和读取权限的环境下观察链路能力、实际状态和块设备统计。下面的采样本身不启动负载。</p>
+<pre tabindex="0"><code>read -r -p '已核对的本地控制器PCI地址 ' addr
+lspci -D -s "$addr" -vv | grep -E 'LnkCap:|LnkSta:'
+iostat -dx -y 1 5
+</code></pre>
+<p><code>LnkCap</code>描述能力，<code>LnkSta</code>描述当前实际状态。沿树继续核对上游桥。读不到就标未知。<code>iostat</code>里先对齐采样时间，查目标设备的读取请求大小、完成率、等待时间和平均队列长度，避免把上层逻辑卷和下层盘的字节相加。若走的是共享文件系统，应去查客户端和存储端对应的路径。本机盘很闲，模型加载也可能已经卡在远端。</p>
+<p><strong>回到开头。</strong> 如果24个文件的净荷只读一遍，且全都拆成对齐的128KiB命令，384GiB相当于3,145,728条命令。给八个进程分配更多队列有机会减少提交争用，却无法让同一条PCIe上行变宽。下一步该查文件系统如何把对一个文件的读取，变成这么多、或者远少于这么多次真实设备访问。</p>
+<footer><a href="#unit-02">上一节<br><strong>SSD控制器和闪存映射</strong></a><a href="#unit-04">下一节<br><strong>Linux怎样读出一个文件</strong></a></footer></article>
+<article id="unit-04" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>文件与集群</span><span>第4节 / 共13节</span></div>
+<h1 tabindex="-1">Linux怎样读出一个文件</h1><p>A机有八张A100。加载器在这里打开一个16GiB的文件，几乎马上就返回。接着把整个文件映射到进程地址空间，也很快。等它真正把第一份权重交给GPU时，进度条却停了好一会儿。前两步究竟做了什么？如果改用H机的八张H200，哪段等待有理由变短？</p>
+<p>先只看A机上一个进程，假设文件在本机NVMe SSD上，使用启用了extent的ext4文件系统。先不考虑远端存储和GPU直读。用同一个问题贯穿这一课，<strong>加载器要从文件中间取出1GiB，Linux怎么知道该读哪些块，哪些已经不用再读？</strong></p>
+<h2>先把文件名换成一个可以反复使用的编号</h2>
+<figure><button class="zoom" aria-label="放大图片，进程描述符、文件对象与硬链接如何指向同一inode"><img src="https://linux-kernel-labs.github.io/refs/heads/master/_images/ditaa-29f54aaa1a85b819ff29cb7d101a4d646b3b0b06.png" alt="进程描述符、文件对象与硬链接如何指向同一inode" width="820" height="378" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Linux Kernel Labs文件系统课原图 · 进程描述符、文件对象与硬链接如何指向同一inode　<a href="https://linux-kernel-labs.github.io/refs/heads/master/_images/ditaa-29f54aaa1a85b819ff29cb7d101a4d646b3b0b06.png">看原图</a> · <a href="https://linux-kernel-labs.github.io/refs/heads/master/lectures/fs.html">出处</a></figcaption></figure>
+<p>从左边找一个文件描述符fd。它是进程表中的小整数，只在这张表里有意义。打开文件时，Linux按路径逐层查找目录项，遇到挂载点就进入相应的文件系统。最终得到对应的文件对象，把通向它的一个编号交给进程。只要这个打开实例还有效，后面读第十段就不必重新从根目录查一次名字。</p>
+<p>图中有两处多对一。左边的dup让两个描述符指向同一个打开实例，因此使用普通顺序读取时也共享当前位置。右边的hard link说明两个名字可以指向同一个inode。若进程分别打开这两个名字，它们可以各自从零开始读，同时复用这个文件在内核里的缓存内容。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">查到哪一层</th>
+<th scope="col">它帮加载器解决什么问题</th>
+<th scope="col">还不能由此得出什么</th>
+</tr></thead><tbody>
+<tr>
+<td>目录项dentry</td>
+<td>某个目录下面的这个名字指向谁</td>
+<td>该文件的内容是否已在内存</td>
+</tr>
+<tr>
+<td>索引节点inode</td>
+<td>文件类型、大小、权限，以及怎样找到数据</td>
+<td>这个进程下次从哪里读</td>
+</tr>
+<tr>
+<td>打开文件对象file</td>
+<td>本次打开方式、当前位置、具体读操作</td>
+<td>这个名字以后是否仍指向同一个版本</td>
+</tr>
+<tr>
+<td>描述符fd</td>
+<td>进程再次引用打开对象的入口</td>
+<td>另一台机器上的同号描述符是否有任何关系</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.kernel.org/filesystems/vfs.html">虚拟文件系统VFS</a>把这些对象和常见操作组织起来。加载器只要指定文件、起点和长度。它用<a href="https://man7.org/linux/man-pages/man2/pread.2.html">pread</a>显式报出起点，就不会和共享同一打开实例的其他读取者争抢顺序读的位置。一次调用允许少读，程序还得检查实际返回长度，继续补齐，提前读到文件末尾则要检查截断、索引和版本。</p>
+<h2>同一个16GiB文件，八个进程各读哪段</h2>
+<p>取一个方便核对的教学文件，只讨论净荷。它装两层，每层8GiB，每层都按连续方向分给八张卡。组内序号从0到7。组内第3号进程要读第一层的第4份，再读第二层的第4份。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">读法</th>
+<th scope="col">文件净荷中的区间，含起点、不含终点</th>
+<th scope="col">结果</th>
+</tr></thead><tbody>
+<tr>
+<td>第一层</td>
+<td>第3GiB到第4GiB</td>
+<td>第3号进程拿到1GiB</td>
+</tr>
+<tr>
+<td>第二层</td>
+<td>第11GiB到第12GiB</td>
+<td>同一进程再拿到1GiB</td>
+</tr>
+<tr>
+<td>错误的快捷办法</td>
+<td>从第3GiB连续读到第5GiB</td>
+<td>总量同为2GiB，后半份却属于第4号进程</td>
+</tr>
+</tbody></table></div>
+<p>真文件要把索引给出的数据区起点加回来，还要检查张量是否沿着要切的轴连续存放。若按矩阵每行取一小段，目标元素就可能散布在很多区间。把读入字节数对上，只能通过第一道检查。</p>
+<p>再往下，文件内的字节偏移也不等于盘上的字节偏移。假设文件系统块为4KiB，忽略文件头，3GiB处的文件逻辑块号是786,432。若某条<a href="https://docs.kernel.org/filesystems/ext4/ifork.html">ext4的extent记录</a>说从逻辑块786,400开始，连续64块映射到文件系统块900,000起的区域，那么目标就是第900,032块。超过这64块要再查下一条记录。分区、卷管理和盘内映射还会继续变换这个地址。SSD控制器最终才会找到相应闪存位置。</p>
+<h2>第二次快在哪里</h2>
+<figure><button class="zoom" aria-label="放大图片，VFS的inode、目录项与页缓存"><img src="https://linux-kernel-labs.github.io/refs/heads/master/_images/ditaa-e3a27a84dde42de58bcc5c360e1c4b15062507c2.png" alt="VFS的inode、目录项与页缓存" width="660" height="420" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Linux Kernel Labs文件系统课原图 · VFS的inode、目录项与页缓存　<a href="https://linux-kernel-labs.github.io/refs/heads/master/_images/ditaa-e3a27a84dde42de58bcc5c360e1c4b15062507c2.png">看原图</a> · <a href="https://linux-kernel-labs.github.io/refs/heads/master/lectures/fs.html">出处</a></figcaption></figure>
+<p>沿图上方的open和read分头往下看。目录项缓存和inode缓存能省下找名字、取属性的成本。右边的页缓存才存文件数据。图画的是几类缓存之间的关系。一次普通读取并不要求这三个缓存一起命中或一起失效。</p>
+<p>假设1GiB已经拆成许多小批读取。第一批发现需要的文件页不在页缓存，内核为它们准备内存，文件系统解析相应区间，把读请求交给块层。遇到连续访问，预读还可能提前取回下一批。这样进程在处理第一批时，盘已经开始读后面的内容。若每次只取很小一段就跳到远处，预读回来的数据也可能一直用不上。</p>
+<p><a href="https://docs.kernel.org/block/blk-mq.html">Linux多队列块层</a>接收描述块范围和内存片段的I/O。相邻的操作有机会合并，大请求也可能因设备限制被拆开。请求可以在软件队列暂存并由调度器安排，条件满足时也可以直接分派到硬件队列。NVMe驱动再提交命令。常规本地读完成后，数据已到主存中的对应页面。等待这些页的读取者才能继续，普通缓冲读还要把所需部分复制到用户缓冲区。</p>
+<p>这条路径解释了三个看似矛盾的观察。1GiB的一次应用请求可能对应很多条设备命令。读1GiB的过程中设备实际读了更多，可能是预读或其他进程贡献了流量。第二遍同样读1GiB而设备几乎没动，也可能成立，数据仍留在该主机的页缓存里。</p>
+<h2>mmap和直接读各省掉哪一步</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">方式</th>
+<th scope="col">先得到什么</th>
+<th scope="col">什么时候还会等</th>
+</tr></thead><tbody>
+<tr>
+<td>缓冲式pread</td>
+<td>指定区间的数据被复制进用户缓冲区</td>
+<td>缺页缓存时要取数，命中仍有复制开销</td>
+</tr>
+<tr>
+<td>普通文件mmap</td>
+<td>进程获准通过一段虚拟地址访问指定文件范围</td>
+<td>首次访问尚未建立映射的页会触发缺页处理，可能需要等数据</td>
+</tr>
+<tr>
+<td>O_DIRECT</td>
+<td>在支持的路径上，文件数据可避开通常的页缓存</td>
+<td>设备服务、缓冲区准备、地址对齐和完成通知仍需时间</td>
+</tr>
+<tr>
+<td>io_uring</td>
+<td>一套向内核提交操作、领取完成结果的接口</td>
+<td>用户需管理未完成请求与缓冲区寿命，实际取数仍依赖所选文件路径</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://man7.org/linux/man-pages/man2/mmap.2.html">mmap</a>让进程可以直接访问文件映射。页已在内存、只缺页表映射时，内核建立映射就能继续。若还需等待从存储取回内容，缺页代价就高得多。多个进程可以共享同机的干净文件页。如果加载器随后还要转成另一种精度，或把不连续的小块整理成连续张量，额外的分配和复制仍然存在。拿到映射地址也没有把数据送进显存。</p>
+<p><a href="https://man7.org/linux/man-pages/man2/open.2.html">O_DIRECT</a>对用户缓冲区地址、偏移和长度可能有不同的对齐要求，取决于文件系统和版本。有的路径会拒绝不对齐的请求，有的会改走缓冲路径。这里的“直接”也不保证目的地是GPU。至于<a href="https://man7.org/linux/man-pages/man7/io_uring.7.html">io_uring</a>，可以把它想成进程和内核之间的两本记录，一本登记待办，一本记录完成。NVMe提交队列位于驱动与设备之间。即便两处都叫提交和完成，也不能把一个用户请求和一条盘命令配成固定的一对。</p>
+<h2>动手，把打开、映射和真正触碰页面分开计时</h2>
+<p>在Linux普通账号下用现成的、允许读取且实验期间不会变化的本地样本。练习只映射开头最多64MiB，每个系统页取一个字节。它观察访问行为，不读取真实模型，不清系统缓存。先确认文件来自本地普通文件系统。如果文件在网络盘，等待还会包括远端路径。</p>
+<pre tabindex="0"><code>read -r -p '输入非空教学样本文件路径 ' sample
+python3 - "$sample" &lt;&lt;'PY'
+import mmap, os, resource, sys, time
+now = time.perf_counter
+start = now()
+with open(sys.argv[1], 'rb') as f:
+    opened = now()
+    size = min(os.fstat(f.fileno()).st_size, 64 * 2**20)
+    if not size:
+        raise SystemExit('请换成非空普通文件')
+    with mmap.mmap(f.fileno(), size, access=mmap.ACCESS_READ) as view:
+        mapped = now()
+        print('open_ms', (opened-start)*1000, 'map_and_stat_ms', (mapped-opened)*1000)
+        for turn in (1, 2):
+            a = resource.getrusage(resource.RUSAGE_SELF)
+            t = now()
+            check = sum(view[i] for i in range(0, size, mmap.PAGESIZE))
+            elapsed = now()-t
+            b = resource.getrusage(resource.RUSAGE_SELF)
+            print(turn, 'ms', round(1000*elapsed, 3), 'minor', b.ru_minflt-a.ru_minflt,
+                  'major', b.ru_majflt-a.ru_majflt, 'sum', check)
+PY
+</code></pre>
+<p>先看两遍的求和是否一致。这个数只做粗略检查，不能当文件校验摘要。再看访问耗时和进程次缺页、主缺页的增量。若第一遍主缺页很少，也可能是样本早被读过。预读和批量建表都会影响缺页数，一次缺页并不对应固定的一页磁盘流量。脚本还混有Python循环成本，不能拿映射长度除以耗时就报成SSD带宽。</p>
+<p>最后回到两台机器。A机上第二个进程可以受益于第一个进程读过的文件页。H机的本地内核没有因此多出同样的缓存。若H机第一次读也快，接着就要判断，它读的是本机盘、共享服务器的缓存，还是事先已经分发到本地的另一份副本。</p>
+<footer><a href="#unit-03">上一节<br><strong>从PCIe到NVMe队列</strong></a><a href="#unit-05">下一节<br><strong>从共享目录到对象存储</strong></a></footer></article>
+<article id="unit-05" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>文件与集群</span><span>第5节 / 共13节</span></div>
+<h1 tabindex="-1">从共享目录到对象存储</h1><p>两台八卡机同时启动。A机上的程序打印“已读完第12个文件”，H机也打印了同样的一行。运维同事说这份权重只在存储集群里放了一次。现在你能判断两台主机一共经网络读了几份吗？</p>
+<p>先分开三件事。存储系统里维护几份物理副本，加载器请求了多少字节，真正经过每台主机网卡的字节，各由不同的一层决定。尤其在容器中，程序只看见一个目录，背后可能是一块本地盘、一块远端卷、一套共享文件系统，甚至是把对象接口包装成目录的客户端。</p>
+<h2>谁来解释文件名，决定先查哪一层</h2>
+<p>假设要取一个16GiB文件中间的一小段。选择不同存储，程序面对的接口和出机时要携带的信息都可能不同。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">接入方式</th>
+<th scope="col">交给计算节点的东西</th>
+<th scope="col">谁知道目录和文件名</th>
+<th scope="col">先检查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>本地NVMe</td>
+<td>本机块设备</td>
+<td>通常由本机文件系统管理</td>
+<td>设备映射、队列和盘的吞吐</td>
+</tr>
+<tr>
+<td>典型SAN块存储</td>
+<td>通过存储网络提供的逻辑块设备</td>
+<td>通常仍由主机上的文件系统管理</td>
+<td>主机多路径、卷和后端阵列</td>
+</tr>
+<tr>
+<td>NAS上的NFS共享</td>
+<td>可挂载的远端目录树</td>
+<td>文件服务器维护命名空间，客户端负责缓存和转发</td>
+<td>挂载、远端文件属性和RPC延迟</td>
+</tr>
+<tr>
+<td>S3对象接口</td>
+<td>桶内某个键对应的一份内容</td>
+<td>应用指定对象键，服务按键定位</td>
+<td>版本、范围请求、重试和对象完整性</td>
+</tr>
+</tbody></table></div>
+<p>SAN说的是存储网络，在这个例子里可用iSCSI传递块请求。A机上的ext4把文件偏移换算成块之后，下层再经网络读块。若把同一块可写卷交给两台机器，必须明确谁协调写入和缓存。普通单机文件系统的两个实例各自维护空闲块，可能把同一块分给不同文件。需要共享写入时，选用具备协调能力的集群文件系统或由同一文件服务统一访问，不能看到两边都能识别卷就分别挂载读写。</p>
+<p>NAS的常见例子是NFS。客户端向文件服务查找目录项，获得可用来定位远端文件的句柄。后续读取可以带着该句柄、偏移和长度请求部分内容。服务端再通过自己的缓存或设备取出数据。运维在客户端看到的读取和存储阵列看到的读取，中间已经隔了不止一层缓存。</p>
+<figure><button class="zoom" aria-label="放大图片，三个可用区的客户端怎样经挂载目标访问一套EFS"><img src="https://docs.aws.amazon.com/images/efs/latest/ug/images/efs-ec2-how-it-works-Regional_china-world.png" alt="三个可用区的客户端怎样经挂载目标访问一套EFS" width="1120" height="823" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>AWS文件系统手册原图 · 三个可用区的客户端怎样经挂载目标访问一套EFS　<a href="https://docs.aws.amazon.com/images/efs/latest/ug/images/efs-ec2-how-it-works-Regional_china-world.png">看原图</a> · <a href="https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html">出处</a></figcaption></figure>
+<p>看左边两个橙色计算实例。它们可以经同一挂载目标访问下方的文件系统。再看右侧，另一组客户端可以走另外的挂载目标。绿色图标只出现一次，多个入口仍能访问同一套文件。这是<a href="https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html">Amazon EFS的部署示例</a>，图中地址是厂商示意。我们的两台八卡机只借用这个思路，不假设它们部署在云上，也不推断后端有多少份数据。</p>
+<h2>为什么A机读过一遍，H机再读仍会占用网络</h2>
+<p>以同一个16GiB文件做三个<strong>各自独立</strong>的对照。假设每台机器的八个进程各取互不重叠的2GiB，合起来恰好覆盖一遍文件。忽略预读多取、协议头、重传和元数据访问，服务端只考虑普通读缓存。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">试验开始前的状态</th>
+<th scope="col">A机从网络收到</th>
+<th scope="col">H机从网络收到</th>
+<th scope="col">后端设备可能读多少</th>
+</tr></thead><tbody>
+<tr>
+<td>A先读，服务端一直保留整份缓存，随后H再读，两台主机起初都未缓存</td>
+<td class="right">16GiB</td>
+<td class="right">16GiB</td>
+<td>首次取回约16GiB</td>
+</tr>
+<tr>
+<td>A已在本机完整缓存，H未缓存，服务端也已缓存</td>
+<td class="right">接近0</td>
+<td class="right">16GiB</td>
+<td>接近0</td>
+</tr>
+<tr>
+<td>两台都已经把同一版本完整预置到本机盘，从本地文件再读</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td>共享后端在本轮无需读，预置成本要另算</td>
+</tr>
+</tbody></table></div>
+<p>再换成错误配置。如果每台机器的八个进程都把整个文件读进各自缓冲区，再只保留自己需要的2GiB，两机在应用层合计读了256GiB。若本机有效共享了页缓存，实际网络流量仍可能远小于256GiB。此时只盯交换机曲线，会漏掉主机里大量重复复制和临时内存分配。</p>
+<h3>同一路径为什么还能读到不同版本</h3>
+<p>一台机器正在读取旧文件，另一台把新文件替换到同一个名字。前者持有的打开实例可能仍指向旧内容。Linux的<a href="https://man7.org/linux/man-pages/man5/nfs.5.html">NFS客户端缓存</a>还涉及属性和目录项的有效期。常用的关闭后再打开一致性机制，让写入方在关闭时提交需要送出的修改，后来打开的读取方有机会重新核对服务端属性。不能据此假定所有已打开的句柄在同一瞬间切换。</p>
+<p>加载一个模型需要同时读取索引和许多分片。即便每次打开都看到了当下正确的单个文件，如果发布恰好发生在两次打开之间，第一层和最后一层仍可能来自不同版本。让作业在开始时固定一次版本，比一边加载一边反复询问“现在最新的是哪版”容易验证。</p>
+<h2>直接按对象读取，怎样取到第4份</h2>
+<p>在常见的S3通用桶里，键名中的斜线可以用来组织前缀。列举同一前缀能让人看到类似目录的结果。加载器需要问的是“这个版本里的哪个对象，从哪里开始取，取到哪里结束”。</p>
+<p>以第一层第3号进程为例，暂时让净荷从对象第0字节开始。它要读3GiB到4GiB之间的内容，程序通常用左闭右开区间。HTTP的<a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-guidelines.html">Range读取</a>则把末字节也包含在内。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">需要换算的量</th>
+<th scope="col">计算结果</th>
+</tr></thead><tbody>
+<tr>
+<td>起始字节</td>
+<td class="right">3×1,073,741,824＝3,221,225,472</td>
+</tr>
+<tr>
+<td>末字节</td>
+<td class="right">4×1,073,741,824－1＝4,294,967,295</td>
+</tr>
+<tr>
+<td>返回长度</td>
+<td class="right">末字节－起始字节＋1＝1,073,741,824</td>
+</tr>
+</tbody></table></div>
+<p>因此请求头可以写成<code>Range: bytes=3221225472-4294967295</code>。若头部占用额外字节，起止都要加上相同偏移。对这个局部请求，客户端应核对206状态、Content-Range、实际长度和对象版本。若代理返回200和完整对象，直接拿前1GiB当结果就取错了层内位置。按区间重试时仍要使用同一对象版本，并确保最终校验覆盖了实际消费的字节。</p>
+<h2>同一套Ceph能给出三类接口</h2>
+<figure><button class="zoom" aria-label="放大图片，RADOS上层的对象网关、块设备和文件系统"><img src="https://docs.ceph.com/en/reef/_images/stack.png" alt="RADOS上层的对象网关、块设备和文件系统" width="693" height="490" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Ceph Reef文档原图 · RADOS上层的对象网关、块设备和文件系统　<a href="https://docs.ceph.com/en/reef/_images/stack.png">看原图</a> · <a href="https://docs.ceph.com/en/reef/architecture/">出处</a></figcaption></figure>
+<p>看图中间的RBD。主机可以把它当块设备，再在上面建立文件系统。右侧CephFS由文件系统客户端组织访问，有专门的元数据服务处理文件名等信息。左边的RADOSGW接收对象接口的请求。三者往下都能走到RADOS，应用可见的操作却不同。</p>
+<p>继续沿<a href="https://docs.ceph.com/en/reef/architecture/">Ceph架构说明</a>追一次读取。客户端根据集群映射和对象标识找到放置组PG，再通过CRUSH规则计算负责这组数据的存储进程OSD集合。放置组把许多对象的迁移和恢复组织到一起。监视器维护集群映射等状态，通常不用亲自转发每个数据块。若正在恢复一批放置组，后台数据迁移可能和前台读权重争用设备或网络。看到模型启动变慢，除了问客户端有没有重试，也要请存储侧对齐同一时间窗的恢复流量和慢请求。</p>
+<p>对象副本数属于后端的数据保护策略。读一个对象通常不要求把所有保护副本都送到计算节点。相反，即使后端仅持有一份逻辑对象，十六个进程各自重复下载，仍会制造十六次请求。</p>
+<h2>给24个文件做一次可恢复的发布</h2>
+<p><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html">Amazon S3的一致性说明</a>分别约定了单键更新的原子性、成功写入后的读取与列举，以及跨键更新的边界。同一个键更新时能读到旧值或新值，不能靠这个性质把24个键一次换完。其他兼容服务要查自身承诺。</p>
+<ol>
+<li>新版本先写入独立且约定不可覆盖的位置。清单记录模型版本、各文件长度、摘要和张量索引。分片还没齐时，不把该版交给加载器。</li>
+<li>发布进程核对24份文件，最后提交一份完整清单。若必须维护“当前版本”入口，由单一发布者或有并发控制的更新机制切换到这份清单。</li>
+<li>作业启动时由协调方选择同一份清单，A、H各自核实所需分片。任一进程缺文件、长度不符或摘要失败，整个作业保持未就绪。不能让它单独退回旧分片。</li>
+<li>保留旧版本直至旧作业退出。回退时重新选择整套旧版本。一次失败留下的未提交文件，按保留策略另行清理。</li>
+</ol>
+<p><strong>交班练习。</strong> A机12个文件都通过，H机少一个，列举当前前缀却能看到24个名字。下一步先比两机固定的清单版本，再检查缺失对象的确切键、访问结果、长度和本地缓存校验。只对比文件总数，既发现不了同名覆盖，也无法判断加载器有没有拿错区间。</p>
+<footer><a href="#unit-04">上一节<br><strong>Linux怎样读出一个文件</strong></a><a href="#unit-06">下一节<br><strong>并行文件系统怎样分担请求</strong></a></footer></article>
+<article id="unit-06" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>文件与集群</span><span>第6节 / 共13节</span></div>
+<h1 tabindex="-1">并行文件系统怎样分担请求</h1><p>两台服务器各拿24层，单层8GiB。每台机器八个进程，每个进程每层读1GiB。十六个进程合起来刚好读完384GiB，区间互不重复。为什么存储监控里却有一组设备忙得应付不过来，旁边几组还有空？</p>
+<p>想回答这个问题，需要再来一次切分。模型按层和张量分给GPU之后，文件系统还要把文件的不同字节区间分给存储设备。这两种切法各自合理，叠起来却可能恰好让所有人同时去找第一组设备。</p>
+<h2>同一个文件名背后，谁管目录，谁送数据</h2>
+<figure><button class="zoom" aria-label="放大图片，Lustre客户端怎样分别访问元数据服务与数据服务"><img src="https://oit.utk.edu/wp-content/uploads/lustre-components.jpg" alt="Lustre客户端怎样分别访问元数据服务与数据服务" width="622" height="461" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>田纳西大学计算中心用户指南原图 · Lustre客户端怎样分别访问元数据服务与数据服务　<a href="https://oit.utk.edu/wp-content/uploads/lustre-components.jpg">看原图</a> · <a href="https://oit.utk.edu/hpsc/isaac-ori/lustre-user-guide-on-isaac-ori/">出处</a></figcaption></figure>
+<p>看图中间的网络，右边上方只有一条通往MDT的线，下面每台OSS却可以接多个OST。它展示了一种Lustre部署，实际系统可以有多个元数据目标，也可能让一台主机承载多项服务。沿这张图追一次只读加载。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">谁处理</th>
+<th scope="col">为下一步留下什么</th>
+</tr></thead><tbody>
+<tr>
+<td>客户端打开权重文件</td>
+<td>元数据服务器MDS通过元数据目标MDT维护目录、权限、属性和文件布局</td>
+<td>客户端知道自己有没有权限，以及文件内容分布在哪里</td>
+</tr>
+<tr>
+<td>客户端准备读指定偏移</td>
+<td>Lustre客户端根据已取得的布局定位需要的对象及目标</td>
+<td>把连续的一段文件读取拆成发往不同目标的工作</td>
+</tr>
+<tr>
+<td>请求到达存储侧</td>
+<td>对象存储服务器OSS为其管理的对象存储目标OST提供数据服务</td>
+<td>目标对象的相应区间经网络返回</td>
+</tr>
+<tr>
+<td>进程消费</td>
+<td>客户端协调缓存与完成顺序</td>
+<td>加载器看到的仍是按文件偏移排列的字节</td>
+</tr>
+</tbody></table></div>
+<p>对这个普通大文件，拿到布局后客户端就能与相应的数据服务通信，无需把384GiB都先交给元数据服务器转发。打开和查找慢，优先观察元数据请求。打开很快而持续读取慢，则要看数据分布、服务端缓存和两端网络。这里假设文件净荷都放在OST上，特殊的小文件布局要另查。图中的OST是Lustre管理的数据目标，不能直接把它当成S3桶或一块物理SSD。</p>
+<h2>从第5个条带算起，找准落点</h2>
+<figure><button class="zoom" aria-label="放大图片，同一文件的九段内容依次分到四个OST"><img src="https://oit.utk.edu/wp-content/uploads/striped-view-A.jpg" alt="同一文件的九段内容依次分到四个OST" width="500" height="220" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>田纳西大学计算中心用户指南原图 · 同一文件的九段内容依次分到四个OST　<a href="https://oit.utk.edu/wp-content/uploads/striped-view-A.jpg">看原图</a> · <a href="https://oit.utk.edu/hpsc/isaac-ori/lustre-user-guide-on-isaac-ori/">出处</a></figcaption></figure>
+<p>先把手指放在下方文件的第0段，再依次向右移动。前四段分别放到四个目标。到了编号4，已经绕回第一个目标。于是上方第一个目标有0、4、8三段，第二个有1、5两段。图中沿用原资料的MB标记。下面换成按二进制计算的MiB，重新做一题。</p>
+<p><a href="https://oit.utk.edu/hpsc/isaac-ori/lustre-user-guide-on-isaac-ori/">田纳西大学的Lustre指南</a>用这样的条带化解释同一文件如何取得并行带宽。先取最简单的固定布局，条带大小S为4MiB，条带数C为4，实际目标列表依次是甲、乙、丙、丁。条带数说的是这份布局跨多少个目标，每次连续放多少字节由条带大小决定。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要找的量</th>
+<th scope="col">算法</th>
+<th scope="col">偏移21MiB处的答案</th>
+</tr></thead><tbody>
+<tr>
+<td>从0算的条带编号</td>
+<td>文件偏移整除S</td>
+<td>5</td>
+</tr>
+<tr>
+<td>目标在列表中的序号</td>
+<td>条带编号除以C取余</td>
+<td>1，即乙</td>
+</tr>
+<tr>
+<td>在该目标上已经排了几整段</td>
+<td>条带编号整除C</td>
+<td>1</td>
+</tr>
+<tr>
+<td>段内偏移</td>
+<td>文件偏移除以S取余</td>
+<td>1MiB</td>
+</tr>
+<tr>
+<td>在该目标对象中的逻辑偏移</td>
+<td>前面的整段数乘S，再加段内偏移</td>
+<td>5MiB</td>
+</tr>
+</tbody></table></div>
+<p>如果从同一位置起读6MiB，文件区间就是21到27MiB，终点不含。乙负责21到24MiB的3MiB，丙负责24到27MiB的3MiB。它们可以并行执行，加载器消费完整结果之前还得等两份都到。上表里的目标序号用来索引该文件的布局表。列表中第1项可能是整个系统里的第37号目标。</p>
+<p>这是从文件开头起算的简单单段布局。实际系统还可能使用渐进式文件布局，让开头的小范围只落在少数目标上，文件增长到某个边界后才增加条带数。此时先定位所处的布局区段，再按对应的起点、布局和目标列表分析。直接拿整份文件的绝对偏移套上表会出错。</p>
+<h2>十六个人为什么都先敲甲的门</h2>
+<p>先用纸面模型复现一个短时热点。A机和H机各自打开不同的一个文件。<strong>特意假设两个文件的目标列表、顺序和起始位置都相同</strong>，净荷从文件开头开始。两端都在读取各自第一层，八个进程从各自的1GiB区间开头按4MiB一批发起，每人先只发一批。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">组内进程号</th>
+<th scope="col">相对本层的起点</th>
+<th scope="col">第一批的条带编号</th>
+<th scope="col">目标</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td class="right">0MiB</td>
+<td class="right">0</td>
+<td>甲</td>
+</tr>
+<tr>
+<td>1</td>
+<td class="right">1,024MiB</td>
+<td class="right">256</td>
+<td>甲</td>
+</tr>
+<tr>
+<td>2</td>
+<td class="right">2,048MiB</td>
+<td class="right">512</td>
+<td>甲</td>
+</tr>
+<tr>
+<td>7</td>
+<td class="right">7,168MiB</td>
+<td class="right">1,792</td>
+<td>甲</td>
+</tr>
+</tbody></table></div>
+<p>每个进程的起点相差256个条带，恰好是4的整数倍。于是两台机器的16个首批合计64MiB全去甲。若每批都同步等待，下一轮又一起去乙。每个进程最终读完1GiB会跨过256个条带，给每个目标恰好贡献256MiB。全程累计的字节看起来十分均匀，短时曲线却可能轮流挤满一个目标。</p>
+<p>现在换一个条件。若加载器能把结果放回原位置，可以让组内进程按序号除以4的余数选择第一批。0号从区间第0批开始，1号从第1批开始，依此类推，到尾部再补齐前面跳过的批次。两台合计每个目标的首批就变为16MiB。另一种对照是维持顺序读取、让每个进程提前提交覆盖四个条带的窗口。此时总在途字节会增加，须单独记录主存占用与排队时间。</p>
+<p>实际进程可能天然错开，内核预读、请求合并、客户端缓存和服务端调度也会改变到达节奏。把文件布局和分目标短窗口读数记下来，再判断这个假设是否成立。若两个文件落在完全不同的一组目标上，前面的十六人争用同一个目标就不成立。</p>
+<h2>先查布局，再量时间</h2>
+<p>有已分配的Lustre实验目录和客户端工具时，在两台机器分别选择本次读取的文件。下面只查询文件和挂载信息，不创建新文件，也不修改条带。输出可能含内部路径和目标标识，只在现场比较，笔记使用匿名编号。</p>
+<pre tabindex="0"><code>read -r -p '输入已分配的Lustre教学文件路径 ' sample
+findmnt -n -o FSTYPE --target "$sample"
+lfs getstripe "$sample"
+lfs df -h "$sample"
+</code></pre>
+<p>先确认第一行报告Lustre，再运行后两条。<code>lfs getstripe</code>查已存在文件的实际布局，关注stripe size、stripe count、目标列表和组件范围。只看目录的默认布局无法还原此前创建的文件。<code>lfs df</code>用来核对目标的空间使用情况，空闲容量不能代替实时带宽。命令与不同布局的示例见<a href="https://docs.aws.amazon.com/fsx/latest/LustreGuide/performance.html">FSx for Lustre性能说明</a>。</p>
+<figure><button class="zoom" aria-label="放大图片，FSx for Lustre的读缓存、读盘与写入路径"><img src="https://docs.aws.amazon.com/images/fsx/latest/LustreGuide/images/LustrePerfDiagram.png" alt="FSx for Lustre的读缓存、读盘与写入路径" width="1280" height="720" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>AWS性能手册原图 · FSx for Lustre的读缓存、读盘与写入路径　<a href="https://docs.aws.amazon.com/images/fsx/latest/LustreGuide/images/LustrePerfDiagram.png">看原图</a> · <a href="https://docs.aws.amazon.com/fsx/latest/LustreGuide/performance.html">出处</a></figcaption></figure>
+<p>在这张图里，顺着红色的返回路径走，它在服务器缓存一侧就能返回。蓝色读路径继续涉及底层存储。绿色表示写入。即使客户端同样读到384GiB，共享网络和后端盘看到的读量也可能不同。要分清瓶颈，至少在同一窗口抄下客户端有效字节、网络流量、每个目标的读写和服务时间。</p>
+<h2>384GiB究竟要等几秒</h2>
+<p>只算从共享存储到两台节点的这一段。各节点接收上限假设为8GiB/s，共享读取总上限为12GiB/s，两机各需192GiB。假定冷读、无重复请求、没有其他作业，取每个限制给出的时间下限。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">限制</th>
+<th scope="col">计算</th>
+<th scope="col">时间下限</th>
+</tr></thead><tbody>
+<tr>
+<td>A机入口</td>
+<td>192÷8</td>
+<td class="right">24秒</td>
+</tr>
+<tr>
+<td>H机入口</td>
+<td>192÷8</td>
+<td class="right">24秒</td>
+</tr>
+<tr>
+<td>共享服务</td>
+<td>384÷12</td>
+<td class="right">32秒</td>
+</tr>
+</tbody></table></div>
+<p>两台机器可以同时工作，把三个数相加会重复计算同一段传输。总用时至少取三者最大值32秒。两机在32秒内平均各得6GiB/s，就能同时达到这个下限。即使前16秒分别得到8和4GiB/s，后16秒互换，结果也一样。如果一边先占到8GiB/s，另一边最初只能得到4GiB/s，后者还可能在前者读完后受自身8GiB/s上限限制。若前24秒都保持这个比例，余下96GiB还需12秒，总共36秒。</p>
+<p>若恰逢另一个训练作业开始写检查点，假设读写确实共享同一个已知瓶颈，写入持续占走等效4GiB/s，读取在整个窗口只剩8GiB/s，那么读完的下限就变成48秒。读写若走不同设备、不同方向或被缓存吸收，就不能简单相减。给训练作业错开检查点时间做一次对照，比只看一次混合峰值更能说明问题。</p>
+<h3>值班时如何区分三类慢</h3>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">窗口里的现象</th>
+<th scope="col">先问什么</th>
+<th scope="col">一次只改一个条件</th>
+</tr></thead><tbody>
+<tr>
+<td>首批数据还没到，目录遍历和打开已经很慢</td>
+<td>16个进程是不是都在重复扫描大量小文件</td>
+<td>先生成版本固定的文件清单，让各进程直接打开分配到的文件</td>
+</tr>
+<tr>
+<td>打开很快，只有几组目标排队</td>
+<td>条带是否集中，多个目标是否共用一台OSS或一条上行</td>
+<td>保持总读量不变，只改变请求先后次序</td>
+</tr>
+<tr>
+<td>目标读写同时升高，保存结束后加载恢复</td>
+<td>本次加载和检查点是否争用同一组设备</td>
+<td>在获准的对照窗口错峰重测，核对两项任务的完成时间</td>
+</tr>
+</tbody></table></div>
+<p>最后做一道验收题。每个进程都完整扫描一次24个分片的属性，十六个进程会产生384次应用侧查询。若每个节点只查自己负责的12个文件，八人各查一次，共192次。如果两机各由一名协调者只查本节点的12个，再共享清单，总共24次。<strong>这些是应用操作数。</strong> 客户端缓存可能消化部分查询，真正发到元数据服务的次数要另看服务端统计。即使这一步降到24次，数据路径上的384GiB仍要有人搬完。</p>
+<footer><a href="#unit-05">上一节<br><strong>从共享目录到对象存储</strong></a><a href="#unit-07">下一节<br><strong>从SSD到显存，哪一段能绕开主存</strong></a></footer></article>
+<article id="unit-07" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>模型加载</span><span>第7节 / 共13节</span></div>
+<h1 tabindex="-1">从SSD到显存，哪一段能绕开主存</h1><p>请先看一眼A100服务器的背板。SSD插在机箱前面，GPU装在底板上，中间没有一根专门叫作GDS的线。那句“把数据从盘直接读进显存”到底是怎么做到的？</p>
+<p>要把问题拆成两件事。<strong>谁决定读哪一段，谁真正搬那一段。</strong> 加载器在CPU上打开文件、检查版本与权限、确定张量位置、申请显存并发出请求。搬几百GiB权重时，沿途是否必须在系统主存里先放一份，才是GPUDirect Storage（GDS）要改变的地方。</p>
+<h2>第一条路，先读到主存，再复制到GPU</h2>
+<p>以一次冷启动为例。进程在本地NVMe文件上做普通缓冲读取，所需页面不在页缓存。Linux需要先把文件区间映射到设备上的块，构造I/O请求。控制器从NAND读出目标页，做必要的纠错，经PCIe把数据写到系统内存。这里的DMA表示设备按事先建立的映射搬数据，CPU不用亲自逐个字节复制。</p>
+<p>接下来还有一段。用普通<code>read</code>时，内核通常从页缓存把内容复制到用户缓冲。若使用<code>mmap</code>，进程可以通过映射看到缓存页，首次访问仍可能缺页。最后，加载器还得发起主机到设备的复制，把数据放入目标GPU的显存。使用可分页的主存时，运行库还可能先暂存到锁页区。采用可复用的锁页缓冲能给异步复制创造条件，但锁住太多会挤压主机可回收内存。</p>
+<figure><button class="zoom" aria-label="放大图片，主存中转与GPUDirect Storage直达显存的数据路径"><img src="https://docs.nvidia.com/gpudirect-storage/design-guide/_images/comparing-gds-storage-paths2.png" alt="主存中转与GPUDirect Storage直达显存的数据路径" width="600" height="300" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA设计指南原图 · 主存中转与GPUDirect Storage直达显存的数据路径　<a href="https://docs.nvidia.com/gpudirect-storage/design-guide/_images/comparing-gds-storage-paths2.png">看原图</a> · <a href="https://docs.nvidia.com/gpudirect-storage/design-guide/gpudirect-storage-benefits.html">出处</a></figcaption></figure>
+<p>看左图的红色箭头，先找到System Memory，再看回到GPU的方向。右图在兼容的配置下把目标直接设为GPU内存。两侧底部都写有NVMe和NIC。前者可以是本地盘，后者可以接收远端存储送来的数据。图中简化掉了软件中的缓存、对齐和注册细节，箭头条数不能直接当成性能倍数。</p>
+<h2>第二条路，让设备能寻址一块显存</h2>
+<p>把一块GPU内存的数值地址抄给SSD并不够。进程看见的是自己地址空间里的指针。设备发起DMA需要一份在这次传输期间有效、权限和范围明确的地址映射。驱动与运行库负责协调，把文件端的请求和设备端可以访问的内存联系起来。请求完成前若擅自复用缓冲，下一层的权重就可能盖住当前层。</p>
+<figure><button class="zoom" aria-label="放大图片，cuFile用户库、VFS、存储驱动与网卡之间的调用"><img src="https://docs.nvidia.com/gpudirect-storage/overview-guide/_images/arch-overview.png" alt="cuFile用户库、VFS、存储驱动与网卡之间的调用" width="300" height="294" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA架构原图 · cuFile用户库、VFS、存储驱动与网卡之间的调用　<a href="https://docs.nvidia.com/gpudirect-storage/overview-guide/_images/arch-overview.png">看原图</a> · <a href="https://docs.nvidia.com/gpudirect-storage/overview-guide/software-architecture.html">出处</a></figcaption></figure>
+<p>从上面的Application读到cuFile用户库，再往下看VFS和两种设备驱动。图展示了使用nvidia-fs内核模块的一类实现。右下角还画了远端存储使用的网卡。近年的某些NVMe环境也能走内核PCI P2PDMA路径，因此不能单凭有没有加载一个模块判断系统能力。应以<a href="https://docs.nvidia.com/gpudirect-storage/troubleshooting-guide/nvme-p2pdma-troubleshooting.html">相应版本的NVMe排查指南</a>和本机诊断为准。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阶段</th>
+<th scope="col">应用交给库什么</th>
+<th scope="col">这一步完成后能做什么</th>
+</tr></thead><tbody>
+<tr>
+<td>准备</td>
+<td>打开已核实的文件，申请本设备上的缓冲</td>
+<td>检查返回值和实际可用空间</td>
+</tr>
+<tr>
+<td>登记文件</td>
+<td>通过cuFileHandleRegister交给库一个文件描述符</td>
+<td>让库识别文件系统及可用路径</td>
+</tr>
+<tr>
+<td>登记缓冲</td>
+<td>对将反复使用的设备内存按需调用cuFileBufRegister</td>
+<td>复用映射，避免每次重复准备</td>
+</tr>
+<tr>
+<td>提交</td>
+<td>把句柄、设备指针、长度、文件偏移和缓冲偏移交给cuFileRead</td>
+<td>同步调用返回后检查实际完成字节，短读要处理</td>
+</tr>
+<tr>
+<td>交付</td>
+<td>确认覆盖完整目标范围，异步路径还须等待对应完成条件</td>
+<td>再让后续转换或计算消费这块数据</td>
+</tr>
+<tr>
+<td>收尾</td>
+<td>等待在途请求结束，注销用过的注册和文件句柄，再释放资源</td>
+<td>防止后续进程遇到残留占用</td>
+</tr>
+</tbody></table></div>
+<p>显式登记缓冲是可选的。短命缓冲可能得不偿失。未登记的缓冲或未对齐的区间可能触发库内额外暂存。即使数据没有经过主存，也可能先进入另一块GPU缓冲，再复制到最终地址。参见<a href="https://docs.nvidia.com/gpudirect-storage/best-practices-guide/api-usage.html">NVIDIA的cuFile使用建议</a>。</p>
+<h3>一个差8字节的例子</h3>
+<p>假设当前路径希望文件偏移、长度和目标缓冲位置都按4KiB对齐，目标显存也已对齐。第一份文件的8字节长度字段后面是4,088字节的头，数据从4,096处开始。第二份文件的头本身占4,096字节，数据从4,104处开始。读相同的1GiB，第二份一开始就偏了8字节。</p>
+<p>遇到这种文件，可以先阅读小头部，再按库和文件系统允许的方式处理首尾，主体选择对齐的读取范围。不要直接把偏移向下取整后就把第一个字节当权重。前面多读的8字节若未跳过，读完也可能得到一整块错误参数。具体对齐约束、是否使用内部缓冲、能否回退，都随文件系统、驱动和调用方式而变。<code>O_DIRECT</code>只约束文件I/O路径，单独打开它不能把目标从主存换成GPU。</p>
+<h2>同一台机器上，为什么有的卡先装好</h2>
+<figure><button class="zoom" aria-label="放大图片，A100参考系统中NVMe、网卡与八张GPU的PCIe连接"><img src="https://docs.nvidia.com/gpudirect-storage/design-guide/_images/sample-topology-for-half-a-system2.png" alt="A100参考系统中NVMe、网卡与八张GPU的PCIe连接" width="734" height="286" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA设计指南原图 · A100参考系统中NVMe、网卡与八张GPU的PCIe连接　<a href="https://docs.nvidia.com/gpudirect-storage/design-guide/_images/sample-topology-for-half-a-system2.png">看原图</a> · <a href="https://docs.nvidia.com/gpudirect-storage/design-guide/gpudirect-storage-benefits.html">出处</a></figcaption></figure>
+<p>先沿最左侧的NVMe向上找到PCIe交换芯片，再沿同一分支向下找GPU底板。换到最右侧的盘后，仍把数据交给刚才那张卡，路径可能需要经过更高层的桥。八张卡之间有NVSwitch，并不保证每块盘到每张卡也走同一条近路。</p>
+<p>这是厂家给出的A100参考拓扑。H机即便显存更大，也可能只有部分卡靠近存储网卡。两机各做一份映射，先在获准环境只读核对下面几项。工具未安装或权限不足时标为未确认，保留原有配置。</p>
+<pre tabindex="0"><code>nvidia-smi topo -m
+lspci -D -t
+lsblk -o NAME,TYPE,SIZE,TRAN
+findmnt -T . -o FSTYPE,OPTIONS
+command -v gdscheck &amp;&amp; gdscheck -p
+</code></pre>
+<p>在目标文件所在目录执行<code>findmnt</code>。远程挂载还要查实际使用的客户端接口。<code>gdscheck</code>若未加入命令搜索路径，应从现场CUDA工具包的GDS目录定位。同一目录下有多个版本时，记下应用实际加载的库。原始输出可能暴露内部标识，练习表中只写两端代称、路径类型和相对位置。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">文件在哪</th>
+<th scope="col">正常数据的最后一段</th>
+<th scope="col">怎样判断</th>
+</tr></thead><tbody>
+<tr>
+<td>A机本地NVMe</td>
+<td>本地控制器到A机显存</td>
+<td>核对本地盘及目标GPU所在PCIe分支</td>
+</tr>
+<tr>
+<td>H机经受支持的远端存储挂载读</td>
+<td>远端服务端读取，数据到H机存储网卡，再交给H机GPU</td>
+<td>分别确认远端存储、客户端文件系统、传输路径与GPU映射</td>
+</tr>
+<tr>
+<td>普通网络客户端先下载到主机</td>
+<td>主存或本地缓存再到GPU</td>
+<td>查下载阶段与加载阶段，不能把总耗时全记成GDS耗时</td>
+</tr>
+<tr>
+<td>两个训练进程交换梯度</td>
+<td>一端显存经通信设备送往另一端显存</td>
+<td>这是集合通信问题，回到<a href="06-智算硬件与系统架构/09-智算网络与RDMA/03-网卡怎样直接读写GPU显存.md">跨机显存传输</a></td>
+</tr>
+</tbody></table></div>
+<h2>怎样验证一次读取真正走过哪里</h2>
+<p>先在小文件上核对目标字节，逐步增大到模型片段。对照时固定文件版本、读量、偏移、并发、设备和缓存状态。先测主存中转，再测同一位置的cuFile路径，然后只换目标GPU。每轮结束要等设备上的数据可用，再停止计时。</p>
+<ol>
+<li>用工具报告确认平台支持哪些路径。这一步只说明具备条件。</li>
+<li>在同一加载进程的采样窗口中看<a href="https://docs.nvidia.com/gpudirect-storage/troubleshooting-guide/user-space-counters-in-gpudirect-storage.html">cuFile统计字段</a>。记录Read.n、Read.posix、Read.unalign、Read.error和传输量的前后差。不同版本支持的字段和统计开关可能不同。</li>
+<li>将这些数字与目标张量校验、主机到设备复制记录、设备读量和应用总耗时对齐。只看到POSIX调用不能断言全部数据都在主存中转，混合路径可能同时出现多类计数。没有统计也不能填零。</li>
+</ol>
+<p>假设本机要接收192GiB，存储最多持续交付8GiB/s，主机到GPU的实测聚合复制能力暂按24GiB/s算。完全串行需要24秒读、8秒复制。若双缓冲已经让两段充分重叠，大块稳态的理想下限接近24秒，另有首尾等待。此时消除主存中转有机会释放主存带宽，却不会让只能每秒读8GiB的后端突然快一倍。</p>
+<p><strong>复盘。</strong> 若A机近端GPU改善、远端GPU反而更慢，先检查PCIe拓扑和路径回退。若两机一起读时所有GPU都慢，去看共享存储出口。下节从一个文件的头部开始，算出究竟该把哪一段交给哪张卡。</p>
+<footer><a href="#unit-06">上一节<br><strong>并行文件系统怎样分担请求</strong></a><a href="#unit-08">下一节<br><strong>只拿权重的一部分，应该从文件的第几个字节读起</strong></a></footer></article>
+<article id="unit-08" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>模型加载</span><span>第8节 / 共13节</span></div>
+<h1 tabindex="-1">只拿权重的一部分，应该从文件的第几个字节读起</h1><p>H机的第4个推理进程拿到一张任务单，要求它读第29号层里的一部分权重。目录里有24个名字很像的文件，每个都装了16GiB数据。进程是否应该先读完一个文件，再把大部分内容扔掉？</p>
+<p>要回答这个问题，先分清三件事。模型的层决定计算先后，文件决定字节放在哪里，并行策略决定哪个进程需要哪些字节。三个编号可以完全不同。这节课只处理一个进程的一个张量，下一节再看它和另外十五个进程如何合作。</p>
+<h2>先在文件外面找到名字</h2>
+<p>假设目录中已有经核验的完整模型快照。启动服务时先固定这一版的配置、权重、分词器和代码版本。读配置能知道模型有多少层、每层投影有多宽。它不能告诉你某个权重从文件的什么位置开始。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">文件或对象</th>
+<th scope="col">加载器想知道什么</th>
+<th scope="col">找错会怎样</th>
+</tr></thead><tbody>
+<tr>
+<td>config.json</td>
+<td>模块种类、隐藏维度、层数以及是否共享某些权重</td>
+<td>创建了不匹配的参数槽位</td>
+</tr>
+<tr>
+<td>model.safetensors.index.json</td>
+<td>分片保存时，每个参数名对应哪个文件</td>
+<td>漏读一片，或把同名的旧文件当成新文件</td>
+</tr>
+<tr>
+<td>单个safetensors文件头</td>
+<td>数据类型、形状、数据区内的起止位置</td>
+<td>长度正确却读到了相邻张量</td>
+</tr>
+<tr>
+<td>进程自己的切分计划</td>
+<td>本机负责哪些层、该拿矩阵的哪部分</td>
+<td>十六个进程都读全量，或两人拿了同一段</td>
+</tr>
+</tbody></table></div>
+<p>在<a href="https://huggingface.co/docs/transformers/main/en/big_models">Transformers分片保存说明</a>里找<code>weight_map</code>。它是一个按参数名查文件的映射。一个文件可以放许多张量，序号也不必跟层号一致。单文件模型未必有外部索引。下面为方便复算，特意把每两层装成一个文件，并从0开始编号。</p>
+<pre tabindex="0"><code>{
+  "weight_map": {
+    "layers.28.weight": "part-14.safetensors",
+    "layers.29.weight": "part-14.safetensors"
+  }
+}
+</code></pre>
+<p>这里只列了两个名字。两项都指向14号文件。到这一步还没有读入任何一个矩阵，甚至还不知道第29号层在文件开头还是结尾。</p>
+<h2>再把文件头当成一张很小的目录</h2>
+<figure><button class="zoom" aria-label="放大图片，Safetensors文件头、JSON索引与连续张量数据区"><img src="https://arxiv.org/html/2505.23072v1/safetensors.svg" alt="Safetensors文件头、JSON索引与连续张量数据区" width="441" height="280" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>fastsafetensors论文图1 · Safetensors文件头、JSON索引与连续张量数据区　<a href="https://arxiv.org/html/2505.23072v1/safetensors.svg">看原图</a> · <a href="https://arxiv.org/html/2505.23072v1">出处</a></figcaption></figure>
+<p>先遮住图右边的Body，看左下角JSON长度占了几个字节。前8字节按小端无符号整数读出N，随后N字节是UTF-8编码的JSON头，允许用空格填充。数据区从文件开头向后数8＋N字节开始。图中的箭头从参数名下方的偏移量指向右侧，说明偏移量以数据区起点为零。详见<a href="https://github.com/huggingface/safetensors">Safetensors格式</a>和<a href="https://arxiv.org/html/2505.23072v1">原论文的加载流程</a>。</p>
+<p>用纸笔先算一个只有几十字节数据的例子。假设N为248，数据区起点为256。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">名字</th>
+<th scope="col">类型和形状</th>
+<th scope="col">数据区内区间，左闭右开</th>
+<th scope="col">文件中的实际区间</th>
+</tr></thead><tbody>
+<tr>
+<td>A</td>
+<td>BF16，4行4列</td>
+<td>[0,32)</td>
+<td>[256,288)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>F32，2行3列</td>
+<td>[32,56)</td>
+<td>[288,312)</td>
+</tr>
+</tbody></table></div>
+<p>A有16个数，每个2字节，所以长度是32。B有6个数，每个4字节。最后一项结束位置312指向数据末尾的下一个位置。读取B时，从288开始取24字节。若错把32当成文件偏移，读到的可能是JSON里的文字。若给长度多加1，会越过张量边界。</p>
+<p>加载器应验证头部长度没有超出文件，张量形状与类型推算出的字节数和区间长度吻合，偏移不重叠、无空洞，数据区没有缺尾。生产代码优先使用经过维护的格式库。下列只读练习适用于本地已知格式和可信的小样本，只读索引与头，不把权重搬进内存。</p>
+<pre tabindex="0"><code>python3 - &lt;&lt;'PY'
+import json, struct
+from pathlib import Path
+root = Path(".")
+name = "layers.29.weight"
+index = json.loads((root / "model.safetensors.index.json").read_text())
+p = root / index["weight_map"][name]
+with p.open("rb") as f:
+    n, = struct.unpack("&lt;Q", f.read(8))
+    if not 2 &lt;= n &lt;= min(1 &lt;&lt; 20, p.stat().st_size - 8):
+        raise ValueError("超出本练习的头部大小")
+    desc = json.loads(f.read(n))[name]
+    begin, end = desc["data_offsets"]
+    if not 0 &lt;= begin &lt;= end &lt;= p.stat().st_size - 8 - n:
+        raise ValueError("区间越界")
+    print(p.name, desc["dtype"], desc["shape"], 8+n+begin, end-begin)
+PY
+</code></pre>
+<p>代码在课程第13课提供的缩小样本目录内运行。1MiB是练习设置的头部上限。若正规大模型的索引更大，应交给格式库核实。上面只检查目标项，不能替代整份格式与来源校验。</p>
+<h2>现在把表格放大到8GiB</h2>
+<p>把一层的权重简化成一个按行连续保存的BF16矩阵，形状为65,536行、65,536列。这样一行占131,072字节，即128KiB。整层恰好是8GiB。这个矩阵是把多个真实参数合到一起的教学替身，方便看清字节从哪里出发。真实模型会分别保存投影、归一化、嵌入等许多张量。</p>
+<p>14号文件中有两个这样的矩阵。第28号层在前，第29号层在后。假定N为4,088，算上长度字段，数据区从第4,096字节开始。H机本地编号3的进程负责八分之一的输出行，编号从0开始。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">换算步骤</th>
+<th scope="col">纸上算一次</th>
+</tr></thead><tbody>
+<tr>
+<td>每个进程拿几行</td>
+<td>65,536÷8＝8,192行</td>
+</tr>
+<tr>
+<td>进程3拿哪几行</td>
+<td>从第24,576行开始，到第32,768行之前停止</td>
+</tr>
+<tr>
+<td>这段离本矩阵开头多远</td>
+<td>24,576×128KiB＝3GiB</td>
+</tr>
+<tr>
+<td>本矩阵离数据区开头多远</td>
+<td>前面还有第28号层，占8GiB</td>
+</tr>
+<tr>
+<td>应当从哪里读</td>
+<td>文件偏移4,096＋11GiB，长度1GiB</td>
+</tr>
+</tbody></table></div>
+<p>若用<code>pread</code>，给它的是最后一行算出的绝对字节位置和长度。若用格式库，可以先通过<a href="https://huggingface.co/docs/safetensors/index">切片接口</a>请求对应行，再核对实际读取行为。高层接口要求一段，不保证所有实现都只从后端读这一段。预读、整文件缓存和对象存储客户端都可能扩大物理流量。</p>
+<h3>沿着列切，结果会怎样</h3>
+<p>仍旧取八分之一，但改为每一行只要中间连续的8,192列。每行要16KiB，下一段的起点却隔了128KiB。总有效数据仍是1GiB，实际变成65,536段。逐行发请求可能消耗大量提交和等待时间。整块读完再切又会增加读量和中间缓冲。可以在模型转换阶段按目标并行方式预切，或由较少进程连续读取后再在卡间分发。前者要维护多套布局，后者占用通信和额外暂存。</p>
+<p>矩阵乘法课经常写成X乘W，某些框架的线性层却保存形状为输出维乘输入维的权重，前向用它的转置。看见“列并行”四个字，必须先把数学上的列映射到文件实际维度。直接假定磁盘上也是按列连续，偏移就会算错。</p>
+<h2>文件读完后，谁接管这块内存</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阶段</th>
+<th scope="col">节省空间的做法</th>
+<th scope="col">还要验证的代价</th>
+</tr></thead><tbody>
+<tr>
+<td>建模</td>
+<td>用meta设备先建参数的形状和类型</td>
+<td>占位参数没有真实数据，必须逐项装填</td>
+</tr>
+<tr>
+<td>读取</td>
+<td>逐片打开、映射并按需触页，或向目标缓冲发起区间读取</td>
+<td>映射成功和数据到齐是两件事</td>
+</tr>
+<tr>
+<td>装填</td>
+<td>尽量复用目标存储，按需要转换精度或排列</td>
+<td>转换前后两份数据可能同时驻留</td>
+</tr>
+<tr>
+<td>交付</td>
+<td>检查缺失键、多余键、共享权重和设备位置，做一次固定输入前向</td>
+<td>只比较文件大小发现不了顺序错误</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.pytorch.org/tutorials/recipes/recipes/module_load_state_dict_tips.html">PyTorch参数加载教程</a>展示了另一种格式下<code>torch.load(mmap=True)</code>、meta设备和<code>load_state_dict(assign=True)</code>的配合。这里的<code>torch.load</code>处理相应的PyTorch检查点。Safetensors走自己的读取接口。若装填改变了参数对象身份，训练时还要确认优化器引用的是新参数。只看到模块名相同并不够。</p>
+<p><strong>最后自己算一遍。</strong> 第28号层也在14号文件里。如果同一个进程还负责它的第3片，两次读取之间能否只改文件名？文件名根本不用改。起点改为4,096＋3GiB，两个起点正好相差8GiB。把这两行加入一张加载清单，就已经具备了下一课按进程分配工作的基本单位。</p>
+<footer><a href="#unit-07">上一节<br><strong>从SSD到显存，哪一段能绕开主存</strong></a><a href="#unit-09">下一节<br><strong>一份384GiB的模型，怎样装进两台机器的十六张卡</strong></a></footer></article>
+<article id="unit-09" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>模型加载</span><span>第9节 / 共13节</span></div>
+<h1 tabindex="-1">一份384GiB的模型，怎样装进两台机器的十六张卡</h1><p>现在你要启动一个推理服务。A机有八张A100，H机有八张H200。两台机器能看到同一个模型目录。启动器刚刚拉起十六个进程。模型目录的权重净荷是384GiB，约412GB。<strong>这时没有理由让任意一张卡先装下384GiB。</strong> 真正要先完成的工作，是让每个进程都知道自己应该读哪些字节、把它们放到哪里。</p>
+<p>这节有一套可以逐项验算的教学布局。为避免把纸面均分当成真实模型，先交代三项约束。</p>
+<ul>
+<li>模型简化为编号0至47的48层。每层只有一个可沿输出行均分的矩阵，净重8GiB。保存为24个文件，每个装相邻的两层。忽略小头部时，一份快照共384GiB。</li>
+<li>A机和H机分别获得八张独占整卡，运行时和网络已通过兼容性检查。以下只是假定这些前提成立。实际卡型、可用显存、拓扑和软件环境必须另查。</li>
+<li>本节只算常驻推理权重。缓存、运行时、临时缓冲和训练状态另列。后面训练课会换成小模型，不会直接把这份推理模型当成十六路数据并行训练对象。</li>
+</ul>
+<section id="placement" aria-labelledby="lab-title">
+<h2 id="lab-title">动手查一片权重</h2>
+<p>先查第29号层的第3片，再从两机合作切到两份副本。观察谁多读了一份，哪个环节需要更长时间。</p>
+<div class="choices">
+<label>部署方式<select id="copies"><option value="1">联合一份 · PP2 × TP8</option><option value="2">两份副本 · 每机TP8</option></select></label>
+<label>读取方式<select id="repeat"><option value="1">各读自己的分片</option><option value="8">各读全段再切片</option></select></label>
+<label>层编号（从0开始）<select id="layer"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29" selected>29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option></select></label>
+<label>本机分片编号<select id="lane"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select></label>
+<label>共享出口 · GiB/s<select id="shared"><option>6</option><option selected>12</option><option>24</option></select></label>
+<label>每机接收上限 · GiB/s<select id="node-rate"><option>4</option><option selected>8</option><option>16</option></select></label>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="readout"><div><span>每卡常驻净权重</span><b id="resident"></b></div><div><span>两机逻辑读取量</span><b id="volume"></b></div><div><span>冷读时间下限</span><b id="floor"></b></div></div>
+<p id="where"></p><p id="why"></p></div>
+<p>假定逻辑读取全部穿过共享出口，两机公平并发，忽略头部、缓存命中、预读和协议开销。这里的总时间只算读取阶段。</p>
+<button type="button" id="lab-reset">回到第29号层的例子</button></section><h2>先决定十六张卡是合作，还是各做一套</h2>
+<p>假设模型先运行前半部分，再运行后半部分。我们可以让A机常驻前24层，H机常驻后24层。这叫两段流水线并行，记作PP2。每层矩阵再由本机八个进程沿一个维度切成八份，各自计算一部分。这叫张量并行，记作TP8。两台机器一起构成一个完整副本。</p>
+<figure><button class="zoom" aria-label="放大图片，三维并行示例中流水线、模型并行与数据并行的分组"><img src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/parallelism-deepspeed-3d.png" alt="三维并行示例中流水线、模型并行与数据并行的分组" width="606" height="350" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Hugging Face并行训练指南原图 · 三维并行示例中流水线、模型并行与数据并行的分组　<a href="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/parallelism-deepspeed-3d.png">看原图</a> · <a href="https://huggingface.co/docs/transformers/perf_train_gpu_many">出处</a></figcaption></figure>
+<p>先只看图中底面上的两个方向。沿流水线方向移动，处理的阶段发生变化。沿模型并行方向移动，多个设备合作完成同一阶段。图中竖直方向还说明了数据并行。原图是一套规模不同的三维并行示意，编号不能抄到本题。这里让竖直方向只保留一份，并把底面设为两段、每段八路。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">布置</th>
+<th scope="col">每机放多少净权重</th>
+<th scope="col">每卡放多少</th>
+<th scope="col">这一份服务在哪里完成</th>
+</tr></thead><tbody>
+<tr>
+<td>PP2、TP8，联合一个副本</td>
+<td class="right">192GiB</td>
+<td class="right">24GiB</td>
+<td>前段和后段都要经过</td>
+</tr>
+<tr>
+<td>两台各起一个TP8副本</td>
+<td class="right">384GiB</td>
+<td class="right">48GiB</td>
+<td>请求分到哪台就在哪台完成</td>
+</tr>
+<tr>
+<td>每卡各装完整模型</td>
+<td class="right">3,072GiB</td>
+<td class="right">384GiB</td>
+<td>假想的十六个独立副本，用于说明错误预算</td>
+</tr>
+</tbody></table></div>
+<p>第二行放了两份相同权重。A机能否承接它，要看每张卡在实际分配下可拿到的空间。不能用H机剩余的显存直接填补A机的缺口。再想一步，联合一个副本时，丢掉后段节点，前段也无法独立回答请求。容量和故障恢复要一起考虑。</p>
+<h3>哪些矩阵可以沿同一方向读</h3>
+<figure><button class="zoom" aria-label="放大图片，MLP和自注意力层的权重矩阵切分"><img src="https://docs.pytorch.org/tutorials/_images/megatron_lm.png" alt="MLP和自注意力层的权重矩阵切分" width="1980" height="574" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch张量并行教程原图 · MLP和自注意力层的权重矩阵切分　<a href="https://docs.pytorch.org/tutorials/_images/megatron_lm.png">看原图</a> · <a href="https://docs.pytorch.org/tutorials/intermediate/TP_tutorial.html">出处</a></figcaption></figure>
+<p>看原图左侧，第一处计算把A分为两块，得到两份中间激活。下一处用B的两个对应部分做乘法，结果需要求和。这样就能少做一次中间结果的完整拼接。图右侧按注意力头切分。这里的两个设备是为了看清矩阵关系，可以把思路扩展到八路。</p>
+<p>在实际加载器里，前后的矩阵可能要沿不同维度切。有的权重还会把多个投影打包、重新排列或按量化组对齐。若一个很小的参数需要各卡都有一份，就必须按复制记账。比如某段有184GiB均分权重和8GiB每卡都要用的参数，每卡将占184÷8＋8＝31GiB，不能再用192÷8。查<a href="https://docs.pytorch.org/tutorials/intermediate/TP_tutorial.html">PyTorch张量并行教程</a>时，留意每个线性层输入和输出的布局。</p>
+<h2>给16个进程各写一张读取清单</h2>
+<p>Rank是进程在通信组里的编号。本例让每个进程管理一张可见GPU，特意把全局0至7安排到A机，8至15安排到H机。进程内可见编号和机器背板上的槽号仍要另行核对。这里的本地编号是分片序号。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">全局Rank</th>
+<th scope="col">节点和本地编号</th>
+<th scope="col">文件号</th>
+<th scope="col">层号</th>
+<th scope="col">每层拿的行，含首尾</th>
+<th scope="col">合计</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>A机0</td>
+<td>00～11</td>
+<td>0～23</td>
+<td>0～8191</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>1</td>
+<td>A机1</td>
+<td>00～11</td>
+<td>0～23</td>
+<td>8192～16383</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A机2</td>
+<td>00～11</td>
+<td>0～23</td>
+<td>16384～24575</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A机3</td>
+<td>00～11</td>
+<td>0～23</td>
+<td>24576～32767</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>4</td>
+<td>A机4</td>
+<td>00～11</td>
+<td>0～23</td>
+<td>32768～40959</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>5</td>
+<td>A机5</td>
+<td>00～11</td>
+<td>0～23</td>
+<td>40960～49151</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>6</td>
+<td>A机6</td>
+<td>00～11</td>
+<td>0～23</td>
+<td>49152～57343</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>7</td>
+<td>A机7</td>
+<td>00～11</td>
+<td>0～23</td>
+<td>57344～65535</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>8</td>
+<td>H机0</td>
+<td>12～23</td>
+<td>24～47</td>
+<td>0～8191</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>9</td>
+<td>H机1</td>
+<td>12～23</td>
+<td>24～47</td>
+<td>8192～16383</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>10</td>
+<td>H机2</td>
+<td>12～23</td>
+<td>24～47</td>
+<td>16384～24575</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>11</td>
+<td>H机3</td>
+<td>12～23</td>
+<td>24～47</td>
+<td>24576～32767</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>12</td>
+<td>H机4</td>
+<td>12～23</td>
+<td>24～47</td>
+<td>32768～40959</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>13</td>
+<td>H机5</td>
+<td>12～23</td>
+<td>24～47</td>
+<td>40960～49151</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>14</td>
+<td>H机6</td>
+<td>12～23</td>
+<td>24～47</td>
+<td>49152～57343</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>15</td>
+<td>H机7</td>
+<td>12～23</td>
+<td>24～47</td>
+<td>57344～65535</td>
+<td class="right">24GiB</td>
+</tr>
+</tbody></table></div>
+<p>竖着看第4行和第12行，两人拿的行号相同，但负责的层不同。横着看H机的进程11，它会打开12至23号文件，每个文件选两段，每段1GiB。每台机器8×24＝192GiB，两台合计384GiB。两台各读12个文件的内容，任何一方都无需先取得另一半权重再通过NCCL转发。</p>
+<p><strong>跟着第29号层走到进程11。</strong> 在<a href="#unit-08">文件偏移的算例</a>中，它位于14号文件的后半段。进程11本地编号3，先找到数据区起点4,096，再跳过第28号层的8GiB和本矩阵前3GiB。从4,096＋11GiB开始读1GiB。文件里按行排列，所以这次可以用一段连续范围来描述。</p>
+<h2>从存储开始，走一遍这1GiB</h2>
+<p>假设14号文件已经放在远端并行文件系统，H机通过受支持的存储网络挂载。追踪时把“拿到地址”“拿到字节”“参数能用了”分开记录。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">谁在做事</th>
+<th scope="col">本段完成的证据</th>
+</tr></thead><tbody>
+<tr>
+<td>1. 找名字</td>
+<td>进程11固定快照版本，查索引、打开14号文件、读头</td>
+<td>名字、形状、数据类型、起点和长度相符</td>
+</tr>
+<tr>
+<td>2. 找位置</td>
+<td>文件系统客户端根据布局把文件区间拆到相应存储目标</td>
+<td>知道读取涉及哪些目标，布局可能跨多个条带</td>
+</tr>
+<tr>
+<td>3. 取出字节</td>
+<td>服务端先查缓存，缺失时才经块层、NVMe控制器、FTL和NAND取回</td>
+<td>服务端存储读量与缓存命中能够解释本次读取</td>
+</tr>
+<tr>
+<td>4. 跨机交付</td>
+<td>服务端把结果交给存储网络，H机的存储网卡收取</td>
+<td>存储端发送与客户端接收在同一窗口有增量</td>
+</tr>
+<tr>
+<td>5. 到达显存</td>
+<td>普通路径先到主存，再做主机到设备复制。通过验证的GDS路径可直接到达GPU缓冲</td>
+<td>完成事件、实际字节数和缓冲归属正确</td>
+</tr>
+<tr>
+<td>6. 形成参数</td>
+<td>进程按内核所需格式重排、转换或绑定目标内存</td>
+<td>对应层参数已就位，没有仍停在占位设备上的张量</td>
+</tr>
+<tr>
+<td>7. 交给引擎</td>
+<td>进程检查自己的24段，与伙伴汇总完整性，再预热和验证输出</td>
+<td>所有成员通过检查，服务才进入可接流状态</td>
+</tr>
+</tbody></table></div>
+<p>换成节点本地NVMe时，去掉远端文件系统和存储网卡那一段。若先从对象存储把文件下载到节点，下载和从本地缓存读是两次独立操作。用本地缓存的快启动时间代表新节点第一次拉取模型，会明显低估扩容等待。</p>
+<p>这里还有两张容易混淆的网。读取文件时，数据可以从存储服务器直接进H机。开始推理后，A机完成前半段，通常把阶段间的激活发给H机，H机再完成后半段。每轮是否还要回传采样结果、控制信息，取决于服务实现。正常常驻推理不要求每生成一个词元就把384GiB权重重新过一次网络。</p>
+<h2>三种常见的加载安排</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">安排</th>
+<th scope="col">谁读取</th>
+<th scope="col">最容易漏掉的开销</th>
+</tr></thead><tbody>
+<tr>
+<td>每个进程按区间读</td>
+<td>本题的16张清单，各自只拿需要的部分</td>
+<td>文件打开、元数据争用、不连续切片与预读放大</td>
+</tr>
+<tr>
+<td>按文件指定读取者</td>
+<td>一个或几个进程先连续读一片，再在组内分发</td>
+<td>分发所需的显存、通信和同步。读取者过慢可能拖住整组</td>
+</tr>
+<tr>
+<td>提前按并行计划重新保存</td>
+<td>转换时就把每个进程将来要用的部分放在一起</td>
+<td>转换时间、版本一致性，以及更换TP或PP布局时如何迁移</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://arxiv.org/html/2505.23072v1">fastsafetensors的研究</a>给出了把文件读取与进程间分发结合的实现。表格第一行是我们指定的教学算法。给推理框架配置TP8和PP2，只确定了计算如何安排。要判断它采用哪种加载策略，还得看该版加载器实际打开了哪些文件、每个进程读了哪些区间。</p>
+<p>一个很有用的反例是同机八个进程都先读自己阶段的全量192GiB，然后才各自切片。这时两机所有进程请求的逻辑字节合计3,072GiB，最终显存常驻的净权重仍只有384GiB。共享页缓存可能让后端少读许多。不能从逻辑字节直接推算SSD磨损、网络流量或服务端读取量。</p>
+<h2>时间和显存各验一遍</h2>
+<p>沿用前面的独立上限。共享存储能稳定交付12GiB/s，每个节点最多接收8GiB/s。若无缓存、恰好读取一份模型，两机并行读的下限取下面三项中最大的一个。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">约束</th>
+<th scope="col">最短用时</th>
+</tr></thead><tbody>
+<tr>
+<td>共享出口传完384GiB</td>
+<td class="right">32秒</td>
+</tr>
+<tr>
+<td>A机收完192GiB</td>
+<td class="right">24秒</td>
+</tr>
+<tr>
+<td>H机收完192GiB</td>
+<td class="right">24秒</td>
+</tr>
+</tbody></table></div>
+<p>两台都能分到6GiB/s时，理想读完时间32秒。若先让A机以8GiB/s跑24秒，H机只拿到4GiB/s，A机完成时H机还剩96GiB。它此后最多用8GiB/s，还要12秒。相同硬件、相同总量，最后一张卡到齐变成36秒。这里还没算建通信组、转换、缓存分配、图捕获、预热和首个正确响应。</p>
+<p>保留一张每卡账单。假设某卡此时给实验的预算为36GiB，24GiB权重、3GiB运行时、6GiB缓存和2GiB临时区同时存在，合计35GiB。若加载时再额外腾一整份24GiB给类型转换，就会超过预算。先画出各分配何时生效、何时释放，逐块装填或错开缓存初始化后再重算峰值。时间上不重叠的临时空间也不能简单累加。</p>
+<p><strong>验收题。</strong> 16个进程都说读满24GiB，有没有可能仍缺参数？有。假设进程11重复读了进程10的那一段，字节合计仍相等。要按层和半开行区间检查无重叠、无空洞，再按源版本校验内容。第13课会故意制造这个错误，让离线程序把它找出来。</p>
+<footer><a href="#unit-08">上一节<br><strong>只拿权重的一部分，应该从文件的第几个字节读起</strong></a><a href="#unit-10">下一节<br><strong>下一批数据到了，GPU为什么还在等</strong></a></footer></article>
+<article id="unit-10" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>训练与恢复</span><span>第10节 / 共13节</span></div>
+<h1 tabindex="-1">下一批数据到了，GPU为什么还在等</h1><p>一台八卡A100记作A机，一台八卡H200记作H机。训练监控里，A机七个进程在等通信，还有一个进程正在读数据。H机八个进程也在等通信。值班同事准备先查跨机网卡。你有没有办法在不动网络配置的情况下，判断该先查哪儿？</p>
+<p>把训练步编号留下来。下面的读数来自同一步的合成时间线。假设两台机器时钟已经对齐，测量误差小于一毫秒。为便于观察，小模型在本步末尾只有一次梯度归约。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">同一训练步中的位置</th>
+<th scope="col">A机第4号进程</th>
+<th scope="col">其余15个进程的范围</th>
+</tr></thead><tbody>
+<tr>
+<td>主机拿到本批数据</td>
+<td class="right">48毫秒</td>
+<td class="right">1～3毫秒</td>
+</tr>
+<tr>
+<td>本批输入在显存中可用</td>
+<td class="right">50毫秒</td>
+<td class="right">3～5毫秒</td>
+</tr>
+<tr>
+<td>梯度就绪</td>
+<td class="right">72毫秒</td>
+<td class="right">22～27毫秒</td>
+</tr>
+<tr>
+<td>归约结束</td>
+<td class="right">77毫秒</td>
+<td class="right">76～78毫秒</td>
+</tr>
+</tbody></table></div>
+<p>先看第一行。计算还没开始，差距已经超过40毫秒。早到者在归约里待了约50毫秒，最晚到的只待了5毫秒。5毫秒也不能直接当作纯网络耗时，有些传输可能早已开始。要解释这个现象，先跟着第4号进程的一批数据走一遍。</p>
+<h2>一份模型要读多少次，一条样本又要读多少次</h2>
+<p>上一课载入的384GiB是推理权重。加载完可以驻留，之后许多次请求共用。训练中，每次更新都要产生新的输入，还要保存梯度、优化器等状态。这里换用能在每卡上运行的小模型做数据并行实验。十六个进程各有一份模型，每卡每步读4条，一次更新共64条。A机上的进程编号为0～7，H机为8～15。八卡机器能否组群、实际有多少显存，都得先确认。</p>
+<p>若仍是两个流水线阶段、每段八路张量并行，一个阶段内的八张卡常常协作处理同一批数据，后续阶段还会接收前一阶段的中间结果。分训练样本时先查有几份独立的数据并行副本，不能直接用GPU总数作除数。</p>
+<h2>先把一条文本变成一条能找回来的训练样本</h2>
+<p>假设拿到一批合成工单，每份长度不同。训练进程每次随机打开一个小文件，会反复向文件系统查询名字、权限和位置。把许多样本顺序写进一个较大的分片文件，便于连续读取。想从分片中低成本取到第308条，还需知道它在文件的什么位置。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">准备阶段</th>
+<th scope="col">具体留下什么</th>
+<th scope="col">下次如何检查</th>
+</tr></thead><tbody>
+<tr>
+<td>清洗与分组</td>
+<td>稳定的样本编号、所属工单组、训练或验证集标记</td>
+<td>去掉重复版本，同一工单的改写不能跨两个集合</td>
+</tr>
+<tr>
+<td>分词与打包</td>
+<td>分词器版本、序列长度、分隔符、标签和掩码规则</td>
+<td>前一份工单的末尾该不该预测下一份的开头</td>
+</tr>
+<tr>
+<td>写入分片</td>
+<td>分片版本、每条记录的偏移和长度、记录数、校验值</td>
+<td>抽一条记录按偏移读回，解码后核对编号与长度</td>
+</tr>
+<tr>
+<td>确定本轮顺序</td>
+<td>数据版本、轮次、打乱算法和种子</td>
+<td>换进程后用同一规则重建接下来64个位置</td>
+</tr>
+</tbody></table></div>
+<p>打包时有两个独立问题。两个文档贴在一起，可以用标签掩码跳过跨文档的预测损失。后一个文档的词元是否还能看到前一份内容，要另外查注意力掩码。只在中间加结束符，不能保证上下文隔离。</p>
+<p>还要留心压缩格式。若整个分片共用一条从头解码的压缩流，知道解压后的字节偏移也未必能从磁盘直接截取。常见取舍是按可独立解压的块建索引，先打乱块，再用缓冲区混合块内样本。这样可以少做随机读取，但要检查相邻记录是否仍集中在同一种工单上。</p>
+<h2>哪个进程拿到第1984个位置</h2>
+<p>先把全局打乱后的序列记为一排位置，从0起算。位置和样本编号要分开，位置1984可能对应编号736。下表假设使用可按索引读取的数据集，每个进程按步长16从同一份序列取值，按顺序交付，不发生跳步。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">进程</th>
+<th scope="col">第1次更新取得的位置</th>
+<th scope="col">已完成31次更新后，下一批的位置</th>
+</tr></thead><tbody>
+<tr>
+<td>A机0号</td>
+<td>0、16、32、48</td>
+<td>1984、2000、2016、2032</td>
+</tr>
+<tr>
+<td>A机4号</td>
+<td>4、20、36、52</td>
+<td>1988、2004、2020、2036</td>
+</tr>
+<tr>
+<td>H机15号</td>
+<td>15、31、47、63</td>
+<td>1999、2015、2031、2047</td>
+</tr>
+</tbody></table></div>
+<p>每个进程已经处理31×4＝124条。每次跨过16个位置，第0号接下来从124×16＝1984出发。第4号访问的四条可能恰巧都在一个繁忙的存储目标上。拿到编号，就可以继续向下查文件和偏移。</p>
+<p><a href="https://docs.pytorch.org/docs/2.15/data.html#torch.utils.data.distributed.DistributedSampler">PyTorch的DistributedSampler</a>需要各进程使用相同的数据视图和打乱种子，按各自的进程号取子集。每轮创建迭代器之前调用<code>set_epoch</code>，让这一轮获得新的顺序。下面的小实验只需CPU和Python标准库，用130个位置观察两次裁剪。</p>
+<pre tabindex="0"><code>from collections import Counter
+
+for trim_world in (False, True):
+    ids = list(range(130))
+    usable = len(ids) // 16 * 16
+    stream = ids[:usable] if trim_world else ids + ids[:(-len(ids)) % 16]
+    parts = [stream[r::16] for r in range(16)]
+    for trim_batch in (False, True):
+        used = [p[:len(p)//4*4] if trim_batch else p for p in parts]
+        counts = Counter(i for p in used for i in p)
+        print(trim_world, trim_batch, sum(counts.values()),
+              sum(n - 1 for n in counts.values()), len(ids) - len(counts))
+</code></pre>
+<p>前两个布尔值分别代表采样器和组批器是否丢弃不完整的尾部。后三列依次是送出的次数、重复次数、没出现的位置数。两处都保留时，采样器为了让16个进程各有9个位置，把开头14个位置再发一遍，共144次。只让组批器丢尾批，每个进程丢掉第9条，最后只剩128个不同位置。采样器先裁到128个位置时，两种组批设置都正好整除。</p>
+<p>如果读取的是只能向前走的数据流，每个加载进程会有自己的数据集副本。还得把数据流按训练进程和加载进程两层拆开。可以先按分片编号分给训练进程，再按本地工作进程编号分配。各分片条数不同时要另算每个训练进程能走几步。分片数量一样，步数仍可能不同。</p>
+<h2>读盘的人、组批的人和搬运的人怎样交接</h2>
+<p>对可按索引读取的数据集，主进程把一批索引交给工作进程。工作进程去读、解码、补齐长度并组批。主进程拿到结果后还要把张量交给GPU。实际走到哪一步，可以分开计时。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">所在位置</th>
+<th scope="col">能提前准备什么</th>
+<th scope="col">准备得太多会发生什么</th>
+</tr></thead><tbody>
+<tr>
+<td>工作进程</td>
+<td>批量读取、解码、分词、补齐</td>
+<td>CPU争用、共享内存紧张、随机读放大</td>
+</tr>
+<tr>
+<td>进程间的待取批次</td>
+<td>让训练进程在下一次取数时少等</td>
+<td>早先一个慢批次可能挡住后面已就绪的批次</td>
+</tr>
+<tr>
+<td>锁页主存</td>
+<td>给设备拷贝准备稳定的主存页面</td>
+<td>留给文件缓存与其他进程的内存减少</td>
+</tr>
+<tr>
+<td>GPU拷贝与计算</td>
+<td>搬下一批，同时处理上一批</td>
+<td>显存需要容纳同时在用的输入，过早复用会读错数据</td>
+</tr>
+</tbody></table></div>
+<p>按<a href="https://docs.pytorch.org/docs/2.15/data.html#torch.utils.data.DataLoader">DataLoader参数说明</a>，每个训练进程设置3个工作进程、每个预取2批，一台八卡机就有24个工作进程，预取规模约48批。若每批有3个形状为4×16,384的64位整数张量，每批净荷1.5MiB，单机48批约72MiB。两机合计144MiB。这个数只估算这一批次池的净荷，已发出的请求可能仍在读盘，也可能同时有普通主存和锁页副本。解码中间对象、共享队列和当前计算用的批次都要另计。</p>
+<p>如果训练每秒需要40批，加载只能稳定产出30批，就算提前存了6批，约0.6秒后也会耗尽。反过来，队列填满后，框架限制新任务继续进入，工作进程可能空闲。这就是反压。此时再加工作进程，要先证明训练进程还在等取数。</p>
+<h2>怎样从时间线认出搬运与计算真的重叠了</h2>
+<figure><button class="zoom" aria-label="放大图片，锁页内存传输与计算排在同一条CUDA流上"><img src="https://docs.pytorch.org/tutorials/_images/trace_streamed0_pinned1.png" alt="锁页内存传输与计算排在同一条CUDA流上" width="1890" height="290" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch内存传输教程原图 · 锁页内存传输与计算排在同一条CUDA流上　<a href="https://docs.pytorch.org/tutorials/_images/trace_streamed0_pinned1.png">看原图</a> · <a href="https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html">出处</a></figcaption></figure>
+<p>先看设备的stream 7。蓝色长条是从锁页主存到设备的拷贝，右边才是计算。CPU可以提早返回，设备上的同一条流仍按顺序执行。<code>non_blocking=True</code>只能帮你减少主机端的同步等待，不能让一条流中的两个任务同时进行。</p>
+<figure><button class="zoom" aria-label="放大图片，锁页内存拷贝与另一条流的独立计算在时间上重叠"><img src="https://docs.pytorch.org/tutorials/_images/trace_streamed1_pinned1.png" alt="锁页内存拷贝与另一条流的独立计算在时间上重叠" width="1894" height="309" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch内存传输教程原图 · 锁页内存拷贝与另一条流的独立计算在时间上重叠　<a href="https://docs.pytorch.org/tutorials/_images/trace_streamed1_pinned1.png">看原图</a> · <a href="https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html">出处</a></figcaption></figure>
+<p>第二张图里，拷贝在stream 13，stream 7做的独立计算落在拷贝的时间区间里。比较的是事件的前后关系，两幅图横轴范围不同。要在训练中这样做，通常需要可用的拷贝引擎、锁页输入和独立的拷贝流。图来自<a href="https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html">PyTorch官方传输实验</a>，时间只属于原实验。</p>
+<p>假设计算流正在用第31批，拷贝流可以先搬第32批，在搬完时记录一个事件。计算流到使用第32批之前再等该事件。若一提交拷贝就让整张卡同步，这段重叠就没了。锁页源缓冲区要等拷贝完成才能改写，目的缓冲区要等最后一个使用者完成才能复用。跨流使用张量时还要按<a href="https://docs.pytorch.org/docs/2.15/notes/cuda.html#cuda-streams">CUDA流与内存生命周期</a>管理依赖和分配器复用。</p>
+<h2>回到A机4号进程</h2>
+<p>在各自获准的实验设备上，先用相同小模型单机做对照，保留每一步、每个进程的取数等待、有效词元数、主机到设备拷贝区间和计算区间。主机等待可以用单调时钟量<code>next(iterator)</code>的前后差。异步拷贝看设备事件或分析器时间线，不能只计提交函数返回的时间。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">只换一个条件</th>
+<th scope="col">如果差距消失</th>
+<th scope="col">还需要哪项证据</th>
+</tr></thead><tbody>
+<tr>
+<td>同样的输入预先放到显存</td>
+<td>输入准备或传输值得继续查</td>
+<td>确保形状、掩码和计算量相同</td>
+</tr>
+<tr>
+<td>同一批次改由已准备好的锁页主存供给</td>
+<td>问题更靠近存储、解码或组批</td>
+<td>保留原拷贝方式，分开看读耗时和CPU时间</td>
+</tr>
+<tr>
+<td>同样的合成分片换到本地副本</td>
+<td>共享路径出现差异</td>
+<td>统一冷热缓存状态，核对实际落到设备的读量</td>
+</tr>
+<tr>
+<td>同一批慢样本交给另一进程</td>
+<td>若慢跟着样本走，查分片与长度</td>
+<td>若慢留在原位置，再查本地CPU、NUMA和设备争用</td>
+</tr>
+</tbody></table></div>
+<p>本例中若把样本移走后，新的进程又在相同分片上慢了40毫秒，先追这份文件。再往下问，若此时训练突然退出，4号进程已经读到第35批，但模型只更新到第31步，应该保存哪个位置？下一课从这里开始。</p>
+<footer><a href="#unit-09">上一节<br><strong>一份384GiB的模型，怎样装进两台机器的十六张卡</strong></a><a href="#unit-11">下一节<br><strong>第31次更新结束了，检查点什么时候才算写完</strong></a></footer></article>
+<article id="unit-11" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>训练与恢复</span><span>第11节 / 共13节</span></div>
+<h1 tabindex="-1">第31次更新结束了，检查点什么时候才算写完</h1><p>A机的八个训练进程报告保存成功，H机有七个进程写完，还有一个仍在上传。监控已经记录到第35步。此时H机断开联系，接班的人找到一个写着第31步的新目录和一个已验证的第24步目录。该用哪个？</p>
+<p>先保留两个目录，查第31步有没有完整的提交记录。若确实缺了一份必需的分片，且没有其他可信副本，就从第24步恢复。训练能继续推进，说明训练线程可以向前走。它没有替后台写入作保证。</p>
+<h2>先选定一个所有人都同意的时刻</h2>
+<p>前面装入16张GPU的384GiB是推理权重。现在要让一次训练能接着往下走。沿用上一课每次更新64个样本的小实验，数据仍分给16个进程。为了研究分片写盘，这次采用全分片数据并行FSDP，模型参数、梯度和优化器状态在进程间划分。数据并行的样本分法保持不变。有关各片怎样参与计算，见<a href="02-知识点/K13-FSDP怎样收放参数.md">全分片训练课</a>。</p>
+<p>把保存时刻放在一次完整更新的边界。第31次的所有微批已经反向传播，梯度同步完成，优化器更新成功，本步该做的学习率和混合精度状态更新结束，梯度已清空。没有尚未结算的梯度时，通常无需为恢复下一步专门保存梯度。若在梯度累积中间停下，还要保存已累积梯度、缩放与归一化计数、走到第几个微批。初学时选完整边界，能少排查很多变量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">保存对象</th>
+<th scope="col">第31步应该留下什么</th>
+<th scope="col">漏掉后可能出现的现象</th>
+</tr></thead><tbody>
+<tr>
+<td>模型</td>
+<td>参数、参与后续计算的持久缓冲区</td>
+<td>恢复后第一次前向就有差异</td>
+</tr>
+<tr>
+<td>优化器</td>
+<td>每个参数的一阶矩、二阶矩、更新次数、参数组配置</td>
+<td>第一次前向相同，下一次更新却不同</td>
+</tr>
+<tr>
+<td>学习率与混合精度</td>
+<td>调度器位置，若使用动态损失缩放还要保存缩放状态</td>
+<td>学习率回到初始值或跳步判断变化</td>
+</tr>
+<tr>
+<td>数据进度</td>
+<td>数据版本、轮次、打乱规则、已消费位置、打包余量</td>
+<td>重复训练或漏过部分样本</td>
+</tr>
+<tr>
+<td>随机状态</td>
+<td>各进程CPU、设备、数据增强所用的随机状态或可重建规则</td>
+<td>重启后掩码和增强结果漂移</td>
+</tr>
+<tr>
+<td>运行条件</td>
+<td>模型配置、分片策略、软件版本、有效批量与损失分母</td>
+<td>数据能读出，训练语义已改变</td>
+</tr>
+</tbody></table></div>
+<p>本例没有补样、丢尾或跳步。模型消费到位置1983，下一位置是1984。加载器即使已经取到第35批，也不能把预取游标当成已消费游标。若每步有效词元数变化、出现溢出跳步，成功更新次数、取数次数和累计词元数要各自记录。</p>
+<h2>从16份内存，怎样写出一份能找回来的状态</h2>
+<p>假设这个小模型恰有2的30次方个参数。参数和两份Adam矩都按FP32存，不计额外主权重、缓冲区、元数据和文件开销。每项4GiB，合计12GiB。理想均分给16个进程，每个进程拥有768MiB状态，每台合计6GiB。若改用每个进程都有完整副本的普通数据并行，不能照搬这个除法。</p>
+<p>在<a href="https://docs.pytorch.org/docs/2.15/distributed.checkpoint.html">PyTorch分布式检查点DCP</a>里，先让每个进程提供自己看到的状态。想象同一块名叫<code>layers.3.weight</code>的参数。A机某进程只持有一段行区间。保存时要把参数名、全局形状、当前片的起点和长度一起交代清楚。这样下次即使进程数改变，框架也能按逻辑坐标取回它。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阶段</th>
+<th scope="col">负责的工作</th>
+<th scope="col">应该留下的证据</th>
+</tr></thead><tbody>
+<tr>
+<td>构造状态字典</td>
+<td>把模型与优化器状态关联到可识别的参数名</td>
+<td>参数名、形状、类型和分片布局</td>
+</tr>
+<tr>
+<td>生成保存计划</td>
+<td>各进程提出本地可写数据，协调者按全局视图安排写入，处理重复项</td>
+<td>哪些区间由谁保存，所有必需状态是否覆盖</td>
+</tr>
+<tr>
+<td>并行写入</td>
+<td>各写入者保存被分配的数据，报告存储位置和长度</td>
+<td>实际字节数、写入耗时和失败信息</td>
+</tr>
+<tr>
+<td>收齐写入结果</td>
+<td>生成从逻辑数据到存储位置的元数据</td>
+<td>读端能定位每个需要的区间</td>
+</tr>
+<tr>
+<td>提交本轮训练记录</td>
+<td>把DCP与应用额外保存的状态绑定到同一代</td>
+<td>版本清单和允许恢复的标志</td>
+</tr>
+</tbody></table></div>
+<p>最后一行由本课的训练应用负责。框架不知道你的流式数据源还有半条工单，也不知道你把某些进程的随机状态放在单独文件里。各进程的独有状态要逐一保存并登记，不能把互不相同的普通对象放在同一个键下就期待它们都留下来。</p>
+<figure><button class="zoom" aria-label="放大图片，八个训练进程保存后列出的分布式检查点数据文件"><img src="https://docs.pytorch.org/tutorials/_images/distributed_checkpoint_generated_files.png" alt="八个训练进程保存后列出的分布式检查点数据文件" width="1744" height="114" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch分布式检查点教程原图 · 八个训练进程保存后列出的分布式检查点数据文件　<a href="https://docs.pytorch.org/tutorials/_images/distributed_checkpoint_generated_files.png">看原图</a> · <a href="https://docs.pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html">出处</a></figcaption></figure>
+<p>先认文件扩展名。图中能数出八个数据文件。这是<a href="https://docs.pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html">官方教学例子</a>一次运行的产物，不能从中推出文件数总和GPU数相同。再看图上方的命令，普通<code>ls</code>没有显示点号开头的文件。采用跨进程协调的默认文件系统写入方式时，还要找<code>.metadata</code>。关闭协调后可能改为各进程的元数据文件。具体行为见<a href="https://github.com/pytorch/pytorch/blob/v2.15.0/torch/distributed/checkpoint/filesystem.py">PyTorch 2.15文件系统写入器</a>。</p>
+<p>在有权读取的隔离实验目录里，下面的只读命令可以列出隐藏条目并显示逻辑文件大小。路径在本地输入，不把原始文件名或设备信息贴进公开笔记。这里只检查目录，不能凭此认定内容正确。</p>
+<pre tabindex="0"><code>read -r -p '实验检查点目录 ' sample_dir
+if test -n "$sample_dir" &amp;&amp; test -d "$sample_dir"; then
+  ls -lan -- "$sample_dir"
+fi
+</code></pre>
+<h2>主线程只停了一小会儿，剩下的工作谁来做</h2>
+<figure><button class="zoom" aria-label="放大图片，训练主线程、检查点线程与暂存和写盘的先后关系"><img src="https://pytorch.org/wp-content/uploads/2024/11/fg3-5.png" alt="训练主线程、检查点线程与暂存和写盘的先后关系" width="1600" height="286" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch异步检查点技术文章原图 · 训练主线程、检查点线程与暂存和写盘的先后关系　<a href="https://pytorch.org/wp-content/uploads/2024/11/fg3-5.png">看原图</a> · <a href="https://pytorch.org/blog/reducing-checkpointing-times/">出处</a></figcaption></figure>
+<p>先沿上排找第1步的更新，再看下排蓝色的GPU到CPU拷贝。原图展示的是一种先把状态暂存到主机、再让后台序列化并写入的方案。最容易忽略的是前面粉色的等待框，上一份检查点如果还没写完，下一次保存可能被挡住。图源为<a href="https://pytorch.org/blog/reducing-checkpointing-times/">PyTorch异步检查点分析</a>。</p>
+<p>想象把张量引用交给后台，主线程立刻更新参数。后台拷贝一半时如果源数据变了，读出的文件可能同时包含第31步和第32步的内容。即使每个文件长度正确，所有字节都成功保存，也无法靠校验值发现这个时刻不一致的问题。</p>
+<p>要分清<a href="https://docs.pytorch.org/tutorials/recipes/distributed_async_checkpoint_recipe.html">异步保存教程</a>里的两次等待。先确认本机到底使用哪种返回接口。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">完成信号</th>
+<th scope="col">能确定的事</th>
+<th scope="col">还要等什么</th>
+</tr></thead><tbody>
+<tr>
+<td>异步暂存接口的<code>staging_completion</code>成功</td>
+<td>本地已取得独立的状态副本，可以按约定改写原张量</td>
+<td>后台数据写入及全局完成</td>
+</tr>
+<tr>
+<td><code>upload_completion</code>成功，或普通异步接口返回的Future成功结束</td>
+<td>本次DCP保存请求已完成</td>
+<td>应用额外状态、提交记录与存储持久性要求</td>
+</tr>
+<tr>
+<td>应用发布有效版本</td>
+<td>读者可以按本轮清单选择恢复点</td>
+<td>仍要做恢复演练，验证下一步结果</td>
+</tr>
+</tbody></table></div>
+<p>若使用延迟暂存，在会改动源状态的操作前必须等暂存完成。要留意有些模块在下一次前向就更新缓冲区，等到优化器调用前可能已经太迟。独立生成的额外状态也要在同一边界冻结。并发运行的训练和保存都可能发起集合通信，要协调所有参与进程的调用顺序。初次实验先保留一份在途检查点，退出前等待最后一次完成并检查异常。</p>
+<h2>估算存不存得过来</h2>
+<p>以下是教学预算。共享存储在这组并发写下能稳定提供3GiB/s净吞吐，12GiB至少需要4秒。若先花0.3秒暂存，再单独写4秒，训练线程可能只停0.3秒。完整检查点最快也要4.3秒才写好，另有协调与提交时间。暂存一份需要每台约6GiB额外主存，还没计入数据加载器的内存。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每隔多久产生一份12GiB快照</th>
+<th scope="col">长期要求的净写带宽</th>
+<th scope="col">对训练的影响</th>
+</tr></thead><tbody>
+<tr>
+<td>8秒</td>
+<td class="right">1.5GiB/s</td>
+<td>总量有余量，仍要看尾部慢片和其他读写</td>
+</tr>
+<tr>
+<td>4秒</td>
+<td class="right">3GiB/s</td>
+<td>已经把理想写带宽用完，几乎没有抖动余量</td>
+</tr>
+<tr>
+<td>2秒</td>
+<td class="right">6GiB/s</td>
+<td>持续生产超过写入能力，限流、等待或合并保存请求</td>
+</tr>
+</tbody></table></div>
+<p>实际验收多记两列。第一列是训练因为保存多等了多久，第二列是故障发生时最近一份完整版本多旧。只看第一列，可能看不到后台排队越来越长。若两台节点同时加载模型，读写会争用同一批资源，单独测出的读写上限不能一起兑现。</p>
+<h2>让接班的人只看见已完成的版本</h2>
+<p>给每次保存单独分配一代，在新位置写入。参与进程先核对更新步和数据版本，再冻结状态。协调者收齐DCP完成结果、额外文件清单与各项校验，通过后才发布这一代。任何一步失败都保留上一个有效版本。遇到超时先查发布结果，避免两个写入者用同名版本互相覆盖。</p>
+<p>在支持相应语义的本地文件系统上，可以在同一文件系统内用<a href="https://man7.org/linux/man-pages/man2/rename.2.html">原子更名</a>发布一个小的版本指针。更名解决读者看见哪个名字的问题。掉电后能否留住内容，还要按<a href="https://man7.org/linux/man-pages/man2/fsync.2.html">文件和目录的同步语义</a>处理数据、清单和父目录。共享文件系统要核对其自身保证。对象存储可采用不可变的版本前缀，最后发布单个提交清单，并按服务支持的条件写入机制避免旧任务覆盖新指针。</p>
+<p><strong>自测。</strong> 第31步的16份分片全部写完，A机0号进程却在发布前退出。可以直接选它吗？按本课约定，自动恢复先使用上一份已提交版本。若要挽回第31步，得独立核对元数据、全部必需分片、进程状态和样本边界，再由明确的恢复流程完成提交。下一课会实际演练怎样识别这几种情况。</p>
+<footer><a href="#unit-10">上一节<br><strong>下一批数据到了，GPU为什么还在等</strong></a><a href="#unit-12">下一节<br><strong>从16张卡缩到8张，怎样证明训练从中断处接上了</strong></a></footer></article>
+<article id="unit-12" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>训练与恢复</span><span>第12节 / 共13节</span></div>
+<h1 tabindex="-1">从16张卡缩到8张，怎样证明训练从中断处接上了</h1><p>假设A机临时维护，H机仍有八张可用的H200。故障前的日志里最后一行是第35步。共享区有三代检查点，记录着第24、31、34步。今天的任务是恢复训练。你启动了八个进程，加载没有报错，下一行损失也很接近上次的数值。现在能交班吗？</p>
+<p>先留下三项证据。<strong>选中哪一代、下一步读到了哪些样本、这次更新后状态是否正确。</strong> 这三个问题分别落在存储、数据流水线和训练计算上。任何一个环节都可能在没有报错时悄悄改变结果。</p>
+<h2>第一步，选一个可以恢复的时刻</h2>
+<p>这次假设检查点存储独立于A机。若只是把各进程的状态留在各自节点的本地盘，A机离线后，H机即使拿着完整的文件清单，也可能读不到其中一半。实际演练先在获准的隔离目录核实每个存储位置是否可达，不要拿正在服务的机器做断电实验。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">版本</th>
+<th scope="col">已经查到的证据</th>
+<th scope="col">决定</th>
+</tr></thead><tbody>
+<tr>
+<td>第24步</td>
+<td>有提交清单，检查点与额外状态齐全，曾通过恢复测试</td>
+<td>保留为后备</td>
+</tr>
+<tr>
+<td>第31步</td>
+<td>提交清单存在，版本、文件长度与校验值相符，元数据可读</td>
+<td>在新的实验目录里验证恢复</td>
+</tr>
+<tr>
+<td>第34步</td>
+<td>能列出部分数据文件，最后两个写入者尚未完成，没有提交记录</td>
+<td>跳过并保留现场</td>
+</tr>
+<tr>
+<td>日志第35步</td>
+<td>只知道训练线程执行过这一轮</td>
+<td>无法据此重建全部训练状态</td>
+</tr>
+</tbody></table></div>
+<p>从第31步开始恢复，意味着重新计算第32至35步。只有这四步都实际完成过更新，且每步恰好消费64条数据时，才可以说要重做256条。不要把重算的那段再算进累计完成量。若训练还会把指标或评测结果发往外部，保留训练运行编号、恢复代次和逻辑步号，避免同一步留下两份互相矛盾的记录。</p>
+<h3>先在普通电脑上练一次挑版本</h3>
+<p>这个练习故意限定每代有16份必需的逻辑分片。用集合表示清单要求和已经核验通过的分片，包含元数据与额外状态的检查放在<code>headers_ok</code>里。它演示选取规则，不读文件，也不依赖PyTorch。真实清单由写入计划决定，不能把现在有几张卡当成旧版的必需文件数。</p>
+<pre tabindex="0"><code>def choose(generations):
+    for version in sorted(generations, reverse=True):
+        committed, headers_ok, expected, verified = generations[version]
+        if committed and headers_ok and expected and expected == verified:
+            return version
+    return None
+
+all_parts = set(range(16))
+cases = {
+    24: (True, True, all_parts, all_parts),
+    31: (True, True, all_parts, all_parts),
+    34: (False, True, all_parts, all_parts - {14, 15}),
+}
+assert choose(cases) == 31
+cases[31] = (True, True, all_parts, all_parts - {7})
+assert choose(cases) == 24
+cases[24] = (True, False, all_parts, all_parts)
+assert choose(cases) is None
+print("31 -&gt; 24 -&gt; stop")
+</code></pre>
+<p>第二次把第31步的一份校验改为失败，选择回到24。第三次连第24步的元数据也不能用了，就停止恢复。此时最危险的自动处理是悄悄从随机初始化继续跑，让仪表板看起来还在更新。</p>
+<h2>第二步，沿着一个参数读懂重分片</h2>
+<figure><button class="zoom" aria-label="放大图片，一个两路分片的检查点如何在四张GPU上恢复"><img src="https://pytorch.org/wp-content/uploads/2024/06/fg5.png" alt="一个两路分片的检查点如何在四张GPU上恢复" width="1504" height="770" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch大规模MoE训练技术文章图5 · 一个两路分片的检查点如何在四张GPU上恢复　<a href="https://pytorch.org/wp-content/uploads/2024/06/fg5.png">看原图</a> · <a href="https://pytorch.org/blog/training-moes/">出处</a></figcaption></figure>
+<p>从左向右看，原图的两张GPU各写一片。右边重启时有四张卡，第一片要供应两张新卡，第二片也一样。现在把方向倒过来想。十六张卡保存，八张卡恢复，每张新卡会需要哪些旧区间？</p>
+<p>用一个只有64行的矩阵手算。假设沿第0维平均切分，行号从0开始，区间含起点、不含终点。原来每个进程拥有4行，现在每个进程拥有8行。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">新进程</th>
+<th scope="col">需要的全局行区间</th>
+<th scope="col">旧分片的交集</th>
+<th scope="col">写进本地的位置</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>[0,8)</td>
+<td>旧0的[0,4)和旧1的[4,8)</td>
+<td>本地0～3行、4～7行</td>
+</tr>
+<tr>
+<td>3</td>
+<td>[24,32)</td>
+<td>旧6的[24,28)和旧7的[28,32)</td>
+<td>本地0～3行、4～7行</td>
+</tr>
+<tr>
+<td>7</td>
+<td>[56,64)</td>
+<td>旧14的[56,60)和旧15的[60,64)</td>
+<td>本地0～3行、4～7行</td>
+</tr>
+</tbody></table></div>
+<p>新进程3不能只打开旧进程3的文件。它要先确定需要哪几行，再从元数据反查它们的存储位置。若一个旧片覆盖20～29行，新片需要24～31行，交集是24～29这6行。源片内的起点是4，目的片内的起点是0。是否能只读这6行的字节，还要看存储格式和读入器的读取粒度。逻辑交集大小不一定等于设备读量。</p>
+<p><a href="https://docs.pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html">PyTorch的DCP恢复教程</a>要求应用先构造目标状态。按<a href="https://docs.pytorch.org/docs/2.15/distributed.checkpoint.html">加载接口约定</a>，先让八个进程在新的设备布局上构造模型和优化器，准备符合目标布局的状态字典。加载器结合目标形状和保存时的元数据制定读取计划，把数据写入已分配的张量。随后用状态字典接口把模型与优化器状态应用到实际训练对象。若使用实现了<code>Stateful</code>的应用封装，检查它的<code>load_state_dict</code>是否完成了这一步。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">加载前核对</th>
+<th scope="col">失败会怎样</th>
+<th scope="col">复查方法</th>
+</tr></thead><tbody>
+<tr>
+<td>版本与结构</td>
+<td>同名参数含义变了，或某个层的形状不再相同</td>
+<td>固定代码和模型配置，逐项对照名称、形状、类型</td>
+</tr>
+<tr>
+<td>优化器状态</td>
+<td>权重恢复了，动量或步数却从零开始</td>
+<td>选一层比较对应行的矩、计数与学习率</td>
+</tr>
+<tr>
+<td>各进程读取计划</td>
+<td>不同进程走了不同调用顺序，可能在协调阶段等待</td>
+<td>对齐参与组、状态键、加载阶段与首个错误</td>
+</tr>
+<tr>
+<td>剩余显存与主存</td>
+<td>旧拓扑能保存，新拓扑却在读入或第一次前向时失败</td>
+<td>分开测目标分片、读入暂存、参数收集和激活峰值</td>
+</tr>
+</tbody></table></div>
+<p>上一课的12GiB训练状态在八张卡上理想均分，每卡从768MiB增加到1.5GiB。每台机器能否装下，要看可用显存和运行时峰值，不能只看型号。DCP可以处理受支持布局中的分片变化，不能替应用做模型架构转换，也没有承诺任意跨版本都兼容。</p>
+<h2>第三步，把第32次更新的64条数据找回来</h2>
+<p>本轮数据足够长，打乱后的全局位置从0起。第31步刚完成时，已消费1,984条。沿用同一份全局顺序，接下来该读位置1984～2047。八卡每个进程一次仍读4条，要累积两次才有相同的全局批量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">布局</th>
+<th scope="col">第0号进程拿到的位置</th>
+<th scope="col">这一轮有多少个新位置</th>
+</tr></thead><tbody>
+<tr>
+<td>原16卡，一批</td>
+<td>1984、2000、2016、2032</td>
+<td class="right">64</td>
+</tr>
+<tr>
+<td>新8卡，第一个微批</td>
+<td>1984、1992、2000、2008</td>
+<td class="right">32</td>
+</tr>
+<tr>
+<td>新8卡，第二个微批</td>
+<td>2016、2024、2032、2040</td>
+<td class="right">32</td>
+</tr>
+</tbody></table></div>
+<p>第0号拿到的样本变了，全体合起来仍然一致。若沿用旧进程本地已读的124条作为新起点，新进程0会从124×8＝992开始。一旦只盯着自己的游标，整组就会重读前面的数据。</p>
+<pre tabindex="0"><code>from collections import Counter
+
+def window(start, ranks, microbatches):
+    return [start + (m*4 + j)*ranks + r
+            for m in range(microbatches)
+            for r in range(ranks) for j in range(4)]
+
+expected = Counter(window(1984, 16, 1))
+actual = Counter(window(1984, 8, 2))
+assert actual == expected == Counter(range(1984, 2048))
+wrong = Counter(window(124*8, 8, 2))
+print(sum((expected-wrong).values()), sum((wrong-expected).values()))
+</code></pre>
+<p>输出是缺少64个预期位置，又多读64个旧位置。真正验收还要把位置还原成样本编号，连同出现次数一起比较。只检查集合会漏掉重复次数的变化。允许补样时，把规则指定的重复也放进预期记录。若数据已经打包，继续核对每包中样本的起止位置和掩码，半包不能凭空消失。</p>
+<h2>第四步，用一条完整更新证明接上了</h2>
+<p>在隔离练习里保留一条不中断的对照分支。保存第31步，继续运行第32步，留下本步的合成输入、状态摘要和计算结果。另起一个分支，从第31步重载。先用相同设备布局验证保存与恢复，再改成八卡验证重分片。先后只改一个条件，遇到差异才好定位。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">比对时刻</th>
+<th scope="col">要对照的项目</th>
+<th scope="col">不一致时优先查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>下一批进入前</td>
+<td>模型参数、持久缓冲区、优化器矩和计数</td>
+<td>恢复的是哪一代，有没有漏掉状态</td>
+</tr>
+<tr>
+<td>两次微批完成后</td>
+<td>样本多重集合、有效词元总数、损失分子与分母</td>
+<td>补样、打包边界、掩码与梯度累积</td>
+</tr>
+<tr>
+<td>参数更新前</td>
+<td>代表层的梯度和学习率，若使用缩放则比较反缩放后的值</td>
+<td>数据并行平均、梯度裁剪和缩放过程</td>
+</tr>
+<tr>
+<td>参数更新后</td>
+<td>同一逻辑行的参数变化、优化器状态、第32步计数</td>
+<td>参数映射、优化器更新与调度器推进</td>
+</tr>
+<tr>
+<td>下一步取数时</td>
+<td>下一个全局位置应为2048</td>
+<td>是否把预取位置误记为消费位置</td>
+</tr>
+</tbody></table></div>
+<p>例如两个微批分别有96和32个有效词元，损失总和分别为96和64。正确的全局词元平均损失是160÷128＝1.25。把两个微批的平均值直接再平均得到1.5。即便输入样本完全一致，归一化也足以让下一次更新改变。参照<a href="02-知识点/K13.md">分布式训练的分母推导</a>，还要把进程间的梯度平均算进去。</p>
+<p>最后约定比较精度。样本编号、步数和布局覆盖必须精确一致。浮点计算会受归约顺序、硬件和精度影响，改进程数还会改变随机流与样本的对应关系。先关闭随机层做小样本对照，事先确定各张量误差容限，再单独恢复随机训练。需要重放数据增强时可用轮次与稳定样本编号派生随机数，别假设同一个种子就能跨机器重现所有细节。见<a href="https://docs.pytorch.org/docs/2.15/notes/randomness.html">PyTorch可复现性说明</a>。</p>
+<p><strong>交班练习。</strong> 写出本次采用的代次、被跳过的版本与原因、重做的更新区间、恢复后的第一批位置、第一步参数对照和重新产出有效训练步所用时间。若只有八卡的日志而没有不中断的基准，写清已经验证的样本和状态，保留尚未核验的数值差异。这样下一班能知道训练跑到了哪一步，也知道哪一项还需要取证。</p>
+<footer><a href="#unit-11">上一节<br><strong>第31次更新结束了，检查点什么时候才算写完</strong></a><a href="#unit-13">下一节<br><strong>十六张卡都说加载成功，怎样证明没有少一片</strong></a></footer></article>
+<article id="unit-13" data-quiz="05-面试题收集/智算存储与数据基础设施追问.md">
+<div class="meta"><span>综合实验</span><span>第13节 / 共13节</span></div>
+<h1 tabindex="-1">十六张卡都说加载成功，怎样证明没有少一片</h1><p>凌晨值班，十六个进程陆续报出“权重加载完成”。还有三个问题。每张卡拿到的是不是自己的那一份？为什么一台先完成，另一台还在读？什么时候可以让第一条用户请求进来？</p>
+<p>先在普通电脑上造一个会读错的例子。再把同一张检查表搬到两台八卡服务器。第一部分真的读写文件，后两部分使用教学数据安排实验。不要把模拟进程计时当成GPU成绩。</p>
+<h2>实验一，读24个小文件</h2>
+<p>在项目根目录运行<a href="10-智算存储与数据基础设施/load_lab.py">本地加载实验</a>。需要Python 3.10或以上，只使用标准库。它在临时目录创建索引和24个按Safetensors格式组织的文件，按16张读取清单依次取出片段，在主存中重组并比对。默认结束时删除本次临时目录。不会访问网络、检测显卡或下载模型。</p>
+<pre tabindex="0"><code>python3 10-智算存储与数据基础设施/load_lab.py
+</code></pre>
+<p>找输出中的<code>trace</code>。默认跟踪全局进程11、第29号层。对照第8、9课先手算，再核对程序。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">项目</th>
+<th scope="col">缩小的文件实验</th>
+<th scope="col">前面使用的模型算例</th>
+</tr></thead><tbody>
+<tr>
+<td>单个矩阵</td>
+<td class="right">64行×32列，BF16</td>
+<td class="right">65,536行×65,536列，BF16</td>
+</tr>
+<tr>
+<td>每层数据量</td>
+<td class="right">4,096字节</td>
+<td class="right">8GiB</td>
+</tr>
+<tr>
+<td>每张卡每层要读</td>
+<td class="right">512字节</td>
+<td class="right">1GiB</td>
+</tr>
+<tr>
+<td>每个进程负责的层数</td>
+<td class="right">24</td>
+<td class="right">24</td>
+</tr>
+<tr>
+<td>每个进程的净权重</td>
+<td class="right">12,288字节</td>
+<td class="right">24GiB</td>
+</tr>
+<tr>
+<td>所有进程合计</td>
+<td class="right">196,608字节</td>
+<td class="right">384GiB</td>
+</tr>
+</tbody></table></div>
+<p>小样本的每个文件另有4,096字节头部。24个文件共占294,912字节的文件内容，另有外部索引。磁盘分配的块、目录项、文件系统元数据还要另计。程序报告的<code>payload_bytes</code>只累加本轮提取出的张量净荷。</p>
+<p>第29号层仍在14号文件的后半段。数据从4,096开始，前一层占4,096，本层前面三个分片各512。相加得到偏移9,728，读到10,240之前，正好512字节。程序会按层拼回八个片段，与事先约定的位模式比较。<code>problems</code>应为空。</p>
+<p>想运行第8课的读头练习，可用下面的命令保留自造文件。指定目录必须尚不存在，重复执行会拒绝覆盖。切换到该目录后，读头程序应显示整层起点8,192和长度4,096。完成后回到项目根目录再做下一步。</p>
+<pre tabindex="0"><code>python3 10-智算存储与数据基础设施/load_lab.py --keep storage-sample
+cd storage-sample
+</code></pre>
+<h2>实验二，制造两种字节总数完全正确的错误</h2>
+<p>以下两条命令要分别执行。两次都应报告问题并以退出码1结束。错误只发生在这次教学程序里，既有文件不会改变。</p>
+<pre tabindex="0"><code>python3 10-智算存储与数据基础设施/load_lab.py --fault duplicate
+python3 10-智算存储与数据基础设施/load_lab.py --fault shift
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">注入条件</th>
+<th scope="col">程序具体做了什么</th>
+<th scope="col">哪一层检查能发现</th>
+</tr></thead><tbody>
+<tr>
+<td>duplicate</td>
+<td>第29号层的本地分片3改读分片2</td>
+<td>分片2出现两次，分片3无人领取。汇总长度抓不住这个错误</td>
+</tr>
+<tr>
+<td>shift</td>
+<td>读取位置正确，将取出的这段数据循环移位一个字节</td>
+<td>每个区间都在，但重组后的内容与预期不符</td>
+</tr>
+</tbody></table></div>
+<p>换成真实大模型，不能为了校验再在每卡上拼出整个模型。可以在可信的制品准备阶段按版本生成文件和分片校验信息。加载时各进程核实自己实际使用的区间，汇总区间清单和结果，分别检查复制参数与切分参数。若发生转置、量化或格式转换，要在同一种表示下比较，再用固定输入和约定的误差范围核对计算输出。</p>
+<p>再试两台机器各自起一个完整副本。这里可以让进程3也读取第29号层。若去掉两个副本的设置，它只负责前24层，程序会拒绝这个请求。</p>
+<pre tabindex="0"><code>python3 10-智算存储与数据基础设施/load_lab.py --copies 2 --rank 3 --layer 29
+</code></pre>
+<p>两份副本的净荷读量为393,216字节。<code>read_floor_s</code>单独给出大模型算例在共享12GiB/s、单机8GiB/s下的读取下限，从32秒变为64秒。它是算术输出，与小文件运行了多久无关。</p>
+<h2>实验三，把读盘、搬运、准备计算分别计时</h2>
+<figure><button class="zoom" aria-label="放大图片，数据复制与计算串行执行及分段重叠的时间线"><img src="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/_images/timeline-comparison-for-copy-and-kernel-execution.png" alt="数据复制与计算串行执行及分段重叠的时间线" width="408" height="173" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUDA最佳实践原图 · 数据复制与计算串行执行及分段重叠的时间线　<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/_images/timeline-comparison-for-copy-and-kernel-execution.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html">出处</a></figcaption></figure>
+<p>看原图下半部分第一段绿色条结束后发生了什么。第一批数据可以开始计算，第二批同时在复制。图的原始对象是复制与计算。用到加载时，后一段可以是权重转换或重排。CPU发出异步调用后很快返回，并不说明设备已经收到最后一个字节。</p>
+<p>假设A机要装192GiB。把工作分成24组，每组8GiB。存储每秒交付8GiB，已经实测可并行的设备转换阶段每秒处理16GiB。每组读1秒、转换0.5秒，准备两组可复用的缓冲。若两种工作不能重叠，24组共36秒。若资源独立、第一组读完立刻转、同时开始读下一组，最后一组在第24秒读完，再用0.5秒收尾。代价是必须预算并发存活的缓冲，以及防止下一轮覆盖上一轮的完成事件。</p>
+<p>到了现场，先约好隔离窗口。以下均为本机只读观察，需已有工具和权限。第二段在对应测试进程所在终端环境里输入临时进程号，记录的是该进程的累计量，取前后两次差值。多进程与远端存储还要看客户端和服务端统计。</p>
+<pre tabindex="0"><code>findmnt -T . -o FSTYPE,OPTIONS
+nvidia-smi topo -m
+iostat -dx 1 5
+</code></pre>
+<p>接着观察一个进程。若进程在间隔内已经退出，这一对样本就不完整。</p>
+<pre tabindex="0"><code>read -r -p '本机加载进程号 ' pid
+cat "/proc/$pid/io"
+sleep 5
+cat "/proc/$pid/io"
+</code></pre>
+<p>在<a href="https://man7.org/linux/man-pages/man5/proc_pid_io.5.html">进程I/O字段说明</a>里对照rchar与read_bytes。前者包含读取调用交给进程的字节，后者由内核按实际存储读取记账，二者在缓存命中时会有差别。文件映射、远程文件系统、GDS及工作进程都可能改变统计覆盖范围。不能拿一列去代表全部读取。<code>iostat</code>的第一份报告通常覆盖自启动以来的时间，比较本轮时用后续区间。多队列设备的利用率也不能独自说明吞吐已到极限。</p>
+<h2>上机时怎样安排对照</h2>
+<figure><button class="zoom" aria-label="放大图片，两个PCIe分支上网卡与GPU的相对位置"><img src="https://docs.nvidia.com/gpudirect-storage/overview-guide/_images/paths-and-staging.png" alt="两个PCIe分支上网卡与GPU的相对位置" width="502" height="294" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA概览原图 · 两个PCIe分支上网卡与GPU的相对位置　<a href="https://docs.nvidia.com/gpudirect-storage/overview-guide/_images/paths-and-staging.png">看原图</a> · <a href="https://docs.nvidia.com/gpudirect-storage/overview-guide/functional-overview.html">出处</a></figcaption></figure>
+<p>原图中有两个CPU侧分支和两块网卡。试着找出NIC A到GPU A的路径，再找NIC B到GPU A可能经过的部件。这里的A、B是原图在同一主机内的标记，与本课两台整机的A、H代号无关。实际实验先在每台机器各自列出设备对应表，再决定读哪个挂载点。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">轮次</th>
+<th scope="col">只改变什么</th>
+<th scope="col">要留下的证据</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>不启动模型</td>
+<td>核对制品版本、可用卡数、每卡显存、设备树、挂载点和获准的资源范围</td>
+</tr>
+<tr>
+<td>1</td>
+<td>每个节点单独读一个已知小片段</td>
+<td>读量、首个字节时间、目标GPU、片段校验和远端增量</td>
+</tr>
+<tr>
+<td>2</td>
+<td>同机从1个读取者增到2、4、8个，固定合计读量</td>
+<td>有效吞吐是否继续增加，最慢进程落在哪个分支</td>
+</tr>
+<tr>
+<td>3</td>
+<td>固定读取计划，让两机同时冷读</td>
+<td>共享出口、每机收量、缓存状态和最后完成者</td>
+</tr>
+<tr>
+<td>4</td>
+<td>只改变中转方式或读取布局，每次一项</td>
+<td>CPU占用、主存峰值、显存峰值、GDS路径证据与正确性</td>
+</tr>
+<tr>
+<td>5</td>
+<td>在预算通过后加载完整模型</td>
+<td>每层覆盖、通信组、第一轮正确输出、就绪以及首个真实可服务时刻</td>
+</tr>
+</tbody></table></div>
+<p>冷读要说明冷在哪一层。换一个进程不能保证操作系统、节点缓存和共享存储都是冷的。没有权限控制后端缓存时把状态写成未知。不要在共享节点上清系统缓存。A100和H200的软件、设备或网络不同，就保留各自条件，别把整套环境的差值归功于GPU。</p>
+<h2>三张值班单</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">看到的现象</th>
+<th scope="col">先找什么</th>
+<th scope="col">怎么复验</th>
+</tr></thead><tbody>
+<tr>
+<td>24个文件只多了几个小文件，启动却慢一倍</td>
+<td>查目录枚举、逐个打开、鉴权与元数据服务排队</td>
+<td>固定总字节，改变文件数与同时打开的进程数</td>
+</tr>
+<tr>
+<td>存储已经空闲，进程11迟迟没就绪</td>
+<td>先核对最后一次设备复制完成事件，再查转换、临时显存和通信等待</td>
+<td>只换同机另一条路径，或将同一切片单独重放</td>
+</tr>
+<tr>
+<td>保存检查点那一分钟，推理扩容总是超时</td>
+<td>对齐写入和冷读的队列、共享上行与元数据延迟</td>
+<td>在实验窗口错开保存和加载，再检查训练可恢复的版本是否仍够新</td>
+</tr>
+</tbody></table></div>
+<p><strong>最终交接。</strong> 报告至少要能复原模型版本、加载布局、每机每卡读量、重复读量、最慢进程、完整性校验和首个正确响应时刻。只记“模型在32秒装完”，下一位同事无法知道这32秒是纸面下限、最后一段文件读完，还是服务真的可以接流。</p>
+<footer><a href="#unit-12">上一节<br><strong>从16张卡缩到8张，怎样证明训练从中断处接上了</strong></a><a href="05-面试题收集/智算存储与数据基础设施追问.md">复盘<br><strong>存储面试追问</strong></a></footer></article></main>
+<aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
+  document.title = title.textContent + ' · 智算存储与数据基础设施';
+  headings = [...current.querySelectorAll('h2')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '节';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+
+{
+  const form=find('#placement'), controls=[...form.querySelectorAll('select')];
+  const defaults=controls.map(x=>x.value);
+  function calc() {
+    const [copies,repeat,layer,lane,shared,local]=controls.map(x=>Number(x.value));
+    const owner = copies===2 ? 'A机进程'+lane+'和H机进程'+(lane+8) :
+      (layer<24 ? 'A机进程'+lane : 'H机进程'+(8+lane));
+    const num=String(Math.floor(layer/2)).padStart(2,'0');
+    const off=(layer%2)*8+lane;
+    const volume=384*copies*repeat, net=volume/shared, node=volume/2/local;
+    find('#resident').textContent=(24*copies)+' GiB';
+    find('#volume').textContent=volume.toLocaleString('en-US')+' GiB';
+    find('#floor').textContent=Math.max(net,node)+' 秒';
+    find('#where').textContent='第'+layer+'号层的第'+lane+'片交给'+owner+'。在part-'+num+
+        '.safetensors里，从4,096字节＋'+off+'GiB处开始，保留1GiB，覆盖第'+
+        (lane*8192)+'至'+((lane+1)*8192-1)+'行。缩小样本起点为'+(4096+off*512)+'字节。';
+    find('#why').textContent='共享出口至少用'+net+'秒，每台至少用'+node+'秒。'+
+       (net===node?'两项同时达到上限。':net>node?'共享出口先到上限。':'每机接收能力先到上限。')+
+       (repeat===8?'每个进程先读完自己阶段的全部权重，逻辑读量扩大八倍，留下的权重不变。':'按区间读取，每个进程只读它将保留的部分。');
+  }
+  controls.forEach(x=>x.addEventListener('change',calc));
+  find('#lab-reset').onclick=()=>{controls.forEach((x,i)=>x.value=defaults[i]);calc()};
+  calc();
+}
+</script>
+</body></html>
