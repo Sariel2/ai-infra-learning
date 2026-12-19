@@ -1,0 +1,2994 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>机器学习与深度学习基础 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+
+.lab{background:#f1f7f4;border:1px solid #a5c4b9;border-radius:16px;padding:20px;margin:24px 0;color:#1c3938;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.lab h2{font-size:21px;line-height:1.45;color:#163e3b;border:0;padding:0;margin:0 0 8px}
+.lab p{margin:8px 0;color:#244841;font-size:15px}
+.lab .tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}
+.lab label{font-size:13px;line-height:1.7;display:grid;gap:4px;min-width:0;font-weight:650;flex:auto}
+.lab select,.lab button{font:inherit;font-weight:600;cursor:pointer;padding:7px 11px;min-height:42px;border-radius:8px;border:1px solid #98b4a8;color:#17443c;background:#fff;min-width:0;max-width:100%}
+.lab .advance{background:#006052;color:white;border-color:#006052}
+.lab button:disabled{opacity:.52;cursor:default}
+.lab .readings{padding:12px 16px;color:#ddf5e9;background:#103e3b;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-size:13px;border-radius:10px}
+.lab .readings b{color:white;display:block;font-size:clamp(17px,2vw,22px);line-height:1.6}
+.lab .scroll{margin:12px 0;background:white}
+.lab table{min-width:0;width:100%;font-size:14px;line-height:1.4}
+.lab td,.lab th{min-width:0;padding:9px 8px;text-align:right;white-space:nowrap}
+.lab td:first-child,.lab th:first-child{text-align:left}
+.lab tr.current td{background:#d6ede4;color:#123d36;font-weight:700}
+.lab .tip{border-left:3px solid #ab7341;padding-left:12px;font-size:14px;color:#6c421b}
+.lab input[type=range]{width:100%;accent-color:#076353;cursor:pointer}
+@media(max-width:550px){
+ .lab{padding:13px}.lab label{flex-basis:40%}.lab button{flex:auto}
+ .lab .readings{grid-template-columns:1fr;padding:10px 13px;gap:1px}
+ .lab .readings span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .lab table{font-size:13px}.lab td,.lab th{padding:8px 4px}
+ #training table{font-size:12px}#training :is(th,td){padding:9px 3px}
+}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-01" class="brand"><span>AI Infra</span> 机器学习与深度学习基础</a>
+<a href="11-机器学习与深度学习基础/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/机器学习与深度学习基础追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">10章</span>
+<input id="query" type="search" placeholder="搜索公式、实验或章节" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>机器为什么能从数据里学习</span></a><a href="#unit-02"><b>02</b><span>从一行数据到梯度，两个参数怎样一步步靠近答案</span></a><a href="#unit-03"><b>03</b><span>同一批GPU作业，应该选哪一种模型</span></a><a href="#unit-04"><b>04</b><span>从一个神经元到两层网络，模型怎样学会拐弯</span></a><a href="#unit-05"><b>05</b><span>预测差了两秒，这个误差怎样传回七个参数</span></a><a href="#unit-06"><b>06</b><span>损失还在下降，该继续训练还是停下来</span></a><a href="#unit-07"><b>07</b><span>一次训练如何交给PyTorch和GPU</span></a><a href="#unit-08"><b>08</b><span>从卷积到Transformer，模型怎样找出有关的那一条记录</span></a><a href="#unit-09"><b>09</b><span>大模型从预训练到对齐，每一次到底在学什么</span></a><a href="#unit-10"><b>10</b><span>把一次训练交付成服务，为什么同一份权重会多报四秒</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-01" data-quiz="05-面试题收集/机器学习与深度学习基础追问.md">
+<div class="meta"><span>把数据变成问题</span><span>第1章 / 共10章</span></div>
+<h1 tabindex="-1">机器为什么能从数据里学习</h1><p>调度页面想显示一句话，“这次作业预计运行6秒。”用户刚提交，GPU还没开始工作。你能读到作业的输入大小和申请的卡型，却不能先把作业跑完一遍。这个6从哪里来？</p>
+<p>把问题交给两个人。第一位工程师读完历史记录，写下一条规则，每处理一块要2秒。第二位工程师只写一个允许改变系数的函数，再写一个检查预测偏差的程序。训练结束后，第二个人的函数也能对三块数据给出6秒。你拿到最终代码，也许很难分辨这两个2的来历。要看出差别，换一批历史记录，再训练一次，看哪些数会跟着变。</p>
+<p>这一章只做一个能手算到底的例子。先把两个参数都设成0，不把答案告诉优化器。等它走完第一步，你会知道模型里究竟留下了什么。</p>
+<h2>第一步，先决定一条样本从哪里开始，到哪里结束</h2>
+<p>设想A机装有8张A100，H机装有8张H200。我们先固定一种机器配置、用卡数、程序版本、数据类型和工作方式。一次作业依次处理若干个等大的数据块，下面简称“批块”。一个批块的含义由这个作业规定。<strong>批块数描述一次被预测的作业，训练样本数描述拿来学规律的作业有多少条。</strong> 两个数会同时出现在日志里。</p>
+<p>约定从执行进程进入规定的处理阶段开始计时，到最后一块的设备工作完成为止。若只计到CPU把最后一条命令交给GPU，结束得太早。若从提交时开始计时，又把排队时间混进了结果。业务如果需要“距离拿到结果还剩多久”，就应把排队和准备等时间也纳入预测设计。这里先回答范围更小的问题。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">记录</th>
+<th scope="col">批块数n</th>
+<th scope="col">送入模型的特征x＝n−2</th>
+<th scope="col">运行时间y，单位秒</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td class="right">1</td>
+<td class="right">−1</td>
+<td class="right">2</td>
+</tr>
+<tr>
+<td>乙</td>
+<td class="right">2</td>
+<td class="right">0</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td>丙</td>
+<td class="right">2</td>
+<td class="right">0</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td>丁</td>
+<td class="right">3</td>
+<td class="right">1</td>
+<td class="right">6</td>
+</tr>
+</tbody></table></div>
+<p>四行都是合成数据。乙和丙代表独立提交的两次作业，刚好输入、耗时都相同。若日志系统把乙重发了一次，就应该按原事件去重。只用批块数和耗时做去重键，会把丙误删。删掉它还会改变中间这种作业在平均误差中的权重。</p>
+<p>一行记录叫一个样本。模型在做预测时能用的输入叫<strong>特征</strong>，这里把批块数减去预先选定的参考值2。希望它预测的结果叫<strong>标签</strong>，这里是作业完成后才知道的秒数。输入值可以是负数，−1表示比参考作业少一块。它和“处理了负一块数据”是两件事。</p>
+<h3>怎样看出一张表里有没有可以学习的关系</h3>
+<figure><button class="zoom" aria-label="放大图片，车重、实测燃油效率与拟合直线"><img src="https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/car-data-points-with-model.png" alt="车重、实测燃油效率与拟合直线" width="1099" height="401" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Google线性回归教程原图 · 车重、实测燃油效率与拟合直线　<a href="https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/car-data-points-with-model.png">看原图</a> · <a href="https://developers.google.com/machine-learning/crash-course/linear-regression">出处</a></figcaption></figure>
+<p>看横轴，汽车重量以千磅计。顺着2.4附近往上看，粉点落在每加仑约24英里，蓝线略低。点来自观测，沿线读到的是模型估计。给一辆新车称重，哪怕表里没有完全相同的重量，也能从蓝线上读出一个数。</p>
+<p>我们的批块越多，耗时越长，拟合的线会向右上方走。原图中的车越重，每加仑能跑的距离往往越短，线向右下方走。同一种函数都能表达，方向由拟合出来的系数决定。只给一堆点，不限制模型可以画成什么样，会有许多穿过这些点、却对新输入给出不同答案的曲线。先选一条直线，相当于先做了一个可检验的假设，每多一块，预计增加的时间相同。</p>
+<h2>第二步，把“预测得好”变成能算的数</h2>
+<p>我们的函数写成<code>f(x) = w × x + b</code>。w叫权重，决定x每增加1时预计多用几秒。b叫偏置，决定x等于0时的预测。由于先做了减2，b对应两块数据的作业。直接把b理解成固定启动时间，会把两块数据的处理时间一起算进去。</p>
+<p>先设计一个简单对手。完全不理会批块数，每次都答训练样本的平均时间4秒。这样的简单办法叫基线。以后即使模型很复杂，也要在相同的独立样本上和它比一比。</p>
+<figure><button class="zoom" aria-label="放大图片，固定输入时预测和观测值之间的差距"><img src="https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/loss-lines.png" alt="固定输入时预测和观测值之间的差距" width="1099" height="472" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Google损失函数教程原图 · 固定输入时预测和观测值之间的差距　<a href="https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/loss-lines.png">看原图</a> · <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/loss">出处</a></figcaption></figure>
+<p>图里每根黑色箭头都沿竖直方向连接观测值和预测线。固定车重时，要比较同一辆车预测和实测相差多少。向斜线作最短垂线会连到另一个车重，改变了原来的问题。现在把竖直偏差带回作业表，约定误差e等于预测值减真实值。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">作业</th>
+<th scope="col">真实秒数</th>
+<th scope="col">基线预测</th>
+<th scope="col">有符号误差e</th>
+<th scope="col">误差平方</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td class="right">2</td>
+<td class="right">4</td>
+<td class="right">2</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td>乙</td>
+<td class="right">4</td>
+<td class="right">4</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>丙</td>
+<td class="right">4</td>
+<td class="right">4</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>丁</td>
+<td class="right">6</td>
+<td class="right">4</td>
+<td class="right">−2</td>
+<td class="right">4</td>
+</tr>
+</tbody></table></div>
+<p>只把误差平均一下，结果是0。可是甲多估2秒、丁少估2秒，调度器都可能遇到麻烦。先平方再平均，就能保留两次错误的代价。这里再除以2，方便第2章求导。这个量叫半均方误差，记作L。四行误差的平方和是8，<code>L = 8 ÷ (2 × 4) = 1</code>。它的单位是秒的平方。向用户解释时可以另报平均绝对误差，四次平均偏离1秒。两个数恰好相同，含义和单位不同。</p>
+<p>平方还改变了大错误的代价。两次各差1秒，平方和为2。一次差2秒、另一次全对，平方和为4。两种方案的平均绝对误差相同，按平方误差会选前者。选择损失函数时，你已经决定了程序要优先改掉哪一类错误。</p>
+<h2>第三步，为什么它会把两个0改成0.5和2</h2>
+<p>训练开始，把w和b都设成0。四次计算结果全是0。模型先根据输入给出预测，这一步叫前向计算。拿预测和标签比较，得到<code>L = (4 + 16 + 16 + 36) ÷ 8 = 9</code>。现在单独改动一个参数，另一个保持原样，观察结果。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">试法</th>
+<th scope="col">甲、乙、丙、丁各预测几秒</th>
+<th scope="col">损失L</th>
+</tr></thead><tbody>
+<tr>
+<td>原地不动</td>
+<td>0、0、0、0</td>
+<td class="right">9</td>
+</tr>
+<tr>
+<td>只把b加0.1</td>
+<td>0.1、0.1、0.1、0.1</td>
+<td class="right">8.605</td>
+</tr>
+<tr>
+<td>只把b减0.1</td>
+<td>−0.1、−0.1、−0.1、−0.1</td>
+<td class="right">9.405</td>
+</tr>
+<tr>
+<td>只把w加0.1</td>
+<td>−0.1、0、0、0.1</td>
+<td class="right">8.9025</td>
+</tr>
+<tr>
+<td>只把w减0.1</td>
+<td>0.1、0、0、−0.1</td>
+<td class="right">9.1025</td>
+</tr>
+</tbody></table></div>
+<p>把b往上调，四条记录一起受益。把w往上调，甲更糟，丁变好。丁原来差6秒，甲只差2秒。平方惩罚下，丁改善带来的收益更大，所以总损失仍然下降。暂时出现负数也暴露了直线模型的局限，它并没有自动学会耗时必须非负。</p>
+<p>比较两侧试探值，估一下往正方向每移动一个单位，损失改变多少。对w算<code>(8.9025 − 9.1025) ÷ 0.2 = −1</code>，对b算<code>(8.605 − 9.405) ÷ 0.2 = −4</code>。把这两个局部变化率按w、b的次序排好，就得到了这里的梯度。这个二次函数用对称试探能算出准确值，一般函数需要把试探距离取得足够小，并考虑计算误差。</p>
+<p>优化器用梯度决定改多少。本例每次用齐四个样本，做全批量梯度下降，学习率取0.5。两个参数都从同一份旧值出发，减去学习率乘各自的梯度。</p>
+<ul>
+<li>w从0变成<code>0 − 0.5 × (−1) = 0.5</code>。</li>
+<li>b从0变成<code>0 − 0.5 × (−4) = 2</code>。</li>
+</ul>
+<p>重新算一遍，甲、乙、丙、丁的预测变成1.5、2、2、2.5秒。损失是<code>(0.25 + 4 + 4 + 12.25) ÷ 8 = 2.5625</code>。先把这一页算通，再看下一张表。每行的损失用这一行的新参数计算。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">完成几次更新</th>
+<th scope="col">w</th>
+<th scope="col">b</th>
+<th scope="col">丁的预测秒数</th>
+<th scope="col">四条训练记录的损失</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">9</td>
+</tr>
+<tr>
+<td>1</td>
+<td class="right">0.5</td>
+<td class="right">2</td>
+<td class="right">2.5</td>
+<td class="right">2.5625</td>
+</tr>
+<tr>
+<td>2</td>
+<td class="right">0.875</td>
+<td class="right">3</td>
+<td class="right">3.875</td>
+<td class="right">0.81640625</td>
+</tr>
+<tr>
+<td>不断更新后的极限</td>
+<td class="right">2</td>
+<td class="right">4</td>
+<td class="right">6</td>
+<td class="right">0</td>
+</tr>
+</tbody></table></div>
+<p><strong>第一步的损失已经降了七成多，却还不如永远答4秒的基线。</strong> 第二步才在这四条训练记录上超过基线。到了极限，输入三块，先减2得到1，再算<code>2 × 1 + 4 = 6</code>。推理时只需保留特征处理规则、函数形式和学到的参数，计算这次预测无需翻出丁的历史记录。第2章会推导每一步怎样变化，以及为什么能接近这个极限。</p>
+<section class="lab" id="stepper" aria-labelledby="one-step">
+<h2 id="one-step">亲手改一次参数</h2>
+<p>预测秒数等于 w × (批块数 − 2) ＋ b。先猜两块数据需要几秒，再点一次更新，看看四行预测一起怎样变。</p>
+<div class="tools">
+<label>学习率<select id="rate"><option>0.1</option><option selected>0.5</option><option>1</option><option>1.5</option><option>2</option><option>2.1</option></select></label>
+<button id="reset" type="button">归零</button><button id="back" type="button">退一步</button>
+<button id="next" class="advance" type="button">更新一步</button></div>
+<div aria-live="polite"><div class="readings"><span>已更新<b id="step"></b></span><span>参数 w 和 b<b id="weights"></b></span><span>训练损失<b id="trainloss"></b></span></div>
+<div class="scroll"><table><thead><tr><th>作业</th><th>批块数</th><th>实测秒数</th><th>预测</th><th>误差</th></tr></thead><tbody id="jobs"></tbody></table></div>
+<p id="propagate"></p><p id="update"></p></div>
+<p class="tip">四条标签均为合成值。改学习率会从第0步重算。试试把它调到2，连续更新三次，检查损失和参数是否一起停下。</p></section><h2>第四步，把没见过的作业留给自己</h2>
+<p>假设第五份作业有4块数据。模型会答8秒。可训练时最多只见过3块，第四块也许刚好让工作集超过某个缓存容量。真实时间如果跳到11秒，模型就少估了3秒。训练时零误差和在新作业上预测准确，必须分别检验。模型对新数据仍然有用的能力叫泛化。</p>
+<figure><button class="zoom" aria-label="放大图片，交叉验证选参、重新训练与独立测试"><img src="https://scikit-learn.org/stable/_images/grid_search_workflow.png" alt="交叉验证选参、重新训练与独立测试" width="2031" height="1362" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>scikit-learn交叉验证指南原图 · 交叉验证选参、重新训练与独立测试　<a href="https://scikit-learn.org/stable/_images/grid_search_workflow.png">看原图</a> · <a href="https://scikit-learn.org/stable/modules/cross_validation.html">出处</a></figcaption></figure>
+<p>先看右上角的Dataset。先留出Test data，之后在Training data内部做选择。左侧Parameters在这个流程里指待比较的设置，例如树能长多深。交叉验证让训练部分的不同子集轮流承担验证任务，按多次表现选定设置。回到中间，用可用于训练的全部数据重新拟合。最后才让保留的测试样本参与评估。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">数据用途</th>
+<th scope="col">能从这些记录中决定什么</th>
+<th scope="col">哪些做法会使分数过于乐观</th>
+</tr></thead><tbody>
+<tr>
+<td>训练集</td>
+<td>拟合w、b，估计需要从数据学习的预处理统计量</td>
+<td>把刚完成的作业耗时作为预测该作业的输入</td>
+</tr>
+<tr>
+<td>验证集</td>
+<td>比较模型、学习率、训练轮数或告警阈值</td>
+<td>同一份作业的重试记录分到训练和验证两侧</td>
+</tr>
+<tr>
+<td>测试集</td>
+<td>规则锁定后估计在独立样本上的表现</td>
+<td>每看一次测试成绩就回去调参，再把最高分当最终结果</td>
+</tr>
+</tbody></table></div>
+<p>如果目标是预测明天，按提交时间切分，并保证每次训练只能使用当时已经返回的标签。若还要识别全新的作业模板，同一模板的变体也要放在同一侧。切分时不小心把未来的信息带进来，属于数据泄漏。一个常见例子是使用“本次作业峰值显存”。这列和耗时可能高度相关，但刚提交时还看不到。换成“申请的显存上限”，再检查调度系统在预测当时能否读到，才有可能作为输入。更多例子可对照<a href="https://scikit-learn.org/stable/common_pitfalls.html">数据泄漏与预处理</a>。</p>
+<h3>换到另一台机器会发生什么</h3>
+<p>先在八卡A100的同一配置内按时间留出作业，再单列八卡H200上的作业，分别报告误差。前者检验相近环境下的新任务，后者检验换设备以后的适用范围。假如训练数据只出现A100，给模型额外加一列恒为A100的卡型，也无法让它凭空算出换成H200会快多少。需要两种配置的可比样本，尤其要记录实际使用的卡数、输入形状和是否命中缓存。</p>
+<p>后面的数据并行练习会把这四行重复16次，凑成全局批量64。单机8卡可以每卡分8行，双机16卡可以每卡分4行。这样便于核对不同卡数能否算出同一次更新。就学习规律而言，我们仍然只有四个原始作业，不能拿重复出来的行当独立测试集。</p>
+<h2>如果暂时没有耗时标签</h2>
+<p>同一套作业记录也能用于其他学习任务。先问希望系统做出什么决定，再问每条记录给了它怎样的反馈。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">学习方式</th>
+<th scope="col">能用到的反馈</th>
+<th scope="col">拿作业记录做什么</th>
+</tr></thead><tbody>
+<tr>
+<td>监督学习</td>
+<td>历史输入有对应的正确答案</td>
+<td>按秒预测耗时叫回归，判断是否超过5秒叫分类</td>
+</tr>
+<tr>
+<td>无监督学习</td>
+<td>有一组特征，没有事先指定的类别答案</td>
+<td>按输入大小、读写比例等聚类，再检查各组代表什么负载</td>
+</tr>
+<tr>
+<td>半监督学习</td>
+<td>一小部分样本有可靠标签，另有许多无标签样本</td>
+<td>用少量人工标过的瓶颈类型辅助区分相似作业，保留独立人工标注检验误差</td>
+</tr>
+<tr>
+<td>自监督学习</td>
+<td>从记录本身构造训练目标</td>
+<td>遮住日志的一段，让模型根据允许看到的上下文预测缺失内容</td>
+</tr>
+<tr>
+<td>强化学习</td>
+<td>采取动作后观察到奖励，还可能影响后续状态</td>
+<td>在模拟器里试验调度策略，同时考察后续排队、超时与资源占用</td>
+</tr>
+</tbody></table></div>
+<p>例如只收集了过去调度策略选择的设备和作业用时，就无法同时观察同一次作业选择另一台机器的结果。若旧策略总把大作业交给H机，H机历史平均时间更长也说不清卡的快慢。预测已选设备上的运行时间，和决定以后该选哪台设备，需要不同的证据。可对照<a href="https://developers.google.com/machine-learning/intro-to-ml/what-is-ml">Google的学习任务介绍</a>及<a href="https://scikit-learn.org/stable/modules/semi_supervised.html">半监督学习的适用条件</a>。</p>
+<p><strong>合上表格再答一次。</strong> 如果只留下乙和丙，模型依然能学出b等于4。w该等于多少？两条记录的x都是0，乘任何w都得到0。只靠这两条记录，损失根本分辨不出哪一个w更好。把相同记录扩到十六张卡上也补不回这个信息。</p>
+<footer><span></span><a href="#unit-02">下一节<br><strong>从一行数据到梯度，两个参数怎样一步步靠近答案</strong></a></footer></article>
+<article id="unit-02" data-quiz="05-面试题收集/机器学习与深度学习基础追问.md">
+<div class="meta"><span>读懂梯度</span><span>第2章 / 共10章</span></div>
+<h1 tabindex="-1">从一行数据到梯度，两个参数怎样一步步靠近答案</h1><p>上一章只改一个数，分别试着多加0.1和少加0.1，比较损失。两个参数要试四次，十亿个参数照这样做，要把同一批数据重新算二十亿遍。有没有办法只看一次预测，就知道每个参数往哪边动？</p>
+<p>拿出甲、乙、丙、丁四份作业。批块数n分别为1、2、2、3，输入x取n减2，真实秒数y为2、4、4、6。初始权重w和偏置b都为0。这一页的目的，是在没有答案表的情况下，自己算出第一步为什么要把w改到0.5、b改到2。</p>
+<h2>把四个函数调用合成一次矩阵乘法</h2>
+<p>先只看丁。它有3块，x等于1。预测用时<code>f = w × 1 + b</code>。把它改写为<code>1 × w + 1 × b</code>，前一个1来自丁的输入，后一个1用来把b原样加进去。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">作业</th>
+<th scope="col">第一列x</th>
+<th scope="col">第二列固定为1</th>
+<th scope="col">将这一行和参数相乘再相加</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td class="right">−1</td>
+<td class="right">1</td>
+<td>−w＋b</td>
+</tr>
+<tr>
+<td>乙</td>
+<td class="right">0</td>
+<td class="right">1</td>
+<td>b</td>
+</tr>
+<tr>
+<td>丙</td>
+<td class="right">0</td>
+<td class="right">1</td>
+<td>b</td>
+</tr>
+<tr>
+<td>丁</td>
+<td class="right">1</td>
+<td class="right">1</td>
+<td>w＋b</td>
+</tr>
+</tbody></table></div>
+<p>单独一个数叫标量。按固定顺序排好一组数就是向量，例如按w、b排列的参数列向量，记作θ。把每行的两个数和θ中对应位置的数相乘，再把结果相加，叫点积。四行堆起来就得到输入矩阵X，每行对应一个样本，每列在这里代表一项输入。把四个点积写到一起就是矩阵乘法<code>p = Xθ</code>。</p>
+<p>只看形状，也能知道这次乘法能不能做。左边的每行有2个数，右边的参数列也有2个数，正好一一配对。左边有4行，右边有1列，结果就是4行1列。用括号里的两个数表示行数和列数，整个过程是<code>(4, 2) × (2, 1) = (4, 1)</code>。真实代码也常把偏置单独存放，先算权重项，再给每行加同一个偏置。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要保存的量</th>
+<th scope="col">形状</th>
+<th scope="col">代入w＝0.5、b＝2时的内容</th>
+</tr></thead><tbody>
+<tr>
+<td>参数θ</td>
+<td>2行1列</td>
+<td>0.5、2</td>
+</tr>
+<tr>
+<td>预测p</td>
+<td>4行1列</td>
+<td>1.5、2、2、2.5</td>
+</tr>
+<tr>
+<td>标签y</td>
+<td>4行1列</td>
+<td>2、4、4、6</td>
+</tr>
+<tr>
+<td>误差e＝p−y</td>
+<td>4行1列</td>
+<td>−0.5、−2、−2、−3.5</td>
+</tr>
+<tr>
+<td>半均方误差L</td>
+<td>标量</td>
+<td>四个误差各自平方，相加后除以8，得到2.5625</td>
+</tr>
+</tbody></table></div>
+<p>如果你平时写数组程序，留意一个能让代码正常运行的错误。预测保留<code>(4, 1)</code>，标签却被压成<code>(4,)</code>，在NumPy或PyTorch的逐项减法中可能广播成<code>(4, 4)</code>。第一行的1.5会分别去减2、4、4、6，算成四个误差。正确处理是让两边的样本维度和输出维度一一对应，减完以后检查是否恰好得到四个误差。把错误结果再求平均也能得到一个标量，等到看损失时才查形状就晚了。</p>
+<h2>一次预测为什么能告诉我们往哪边改</h2>
+<p>先回到初始值。在丁这一行，预测p等于0，真实值是6，单条损失取<code>ℓ = (p − 6)² ÷ 2</code>，现在等于18。让预测增加一点，增量记作h。</p>
+<ul>
+<li>新损失是<code>(p + h − 6)² ÷ 2</code>。</li>
+<li>展开平方，减掉原损失，剩下<code>(p − 6) × h + h² ÷ 2</code>。</li>
+<li>除以h，就得到预测每变动一个单位时的平均损失变化率<code>p − 6 + h ÷ 2</code>。</li>
+</ul>
+<p>把h逐渐缩小，最后一项趋近于0。还留下p−6，在起点是−6。这就是导数。负号表示在当前位置把预测稍微调高，损失会变小。沿这个方向走得过远也会出错，直接把预测从0调到13，损失反而升到24.5。</p>
+<figure><button class="zoom" aria-label="放大图片，同一次迭代的损失与预测直线"><img src="https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/large-loss.png" alt="同一次迭代的损失与预测直线" width="4815" height="1629" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Google梯度下降教程原图 · 同一次迭代的损失与预测直线　<a href="https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/large-loss.png">看原图</a> · <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent">出处</a></figcaption></figure>
+<p>右图的黑线是某一步的预测，浅蓝竖线连接预测和观测。左图横轴换成了迭代次数，黑点只表示当前这一步的整体损失。许多条误差被合成了一个数。假如训练日志只留下左图的一个黑点，你就找不回哪几条记录高估、哪几条低估。反向计算要用到沿途的信息。</p>
+<h3>为什么甲和丁都低估了，给w的意见却相反</h3>
+<p>现在把预测的变化追溯到参数。对丁，w增加0.01会使预测增加0.01。对甲，x等于−1，同样的改动会使预测减少0.01。你已经知道“预测变动对损失的影响”，还需要乘上“参数变动对预测的影响”。沿一条依赖关系把局部变化率相乘，叫链式法则。</p>
+<p>当一个量由多个变量决定，先让其余变量固定，只研究一个变量的影响，得到偏导数。把这个符号<code>∂L/∂w</code>读成“固定b时，损失随w的变化率”。每条作业都用到相同的w，四条路径的贡献要相加。最后别忘了我们用的是平均损失。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">作业</th>
+<th scope="col">初始误差e</th>
+<th scope="col">预测对w的变化率x</th>
+<th scope="col">单条损失对w的变化率e×x</th>
+<th scope="col">单条损失对b的变化率e×1</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td class="right">−2</td>
+<td class="right">−1</td>
+<td class="right">2</td>
+<td class="right">−2</td>
+</tr>
+<tr>
+<td>乙</td>
+<td class="right">−4</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">−4</td>
+</tr>
+<tr>
+<td>丙</td>
+<td class="right">−4</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">−4</td>
+</tr>
+<tr>
+<td>丁</td>
+<td class="right">−6</td>
+<td class="right">1</td>
+<td class="right">−6</td>
+<td class="right">−6</td>
+</tr>
+<tr>
+<td>四行取平均</td>
+<td class="right">−4</td>
+<td class="right">0</td>
+<td class="right">−1</td>
+<td class="right">−4</td>
+</tr>
+</tbody></table></div>
+<p>甲希望w变小，这能把甲的预测抬高。丁希望w变大，影响强度是甲的三倍。乙和丙在这一列给0分，它们只对b产生影响。合起来，梯度的两个分量分别是−1和−4。学习率0.5时，从旧参数里减掉0.5倍梯度，得到w等于0.5、b等于2。</p>
+<h3>代码里怎么用两次点积代替逐行求导</h3>
+<p>把矩阵X的行和列互换，得到转置矩阵Xᵀ。第一行变成<code>[−1, 0, 0, 1]</code>，第二行是<code>[1, 1, 1, 1]</code>。第一行和误差列做点积，收集所有e×x的和。第二行做同样的事，收集所有e的和。用N代表样本数，把整张表最后两列的平均值写成一行就是<code>梯度 = Xᵀe ÷ N</code>。形状<code>(2, 4) × (4, 1) = (2, 1)</code>，和要更新的两个参数对得上。</p>
+<p>算第二步时，必须用第一步之后的新误差。前面表里有四个数−0.5、−2、−2、−3.5。乘上转置矩阵，第一项是<code>0.5 − 3.5 = −3</code>，第二项是−8。除以4得到梯度<code>(−0.75, −2)</code>。新参数就是<code>(0.5 + 0.375, 2 + 1) = (0.875, 3)</code>。对照第一页，现在可以独立算出第二行。</p>
+<h2>只有四行记录，概率和统计能帮到哪里</h2>
+<p>假设闭眼从四行里等概率抽一行，每一行被抽中的机会都是四分之一。抽到两块数据的机会有二分之一，因为乙和丙是两行。某个量的期望就是把每个可能的值乘以对应概率，再把结果相加。这里用四行记录各自的频率来算，只描述手上的经验分布。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">统计量</th>
+<th scope="col">计算过程</th>
+<th scope="col">它解释了什么</th>
+</tr></thead><tbody>
+<tr>
+<td>x的均值</td>
+<td>（−1＋0＋0＋1）÷4＝0</td>
+<td>参考点2恰好让这列居中</td>
+</tr>
+<tr>
+<td>y的均值</td>
+<td>（2＋4＋4＋6）÷4＝4</td>
+<td>总是回答4秒的基线来自这里</td>
+</tr>
+<tr>
+<td>x的方差</td>
+<td>（1＋0＋0＋1）÷4＝0.5</td>
+<td>输入与自身均值的平方距离平均是多少</td>
+</tr>
+<tr>
+<td>y的方差</td>
+<td>（4＋0＋0＋4）÷4＝2</td>
+<td>耗时的波动以秒的平方计</td>
+</tr>
+<tr>
+<td>x与y的协方差</td>
+<td>（2＋0＋0＋2）÷4＝1</td>
+<td>较大的输入在这批数据里倾向于伴随较长的耗时</td>
+</tr>
+</tbody></table></div>
+<p>方差先减掉均值，再平方求平均。开平方得到标准差，y的标准差约为1.414秒。协方差则把两列各自减均值后逐行相乘，最后求平均。甲这行的两个差是−1和−2，乘起来为2。表里分母统一取4，和训练时四条等权一致。若拿样本估计总体方差，常见的无偏估计会改用N减1，先确认自己在做哪一种计算。</p>
+<p>均值和协方差还能给训练做一次独立验算。最优点的两个偏导数都为0。b这一路要求平均误差为0，x的均值又为0，所以b必须等于y的均值4。把4代回另一路，得到<code>w × 0.5 − 1 = 0</code>，也就是权重等于协方差除以输入方差，结果为2。只有一列输入且带偏置的最小二乘回归，在输入方差大于0时可以这样求斜率。如果只剩乙、丙，分母变成0，说明它们不能确定斜率。可对照<a href="https://scikit-learn.org/stable/modules/linear_model.html">普通最小二乘法</a>。</p>
+<p>再考虑真实的两台八卡机。假设另做一个实验，固定两块数据，A机的两次作业分别用4秒和6秒，H机的两次分别用2秒和4秒。四条等权时，合起来的均值是4秒。加上“已知作业会在A机执行”这个条件以后，只剩4和6两个值，条件均值变成5秒。H机的条件均值为3秒。如果下一个时段八成作业去A机、两成去H机，且各机条件均值不变，整体期望就变成<code>0.8 × 5 + 0.2 × 3 = 4.6</code>秒。设备性能没有变化，汇总平均值也能上升。这里的数只为演示条件概率和流量比例，不能用来给两种GPU排名。</p>
+<h2>怎样证明接下来每一步都会靠近答案</h2>
+<figure><button class="zoom" aria-label="放大图片，沿权重和偏置两个方向观察损失曲面"><img src="https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/loss-surface-points.png" alt="沿权重和偏置两个方向观察损失曲面" width="4815" height="3024" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Google梯度下降教程原图 · 沿权重和偏置两个方向观察损失曲面　<a href="https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/loss-surface-points.png">看原图</a> · <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent">出处</a></figcaption></figure>
+<p>原图下方两条轴是权重和偏置，竖直方向是损失。每一组参数都对应一个高度，黑点串起更新过程。你可以固定一个参数，只沿另一根轴看坡度。原图用的是另一批数据，下面把自己的四行代进去，看看我们会走到哪里。</p>
+<p>这四条记录刚好满足<code>y = 2x + 4</code>，于是<code>e = (w − 2)x + (b − 4)</code>。将误差平方再取平均，乘积里面会出现一项<code>2(w − 2)(b − 4)x</code>。四条记录的x平均为0，所以这一项消失。x的平方平均为0.5，再计入损失里的二分之一，剩下的就是</p>
+<p><code>L = 0.25 × (w − 2)² + 0.5 × (b − 4)²</code>。</p>
+<p>两个平方都不会为负，同时为0的地方只有w等于2、b等于4。分别求导，得到<code>∂L/∂w = 0.5 × (w − 2)</code>和<code>∂L/∂b = b − 4</code>。设学习率为η，用新值减去目标值，把每次更新整理成下面两行。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">参数</th>
+<th scope="col">更新后离目标还差多少，保留方向</th>
+<th scope="col">η取0.5时</th>
+</tr></thead><tbody>
+<tr>
+<td>w</td>
+<td>新w−2＝（1−0.5η）×（旧w−2）</td>
+<td>偏差剩原来的四分之三</td>
+</tr>
+<tr>
+<td>b</td>
+<td>新b−4＝（1−η）×（旧b−4）</td>
+<td>偏差剩原来的一半</td>
+</tr>
+</tbody></table></div>
+<p>每乘一次小于1的正数，偏差就更小。这就是这次训练收敛的具体原因。w收得慢，最后几步往往是它在决定什么时候能停。换成η等于2，b的偏差每次乘−1，从0跳到8，再跳回0。w即使一次就到2，整体也无法从这里收敛。对这个起点、这组特征和这个损失，两个倍率的绝对值要同时小于1，所以取<code>0 &lt; η &lt; 2</code>。换成普通均方误差，梯度会翻倍，原来合适的学习率可能就太大了。这个区间不能直接套到深度神经网络。</p>
+<h3>用普通电脑核对三种学习率</h3>
+<p>下面只用Python标准库。把当前的w和b同时保存到右边算式中再赋值，可以避免用一半新参数、一半旧参数算同一次更新。</p>
+<pre tabindex="0"><code>x = [-1, 0, 0, 1]
+y = [2, 4, 4, 6]
+for rate in (0.5, 2.0, 2.1):
+    w, b = 0.0, 0.0
+    for step in range(21):
+        e = [w * xi + b - yi for xi, yi in zip(x, y)]
+        loss = sum(v * v for v in e) / (2 * len(x))
+        if step in (0, 1, 2, 20):
+            print(rate, step, round(w, 6), round(b, 6), round(loss, 6))
+        if step == 20:
+            break
+        dw = sum(xi * v for xi, v in zip(x, e)) / len(x)
+        db = sum(e) / len(x)
+        w, b = w - rate * dw, b - rate * db
+</code></pre>
+<p>每一行的五列依次是学习率、已完成更新次数、权重、偏置和损失。检查第20步时要把起点第0步也数在打印行里。程序只在显示时四舍五入，更新始终使用原精度。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">学习率</th>
+<th scope="col">第20步w</th>
+<th scope="col">第20步b</th>
+<th scope="col">第20步损失，约值</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">0.5</td>
+<td class="right">1.993658</td>
+<td class="right">3.999996</td>
+<td class="right">0.000010</td>
+</tr>
+<tr>
+<td class="right">2.0</td>
+<td class="right">2</td>
+<td class="right">0</td>
+<td class="right">8</td>
+</tr>
+<tr>
+<td class="right">2.1</td>
+<td class="right">2</td>
+<td class="right">−22.91</td>
+<td class="right">362.074045</td>
+</tr>
+</tbody></table></div>
+<p>看第一行，即便预测看起来已经相当准确，两个参数离目标的距离也不一样。用上面的倍率验算，w离2还有2乘以0.75的20次方，约0.00634。b离4只剩4乘以0.5的20次方，约0.00000381。</p>
+<p>再看2.0那组，第1步和第2步的损失都等于8，b却从8变回0。<strong>损失没变也可能是参数在往返跳动。</strong> 最后看2.1那组，b的偏差每步换一次方向，绝对值还要多出一成。若调试训练只看相邻两次损失的差，会漏掉第一种情况。把参数变化量、梯度和独立验证数据上的误差放在一起看，才能分清已经接近最低点、还在振荡，还是只对训练样本越来越熟。</p>
+<p>最后把四行重复16次，所有梯度贡献同时乘16，分母从4变成64，平均梯度保持不变。分给八卡A100、八卡H200或两机联合时，只要全局样本和权重一致，数学上就应得到同一个目标梯度。若每卡有效样本数不同，把各卡的均值再直接平均会改变样本权重。让每张卡先报告梯度和及有效样本数，分别跨卡求和后再相除，就能和本页的计算逐项对照。实际框架还要核对是否已默认做过一次平均，并给浮点累加顺序留下误差容限。</p>
+<footer><a href="#unit-01">上一节<br><strong>机器为什么能从数据里学习</strong></a><a href="#unit-03">下一节<br><strong>同一批GPU作业，应该选哪一种模型</strong></a></footer></article>
+<article id="unit-03" data-quiz="05-面试题收集/机器学习与深度学习基础追问.md">
+<div class="meta"><span>选择算法</span><span>第3章 / 共10章</span></div>
+<h1 tabindex="-1">同一批GPU作业，应该选哪一种模型</h1><p>平台准备加三项功能。提交时预计会跑几秒。可能超时的作业提前提醒。每周汇总时，把运行方式相近的作业归到一起。你在数据库里看见的还是同一张表，为什么要准备三种不同的学习任务？</p>
+<p>先把调用方需要的结果写下来。假设这里把“超过5秒”叫超时，恰好5秒算未超时。这个阈值只是教学约定。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">页面想知道什么</th>
+<th scope="col">训练时需要什么答案</th>
+<th scope="col">上线时模型给出什么</th>
+<th scope="col">用什么办法检查</th>
+</tr></thead><tbody>
+<tr>
+<td>要跑多久</td>
+<td>实际运行秒数</td>
+<td>一个连续数值</td>
+<td>预测平均偏离几秒</td>
+</tr>
+<tr>
+<td>要不要提醒</td>
+<td>是否超时</td>
+<td>一个分数或概率，再按阈值做决定</td>
+<td>发出的提醒有几条准确，漏掉多少超时</td>
+</tr>
+<tr>
+<td>哪些作业像同一类</td>
+<td>可以没有人工类别</td>
+<td>分组及其典型特征</td>
+<td>组内相似性、跨周稳定性和排查价值</td>
+</tr>
+</tbody></table></div>
+<p>先试试把第一种结果拿去做第二件事。某类作业每十次有九次跑4秒，一次跑12秒，平均4.8秒。另一类每次都跑4.8秒。回归模型如果把两类的平均时间都答对了，按预测值是否大于5秒发提醒，还是分不出哪一类有十分之一的超时风险。想清楚这一点，再挑算法。</p>
+<h2>一、先让直线和最简单的预测比一场</h2>
+<p>沿用前两章的合成记录。四次作业的批块数n是1、2、2、3，运行秒数是2、4、4、6。基线固定回答4秒，线性回归学到<code>f = 2 × (n − 2) + 4</code>。把括号展开，正好得到2n。</p>
+<p>为了模拟上线，另取下一段时间的四条独立作业做验证。假设数据块变多后需要多做一次搬运，第四条作业跑了11秒。验证结果如下，所有数字都来自教学设定。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">批块数n</th>
+<th scope="col">实际秒数</th>
+<th scope="col">基线4秒的绝对误差</th>
+<th scope="col">直线预测秒数</th>
+<th scope="col">直线绝对误差</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">1</td>
+<td class="right">2</td>
+<td class="right">2</td>
+<td class="right">2</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td class="right">2</td>
+<td class="right">4</td>
+<td class="right">0</td>
+<td class="right">4</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td class="right">3</td>
+<td class="right">6</td>
+<td class="right">2</td>
+<td class="right">6</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td class="right">4</td>
+<td class="right">11</td>
+<td class="right">7</td>
+<td class="right">8</td>
+<td class="right">3</td>
+</tr>
+</tbody></table></div>
+<p>把每条误差取绝对值再平均，得到平均绝对误差MAE。基线是2.75秒，直线是0.75秒。若更在意少数很大的错误，就把误差逐个平方，平均后开平方，得到均方根误差RMSE。直线的RMSE为<code>√(9 ÷ 4) = 1.5</code>秒。两者都用秒计，后一个值更受第四条影响。</p>
+<p>先别急着加层。只有一条四块作业，额外3秒也可能来自一次偶然的存储阻塞。先在其他日期查相同大小的作业，记录推理引擎版本、预先分配的设备、输入长度及启动时的缓存状态。若突变反复出现，再考虑增加能描述这个现象的特征。只有提交时已经知道的字段，才能进入提交时的预测器。</p>
+<p>假如确认每次超过3块就多一次搬运，可以加一列“是否超过3块”。这一列取0或1，模型照样做各列乘权重再求和。它对参数仍然是线性的，却能表示输入越过门槛时的跳变。阈值从验证数据中观察得到，后续必须换未参与设计的数据做最终检验。</p>
+<h2>二、从秒数改成超时概率</h2>
+<p>给第二个页面准备历史记录时，把真实运行时间转成0或1。超过5秒记1，其他记0。用一条直线直接输出概率会有麻烦，输入够大时可能得到1.8。<strong>逻辑回归</strong>先算一个不受范围限制的分数z，再用Sigmoid函数把它映射到0和1之间。</p>
+<p><code>z = w × x + b</code>，<code>p = 1 ÷ (1 + exp(−z))</code>。</p>
+<p>这里的exp是以自然常数为底的指数函数。先用一组便于检查的试验参数w等于1、b等于0，仍然取x等于n减2。这个模型在学分类，参数的含义已经改变，不能照抄上一节预测秒数的参数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">批块数n</th>
+<th scope="col">分数z</th>
+<th scope="col">超时概率p，约值</th>
+<th scope="col">若按p不小于0.5提醒</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">1</td>
+<td class="right">−1</td>
+<td class="right">0.269</td>
+<td>不提醒</td>
+</tr>
+<tr>
+<td class="right">2</td>
+<td class="right">0</td>
+<td class="right">0.500</td>
+<td>提醒</td>
+</tr>
+<tr>
+<td class="right">3</td>
+<td class="right">1</td>
+<td class="right">0.731</td>
+<td>提醒</td>
+</tr>
+</tbody></table></div>
+<p>训练怎样告诉它错在哪里？假设三块的那份作业确实超时。给真类别的概率越高，损失就应越小。用自然对数计算<code>−ln(p)</code>，此时约为0.313。假如它实际没有超时，应该看分给另一类的概率<code>1 − p</code>，损失约为1.313。两种情况合起来就是二分类交叉熵。</p>
+<p>用t表示0或1的真实标签。对z求导，结果恰好是<code>p − t</code>。可以先验证t等于1的情形。对p求导得到−1除以p，Sigmoid的导数为<code>p × (1 − p)</code>，相乘就是p减1。现在三块这条记录若真的超时，梯度约为−0.269，更新时应调高它的分数。若真实标签为0，梯度约为0.731，推动分数下降。和前一章一样，继续乘x才得到这条记录对w的贡献。</p>
+<p>注意那四条训练记录恰好可以被一道阈值完全分开。只优化交叉熵且没有额外约束时，沿着分开两类的方向继续放大参数，损失还可以更低。即使分类一个都没错，参数也未必停得下来。可在目标中加入对大权重的惩罚，再用独立数据选择惩罚强度。参见<a href="https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression">逻辑回归与正则化</a>。</p>
+<h3>前端要一个开关，0.5到底是谁选的</h3>
+<p>换一批独立的合成验证样本。假设某分类器给出下表的分数，已按分数从高到低排列。这八个数用来练习评估，不由上面那组三行试验参数生成。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">作业</th>
+<th scope="col">甲</th>
+<th scope="col">乙</th>
+<th scope="col">丙</th>
+<th scope="col">丁</th>
+<th scope="col">戊</th>
+<th scope="col">己</th>
+<th scope="col">庚</th>
+<th scope="col">辛</th>
+</tr></thead><tbody>
+<tr>
+<td>分数</td>
+<td class="right">0.90</td>
+<td class="right">0.80</td>
+<td class="right">0.70</td>
+<td class="right">0.55</td>
+<td class="right">0.40</td>
+<td class="right">0.35</td>
+<td class="right">0.25</td>
+<td class="right">0.10</td>
+</tr>
+<tr>
+<td>实际是否超时</td>
+<td class="right">1</td>
+<td class="right">0</td>
+<td class="right">1</td>
+<td class="right">0</td>
+<td class="right">1</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+</tbody></table></div>
+<p>把不低于0.5的四条送去提醒，等真实结果回来，逐条放进混淆矩阵。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">实际情况</th>
+<th scope="col">发了提醒</th>
+<th scope="col">没发提醒</th>
+</tr></thead><tbody>
+<tr>
+<td>真的超时</td>
+<td>甲、丙，真阳性TP＝2</td>
+<td>戊，假阴性FN＝1</td>
+</tr>
+<tr>
+<td>没有超时</td>
+<td>乙、丁，假阳性FP＝2</td>
+<td>己、庚、辛，真阴性TN＝3</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>值班同事想知道收到的提醒有几成值得看。精确率Precision为<code>TP ÷ (TP + FP) = 2/4</code>。</li>
+<li>业务方想知道三次超时抓到了几次。召回率Recall为<code>TP ÷ (TP + FN) = 2/3</code>。</li>
+<li>想用一个数同时反映两者，F1取二者的调和平均，这里为<code>2TP ÷ (2TP + FP + FN) = 4/7</code>。如果漏报代价远高于误报，直接列代价会更有用。</li>
+</ul>
+<p>假定漏掉一次超时损失5个单位，白提醒一次损失1个单位。让阈值恰好等于边界分数时也触发提醒。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阈值</th>
+<th scope="col">发出提醒数</th>
+<th scope="col">抓到超时数</th>
+<th scope="col">误报数</th>
+<th scope="col">漏报数</th>
+<th scope="col">总代价</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">0.80</td>
+<td class="right">2</td>
+<td class="right">1</td>
+<td class="right">1</td>
+<td class="right">2</td>
+<td class="right">11</td>
+</tr>
+<tr>
+<td class="right">0.50</td>
+<td class="right">4</td>
+<td class="right">2</td>
+<td class="right">2</td>
+<td class="right">1</td>
+<td class="right">7</td>
+</tr>
+<tr>
+<td class="right">0.40</td>
+<td class="right">5</td>
+<td class="right">3</td>
+<td class="right">2</td>
+<td class="right">0</td>
+<td class="right">2</td>
+</tr>
+</tbody></table></div>
+<p>只在这三个设置里选，0.40代价最低。若值班人员一次最多看两条，最后一行就不符合容量约束。另一个常见问题是“能否把高风险作业排在前面”。让阈值从高往低扫，以误报率<code>FP ÷ (FP + TN)</code>为横坐标，以召回率为纵坐标，就得到ROC曲线。曲线下的面积叫ROC AUC。数据里没有并列分数，可以直接数正负样本配对。甲排在5个负样本之前，丙赢4次，戊赢3次，合计<code>12 ÷ 15 = 0.8</code>。</p>
+<p>所有分数同时平方，排序不变，AUC仍是0.8，但0.70会变成0.49，原来的0.5阈值就漏掉丙了。若页面要显示“70%概率”，还要检查大量预测在0.70附近的作业是否真有约七成超时。这个检查叫概率校准。可对照<a href="https://scikit-learn.org/stable/modules/model_evaluation.html">分类和回归指标</a>与<a href="https://scikit-learn.org/stable/auto_examples/calibration/plot_calibration_curve.html">校准曲线</a>。</p>
+<h2>三、让树从数据里找到分界点</h2>
+<p>回到秒数预测。为了看清树怎样分裂，下面把先前验证表的四行当作独立的课堂拟合练习。由这四行拟合出来的结果只能解释训练过程，不参与前面那场验证比赛。</p>
+<p>没有分支时，四条记录都落到同一个叶子里。平方误差最小时，叶子给出的预测是这组数的均值5.75秒。假如只允许问一个问题，“批块数不超过多少就往左走”，四个不同取值中间有三个可试的切分点。分别算左右叶子的均值，再对每条记录计算偏差平方，最后相加。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">切分条件</th>
+<th scope="col">左侧真实秒数</th>
+<th scope="col">右侧真实秒数</th>
+<th scope="col">两边各自的预测</th>
+<th scope="col">全体误差平方和</th>
+</tr></thead><tbody>
+<tr>
+<td>不分裂</td>
+<td>2、4、6、11</td>
+<td>无</td>
+<td>5.75</td>
+<td class="right">44.75</td>
+</tr>
+<tr>
+<td>n不大于1.5</td>
+<td>2</td>
+<td>4、6、11</td>
+<td>2和7</td>
+<td class="right">26</td>
+</tr>
+<tr>
+<td>n不大于2.5</td>
+<td>2、4</td>
+<td>6、11</td>
+<td>3和8.5</td>
+<td class="right">14.5</td>
+</tr>
+<tr>
+<td>n不大于3.5</td>
+<td>2、4、6</td>
+<td>11</td>
+<td>4和11</td>
+<td class="right">8</td>
+</tr>
+</tbody></table></div>
+<p>最后一行的左侧误差平方和为<code>(4 − 2)² + (4 − 4)² + (4 − 6)² = 8</code>，右侧只有一条，误差为0。若允许单样本叶子，这轮会选3.5。把最小叶子样本数改成2，第一种和第三种切法都不合法，只剩2.5。这个设置等于要求每条分支至少有两条记录支持。</p>
+<figure><button class="zoom" aria-label="放大图片，深度为2和5的两棵回归树"><img src="https://scikit-learn.org/stable/_images/sphx_glr_plot_tree_regression_001.png" alt="深度为2和5的两棵回归树" width="640" height="480" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>scikit-learn回归树示例原图 · 深度为2和5的两棵回归树　<a href="https://scikit-learn.org/stable/_images/sphx_glr_plot_tree_regression_001.png">看原图</a> · <a href="https://scikit-learn.org/stable/auto_examples/tree/plot_tree_regression.html">出处</a></figcaption></figure>
+<p>橙色圆点是带噪声的观测，蓝线对应最大深度2，绿线对应最大深度5。观察横轴3到4之间，绿线会突然向下伸很长一段，只为追随一个特别低的点。把许多这样的偶然波动都学到模型里，训练误差能继续降，新数据上的表现却可能变差，这就是过拟合的一种样子。再看最右侧的叶子。来了一个比所有训练样本都大的输入，普通回归树仍会沿原来的分支落到某个固定叶子，不能指望它像直线一样自动外推。</p>
+<h3>随机森林和XGBoost都用多棵树，为什么训练方式不同</h3>
+<p>一棵树容易因一两条记录而改变切分。随机森林可以为每棵树有放回地抽样，让不同树看到不同样本，再让每次切分只考虑随机抽取的一部分特征。用于回归时，把各树的结果平均。三棵树分别报7、8、12秒，最后报9秒。多样性很重要，若每棵树都依据同一个泄漏字段，平均以后错误仍在。不同树具备独立拟合的条件，便于并行。见<a href="https://scikit-learn.org/stable/modules/ensemble.html">树的集成方法</a>。</p>
+<figure><button class="zoom" aria-label="放大图片，两棵树的叶子分数相加"><img src="https://raw.githubusercontent.com/dmlc/web-data/master/xgboost/model/twocart.png" alt="两棵树的叶子分数相加" width="910" height="460" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>XGBoost官方教程原图 · 两棵树的叶子分数相加　<a href="https://raw.githubusercontent.com/dmlc/web-data/master/xgboost/model/twocart.png">看原图</a> · <a href="https://xgboost.readthedocs.io/en/stable/tutorials/model.html">出处</a></figcaption></figure>
+<p>XGBoost原图中的男孩先在左树得到2，再在右树得到0.9，合计2.9。图中老人拿到−1和−0.9，合计−1.9。叶子输出可以是对已有分数的修正，所以出现负数并不奇怪。分数如何解释还取决于所选任务。</p>
+<p>用平方损失体验一次提升。先让所有作业都预测5.75秒。把“真实值减旧预测”交给下一棵树，得到−3.75、−1.75、0.25、5.25秒。它们是半平方损失对预测值的负梯度，符号刚好和前两章定义的误差相反。按3.5切分，左叶平均修正−1.75秒，右叶修正5.25秒。学习率取0.5，新预测分别为4.875和8.375秒。下一轮还要根据这组新预测重新计算修正目标。</p>
+<p>刚才省略了正则化。XGBoost在一般目标下还会利用梯度与二阶导数估算分裂收益，把增加叶子和放大叶子分数的代价算进去。以固定叶子里的样本为例，记各条损失的一阶导数之和为G，二阶导数之和为H。只考虑叶子权重的二次惩罚，系数为λ，在二阶近似下，乘学习率之前的叶子分数是<code>−G ÷ (H + λ)</code>。这里逐条使用半平方损失并求和，右叶只有11秒这一条，G等于−5.25，H等于1。若λ从0增到1，修正就从5.25缩到2.625。左叶有三条，H等于3，同样的惩罚对它的相对影响更小。</p>
+<p>后一轮需要前一轮的结果，但同一轮内仍可以并行统计各特征取值区间的梯度。想比较CPU和GPU的收益，先查时间究竟花在准备表格、统计分裂还是逐轮同步。</p>
+<h2>四、当你更在意分类边界和分组时</h2>
+<figure><button class="zoom" aria-label="放大图片，分类边界、间隔与支持向量"><img src="https://scikit-learn.org/stable/_images/sphx_glr_plot_separating_hyperplane_001.png" alt="分类边界、间隔与支持向量" width="640" height="480" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>scikit-learn支持向量机示例原图 · 分类边界、间隔与支持向量　<a href="https://scikit-learn.org/stable/_images/sphx_glr_plot_separating_hyperplane_001.png">看原图</a> · <a href="https://scikit-learn.org/stable/auto_examples/svm/plot_separating_hyperplane.html">出处</a></figcaption></figure>
+<p>中间的实线把蓝点和棕点分开。再平移一点，也可能把它们分对。支持向量机SVM在这个可分的例子中挑了一条离最近两侧样本都尽量远的线。两条虚线之间是间隔，被圈出的点贴着间隔边界，称作支持向量。</p>
+<p>想象只看一个特征，未超时样本最大值为2，超时样本最小值为4。把分界放在2.1和3都能分开训练样本。但放在3时，离最近两边各有1的距离，放在2.1时最近一边只有0.1。实际两类常有重叠，软间隔方法容许违例，用参数C权衡间隔与违例惩罚。若加入输入字节数、卡数等单位相差很大的特征，应在训练集上拟合尺度变换，避免数值大的一列主导距离。分界距离也不能直接当超时概率。</p>
+<h3>连超时标签都没有时，怎么找相似作业</h3>
+<p>K均值聚类先指定组数K，再反复做两件事，把每条记录分给最近的中心，按组内平均值移动中心。为了手算，只用历史运行时间2、4、6、11秒分两组。这里只做事后分析，提交时没有本次记录的运行时间。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">轮次</th>
+<th scope="col">分组前中心</th>
+<th scope="col">按最近中心分配</th>
+<th scope="col">重新算出的中心</th>
+</tr></thead><tbody>
+<tr>
+<td>第一轮</td>
+<td>2和11</td>
+<td>2、4、6在左，11在右</td>
+<td>4和11</td>
+</tr>
+<tr>
+<td>第二轮</td>
+<td>4和11</td>
+<td>2、4、6仍在左，11仍在右</td>
+<td>4和11</td>
+</tr>
+</tbody></table></div>
+<p>两轮分组相同，这一次停在了组内距离平方和为8的位置。上一节的树恰好给出了同一组数字，但提问方式不同。树学出的是用批块数预测时间的规则。聚类只知道已经出现的运行时间，没有利用批块数。给它一份“有4块、还没跑”的新作业，它缺少这次分组需要的输入。</p>
+<figure><button class="zoom" aria-label="放大图片，K均值聚类容易分错的四种情况"><img src="https://scikit-learn.org/stable/_images/sphx_glr_plot_kmeans_assumptions_002.png" alt="K均值聚类容易分错的四种情况" width="1200" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>scikit-learn聚类示例原图 · K均值聚类容易分错的四种情况　<a href="https://scikit-learn.org/stable/_images/sphx_glr_plot_kmeans_assumptions_002.png">看原图</a> · <a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_assumptions.html">出处</a></figcaption></figure>
+<p>看左上，原本有三个密集区域，却只允许两种颜色。看右上，细长的斜条被切成不同颜色。右下角，小而稀的那组也可能被并进大组。K均值偏好用到中心的距离划分区域，遇到形状、大小或密度差异很大的负载，要检查这种距离是否有业务含义。多试几组初始中心，观察分组是否稳定，再回放每组里的典型记录。组编号本身不代表故障原因。详见<a href="https://scikit-learn.org/stable/modules/clustering.html">聚类方法与假设</a>。</p>
+<h2>五、在两台八卡机上怎样公平比较</h2>
+<p>先在普通电脑上用合成数据验证计算，再考虑是否有必要占用GPU。若有经过授权的作业记录，保留相同的训练、验证与测试划分。让每个模型在同一组未来样本上接受检查，按实际分配到的A100、H200以及单卡、八卡、跨机分别报告，避免大量短任务掩盖少量长任务。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">想查的差异</th>
+<th scope="col">保留哪些条件</th>
+<th scope="col">记录哪些数</th>
+</tr></thead><tbody>
+<tr>
+<td>算法选得合不合适</td>
+<td>同一批作业、同一预测时刻可见的字段</td>
+<td>基线、直线、树和集成模型的验证误差</td>
+</tr>
+<tr>
+<td>换卡后模型是否适用</td>
+<td>固定已训练模型，分开统计可比负载</td>
+<td>两种卡型各自的误差、样本数和超时漏报</td>
+</tr>
+<tr>
+<td>训练这些预测器值不值得用GPU</td>
+<td>相同输入、目标、停止条件，确认实现支持对应设备</td>
+<td>数据准备、传输、拟合、总时长与资源占用</td>
+</tr>
+</tbody></table></div>
+<h3>在普通电脑上复算一次选阈值</h3>
+<p>把表里的分数与标签交给这段Python程序。先按总代价挑一次阈值，再加上“最多提醒两条”的约束。保持模型不变，看看是哪一项业务条件让结果发生了变化。</p>
+<pre tabindex="0"><code>scores = [0.90, 0.80, 0.70, 0.55, 0.40, 0.35, 0.25, 0.10]
+labels = [1, 0, 1, 0, 1, 0, 0, 0]
+for limit in (8, 2):
+    options = []
+    for threshold in (0.80, 0.50, 0.40):
+        alerts = [s &gt;= threshold for s in scores]
+        sent = sum(alerts)
+        if sent &gt; limit:
+            continue
+        hits = sum(a * t for a, t in zip(alerts, labels))
+        cost = sent - hits + 5 * (sum(labels) - hits)
+        options.append((cost, threshold, sent))
+    print(limit, min(options) if options else None)
+</code></pre>
+<p>第一行应选0.4，发出5条、代价2。第二行应选0.8，发出2条、代价11。程序只比较表里三种阈值。把0.9也加入，再判断两条提醒的额度是否一定要全部用尽。只发甲时，漏掉两条、没有误报，总代价是10，比同时提醒甲和乙还少1。</p>
+<p><strong>验收题。</strong> 一个模型把验证集MAE从0.75秒降到了0.40秒，能直接替换超时提醒服务吗？先拿出超时样本的分数、阈值、漏报和误报。平均秒数更准，仍可能漏掉代价最高的那几条。下一章将给模型增加能学习中间特征的神经元，依然要拿这里的简单模型和评估办法做对照。</p>
+<footer><a href="#unit-02">上一节<br><strong>从一行数据到梯度，两个参数怎样一步步靠近答案</strong></a><a href="#unit-04">下一节<br><strong>从一个神经元到两层网络，模型怎样学会拐弯</strong></a></footer></article>
+<article id="unit-04" data-quiz="05-面试题收集/机器学习与深度学习基础追问.md">
+<div class="meta"><span>神经网络</span><span>第4章 / 共10章</span></div>
+<h1 tabindex="-1">从一个神经元到两层网络，模型怎样学会拐弯</h1><p>假设一张GPU每次最多并排处理两块数据。来一块用2秒，来两块也只用2秒，来三块就得等第二轮，一共4秒。把三个点列在纸上。每多来一块，第一次增加0秒，第二次增加2秒。一条斜率固定的直线没办法同时做到。</p>
+<p>这是为了理解容量边界，临时换的一组假设。等会儿写代码时，我们会回到第一章的四个作业。先在纸上想一想，怎样用已有的乘法和加法表示这个拐点？</p>
+<h2>一个单元做了哪两件事</h2>
+<p>后端工程里常见这样的计算。先估计需求，再减去已经预留的容量。只有超过容量的部分才需要另计开销。令批块数为n，超额部分就是<code>max(0,n−2)</code>。在刚才三个输入上，运行时间恰好等于<code>2＋2×max(0,n−2)</code>秒。它没有描述第四块以后的真实排队过程，不能拿去推算整条性能曲线。</p>
+<figure><button class="zoom" aria-label="放大图片，神经元的加权求和与激活"><img src="https://cs231n.github.io/assets/nn1/neuron_model.jpeg" alt="神经元的加权求和与激活" width="659" height="376" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>斯坦福CS231n课程原图 · 神经元的加权求和与激活　<a href="https://cs231n.github.io/assets/nn1/neuron_model.jpeg">看原图</a> · <a href="https://cs231n.github.io/neural-networks-1/">出处</a></figcaption></figure>
+<p>看左边的三条输入。每个输入先乘自己的权重，中央的圆圈把三个乘积和偏置b加在一起，得到一个还没经过处理的数z。右侧的f再把z转换成一个输出h。后面一个单元可以把这个h当作自己的输入。原图借用了生物学名词，课上只需要这两步算术。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">量</th>
+<th scope="col">在超额计算中取什么值</th>
+<th scope="col">改了以后会发生什么</th>
+</tr></thead><tbody>
+<tr>
+<td>输入n</td>
+<td>本次收到的批块数</td>
+<td>更换样本，不会自动修改参数</td>
+</tr>
+<tr>
+<td>权重a</td>
+<td>1</td>
+<td>改变进入单元的斜率</td>
+</tr>
+<tr>
+<td>偏置c</td>
+<td>−2</td>
+<td>把开始收费的位置挪到第2块之后</td>
+</tr>
+<tr>
+<td>激活h</td>
+<td>max(0,an＋c)</td>
+<td>负值截成零，正值保留</td>
+</tr>
+<tr>
+<td>输出层</td>
+<td>2h＋2</td>
+<td>把超额数量折成秒，加上固定耗时</td>
+</tr>
+</tbody></table></div>
+<p>给定a、c，计算一次结果叫前向传播。这里我们把a和c事先填好了。真正训练时只给出样本和能调节的参数，让损失告诉我们怎样改。若只需要回答“超没超过”，早期感知机可以把z与阈值比较，输出0或1。超出一块和超出一百块得到同一个值，丢掉了回归问题关心的大小。</p>
+<h2>网络里为什么要插入激活函数</h2>
+<p>假设连续两层依次算<code>h=ax+c</code>和<code>p=vh+b</code>。代入后是<code>p=(va)x+(vc+b)</code>。只要中间没有非线性，再叠多少这样的层，输出仍是输入的一次函数。把标量换成矩阵也成立，矩阵乘法和偏置可以合并。</p>
+<figure><button class="zoom" aria-label="放大图片，ReLU在零点两侧的响应"><img src="https://cs231n.github.io/assets/nn1/relu.jpeg" alt="ReLU在零点两侧的响应" width="311" height="210" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>斯坦福CS231n课程原图 · ReLU在零点两侧的响应　<a href="https://cs231n.github.io/assets/nn1/relu.jpeg">看原图</a> · <a href="https://cs231n.github.io/neural-networks-1/">出处</a></figcaption></figure>
+<p>原图横轴是单元先算出的z，纵轴是ReLU的输出。用手指从左往右移动，负半边的输出完全不动，正半边的增量与输入相同。若z在训练时能跨到另一侧，整张网络就能在不同输入区间使用不同斜率。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">激活</th>
+<th scope="col">输入−2、0、2时的输出，约数</th>
+<th scope="col">反向时要留心什么</th>
+</tr></thead><tbody>
+<tr>
+<td>ReLU</td>
+<td>0、0、2</td>
+<td>负半边导数为0。本课在折点约定取0</td>
+</tr>
+<tr>
+<td>Sigmoid</td>
+<td>0.119、0.5、0.881</td>
+<td>导数是h(1−h)，两头接近零。常把二分类分数转为概率</td>
+</tr>
+<tr>
+<td>tanh</td>
+<td>−0.964、0、0.964</td>
+<td>导数是1−h²。能表达正负状态，绝对值接近1时变化小</td>
+</tr>
+</tbody></table></div>
+<p>回归输出还要不要ReLU？想象第一轮总是预测负数，最后一层立刻把它截成0。只靠这条路径，损失再大也很难把参数拉回来。这里输出层先保留线性值，部署时再评估如何约束非负耗时。二分类若使用接收原始分数的损失函数，也要避免提前再做一次Sigmoid。</p>
+<h2>先数参数，再看一批样本如何通过</h2>
+<figure><button class="zoom" aria-label="放大图片，三维输入、四个隐藏单元和两个输出"><img src="https://cs231n.github.io/assets/nn1/neural_net.jpeg" alt="三维输入、四个隐藏单元和两个输出" width="511" height="350" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>斯坦福CS231n课程原图 · 三维输入、四个隐藏单元和两个输出　<a href="https://cs231n.github.io/assets/nn1/neural_net.jpeg">看原图</a> · <a href="https://cs231n.github.io/neural-networks-1/">出处</a></figcaption></figure>
+<p>从左往右数，输入有3个特征，中间有4个隐藏单元，最右有2个输出。每根连线对应一个乘数。同一层不同单元各有自己的权重，也各有一个图中未单独画出的偏置。按带参数的层计数，这是两层网络。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">计算</th>
+<th scope="col">权重</th>
+<th scope="col">偏置</th>
+<th scope="col">参数数目</th>
+<th scope="col">每批64条的结果形状</th>
+</tr></thead><tbody>
+<tr>
+<td>输入到隐藏层</td>
+<td>3×4</td>
+<td>4</td>
+<td class="right">16</td>
+<td>64×4</td>
+</tr>
+<tr>
+<td>隐藏层到输出</td>
+<td>4×2</td>
+<td>2</td>
+<td class="right">10</td>
+<td>64×2</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>20个乘数</td>
+<td>6个偏置</td>
+<td class="right">26</td>
+<td>每条得到两个分数</td>
+</tr>
+</tbody></table></div>
+<p>把一条输入换成64条，连线的值仍是同一份。每条都产生自己的激活，参数量保持26。这就是一次扩大批量时，中间结果占用会增长、参数量却没变的原因。对照<a href="02-知识点/K02.md">K02的张量与精度</a>时，先分清哪一维表示样本。</p>
+<h2>给四份作业搭一个能完整手算的网络</h2>
+<p>回到原来的秒数预测。固定作业配置，批块数n依次为1、2、2、3，特征x等于n减2，标签依次为2、4、4、6秒。这里真实规律恰好是直线。故意换更灵活的模型来练习内部计算，最终要和便宜的直线比较。</p>
+<p>本章用一个输入、两个隐藏单元、一个输出，只有七个参数。用行向量书写样本，权重右乘。下面的初值专门为了算得动，和前两章从零起步的直线是两套实验。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">参数</th>
+<th scope="col">形状</th>
+<th scope="col">初始值</th>
+<th scope="col">含义</th>
+</tr></thead><tbody>
+<tr>
+<td>A</td>
+<td>1×2</td>
+<td>[1, −1]</td>
+<td>输入分别乘1和−1</td>
+</tr>
+<tr>
+<td>c</td>
+<td>1×2</td>
+<td>[0.5, 0.5]</td>
+<td>给每个隐藏单元一个起点</td>
+</tr>
+<tr>
+<td>V</td>
+<td>2×1</td>
+<td>[2, −2]ᵀ</td>
+<td>按列向量放两个输出权重</td>
+</tr>
+<tr>
+<td>b</td>
+<td>1×1</td>
+<td>3</td>
+<td>最后加3秒</td>
+</tr>
+</tbody></table></div>
+<p>先单独算第一条。x为−1。两个单元分别算出−0.5和1.5。ReLU留下0和1.5。最后算<code>0×2＋1.5×(−2)＋3=0</code>。预测比标签少2秒。把另外三条用相同的参数算完。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">作业</th>
+<th scope="col">x</th>
+<th scope="col">激活前的Z</th>
+<th scope="col">经过ReLU的H</th>
+<th scope="col">预测p</th>
+<th scope="col">误差p−y</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td class="right">−1</td>
+<td>−0.5，1.5</td>
+<td>0，1.5</td>
+<td class="right">0</td>
+<td class="right">−2</td>
+</tr>
+<tr>
+<td>乙</td>
+<td class="right">0</td>
+<td>0.5，0.5</td>
+<td>0.5，0.5</td>
+<td class="right">3</td>
+<td class="right">−1</td>
+</tr>
+<tr>
+<td>丙</td>
+<td class="right">0</td>
+<td>0.5，0.5</td>
+<td>0.5，0.5</td>
+<td class="right">3</td>
+<td class="right">−1</td>
+</tr>
+<tr>
+<td>丁</td>
+<td class="right">1</td>
+<td>1.5，−0.5</td>
+<td>1.5，0</td>
+<td class="right">6</td>
+<td class="right">0</td>
+</tr>
+</tbody></table></div>
+<p>四个误差的平方和为6。全课沿用平方误差的平均值再除以2，得到0.75秒²。丁这次完全正确。若参数更新后它变成6.34秒，你会判定训练失败吗？第5章会用整批的结果回答。</p>
+<h2>把纸上的每一列翻译成NumPy</h2>
+<p>在已有NumPy的Python环境里执行这段代码。<code>@</code>是矩阵乘法，<code>maximum</code>在每个位置独立运行。第一层的偏置只有一行，NumPy会按相同规则把它加到每一条样本上，这叫广播。</p>
+<pre tabindex="0"><code>import numpy as np
+X = np.array([[-1.], [0.], [0.], [1.]])
+Y = np.array([[2.], [4.], [4.], [6.]])
+A = np.array([[1., -1.]])
+c = np.array([[0.5, 0.5]])
+V = np.array([[2.], [-2.]])
+b = np.array([[3.]])
+Z = X @ A + c
+H = np.maximum(Z, 0.)
+P = H @ V + b
+assert P.shape == Y.shape == (4, 1)
+print(P.ravel(), ((P - Y)**2).mean()/2)
+</code></pre>
+<p>故意把Y写成一维的<code>[2.,4.,4.,6.]</code>。这时P形状为4×1，Y会被看成1×4。减法会得到4×4，一行预测竟然和所有人的答案都比了一遍。程序仍会给一个数。此处加断言，比看见损失不降就去换显卡更有用。</p>
+<h2>有了更多单元，为什么还要小心</h2>
+<figure><button class="zoom" aria-label="放大图片，改变隐藏层宽度后的分类边界"><img src="https://cs231n.github.io/assets/nn1/layer_sizes.jpeg" alt="改变隐藏层宽度后的分类边界" width="1031" height="366" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>斯坦福CS231n课程原图 · 改变隐藏层宽度后的分类边界　<a href="https://cs231n.github.io/assets/nn1/layer_sizes.jpeg">看原图</a> · <a href="https://cs231n.github.io/neural-networks-1/">出处</a></figcaption></figure>
+<p>图里是另一个二维分类问题，红绿底色表示预测类别。左边3个隐藏单元留下较简单的边界。右边20个可以切出小块区域，把几个孤立样本单独围住。只看这张训练图，还不知道这些小区域在新样本上有没有意义。第6章会用独立验证集检查。</p>
+<p>还有一种浪费看不出来。把两个单元的输入权重、偏置和输出连接全设成相同的值，两个单元就会接收相同输入，得到相同梯度。在完全对称的确定性更新中，两者会继续做同一件事。本例一正一负的输入权重打破了这种对称。</p>
+<p>实际网络常按输入和输出维度决定随机初始化的尺度。若一层累加d个彼此近似独立、零均值的贡献，权重方差不变时，和的方差会随d变大。对称分布通过ReLU约留下原来一半的二阶矩，因此常以<code>2/d</code>作为ReLU前权重方差的起点。它是建立在分布假设上的初始化方法，可以对照<a href="https://cs231n.github.io/neural-networks-2/">斯坦福课程的初始化讨论</a>检查各层激活的实际范围。</p>
+<h2>这一步在八卡服务器上会变成什么</h2>
+<p>把四行按原顺序重复16遍，构成全局64条。只为了比较计算，重复不会带来新的信息。A机用8张A100，H机用8张H200。分别试验两台，再考虑联合运行。这里假定每个进程独占一张卡，做普通数据并行，每卡都有这七个参数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">运行方式</th>
+<th scope="col">每个进程的输入</th>
+<th scope="col">每个进程的隐藏结果</th>
+<th scope="col">需要检查</th>
+</tr></thead><tbody>
+<tr>
+<td>本机手算</td>
+<td>4×1</td>
+<td>4×2</td>
+<td>预测0、3、3、6</td>
+</tr>
+<tr>
+<td>一台八卡</td>
+<td>8×1</td>
+<td>8×2</td>
+<td>每卡按连续区间取两组相同样本</td>
+</tr>
+<tr>
+<td>两台十六卡</td>
+<td>4×1</td>
+<td>4×2</td>
+<td>每卡一组，仍然只做一次全局更新</td>
+</tr>
+</tbody></table></div>
+<p>这七个数太少，启动内核与交换梯度可能比算术还费时。用它们验证结果，保留大矩阵与真实数据给性能实验。把隐藏宽度从2改成128，自己算一次参数数目。输入侧各128个乘数和偏置，输出侧128个乘数和一个偏置，共385个。每卡隐藏结果有多大，还得乘本地批量与元素字节数。</p>
+<p>下一章请带着第一条作业的两个激活值0和1.5继续。预测少了2秒，究竟是哪几个参数会收到修正？</p>
+<footer><a href="#unit-03">上一节<br><strong>同一批GPU作业，应该选哪一种模型</strong></a><a href="#unit-05">下一节<br><strong>预测差了两秒，这个误差怎样传回七个参数</strong></a></footer></article>
+<article id="unit-05" data-quiz="05-面试题收集/机器学习与深度学习基础追问.md">
+<div class="meta"><span>反向传播</span><span>第5章 / 共10章</span></div>
+<h1 tabindex="-1">预测差了两秒，这个误差怎样传回七个参数</h1><p>第4章有个让人不安的结果。第一份作业实际跑了2秒，网络给它报了0秒。前面有两条计算路径，哪一条需要负责？应该把每个权重都调大一点吗？</p>
+<p>准备一张纸，左侧记前向算出来的值，右侧记损失对它的导数。先用一段只有三次运算的程序熟悉记法，再把网络的七个参数完整更新一次。</p>
+<h2>一条数据用了两次，就要把两份影响都算进去</h2>
+<figure><button class="zoom" aria-label="放大图片，中间结果与每条边上的局部导数"><img src="https://colah.github.io/posts/2015-08-Backprop/img/tree-eval-derivs.png" alt="中间结果与每条边上的局部导数" width="1405" height="793" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Christopher Olah原文配图 · 中间结果与每条边上的局部导数　<a href="https://colah.github.io/posts/2015-08-Backprop/img/tree-eval-derivs.png">看原图</a> · <a href="https://colah.github.io/posts/2015-08-Backprop/">出处</a></figcaption></figure>
+<p>沿黑箭头读。输入a为2，b为1。左边算<code>c=a+b=3</code>，右边算<code>d=b+1=2</code>，最后算<code>e=c×d=6</code>。先别管方框里的偏导符号。把c增加0.01，暂时固定d，e增加0.02，所以左上方的方框填2。这就是只看相邻一步的局部导数。</p>
+<p>现在把b增加0.01。它出现在左右两条路中，c、d会同时变化。结果成为<code>3.01×2.01=6.0501</code>。用变化量除以0.01得到5.01。扰动越小，这个数越接近5。若把右边的路径漏掉，就只会得到2。</p>
+<figure><button class="zoom" aria-label="放大图片，同一个变量沿两条路径收到梯度"><img src="https://colah.github.io/posts/2015-08-Backprop/img/tree-backprop.png" alt="同一个变量沿两条路径收到梯度" width="1408" height="833" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Christopher Olah原文配图 · 同一个变量沿两条路径收到梯度　<a href="https://colah.github.io/posts/2015-08-Backprop/img/tree-backprop.png">看原图</a> · <a href="https://colah.github.io/posts/2015-08-Backprop/">出处</a></figcaption></figure>
+<p>这一次从顶部往回看。输出e对自己的导数为1。每过一条边，把已经算到的上游导数乘上方框中的局部导数。左边传给b的是<code>1×2×1</code>，右边传给b的是<code>1×3×1</code>。两条路径合在一起得到5。a只走左边，得到2。图中c和b都是临时变量名，下面重新用第4章的参数名。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">前向做了什么</th>
+<th scope="col">上游送来一个数g</th>
+<th scope="col">往回交给谁</th>
+</tr></thead><tbody>
+<tr>
+<td>两个数相加</td>
+<td>改变任一输入，输出都等量改变</td>
+<td>两个输入各得g</td>
+</tr>
+<tr>
+<td>两个数相乘</td>
+<td>一个输入的影响要看另一边的值</td>
+<td>左边得g乘右值，右边得g乘左值</td>
+</tr>
+<tr>
+<td>一个结果用两次</td>
+<td>后面两支都依赖同一个值</td>
+<td>累加两份贡献，不能只保留最后到的那份</td>
+</tr>
+<tr>
+<td>通过ReLU</td>
+<td>只让正区间的变化通过</td>
+<td>本例输入为正传g，其余传0</td>
+</tr>
+</tbody></table></div>
+<p>这就是链式法则在程序里的用法。前向记录中间值与依赖，反向从一个标量损失开始，按依赖的逆序完成乘法和累加。每个中间结果汇齐下游的贡献后才轮到它继续向前传。这样一次反向就能拿到所有可达参数的梯度。</p>
+<h2>第一步，先让四条作业各交出一个数</h2>
+<p>网络的输入X为一列，取值−1、0、0、1。标签Y为2、4、4、6。先算<code>Z=X@A+c</code>，再算<code>H=ReLU(Z)</code>，最后<code>P=H@V+b</code>。符号@表示矩阵乘法。A为[1,−1]，c为[0.5,0.5]，V是由2和−2组成的列，b为3。</p>
+<p>预测误差r等于p减y。每条先算<code>r²/2</code>，再对四条取平均。想知道损失对某条预测有多敏感，就把它的预测单独增加一个很小的量δ。该项对总损失的改变量为<code>(2rδ+δ²)/8</code>。除以δ再让它趋近于0，得到<code>r/4</code>。下面把这个导数叫作g。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">作业</th>
+<th scope="col">两个隐藏输出</th>
+<th scope="col">预测p</th>
+<th scope="col">误差r</th>
+<th scope="col">对总损失的贡献</th>
+<th scope="col">g</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td>0，1.5</td>
+<td class="right">0</td>
+<td class="right">−2</td>
+<td class="right">0.5</td>
+<td class="right">−0.5</td>
+</tr>
+<tr>
+<td>乙</td>
+<td>0.5，0.5</td>
+<td class="right">3</td>
+<td class="right">−1</td>
+<td class="right">0.125</td>
+<td class="right">−0.25</td>
+</tr>
+<tr>
+<td>丙</td>
+<td>0.5，0.5</td>
+<td class="right">3</td>
+<td class="right">−1</td>
+<td class="right">0.125</td>
+<td class="right">−0.25</td>
+</tr>
+<tr>
+<td>丁</td>
+<td>1.5，0</td>
+<td class="right">6</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+</tbody></table></div>
+<p>训练损失是0.75秒²。这里有两个负号要读懂。甲的g是负数，表示预测稍微上升，总损失就会下降。把损失降下去要逆着梯度走，所以稍后更新参数时还要做一次减法。在g中已经除过4，后面沿样本维求和，不要再除一次。</p>
+<h2>第二步，输出层先收到账单</h2>
+<p>对任一条记录，<code>p=h₁v₁+h₂v₂+b</code>。如果只把v₂增大一点，预测会随之增加h₂乘以改变量。乘上这一行的g，便得到它对v₂梯度的贡献。四行共用同一份V和b，因此要竖着加。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">来源</th>
+<th scope="col">给v₁的g×h₁</th>
+<th scope="col">给v₂的g×h₂</th>
+<th scope="col">给b的g</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td class="right">0</td>
+<td class="right">−0.75</td>
+<td class="right">−0.5</td>
+</tr>
+<tr>
+<td>乙</td>
+<td class="right">−0.125</td>
+<td class="right">−0.125</td>
+<td class="right">−0.25</td>
+</tr>
+<tr>
+<td>丙</td>
+<td class="right">−0.125</td>
+<td class="right">−0.125</td>
+<td class="right">−0.25</td>
+</tr>
+<tr>
+<td>丁</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>合计</td>
+<td class="right">−0.25</td>
+<td class="right">−1</td>
+<td class="right">−1</td>
+</tr>
+</tbody></table></div>
+<p>甲给第一个输出权重的梯度是0，因为这条路的输入h₁为0。要让第二条路提高预测，负的权重v₂可以变得没那么负。至于输入侧，事情正好相反。</p>
+<h2>第三步，穿过激活函数，再回到输入层</h2>
+<p>仍然只看甲。g为−0.5，乘旧的输出权重[2,−2]，两个隐藏输出分别得到−1和1。第一个单元激活前是−0.5，ReLU在这一侧是常数，梯度被截掉。第二个单元激活前为1.5，梯度1原样通过。于是甲对两个Z值的导数是[0,1]。</p>
+<p>把第二个隐藏单元写成<code>z₂=x×a₂+c₂</code>。甲的x为−1，交给a₂的是−1，交给c₂的是1。为什么两者符号不同？回想甲的输出权重为−2。想让最终预测上升，可以让这个隐藏单元的输出变小。因此需要降低c₂，同时提高乘在负输入上的a₂。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">来源</th>
+<th scope="col">给H的导数</th>
+<th scope="col">通过ReLU后给Z</th>
+<th scope="col">给A的贡献，乘x</th>
+<th scope="col">给c的贡献</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td>−1，1</td>
+<td>0，1</td>
+<td>0，−1</td>
+<td>0，1</td>
+</tr>
+<tr>
+<td>乙</td>
+<td>−0.5，0.5</td>
+<td>−0.5，0.5</td>
+<td>0，0</td>
+<td>−0.5，0.5</td>
+</tr>
+<tr>
+<td>丙</td>
+<td>−0.5，0.5</td>
+<td>−0.5，0.5</td>
+<td>0，0</td>
+<td>−0.5，0.5</td>
+</tr>
+<tr>
+<td>丁</td>
+<td>0，0</td>
+<td>0，0</td>
+<td>0，0</td>
+<td>0，0</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>分行保留</td>
+<td>分行保留</td>
+<td>0，−1</td>
+<td>−1，2</td>
+</tr>
+</tbody></table></div>
+<p>乙、丙的x都是0，所以这一次都没给输入权重贡献梯度。它们仍然能训练偏置和输出层。只看某个参数的梯度为零，很难断定整张网络停止了学习。</p>
+<h2>第四步，冻结旧值，七个参数一起更新</h2>
+<p>本章取学习率0.1，用最简单的梯度下降。每个参数的新值等于旧值减去0.1乘自己的梯度。不要先把V改掉，再拿新V往输入层传。那样不同层用到的就不再是同一次前向的网络。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">参数</th>
+<th scope="col">旧值</th>
+<th scope="col">梯度</th>
+<th scope="col">新值</th>
+</tr></thead><tbody>
+<tr>
+<td>A</td>
+<td>1，−1</td>
+<td>0，−1</td>
+<td>1，−0.9</td>
+</tr>
+<tr>
+<td>c</td>
+<td>0.5，0.5</td>
+<td>−1，2</td>
+<td>0.6，0.3</td>
+</tr>
+<tr>
+<td>V</td>
+<td>2，−2</td>
+<td>−0.25，−1</td>
+<td>2.025，−1.9</td>
+</tr>
+<tr>
+<td>b</td>
+<td>3</td>
+<td>−1</td>
+<td>3.1</td>
+</tr>
+</tbody></table></div>
+<p>甲的两个新激活为0和1.2，得到<code>1.2×(−1.9)+3.1=0.82</code>秒。四条新预测是0.82、3.745、3.745、6.34秒。新的平均半平方误差为<code>(1.18²+0.255²+0.255²+0.34²)/8=0.20475625</code>。</p>
+<p>现在能解释丁为什么变差了。丁自己上一步没有梯度，其他三条却改了它同样要使用的参数。总损失从0.75降下来，并不承诺每条记录都进步。若长作业超时特别昂贵，可以单列长作业的误差，评估是否值得在训练时提高它们的权重。指标的选取会改变模型为谁做权衡。</p>
+<section class="lab" id="paths" aria-labelledby="network-title">
+<h2 id="network-title">单看一条作业，它想改哪些参数</h2>
+<p>这是两个隐藏单元的网络。每条作业的梯度都已除以4，选择一条看它的贡献，再切回整批看更新结果。</p>
+<div class="tools"><label>查看来源<select id="sample"><option value="4">全部四条</option><option value="0">甲 · 少报2秒</option><option value="1">乙 · 少报1秒</option><option value="2">丙 · 少报1秒</option><option value="3">丁 · 预测正确</option></select></label></div>
+<div aria-live="polite"><p id="route"></p><div class="scroll"><table><thead><tr><th>参数</th><th>旧值</th><th>所选贡献</th><th>整批梯度</th><th>新值</th></tr></thead><tbody id="netparams"></tbody></table></div>
+<p class="tip" id="outcome"></p></div></section><h2>确认程序真的在算这一组导数</h2>
+<p>在项目根目录运行。第一条只用Python标准库，末行会印出按A、c、V、b顺序排列的七个梯度。第二条需要NumPy，按矩阵公式独立计算，并逐个微扰参数。</p>
+<pre tabindex="0"><code>python3 11-机器学习与深度学习基础/learn_lab.py --steps 1
+python3 11-机器学习与深度学习基础/numpy_lab.py
+</code></pre>
+<p>打开<a href="11-机器学习与深度学习基础/learn_lab.py">标量自动求导程序</a>，先找<code>Value.__mul__</code>。它把乘法两侧的旧值作为对方的局部导数记录下来。再看<code>backward</code>里的<code>+=</code>。表达式<code>err*err</code>中两条边都指向同一个err，若把累加误改成赋值，连平方的导数都会少算一份。</p>
+<p>对着<a href="11-机器学习与深度学习基础/numpy_lab.py">NumPy实现</a>核对形状。DP是4×1。用<code>H.T @ DP</code>得到2×1的输出权重梯度。<code>DP @ V.T</code>是4×2的隐藏梯度，乘布尔掩码得到DZ。最后用<code>X.T @ DZ</code>得到1×2的输入权重梯度。偏置需要把广播过的行加回来，代码里保留了长度为1的轴。</p>
+<p>第三种检查不用推导。在a₂的旧值两边各取0.00001，分别重新前向。两次损失的差除以0.00002，应当接近−1。七个参数要额外做十四次前向，大模型上通常只抽查少量位置。若微扰恰好穿过ReLU的折点，应换个远离折点的测试点。<a href="https://cs231n.github.io/neural-networks-3/">梯度检查的数值细节</a>也讨论了这种情况。</p>
+<h2>为什么训练要留住中间结果</h2>
+<p>乘法的反向需要另一个输入，输出权重的梯度用到H，激活反向需要知道哪些位置通过了门。把这张表扩到数十层，训练时需要留住的中间值就可能挤满显存。可以保存部分输入，反向时重新计算缺少的中间值。代价是多做计算，还要保证重算时随机掩码等状态相容。</p>
+<p>同样的四行复制成64条，按连续区间分给八卡A100或八卡H200。每卡有8条，先算本地平均再在8卡间等权平均，和单机手算相同。两机联合时每卡4条，同样成立。若两卡分别有2条和6条，在全局均值里各应占四分之一和四分之三。若通信层仍等权平均两卡梯度，就先把本地均值损失分别乘0.5与1.5。可接着读<a href="02-知识点/K13-DDP怎样同步梯度.md">梯度同步</a>。</p>
+<p><strong>自测。</strong> 保持参数不变，再做一次新的前向和反向，框架参数的梯度变成了两倍，预测没变。先查上一轮的梯度缓冲有没有清空，再查是否有意做了梯度累积。程序中沿两条路径相加是求导所需，跨两次训练调用相加则要由训练策略决定。</p>
+<footer><a href="#unit-04">上一节<br><strong>从一个神经元到两层网络，模型怎样学会拐弯</strong></a><a href="#unit-06">下一节<br><strong>损失还在下降，该继续训练还是停下来</strong></a></footer></article>
+<article id="unit-06" data-quiz="05-面试题收集/机器学习与深度学习基础追问.md">
+<div class="meta"><span>训练与验证</span><span>第6章 / 共10章</span></div>
+<h1 tabindex="-1">损失还在下降，该继续训练还是停下来</h1><p>有两份训练记录。第一份训练到第3步，训练损失为0.303。第二份跑了20步，训练损失已经接近0.00001。你负责给调度服务交付模型，选哪一份？</p>
+<p>如果只给这两个数，信息还不够。先检查程序有没有朝训练目标走，再检查它对新作业有没有用。本章回到第2章的直线，拿到一个可以算出最终答案的问题。第5章的七参数网络另作对照。</p>
+<h2>看见损失下降之后，还想知道下降得有多快</h2>
+<p>四条训练样本的x分别是−1、0、0、1，耗时是2、4、4、6秒。写成<code>p=wx+b</code>，平均半平方误差能化简成<code>L=(w−2)²/4+(b−4)²/2</code>。因此它的最低值在w等于2、b等于4处。这里能提前知道最低点，是因为样本和函数都足够简单。</p>
+<p>第2章算过梯度。现在用它给整个训练过程做一个独立的校验。学习率为0.5时，每走一步，斜率与2的差会留下四分之三，截距与4的差只剩一半。两者同时从0出发，做完t次更新后的值是<code>w=2−2×0.75ᵗ</code>和<code>b=4−4×0.5ᵗ</code>。先乘方，再做乘法和减法。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">已完成更新</th>
+<th scope="col">w</th>
+<th scope="col">b</th>
+<th scope="col">训练损失，秒²</th>
+<th scope="col">四条中最大绝对误差，秒</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">9</td>
+<td class="right">6</td>
+</tr>
+<tr>
+<td class="right">1</td>
+<td class="right">0.5</td>
+<td class="right">2</td>
+<td class="right">2.5625</td>
+<td class="right">3.5</td>
+</tr>
+<tr>
+<td class="right">2</td>
+<td class="right">0.875</td>
+<td class="right">3</td>
+<td class="right">0.816406</td>
+<td class="right">2.125</td>
+</tr>
+<tr>
+<td class="right">5</td>
+<td class="right">1.525391</td>
+<td class="right">3.875</td>
+<td class="right">0.064126</td>
+<td class="right">0.59961</td>
+</tr>
+<tr>
+<td class="right">10</td>
+<td class="right">1.887373</td>
+<td class="right">3.996094</td>
+<td class="right">0.003179</td>
+<td class="right">0.11653</td>
+</tr>
+<tr>
+<td class="right">20</td>
+<td class="right">1.993658</td>
+<td class="right">3.999996</td>
+<td class="right">约0.000010</td>
+<td class="right">0.00635</td>
+</tr>
+</tbody></table></div>
+<p>假设验收只关心这四条，允许每条最多差0.01秒，第20步已经够用。若要求参数必须精确等于2和4，在精确实数运算下这组迭代永远不会在有限步内到达。用具体容差描述“已经够好”，才能写出可执行的停止条件。</p>
+<figure><button class="zoom" aria-label="放大图片，一千次迭代里的损失变化"><img src="https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/convergence.png" alt="一千次迭代里的损失变化" width="586" height="463" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Google机器学习速成课原图 · 一千次迭代里的损失变化　<a href="https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/convergence.png">看原图</a> · <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent">出处</a></figcaption></figure>
+<p>沿Google原图的横轴走，开始时损失迅速下降，后面同样多的迭代只能再降一点。纵轴的数值来自另一个任务。回到上表，b更快接近4，后段主要剩下w的变化。换成深层网络，损失变平还可能因为激活失效、学习率太小、梯度被截断或数值精度不足。单看一张曲线无法证明到达了全局最低点。</p>
+<h2>学习率多大算太大</h2>
+<p>对这个问题，截距误差每次乘<code>1−η</code>，斜率误差每次乘<code>1−η/2</code>。乘数的绝对值小于1，误差的幅度才会缩小。负的乘数表示每次更新后都会跨到答案的另一侧。来回摆动也可能逐渐收敛。</p>
+<figure><button class="zoom" aria-label="放大图片，不同学习率下的训练损失"><img src="https://cs231n.github.io/assets/nn3/learningrates.jpeg" alt="不同学习率下的训练损失" width="459" height="414" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>斯坦福CS231n课程原图 · 不同学习率下的训练损失　<a href="https://cs231n.github.io/assets/nn3/learningrates.jpeg">看原图</a> · <a href="https://cs231n.github.io/neural-networks-3/">出处</a></figcaption></figure>
+<p>图里蓝线下降慢，橙线开始就往上冲，绿线早早停在较高位置，红线在这组比较中降得更低。图示用epoch标横轴，指完整遍历一轮训练数据。本章一次用完四行，因此一步就是一轮。若每次只取两行，一轮通常有两步。多卡或梯度累积时，先说清横轴到底数的是取批、更新还是样本。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">学习率η</th>
+<th scope="col">截距误差乘数</th>
+<th scope="col">斜率误差乘数</th>
+<th scope="col">从零开始的现象</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">0.5</td>
+<td class="right">0.5</td>
+<td class="right">0.75</td>
+<td>两项都从同一侧靠近答案</td>
+</tr>
+<tr>
+<td class="right">1.5</td>
+<td class="right">−0.5</td>
+<td class="right">0.25</td>
+<td>截距摆动，误差仍缩小</td>
+</tr>
+<tr>
+<td class="right">2</td>
+<td class="right">−1</td>
+<td class="right">0</td>
+<td>w一步到2，b在0和8之间往返，损失卡在8</td>
+</tr>
+<tr>
+<td class="right">2.1</td>
+<td class="right">−1.1</td>
+<td class="right">−0.05</td>
+<td>w很快接近2，b却越摆越远</td>
+</tr>
+</tbody></table></div>
+<p>学习率2是个很好的排障题。第1步后损失完全不变，但截距每步改变8，梯度也没有消失。若停止脚本只比较连续两次损失之差，就会把剧烈振荡误判成收敛。多记两列，参数每步变化量和梯度范数，可以抓到这个错误。</p>
+<h2>优化器在梯度以外还记住了什么</h2>
+<p>把参数记作θ，当前梯度记作g。下面对每个参数分别计算。我们用整批梯度隔离更新公式的影响。通常所说的随机梯度下降会抽一个或一小批样本估计梯度，同样一条更新公式也可以接收整批结果。</p>
+<h3>普通SGD和动量</h3>
+<p>普通更新是<code>θ新=θ旧−ηg</code>。加上动量以后，先更新一份会随参数一起保存的历史量<code>u新=0.9u旧+g</code>，再算<code>θ新=θ旧−ηu新</code>。把多次方向一致的变化累积下来，交替变化的方向则会部分抵消。</p>
+<p>拿b试一次。第一步g为−4，u从0变成−4，b从0走到2。第二步g为−2。普通方法把b推到3，动量方法用<code>0.9×(−4)−2=−5.6</code>把b推到4.8。历史会把它带过目标。若训练中途只恢复权重，没有恢复动量，下一步通常接不上原来的轨迹。</p>
+<h3>Adam与AdamW</h3>
+<p>Adam同时保留方向的一阶矩m和梯度平方的二阶原点矩v。这里用0.9和0.999平滑。平方梯度会累积各方向过去的尺度，它和减过均值的方差有区别。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">操作</th>
+<th scope="col">第1步对b的结果</th>
+<th scope="col">为什么这样做</th>
+</tr></thead><tbody>
+<tr>
+<td>m更新为0.9m＋0.1g</td>
+<td>−0.4</td>
+<td>记住最近的方向</td>
+</tr>
+<tr>
+<td>v更新为0.999v＋0.001g²</td>
+<td>0.016</td>
+<td>记住梯度大小</td>
+</tr>
+<tr>
+<td>分别除以1−0.9ᵗ和1−0.999ᵗ</td>
+<td>−4和16</td>
+<td>校正全零初值带来的偏小，t从1起</td>
+</tr>
+<tr>
+<td>校正后的m除以校正后v的平方根加ε</td>
+<td>约−1</td>
+<td>让步幅参考这一维过去的尺度，ε取0.00000001</td>
+</tr>
+<tr>
+<td>学习率乘上述结果，再从参数里减去</td>
+<td>b约为0.5</td>
+<td>同一初始梯度，在普通SGD下b变成2</td>
+</tr>
+</tbody></table></div>
+<p>AdamW把权重衰减独立出来。以w为例，每步先对旧值乘<code>1−ηλ</code>，再减去Adam算出的增量。这样衰减项不进入那两份移动平均。若把平方惩罚写进损失，梯度会多出λw，经自适应缩放后通常得不到同样的结果。第一步旧w为0，看不出区别。第二步若旧w约为0.5、η为0.5、λ为0.1，单独衰减会多减约0.025。实验故意只衰减w，保留b。核对实现可读<a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.SGD.html">SGD的动量约定</a>和<a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.AdamW.html">AdamW的更新顺序</a>。</p>
+<h2>同样做20步，比一次结果</h2>
+<p>在项目根目录运行<a href="11-机器学习与深度学习基础/learn_lab.py">学习实验</a>。输出每行都先完成指定次数的更新，再报告当前位置的损失和梯度。最后一行单独检查第5章网络，与优化器比较无关。</p>
+<pre tabindex="0"><code>python3 11-机器学习与深度学习基础/learn_lab.py
+python3 11-机器学习与深度学习基础/learn_lab.py --method momentum
+python3 11-机器学习与深度学习基础/learn_lab.py --method adam
+python3 11-机器学习与深度学习基础/learn_lab.py --method adamw --decay 0.1
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">方法</th>
+<th scope="col">第2步损失</th>
+<th scope="col">第5步损失</th>
+<th scope="col">第20步损失</th>
+</tr></thead><tbody>
+<tr>
+<td>SGD</td>
+<td class="right">0.816406</td>
+<td class="right">0.064126</td>
+<td class="right">0.000010</td>
+</tr>
+<tr>
+<td>动量0.9</td>
+<td class="right">0.433906</td>
+<td class="right">2.691532</td>
+<td class="right">0.769407</td>
+</tr>
+<tr>
+<td>Adam</td>
+<td class="right">4.762903</td>
+<td class="right">1.232111</td>
+<td class="right">0.529253</td>
+</tr>
+<tr>
+<td>AdamW</td>
+<td class="right">4.775669</td>
+<td class="right">1.214181</td>
+<td class="right">0.505829</td>
+</tr>
+</tbody></table></div>
+<p>用同一个0.5只是为了看公式怎样改变一步。它对这几种方法意味着完全不同的有效步幅。比较模型质量时，给每种方法同样的调参预算，各自在验证集上选学习率。不要把本表的大小顺序当成别的任务上的排名。</p>
+<p>把固定学习率改成预热和衰减也能改变结果。例如规定前4次更新依次用0.125、0.25、0.375、0.5，后4次依次用0.375、0.25、0.125、0。最后一次即使梯度很大，参数也不会动。若每4份微批才做一次更新，却在每份微批后推进调度器，8份微批后就花完了原计划8次更新的安排。复盘时一起检查实际学习率、已完成更新数和有效样本数。</p>
+<h2>训练学得更好，为什么新作业更不准</h2>
+<figure><button class="zoom" aria-label="放大图片，训练准确率与两种验证曲线"><img src="https://cs231n.github.io/assets/nn3/accuracies.jpeg" alt="训练准确率与两种验证曲线" width="472" height="392" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>斯坦福CS231n课程原图 · 训练准确率与两种验证曲线　<a href="https://cs231n.github.io/assets/nn3/accuracies.jpeg">看原图</a> · <a href="https://cs231n.github.io/neural-networks-3/">出处</a></figcaption></figure>
+<p>原图纵轴是分类准确率，越高越好。红线记录训练集。蓝线是验证表现先升后降的情况，继续提高训练准确率未换来新的收益。绿线与红线较接近。回到耗时回归，纵轴换成越小越好的误差，读图方向也要跟着换。</p>
+<p>下面单独做一个压力实验。保留训练集，用另一种运行条件下的四条独立合成作业做验证，x仍依次为−1、0、0、1，耗时改为2、3.5、3.5、5秒。特意改变了生成规律，演示环境差异。它不代表A100或H200真实快慢，也不能单凭曲线就认定模型在记忆噪声。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">更新步数</th>
+<th scope="col">原训练损失</th>
+<th scope="col">新环境验证损失</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">0</td>
+<td class="right">9</td>
+<td class="right">6.687500</td>
+</tr>
+<tr>
+<td class="right">2</td>
+<td class="right">0.816406</td>
+<td class="right">0.222656</td>
+</tr>
+<tr>
+<td class="right">3</td>
+<td class="right">0.302979</td>
+<td class="right">0.029541</td>
+</tr>
+<tr>
+<td class="right">4</td>
+<td class="right">0.131363</td>
+<td class="right">0.035660</td>
+</tr>
+<tr>
+<td class="right">5</td>
+<td class="right">0.064126</td>
+<td class="right">0.070474</td>
+</tr>
+<tr>
+<td class="right">10</td>
+<td class="right">0.003179</td>
+<td class="right">0.160569</td>
+</tr>
+<tr>
+<td class="right">20</td>
+<td class="right">0.000010</td>
+<td class="right">0.185923</td>
+</tr>
+</tbody></table></div>
+<p>现在回答开头的问题。若目标环境就是这批验证作业代表的环境，按验证损失选第3步。若规定每步验证、连续两次没有改善就停止，第5步结束时停止，取回保存的第3步参数。最后还要用从未参与选择的独立测试集估计表现。用同一小组验证数据反复挑选也会造成乐观偏差。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">现象</th>
+<th scope="col">先做一个区分实验</th>
+<th scope="col">结果怎样解读</th>
+</tr></thead><tbody>
+<tr>
+<td>训练和验证都差</td>
+<td>用极小干净数据跑到充分拟合</td>
+<td>连它也学不会，先查目标错位、学习率与模型容量</td>
+</tr>
+<tr>
+<td>训练误差低，同分布验证误差高</td>
+<td>按原始作业分组重切，比较不同容量</td>
+<td>排除泄漏与样本偏差后，考虑过拟合</td>
+</tr>
+<tr>
+<td>原设备验证好，另一设备差</td>
+<td>控制输入规模，分别统计两类卡的误差</td>
+<td>先检查运行条件和特征覆盖，可能需要分设备建模</td>
+</tr>
+<tr>
+<td>训练模式和评估模式结果相差大</td>
+<td>固定同一批数据，切换模型模式</td>
+<td>查Dropout和批归一化统计。关闭求导不会自动切换模式</td>
+</tr>
+</tbody></table></div>
+<p>欠拟合时，模型连训练集的主要规律都学不到。过拟合时，它利用了训练集里不能稳定延续到新样本的细节。限制网络容量、权重衰减、早停和补充有代表性的独立样本解决的问题并不完全相同。</p>
+<figure><button class="zoom" aria-label="放大图片，丢弃部分单元的一次训练前向"><img src="https://cs231n.github.io/assets/nn2/dropout.jpeg" alt="丢弃部分单元的一次训练前向" width="614" height="328" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>斯坦福CS231n课程原图 · 丢弃部分单元的一次训练前向　<a href="https://cs231n.github.io/assets/nn2/dropout.jpeg">看原图</a> · <a href="https://cs231n.github.io/neural-networks-2/">出处</a></figcaption></figure>
+<p>图左是完整网络，图右带叉的单元在这次训练里暂时不参与计算。下一次通常会重新抽取。若保留概率是0.8，常见的反向缩放做法会把保留的激活除以0.8，让单个激活的期望不变。原来是4的值，训练时可能为0或5，评估时使用4。它能减少某些单元间的过度依赖，但不会补回缺失的设备信息。</p>
+<section class="lab" id="training" aria-labelledby="tune-title">
+<h2 id="tune-title">只看训练损失，你会选错哪一步</h2>
+<p>对同一组批块数，训练耗时是2、4、4、6秒。新环境的独立验证耗时是2、3.5、3.5、5秒。两组都是演示数据。</p>
+<div class="tools"><label>更新方法<select id="method"><option value="sgd">SGD</option><option value="momentum">动量 0.9</option><option value="adam">Adam</option><option value="adamw">AdamW</option></select></label>
+<label>学习率<select id="speed"><option>0.05</option><option>0.1</option><option selected>0.5</option><option>1.5</option><option>2</option><option>2.1</option></select></label>
+<button id="restore" type="button">初始例子</button></div>
+<label><span>对照到第<span id="end-label"></span></span><input aria-label="对照步数" id="until" type="range" min="1" max="40" value="20"></label>
+<div aria-live="polite"><div class="readings"><span>当前训练损失<b id="inloss"></b></span><span>当前验证损失<b id="outloss"></b></span><span>验证最优<b id="best"></b></span></div>
+<div class="scroll"><table><thead><tr><th>步数</th><th>w</th><th>b</th><th>训练</th><th>验证</th></tr></thead><tbody id="sweep"></tbody></table></div>
+<p id="choice"></p></div><p class="tip">浅绿色标出最低验证损失，若相同取较早的一步。AdamW只对w施加0.1衰减。不同方法沿用相同学习率，结果只用于理解公式。</p></section><h2>把收敛条件搬到两台八卡机器</h2>
+<p>先在单机八卡A100与单机八卡H200各自保留相同的64条全局样本，每卡8条，学习率和更新次数固定。再将两台机组成16路数据并行，每卡4条。先对照第一次更新，再比较到达同一验证目标的墙钟时间。记录是否包含评估、等待和保存开销。</p>
+<p>若十六卡仍每卡取8条，全局量就变成128。相同的更新数相当于多看一倍样本，相同的遍历轮数又只会更新约一半次数。先选定比较的预算，才能解释结果。两批不同的硬件可能互相等待，真实结果要由现场测量。</p>
+<p>最后把这四项留在实验记录里。训练目标和归一化分母、每步实际学习率与梯度范数、分设备验证结果、最佳检查点及其恢复位置。下一章就用PyTorch把第1步的两个数逐项核回来。</p>
+<footer><a href="#unit-05">上一节<br><strong>预测差了两秒，这个误差怎样传回七个参数</strong></a><a href="#unit-07">下一节<br><strong>一次训练如何交给PyTorch和GPU</strong></a></footer></article>
+<article id="unit-07" data-quiz="05-面试题收集/机器学习与深度学习基础追问.md">
+<div class="meta"><span>框架与设备</span><span>第7章 / 共10章</span></div>
+<h1 tabindex="-1">一次训练如何交给PyTorch和GPU</h1><p>你已经能在纸上把斜率从0改到0.5。现在把公式写进PyTorch，在<code>loss.backward()</code>后打印权重，结果仍然是0。程序坏了吗？</p>
+<p>先看另一处数值。假如<code>weight.grad</code>已经是−1，那么这一步做对了。反向传播只回答“损失对斜率有多敏感”。真正让参数变成0.5的，是优化器接下来的操作。两句代码之间的这道分界，也决定了多张卡该在什么时候交换信息。</p>
+<h2>一、先用一轮训练找到参数改变的瞬间</h2>
+<p>沿用前面的作业时长预测。批块数n依次为1、2、2、3。输入x取n减2，目标y为2、4、4、6秒，不含排队。两个中间作业各算一次。把这四行按原顺序重复16次，只为把同一道题分给不同数量的进程。总共64行，独立信息并没有增加。</p>
+<p>在已有PyTorch的环境中把下面两段放在一起执行。先在CPU做一轮，能看到参数、梯度和损失三者各自在什么时候改变。</p>
+<pre tabindex="0"><code>import torch
+from torch import nn
+
+x = torch.tensor([-1., 0., 0., 1.]).repeat(16).view(-1, 1)
+y = 2 * x + 4
+model = nn.Linear(1, 1)
+with torch.no_grad():
+    model.weight.zero_()
+    model.bias.zero_()
+opt = torch.optim.SGD(model.parameters(), lr=0.5)
+</code></pre>
+<p><code>Linear(1,1)</code>表示每行有一个输入特征、一个输出值。权重是形状为[1,1]的矩阵，偏置是形状为[1]的向量。它们被注册为<code>Parameter</code>，因此能从<code>model.parameters()</code>找到。把普通Tensor直接存进自定义模块的属性，即使它允许求导，也不会自动成为参数。遇到某层有梯度却始终不更新，可以把<code>named_parameters()</code>里的对象与优化器参数组逐一核对。</p>
+<p>这里清零是为了复现手算。把多层网络中所有隐藏单元初始化成一样，会让本应学不同特征的单元收到相同的更新。不要把这行初始化照搬过去。</p>
+<pre tabindex="0"><code>opt.zero_grad(set_to_none=True)
+p = model(x)
+assert p.shape == y.shape
+loss = (p - y).square().mean() / 2
+loss.backward()
+print(loss.item(), model.weight.item(), model.weight.grad.item())
+opt.step()
+print(model.weight.item(), model.bias.item(), loss.item())
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">停下来看的位置</th>
+<th scope="col">斜率w</th>
+<th scope="col">斜率的梯度</th>
+<th scope="col">目前手中的损失</th>
+</tr></thead><tbody>
+<tr>
+<td>清除旧梯度后</td>
+<td class="right">0</td>
+<td class="right">None</td>
+<td>还未求值</td>
+</tr>
+<tr>
+<td>前向计算后</td>
+<td class="right">0</td>
+<td class="right">None</td>
+<td>9</td>
+</tr>
+<tr>
+<td>反向传播后</td>
+<td class="right">0</td>
+<td class="right">−1</td>
+<td>9</td>
+</tr>
+<tr>
+<td>优化器执行后</td>
+<td class="right">0.5</td>
+<td class="right">−1</td>
+<td>9，来自上一步前向</td>
+</tr>
+<tr>
+<td>清梯度并重新预测后</td>
+<td class="right">0.5</td>
+<td class="right">None</td>
+<td>代入新预测重算为2.5625</td>
+</tr>
+</tbody></table></div>
+<p>程序第二行输出里，为什么最后一个数仍是9？变量<code>loss</code>保存的是上一次计算得到的张量。更新参数不会追溯修改已经产生的结果。要看拟合有没有改善，必须用相同样本重新计算预测和损失。</p>
+<p><strong>先保留那条形状检查。</strong> 如果目标是[64]、预测是[64,1]，做减法时广播可以把结果扩成[64,64]。原本第一个作业只和自己的时长比较，现在要和全部64个时长分别比较。初始预测恰好都为0，错误版本的平均损失也能得到9。可是每个输入都在追赶同一个均值4，初始斜率梯度就会从−1变成0。只检查损失，第一步便会漏掉这个错误。</p>
+<h2>二、自动求导在前向时留下了什么</h2>
+<figure><button class="zoom" aria-label="放大图片，两个输入向量经过幂、乘法与减法形成的求导图"><img src="https://docs.pytorch.org/tutorials/_images/dag_autograd.png" alt="两个输入向量经过幂、乘法与减法形成的求导图" width="331" height="347" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch自动求导教程原图 · 两个输入向量经过幂、乘法与减法形成的求导图　<a href="https://docs.pytorch.org/tutorials/_images/dag_autograd.png">看原图</a> · <a href="https://docs.pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html">出处</a></figcaption></figure>
+<p>这张图来自另一个练习。两个蓝框都写着(2)，表示各含两个元素，和本课的单个斜率无关。原式是<code>Q = 3*a**3 - b**2</code>。从左上顺次执行立方和乘3，从右上做平方，最后相减。灰框和绿框中的名字说明，前向执行时已经留下了反向需要用的计算关系。</p>
+<p>假设先把Q的两个分量相加得到一个标量。回到减法节点，左支收到1，右支收到−1。左边再乘3、乘3a²，最终得到9a²。右边乘2b，得到−2b。若直接对两元素的Q求导，需要向反向过程提供两个起始权重。这里给两个1，效果等于先求和。给两个0.5，效果等于先求平均。</p>
+<p>再看作业时长。64个残差各自平方，随后求平均、除以2。记第i行的残差为rᵢ。反向时平方产生的2抵消末尾的除以2，平均运算留下1/64。所以每个预测收到的梯度为rᵢ/64。64行共用w和b，所有使用点的贡献都得加回去。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">第一轮的输入</th>
+<th scope="col">重复数</th>
+<th scope="col">残差</th>
+<th scope="col">对w的总贡献</th>
+<th scope="col">对b的总贡献</th>
+</tr></thead><tbody>
+<tr>
+<td>−1</td>
+<td class="right">16</td>
+<td class="right">−2</td>
+<td class="right">16×2/64＝0.5</td>
+<td class="right">−0.5</td>
+</tr>
+<tr>
+<td>0</td>
+<td class="right">32</td>
+<td class="right">−4</td>
+<td class="right">0</td>
+<td class="right">−2</td>
+</tr>
+<tr>
+<td>1</td>
+<td class="right">16</td>
+<td class="right">−6</td>
+<td class="right">16×(−6)/64＝−1.5</td>
+<td class="right">−1.5</td>
+</tr>
+<tr>
+<td>合计</td>
+<td class="right">64</td>
+<td class="right">按行保留</td>
+<td class="right">−1</td>
+<td class="right">−4</td>
+</tr>
+</tbody></table></div>
+<p>参数通常是求导图上的叶子。默认情况下，反向求得的参数梯度会累加进各自的<code>.grad</code>。中间结果p即使参与求导，默认也不会保留它自己的<code>.grad</code>。想检查第一行收到的是不是−2/64，可以在反向前加<code>p.retain_grad()</code>，反向后读<code>p.grad[0]</code>。检查结束就去掉，避免在大网络保留额外张量。</p>
+<p>在普通即时执行模式中，每次前向都可以按本轮实际执行的分支重新建图。一次反向结束，框架通常释放为反向保存的中间值。第二轮要换新权重重新算前向。若把<code>loss.item()</code>得到的普通数值包装成新张量，哪怕打开求导开关，原先连向w和b的路径也已经断了。</p>
+<h2>三、一行Python怎样让GPU开始算</h2>
+<p>把模型和输入都放到同一张可用卡上，再建立优化器。调用<code>model(x)</code>时，Python执行模块的前向逻辑。线性层要算的是输入乘权重转置，再按行加偏置。底下可以将矩阵乘和加法合并，具体会选哪种实现，还要看张量形状、布局、数据类型及运行模式。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">层次</th>
+<th scope="col">在本题中负责什么</th>
+<th scope="col">怎样观察</th>
+</tr></thead><tbody>
+<tr>
+<td>Python与模块</td>
+<td>组织本轮前向、损失和反向</td>
+<td>看输入形状、设备、参数名单</td>
+</tr>
+<tr>
+<td>算子分派器</td>
+<td>综合输入张量和线程状态，选择相应处理逻辑</td>
+<td>在性能记录中找线性层及它调用的底层算子</td>
+</tr>
+<tr>
+<td>自动求导与自动精度处理</td>
+<td>按需记录反向依赖，或按算子策略选择精度</td>
+<td>分别看求导关系与实际输出类型</td>
+</tr>
+<tr>
+<td>设备实现</td>
+<td>执行CPU运算，或调用CUDA库及计算内核</td>
+<td>核对GPU轨迹及关联的主机调用</td>
+</tr>
+<tr>
+<td>CUDA流</td>
+<td>把操作按依赖顺序交给设备</td>
+<td>看同一流的先后、跨流等待与空白时段</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.pytorch.org/tutorials/advanced/dispatcher.html">PyTorch的算子分派说明</a>解释了一个调用为什么可以先进入通用处理逻辑，再继续分派给后端。这里最容易误读的是层次。一次Python调用可以展开成多个底层算子，一个算子也可能启动多个GPU内核。开启编译优化后，若干运算还有可能合成一个内核。仅凭Python行数无法估计GPU会执行几次任务。</p>
+<figure><button class="zoom" aria-label="放大图片，卷积网络在CPU线程与GPU流上的执行时间线"><img src="https://docs.pytorch.org/tutorials/_images/trace_img.png" alt="卷积网络在CPU线程与GPU流上的执行时间线" width="3016" height="498" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch性能分析教程原图 · 卷积网络在CPU线程与GPU流上的执行时间线　<a href="https://docs.pytorch.org/tutorials/_images/trace_img.png">看原图</a> · <a href="https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html">出处</a></figcaption></figure>
+<p>图上方是CPU线程。找到左侧粉红色的<code>aten::conv2d</code>，往下看同一时间段内嵌套的调用。几个区间互相包含，将每一层时长相加会重复计时。再看下方GPU 0的stream 7，许多工作是在主机已经继续提交后续操作时执行的。图中展示卷积网络，不能把上面的毫秒数当成我们这条直线的耗时，也不能仅凭上下对齐就认定某个内核属于某一行Python。</p>
+<p>为什么把计时器放在<code>model(x)</code>前后，记录经常短得离谱？CPU可以提交工作后就返回。紧跟着读<code>loss.item()</code>，反而可能把前面尚未做完的等待都记到读数上。</p>
+<ul>
+<li>关心使用者等了多久，先预热，在计时窗口两端让相关设备完成已提交任务，用主机时钟统计一批完整步骤。分布式任务还要比较各进程，尤其是最晚完成者。</li>
+<li>关心某条流上两个位置隔了多久，在该流记录两个CUDA事件，等结束事件完成再取时间。若工作分散到其他流，需先确认结束事件覆盖相应依赖。</li>
+<li>关心慢在哪个算子，先用短窗口记录CPU和GPU轨迹，再去掉分析开销复测。课内程序每步都会把结果带回CPU作比较，适合验算，不适合排名。</li>
+</ul>
+<p>这些边界可对照<a href="https://docs.pytorch.org/docs/2.9/notes/cuda.html">CUDA异步执行与计时说明</a>。</p>
+<h2>四、在A100和H200上先查精度，再比较速度</h2>
+<p>这道题只有两个可训练数。即使拿到一整台八卡服务器，启动内核和通信的成本也足以盖过算术。先让FP32版本验证梯度，再把同样的方法带到较大的矩阵上。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">改变什么</th>
+<th scope="col">保留什么作对照</th>
+<th scope="col">怎样判断</th>
+</tr></thead><tbody>
+<tr>
+<td>FP32改为混合精度</td>
+<td>相同权重、输入、样本顺序和有效批量</td>
+<td>检查前几步损失、梯度与更新误差</td>
+</tr>
+<tr>
+<td>单卡改为单机八卡</td>
+<td>每次更新仍用64行</td>
+<td>检查样本编号、平均梯度和更新次数</td>
+</tr>
+<tr>
+<td>八卡A100改为八卡H200</td>
+<td>相同矩阵规模、数值策略和计时范围</td>
+<td>分别报告每步时长、峰值显存和有效样本吞吐</td>
+</tr>
+<tr>
+<td>两机联合</td>
+<td>各机八进程，全局仍为64行</td>
+<td>除通信外，还要看两组进程分别等了多久</td>
+</tr>
+</tbody></table></div>
+<p>混合精度训练允许不同算子使用不同的数据类型。实践中可以保留FP32参数，先只在前向和损失的计算范围开启<code>autocast</code>，离开该范围后再反向。低精度矩阵乘能省资源，归约等对误差敏感的操作需要留意累加方式。把模型所有张量一次性转成同一种低精度，会失去这种按算子选择的灵活性。</p>
+<p>FP16能表示的数值范围有限，微小梯度可能舍入到零。损失缩放会先扩大损失，让反向传递较大的数，在更新前把梯度还原。使用动态缩放时，遇到非有限梯度可能跳过这次更新。若要裁剪梯度，先取消缩放。BF16有更宽的指数范围，通常不需要同样的缩放，但小数精度仍然有限。实机选择前要查所分配设备、运行库与算子的实际支持，参考<a href="https://docs.pytorch.org/docs/2.9/amp.html">PyTorch混合精度说明</a>。</p>
+<h2>五、怎样证明十六个进程真的合作了</h2>
+<p>假如64行按原顺序连续切成16份，每份恰好都是相同的四个输入。即使忘记同步梯度，各进程也能得出完全一样的更新。这次主动把记录按批块数从小到大排序，让每个进程只能看见一种输入。编号保留，顺序改变，整批梯度应当不变。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">全局进程号</th>
+<th scope="col">每进程的四行输入</th>
+<th scope="col">本地初始损失</th>
+<th scope="col">本地斜率梯度</th>
+<th scope="col">本地偏置梯度</th>
+</tr></thead><tbody>
+<tr>
+<td>0至3</td>
+<td>全是−1</td>
+<td class="right">2</td>
+<td class="right">2</td>
+<td class="right">−2</td>
+</tr>
+<tr>
+<td>4至11</td>
+<td>全是0</td>
+<td class="right">8</td>
+<td class="right">0</td>
+<td class="right">−4</td>
+</tr>
+<tr>
+<td>12至15</td>
+<td>全是1</td>
+<td class="right">18</td>
+<td class="right">−6</td>
+<td class="right">−6</td>
+</tr>
+<tr>
+<td>按进程取平均</td>
+<td>共64行</td>
+<td class="right">9</td>
+<td class="right">−1</td>
+<td class="right">−4</td>
+</tr>
+</tbody></table></div>
+<p>如果全局0至7在A机，8至15在H机，A机单独汇总的斜率梯度为1，H机为−3。两边各自更新会得到−0.5和1.5。先跨机平均，梯度才是−1，每张卡的权重都变成0.5。这个例子能查出两个节点各自训练、没有组成同一训练组的错误。</p>
+<p><a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.parallel.DistributedDataParallel.html">分布式数据并行DDP</a>在各进程维护模型副本，反向期间同步参数梯度。默认配置下各副本拿到平均梯度，然后各自执行相同的优化步骤。损失标量仍然留在各自进程中。原始本地日志出现2和18并不稀奇，程序为报告全局损失另外做了一次归约。本题各进程分母相同才可以直接平均，遇到长短文本要按有效目标数核对分母。</p>
+<h3>动手核对</h3>
+<p>在课程项目根目录使用<a href="11-机器学习与深度学习基础/torch_lab.py">本地PyTorch对照程序</a>。有PyTorch的普通电脑可运行第一条命令。第二次通过本机进程组练习排序分片，需要支持Gloo。本例显式指定回环地址，避免本机自动会合时的IPv6名称解析问题。请在Bash里输入给本次练习留出的空闲非零端口。两次均不需要GPU。</p>
+<pre tabindex="0"><code>python3 11-机器学习与深度学习基础/torch_lab.py
+read -r -p '请输入本机可用端口号 ' port
+python3 -m torch.distributed.run --nnodes=1 --nproc-per-node=2 \
+  --master-addr=127.0.0.1 --master-port="${port:?请先选空闲端口}" \
+  11-机器学习与深度学习基础/torch_lab.py --skew
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">已经完成的更新次数</th>
+<th scope="col">w</th>
+<th scope="col">b</th>
+<th scope="col">重算的全局损失</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">9</td>
+</tr>
+<tr>
+<td class="right">1</td>
+<td class="right">0.5</td>
+<td class="right">2</td>
+<td class="right">2.5625</td>
+</tr>
+<tr>
+<td class="right">2</td>
+<td class="right">0.875</td>
+<td class="right">3</td>
+<td class="right">0.81640625</td>
+</tr>
+<tr>
+<td class="right">12</td>
+<td class="right">约1.93665</td>
+<td class="right">约3.99902</td>
+<td class="right">约0.001004</td>
+</tr>
+</tbody></table></div>
+<p>程序每行都在下一次更新前打印，最后一行只检查梯度。为何偏置先接近4？由这组输入的均值0、平方均值0.5可得，斜率梯度是<code>(w−2)/2</code>，偏置梯度是<code>b−4</code>。学习率取0.5，斜率误差每轮剩下四分之三，偏置误差每轮只剩一半。这两条递推式给程序提供了独立的核对值。</p>
+<p>下面仅供已获分配的设备。先在一张可见卡上复核，再分别在两台已分配八张可见卡的机器上做单机实验。每个进程使用按本机进程号映射的独占GPU。</p>
+<pre tabindex="0"><code>python3 11-机器学习与深度学习基础/torch_lab.py --cuda
+python3 -m torch.distributed.run --standalone --nproc-per-node=8 11-机器学习与深度学习基础/torch_lab.py --cuda --skew
+</code></pre>
+<p>双机实验要求两机已连通，软件与NCCL环境兼容。由作业系统为同一训练组注入共同的会合地址、端口及分别为0、1的节点编号。两台各执行一次下一条命令。它使用<a href="https://docs.pytorch.org/docs/2.9/elastic/run.html">torchrun的静态会合方式</a>，上面的单机<code>--standalone</code>不能沿用。</p>
+<pre tabindex="0"><code>python3 -m torch.distributed.run --nnodes=2 --nproc-per-node=8 \
+  --node-rank="${NODE_RANK:?请确认本机节点编号}" \
+  --master-addr="${MASTER_ADDR:?请确认会合地址}" \
+  --master-port="${MASTER_PORT:?请确认会合端口}" \
+  11-机器学习与深度学习基础/torch_lab.py --cuda --skew
+</code></pre>
+<p>先找首行的<code>world=16 local_batch=4 skew=True</code>。若两边各打印一份<code>world=8</code>且都算出了0.5，仍然没有证明跨机训练成功。两个独立作业各自从头生成了完整的64行。要同时核对进程数、样本分区和参数更新。接着读<a href="02-知识点/K13-DDP怎样同步梯度.md">梯度桶如何同步</a>，再去解释真正的大模型为什么能在反向传播尚未结束时就开始通信。</p>
+<footer><a href="#unit-06">上一节<br><strong>损失还在下降，该继续训练还是停下来</strong></a><a href="#unit-08">下一节<br><strong>从卷积到Transformer，模型怎样找出有关的那一条记录</strong></a></footer></article>
+<article id="unit-08" data-quiz="05-面试题收集/机器学习与深度学习基础追问.md">
+<div class="meta"><span>模型结构</span><span>第8章 / 共10章</span></div>
+<h1 tabindex="-1">从卷积到Transformer，模型怎样找出有关的那一条记录</h1><p>有两段作业队列记录。每分钟看一次，甲为1、2、2、7，乙为7、2、2、1。两段均值都是3。要判断这条队列是否正在快速变长，单看均值，你能把它们分开吗？</p>
+<p>第7章的四条作业是互相独立的样本，可以换顺序再分给八张卡。这一章换成<strong>一条样本里有四个按时间排列的观测值</strong>。先后次序就是证据。把同一条记录里的分钟数打乱，输入的意义就变了。</p>
+<p>设计网络时，先问两个问题。第一，预测当前值时，哪几条记录能提供线索？第二，同一种线索出现在不同位置时，模型能不能共用一套参数？下面会用同一组数，逐步改变模型取得线索的方法。不同结构可以互相组合，适用范围也有重叠。</p>
+<h2>一、卷积怎样认出突然增长</h2>
+<p>假定我们的规则很简单，相邻两个时刻相减，后一项更大就得到正数。把参数写成[−1,1]。第一次让这两个数分别乘上第一、第二分钟的队列长度，然后相加。第二次把窗口向右移一格，参数保留原值。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">窗口</th>
+<th scope="col">甲的局部输入</th>
+<th scope="col">甲的结果</th>
+<th scope="col">乙的局部输入</th>
+<th scope="col">乙的结果</th>
+</tr></thead><tbody>
+<tr>
+<td>第1、2分钟</td>
+<td>1、2</td>
+<td class="right">1</td>
+<td>7、2</td>
+<td class="right">−5</td>
+</tr>
+<tr>
+<td>第2、3分钟</td>
+<td>2、2</td>
+<td class="right">0</td>
+<td>2、2</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>第3、4分钟</td>
+<td>2、7</td>
+<td class="right">5</td>
+<td>2、1</td>
+<td class="right">−1</td>
+</tr>
+</tbody></table></div>
+<p>这是最简单的一维卷积层，窗口宽2，步长1，不补边界。按<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.Conv1d.html">PyTorch卷积层的约定</a>，窗口内直接相乘求和，数学上称作互相关。把每个结果标在窗口的结束时刻，便只看到了现在和过去。若把5标成第三分钟的一项输入，再声称能预报第四分钟的激增，就泄露了未来。</p>
+<p>参数可以从数据里学出来。先只拿甲做一轮练习，人工给三个窗口标出目标强度[0,0,6]，沿用半均方误差。当前预测[1,0,5]，残差[1,0,−1]。第一个参数分别乘过1、2、2，所以它的梯度是<code>(1×1＋0×2−1×2)/3＝−1/3</code>。第二个参数乘过2、2、7，梯度为−5/3。学习率取0.3，两个参数就从[−1,1]走到[−0.9,1.5]。</p>
+<p>为什么三个输出只更新两个数？每个窗口都借用了同一组权重，反向时就把各处的意见累积起来。看看这次追着标签走的代价。中间两个相等的数2和2，更新后的输出变成1.2，连没有变化的地方也会响应。假如任务要求平稳时必定输出零，可以改用<code>a×(后值−前值)</code>，把规则的一部分固定下来，只学习尺度a。这正是选结构会影响学习结果的地方。</p>
+<figure><button class="zoom" aria-label="放大图片，从32乘32的输入到十个输出的卷积网络"><img src="https://docs.pytorch.org/tutorials/_images/mnist.png" alt="从32乘32的输入到十个输出的卷积网络" width="759" height="209" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch神经网络教程原图 · 从32乘32的输入到十个输出的卷积网络　<a href="https://docs.pytorch.org/tutorials/_images/mnist.png">看原图</a> · <a href="https://docs.pytorch.org/tutorials/beginner/blitz/neural_networks_tutorial.html">出处</a></figcaption></figure>
+<p>图中把窄窗口换成二维小片。左侧32乘32的输入经过第一层后，变成6张28乘28的特征图。假设输入只有一个通道，步长为1、边界不补零、没有空洞。第一行能摆28次，说明窗口边长为5。六个卷积核各学一种局部模式。每张图的784个位置共用同一组25个权重和一个偏置。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">把输入变成6张28乘28特征图</th>
+<th scope="col">参数数目</th>
+<th scope="col">默认允许的联系</th>
+</tr></thead><tbody>
+<tr>
+<td>普通全连接层</td>
+<td class="right">4,704×(1,024＋1)＝4,821,600</td>
+<td>每个输出可读取整张图</td>
+</tr>
+<tr>
+<td>每个位置独立的局部层</td>
+<td class="right">4,704×(25＋1)＝122,304</td>
+<td>只看附近，但每个位置单独学</td>
+</tr>
+<tr>
+<td>共享卷积核</td>
+<td class="right">6×(25＋1)＝156</td>
+<td>只看附近，各位置共享同一种计算</td>
+</tr>
+</tbody></table></div>
+<p>图中下一步的下采样把空间尺寸缩到14乘14。计算更省，但原本某个细节的精确位置也可能丢失。把更高层的一个输出能追溯到的输入范围称为感受野。堆叠两层宽度为3、步长为1的一维卷积时，第二层看三个相邻位置，这三个位置各看三个输入，彼此重叠后共覆盖五个原始位置。要让一个输出看见很远的过去，还得想别的办法。</p>
+<h2>二、把昨天的结果带到今天</h2>
+<figure><button class="zoom" aria-label="放大图片，同一个循环单元沿时间展开"><img src="https://colah.github.io/posts/2015-08-Understanding-LSTMs/img/RNN-unrolled.png" alt="同一个循环单元沿时间展开" width="2706" height="711" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Christopher Olah原图 · 同一个循环单元沿时间展开　<a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/img/RNN-unrolled.png">看原图</a> · <a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/">出处</a></figcaption></figure>
+<p>从左图看，绿色方块A把计算结果传回自己。把时间展开，右图每个A都接收当前输入和前一刻的状态。横向有多次调用，训练时共用同一套参数。为了预测下一分钟，我们可以读最后一个状态，也可以在每一分钟都做预测。</p>
+<p>用一个标量模拟这个过程。先令状态为0，每次把旧状态乘0.5，再加本轮队列长度。先不放激活函数，方便检查每条历史记录还剩多少分量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">更新后的状态</th>
+<th scope="col">甲</th>
+<th scope="col">乙</th>
+</tr></thead><tbody>
+<tr>
+<td>第1分钟</td>
+<td class="right">1</td>
+<td class="right">7</td>
+</tr>
+<tr>
+<td>第2分钟</td>
+<td class="right">2.5</td>
+<td class="right">5.5</td>
+</tr>
+<tr>
+<td>第3分钟</td>
+<td class="right">3.25</td>
+<td class="right">4.75</td>
+</tr>
+<tr>
+<td>第4分钟</td>
+<td class="right">8.625</td>
+<td class="right">3.375</td>
+</tr>
+</tbody></table></div>
+<p>把第四分钟的状态展开，四个输入的权重依次是0.125、0.25、0.5、1。你可以把第一分钟的数增加1，再重新算第四分钟的状态。它只增加0.125。反向传播时，若最终损失对第四个状态的梯度是1，沿这条路径传回第一分钟也只剩0.125。经过十次这样的传递，剩下不到千分之一。</p>
+<p>标准<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.RNN.html">循环神经网络RNN</a>通常把状态扩成向量，旧状态和新输入各乘一组矩阵，相加后再经过激活函数。训练时沿时间的反方向逐步求导，这叫通过时间反向传播。多个时间点对同一矩阵的梯度还要相加。实际反向经过的是一连串局部导数和矩阵，有的方向会缩小，有的方向会放大。梯度裁剪可以限制过大的更新，却很难找回已经衰减的远期信号。</p>
+<p>从服务器看，同一步里有许多互相独立的序列，矩阵乘可以合成较大的批次。不过同一条序列的下一个状态要等上一个状态算完，换到更快的卡也消不掉这条依赖。</p>
+<h2>三、长短期记忆网络怎样控制该留哪些内容</h2>
+<p>想象队列突然积压，随后有几分钟没变化。你希望模型记住积压的事实，又希望扩容成功时能及时忘掉。固定乘0.5无法区别这两种情况。长短期记忆网络LSTM让当前输入和旧的隐藏状态共同决定保留量与写入量。</p>
+<figure><button class="zoom" aria-label="放大图片，LSTM怎样保留旧记忆并加入新内容"><img src="https://colah.github.io/posts/2015-08-Understanding-LSTMs/img/LSTM3-focus-C.png" alt="LSTM怎样保留旧记忆并加入新内容" width="1826" height="564" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Christopher Olah原图 · LSTM怎样保留旧记忆并加入新内容　<a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/img/LSTM3-focus-C.png">看原图</a> · <a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/">出处</a></figcaption></figure>
+<p>看图上方的黑线。左边是旧记忆C，先通过乘号，决定保留多少。另一股信号从下方进入加号，补上本轮的新内容。图中星号表示对应位置逐个相乘。下面取一维，门的数值都是为了便于理解而指定的。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">部件</th>
+<th scope="col">本次取值</th>
+<th scope="col">具体结果</th>
+</tr></thead><tbody>
+<tr>
+<td>旧记忆与遗忘门</td>
+<td>旧值0.8，保留系数0.9</td>
+<td>保留0.72</td>
+</tr>
+<tr>
+<td>输入门与待写入值</td>
+<td>写入系数0.25，新值−0.4</td>
+<td>写入−0.1</td>
+</tr>
+<tr>
+<td>记忆更新</td>
+<td>两项相加</td>
+<td>新记忆0.62</td>
+</tr>
+<tr>
+<td>输出门</td>
+<td>输出系数0.75</td>
+<td>隐藏状态为0.75×tanh(0.62)，约0.413</td>
+</tr>
+</tbody></table></div>
+<p>门的数值由学习到的线性变换和Sigmoid函数产生，通常在0与1之间。写入什么内容还要单独计算，所以写入量可以为负。对照<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.LSTM.html">标准LSTM公式</a>，可以看见当前记忆和交给下一层使用的隐藏状态是两个不同的量。</p>
+<p>只沿图上方那条直接相连的记忆路径看，保留门若连续十次取0.9，还能传回约0.349倍的信号。若门接近零，旧信息照样会消失。整条网络的梯度还要加上通过门值等其他路径的贡献。LSTM提供了学会保留的机会，代价是多算几组投影，并继续逐时刻更新状态。</p>
+<h2>四、把网络叠深，能否给梯度留条短路</h2>
+<p>上一节讨论时间很长。现在考虑另一种距离，信号要穿过很深的网络。假如每层在某个方向上的局部导数都是0.8，沿着20层传回去只剩下约0.0115。哪怕输入里已经有一个有用的特征，后面的层也得想办法一路保住它。</p>
+<p><a href="https://arxiv.org/abs/1512.03385">残差网络ResNet论文</a>里的基本做法，是让一条路径直接传递输入，另外一条路径学习修正量F。先看相加、尚未经过后续激活的位置，输出写成<code>z = x + F(x)</code>。输入10，修正量−0.3，相加得到9.7。要保留10，只须让修正量接近0。</p>
+<p>若下游传回来梯度2，修正路径在该点的局部导数为−0.1，直接路径送回2，修正路径送回−0.2，合起来为1.8。注意，这不保证梯度总是足够大。两路仍会相消。若空间尺寸或通道数改变，还得先把两路形状对齐，用投影时直接路径的导数也会变。</p>
+<p>在GPU上，加法本身很简单，却需要在相加时还能拿到那份输入。做整层显存估算时，留意哪些输入要等另一条路径算完才能释放。后面的Transformer也会用到同一思路。</p>
+<h2>五、如果手头没有异常标签，模型还能学什么</h2>
+<figure><button class="zoom" aria-label="放大图片，十张服饰图像和解码器重建的结果"><img src="https://www.tensorflow.org/static/tutorials/generative/images/intro_autoencoder_result.png" alt="十张服饰图像和解码器重建的结果" width="1013" height="212" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>TensorFlow自编码器教程原图 · 十张服饰图像和解码器重建的结果　<a href="https://www.tensorflow.org/static/tutorials/generative/images/intro_autoencoder_result.png">看原图</a> · <a href="https://www.tensorflow.org/tutorials/generative/autoencoder">出处</a></figcaption></figure>
+<p>把图中上下两行配对看。上面是服饰图片，下面是把图片压缩后再重建的结果。大轮廓还在，一些细纹已经模糊。编码器负责把输入转换成内部表示，解码器拿到这个表示后尽量还原输入。两部分通过重建误差一起训练，原始输入本身就能提供监督信号。</p>
+<p>给队列做一个小实验。限制内部表示只能保存前两个数的均值和后两个数的均值。解码时，每个均值重复两次。这里用固定运算演示压缩的后果，真正的自编码器可以学习编码和解码的参数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">队列窗口</th>
+<th scope="col">两个均值</th>
+<th scope="col">重建结果</th>
+<th scope="col">平均平方误差</th>
+</tr></thead><tbody>
+<tr>
+<td>2、2、3、3</td>
+<td>2、3</td>
+<td>2、2、3、3</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>1、2、2、7</td>
+<td>1.5、4.5</td>
+<td>1.5、1.5、4.5、4.5</td>
+<td class="right">3.25</td>
+</tr>
+<tr>
+<td>9、9、9、9</td>
+<td>9、9</td>
+<td>9、9、9、9</td>
+<td class="right">0</td>
+</tr>
+</tbody></table></div>
+<p>第三组暴露了重要的限制。持续积压可能对业务非常危险，却很容易被这个压缩器还原。真实系统可以用正常样本训练自编码器，再在独立的有标注时间窗上选择告警阈值，同时保留绝对队列长度和等待时长告警。评估时把一次事故的相邻窗口放在同一份数据里，避免训练和验证看到几乎相同的片段。</p>
+<p>自编码器说明模型可以怎样设定目标。它的内部网络仍然可以选卷积、循环或注意力。学会区分“怎么组织信息”和“用什么误差训练”，后面接触大模型预训练时就容易多了。</p>
+<h2>六、Transformer怎样直接找到有用的历史</h2>
+<p>假设排障系统读到“这次变慢与哪台机器有关”。机器名可能在前面几十条日志中，也可能就在上一条。我们希望当前位置根据问题的内容，决定去哪里取信息。</p>
+<p>每个位置通过学习到的投影得到三种向量。查询Q表示这次想找什么，键K用于匹配，值V携带匹配后要取走的信息。内积给出匹配分数，除以每个头的键向量维度的平方根，可以缓和维度变大时分数波动过大的问题。再按照任务限制可见范围，把可见的分数经Softmax转成和为1的权重。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">一条查询能看见的记录</th>
+<th scope="col">缩放后的分数</th>
+<th scope="col">取指数</th>
+<th scope="col">权重</th>
+<th scope="col">值的某个分量</th>
+<th scope="col">贡献</th>
+</tr></thead><tbody>
+<tr>
+<td>较早的机器名</td>
+<td class="right">ln(2)</td>
+<td class="right">2</td>
+<td class="right">2/3</td>
+<td class="right">6</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td>最近的状态词</td>
+<td class="right">0</td>
+<td class="right">1</td>
+<td class="right">1/3</td>
+<td class="right">3</td>
+<td class="right">1</td>
+</tr>
+<tr>
+<td>未来才出现的结论</td>
+<td class="right">被遮挡</td>
+<td class="right">按0计</td>
+<td class="right">0</td>
+<td class="right">90</td>
+<td class="right">0</td>
+</tr>
+</tbody></table></div>
+<p>这个头的该分量输出为5。更早的记录也能直接占较大的比重。若把目标设为6，按单个输出的半平方误差计算，损失对输出的梯度为−1。两个值分量分别收到−2/3和−1/3。再往分数传递，分数的局部导数等于该位置的权重乘以它的值与当前输出之差。于是两处分数收到的梯度分别为−2/3和2/3。单独沿这两个分数做下降，第一条会得到更高的相对分数。真实训练还会把各位置的意见传回共享的投影参数。</p>
+<figure><button class="zoom" aria-label="放大图片，原始Transformer的编码器和解码器"><img src="https://www.tensorflow.org/images/tutorials/transformer/transformer.png" alt="原始Transformer的编码器和解码器" width="455" height="655" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>TensorFlow翻译教程原图 · 原始Transformer的编码器和解码器　<a href="https://www.tensorflow.org/images/tutorials/transformer/transformer.png">看原图</a> · <a href="https://www.tensorflow.org/text/tutorials/transformer">出处</a></figcaption></figure>
+<p>先找图左下的输入嵌入，再看旁边加入的位置信息。若只把一组键和值成对打乱，查询不变，加权和仍然一样。序列模型需要办法区分先后。原图把位置编码加在输入上，其他架构还可以在计算匹配时引入位置。</p>
+<p>左边是读入整句原文的编码器，右边是生成译文的解码器。右边最下方用已经右移的目标词训练，带遮挡的注意力防止提前看到答案。中间一组注意力从左边编码结果取信息，最终通过右上方的投影与Softmax预测词元。绕过子层的线接到加法和归一化。对照<a href="https://arxiv.org/abs/1706.03762">原论文</a>，再看<a href="04-经典模型分析/GPT-2/README.md">GPT-2的结构</a>，后者只有解码器主干，不能照着翻译图再给它多算一套编码器和跨注意力。</p>
+<h3>为什么训练能一起算，生成时还要一步步等</h3>
+<p>训练时答案序列已知，给每个位置用遮挡限制可见范围后，同一层的多个位置可以批量计算。逐词自回归生成时，下一个实际输入取决于刚刚产生的词元。硬件能并行算一个位置的很多个头，却无法预先知道用户下一步会得到哪个采样结果。</p>
+<p>只算一个样本、一层、32个头、序列长度8,192、每个分数2字节。若完整保存方形分数矩阵，所需空间为<code>32×8192×8192×2＝4GiB</code>。长度加倍，这一项变成16GiB。这里没有包含Q、K、V、其他层或反向传播，也没有扣除任何分块优化。<a href="https://arxiv.org/abs/2205.14135">FlashAttention</a>分块处理并维护归一化所需的统计量，可以免去把整张分数矩阵写到高带宽显存。标准稠密注意力仍然需要处理大量位置对。可以接着用<a href="02-知识点/K05-分块注意力.md">分块注意力实验</a>核对每一行的结果。</p>
+<h3>在CPU核对两种共享与分配</h3>
+<p>用PyTorch重算本章第一组卷积和最后一组注意力。卷积的输入按批量、通道、时间排列，三个位置共同更新两个参数。注意力例子则直接把两个可见位置的分数当作变量，单独验证Softmax如何分配梯度。未进入计算的未来位置无需写进数组。</p>
+<pre tabindex="0"><code>import math
+import torch
+from torch.nn.functional import conv1d
+
+series = torch.tensor([[[1., 2., 2., 7.]]])
+kernel = torch.tensor([[[-1., 1.]]], requires_grad=True)
+pred = conv1d(series, kernel)
+target = torch.tensor([[[0., 0., 6.]]])
+((pred - target).square().mean() / 2).backward()
+torch.testing.assert_close(kernel.grad.flatten(), torch.tensor([-1/3, -5/3]))
+
+score = torch.tensor([math.log(2), 0.], requires_grad=True)
+value = torch.tensor([6., 3.], requires_grad=True)
+result = torch.softmax(score, dim=0) @ value
+((result - 6).square() / 2).backward()
+torch.testing.assert_close(score.grad, torch.tensor([-2/3, 2/3]))
+torch.testing.assert_close(value.grad, torch.tensor([-2/3, -1/3]))
+print(pred.flatten().tolist(), result.item())
+</code></pre>
+<p>预期看到三个卷积输出1、0、5和一个注意力输出5。试着把两个值都改为6。此时输出已达目标，两个分数的梯度都会变成零，原来的断言就会提醒你检查差异。</p>
+<h2>七、拿两台八卡机做一次有意义的比较</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">任务</th>
+<th scope="col">先试什么结构</th>
+<th scope="col">优先观察什么</th>
+</tr></thead><tbody>
+<tr>
+<td>找局部突增</td>
+<td>短窗口一维卷积</td>
+<td>窗口边界、批量和卷积耗时</td>
+</tr>
+<tr>
+<td>逐条接收事件并保持有限状态</td>
+<td>RNN或LSTM</td>
+<td>每步等待与可同时处理的序列数</td>
+</tr>
+<tr>
+<td>从大量正常记录里找难以还原的样本</td>
+<td>自编码器</td>
+<td>漏报、误报和阈值随时间的变化</td>
+</tr>
+<tr>
+<td>把相隔很远的事件关联起来</td>
+<td>带位置的注意力</td>
+<td>序列长度、掩码、激活峰值和吞吐</td>
+</tr>
+</tbody></table></div>
+<p>下一次练习只选一个目标，例如用前64分钟预测第65分钟。按时间分出训练、验证、测试段，窗口不能横跨分界。先用最后一次观测作为基线。比较卷积、LSTM和带位置的Transformer时，给它们相同的可见历史，用同一套数据和误差指标。在满足验证误差要求后，再比较每秒处理的完整窗口数。</p>
+<p>在A100和H200上各用一张卡建立基线，保持精度、窗口长度和计时边界一致。再各扩到单机八卡，固定全局64个窗口，每卡8个。若两台联训，每卡只剩4个，先检查小批量和跨机同步会不会抵消加卡收益。普通数据并行会让每张卡拿到完整的本地序列。把卡数从8加到16，单条长序列的注意力矩阵并不会自动缩小一半。</p>
+<p><strong>自测。</strong> 若只想让一条8,192长度的序列在计算时占用更少显存，先验证注意力内核与激活保存策略。若卡能装下序列，但许多独立样本来不及处理，再检查批量和数据并行。先分清卡住的是哪一种工作，再决定怎样使用这十六张卡。</p>
+<footer><a href="#unit-07">上一节<br><strong>一次训练如何交给PyTorch和GPU</strong></a><a href="#unit-09">下一节<br><strong>大模型从预训练到对齐，每一次到底在学什么</strong></a></footer></article>
+<article id="unit-09" data-quiz="05-面试题收集/机器学习与深度学习基础追问.md">
+<div class="meta"><span>大模型训练</span><span>第9章 / 共10章</span></div>
+<h1 tabindex="-1">大模型从预训练到对齐，每一次到底在学什么</h1><p>“快递怎么还没到？”给这句话续写一段客服对话，和只输出一个用于分流的字母，哪件事更难？对后端系统来说，“我帮你查一下，A”含义没错，却可能让只接受单个字母的接口解析失败。训练前先把成功条件写成能验收的样子。</p>
+<p>本章从预测秒数换到预测词元。约定快递查件走A，发票咨询走B，合成工单已经过筛，只讨论这两类。助手要输出一个字母，然后结束。A、B和结束标记各占一个词元，这是为手算规定的小词表条件。真实实验要先用对应的分词器检查。下面的概率和分数都是教学数据。</p>
+<h2>同一句话怎样变成不同的训练材料</h2>
+<p>先想想你能拿到什么。产品手册有几万页，但没有一行是分类答案。业务部门能给出两百张分过类的工单。上线前，评审者还能比较同一问题的几种回复。这三种材料提供的信号强弱和含义都不同。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阶段</th>
+<th scope="col">交给模型的材料</th>
+<th scope="col">它根据什么修改参数</th>
+<th scope="col">拿什么检验</th>
+</tr></thead><tbody>
+<tr>
+<td>预训练</td>
+<td>多种来源的连续文本</td>
+<td>前文之后实际出现了哪个词元</td>
+<td>未参加训练的文本是否更容易预测</td>
+</tr>
+<tr>
+<td>持续预训练</td>
+<td>从已有权重出发，继续读领域语料</td>
+<td>仍预测后继词元，见到的词和上下文分布变了</td>
+<td>领域文本与原有通用任务都要测</td>
+</tr>
+<tr>
+<td>监督微调SFT</td>
+<td>问题和合格回答</td>
+<td>在指定位置复现示范答案</td>
+<td>未见过的工单能否分对、按时停下</td>
+</tr>
+<tr>
+<td>偏好学习</td>
+<td>同题两份回答及优劣顺序</td>
+<td>相对提高更受偏好的回答，或先学习打分再优化生成策略</td>
+<td>盲评、格式检查和业务结果</td>
+</tr>
+<tr>
+<td>可验证奖励训练</td>
+<td>问题、模型现场生成的回答、判分规则</td>
+<td>根据实际得到的反馈，改变以后生成这些选择的概率</td>
+<td>独立规则与保留题，排查钻判分漏洞</td>
+</tr>
+</tbody></table></div>
+<p>这些阶段按需求取舍。手头有合格的A、B标签，先把SFT和普通分类器测清楚。若两者都能稳定分流，额外做强化学习要有可测的收益。本章后半用同一例子比较不同训练信号，便于把算法放在一起看。</p>
+<h3>预训练的答案藏在文本里</h3>
+<p>取四个教学词元“包裹、已经、签收、结束”。在因果语言模型中，位置0只看见“包裹”，要预测“已经”。位置1已经看见“包裹、已经”，要预测“签收”。位置2的目标是“结束”。一份文本就提供了三个带答案的位置。这种让数据本身提供监督目标的办法叫自监督学习。</p>
+<p>训练时整段文本都在文件里，因果遮挡保证每个位置的计算不能偷看后面的答案。这样三个位置可以在一次前向中一起计算。真正生成时，下一位置要输入的词元需要先由模型选出来。这个差别解释了为什么训练时能并行处理许多位置，生成长回答却要反复执行解码。</p>
+<p>假定三个正确词元的条件概率为0.5、0.25、0.5。按顺序全部猜中的概率是三者之积，即1/16。把概率取自然对数，乘积就变成了加法。取负数后，让正确答案更可能出现，等价于让这个量更小。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">位置</th>
+<th scope="col">正确词元概率</th>
+<th scope="col">负对数损失</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td class="right">0.5</td>
+<td class="right">0.6931</td>
+</tr>
+<tr>
+<td>1</td>
+<td class="right">0.25</td>
+<td class="right">1.3863</td>
+</tr>
+<tr>
+<td>2</td>
+<td class="right">0.5</td>
+<td class="right">0.6931</td>
+</tr>
+<tr>
+<td>平均</td>
+<td class="right">不直接平均概率</td>
+<td class="right">0.9242</td>
+</tr>
+</tbody></table></div>
+<p>把平均损失再取指数，得到困惑度约2.52。可以把它理解为按真实词元概率折算的平均选择难度。比较时要固定语料、分词器和计分位置。把一个词拆开成三个，分母已经变化，直接比较数值容易误判。想对照训练输入和标签，见<a href="https://huggingface.co/docs/transformers/tasks/language_modeling">因果语言建模示例</a>。</p>
+<h3>什么时候值得继续预训练</h3>
+<p>假设工单里常写“妥投未收”。通用模型能接着写完一句中文，却未必了解这四个字在物流里的特定含义。可以从已有权重继续读合规的领域手册和脱敏例子，保留一份从未训练的同领域材料，同时留一组通用任务。前者检查领域预测，后者检查原有能力是否退化。文档的不同副本按来源一起划分，避免训练时看到测试页的改写。</p>
+<p>如果领域损失从2.1降到1.7，通用任务准确率却从84%降到72%，应先比较更早的检查点，以及减少领域训练步数、混入通用语料的对照。若损失下降但分流正确率没动，检查工单标签与输出约束。领域语料本身可能从未说过“查件必须回A”。<a href="https://aclanthology.org/2020.acl-main.740/">领域适应预训练研究</a>给出了继续训练的实验思路，迁移到自己的模型要重新验证。</p>
+<h2>SFT的一次反向传播怎样改变下个字</h2>
+<p>把一张工单写成“用户、查件、助手、A、结束”。本节只监督回答。输入到“助手”为止时，目标是A。输入到A为止时，目标是结束。前面的提问保留在上下文里，计算平均损失时只计后两个目标。数据处理和模型内部的标签平移必须配合，若两边都把答案提前一格，就会教模型跳过一个词。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">可见前缀的末尾</th>
+<th scope="col">下一个正确词元</th>
+<th scope="col">正确概率</th>
+<th scope="col">损失</th>
+</tr></thead><tbody>
+<tr>
+<td>助手</td>
+<td>A</td>
+<td class="right">0.60</td>
+<td class="right">0.5108</td>
+</tr>
+<tr>
+<td>A</td>
+<td>结束</td>
+<td class="right">0.80</td>
+<td class="right">0.2231</td>
+</tr>
+</tbody></table></div>
+<p>整条合格回答的概率是0.48。两处损失相加再除以2，得到0.3670。如果一开始就把结束标记也屏蔽掉，模型这次只收到“怎么开始”的监督，无法从这个位置学习“什么时候停”。<a href="https://huggingface.co/docs/trl/en/sft_trainer">TRL的SFT说明</a>区分全文、补全段和助手段的损失范围，准备数据时务必打印出真实参与计分的词元。</p>
+<p>再追一步。假设第一个目标位置只有A、B、结束三种选择，按照这个顺序，模型输出未经归一化的分数，称为logits。把每个分数取指数，再除以全部指数之和，就是Softmax。若A的分数为zA，A的负对数损失可写成“所有指数之和的对数减去zA”。前一项对每个分数的导数等于对应概率，后一项只对A贡献−1。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">词元</th>
+<th scope="col">预测概率</th>
+<th scope="col">目标值</th>
+<th scope="col">对该分数的梯度，已除以两处目标</th>
+<th scope="col">学习率为1时分数改变量</th>
+</tr></thead><tbody>
+<tr>
+<td>A</td>
+<td class="right">0.60</td>
+<td class="right">1</td>
+<td class="right">−0.20</td>
+<td class="right">+0.20</td>
+</tr>
+<tr>
+<td>B</td>
+<td class="right">0.30</td>
+<td class="right">0</td>
+<td class="right">+0.15</td>
+<td class="right">−0.15</td>
+</tr>
+<tr>
+<td>结束</td>
+<td class="right">0.10</td>
+<td class="right">0</td>
+<td class="right">+0.05</td>
+<td class="right">−0.05</td>
+</tr>
+</tbody></table></div>
+<p>临时把这三个分数当成独立旋钮，固定第二个位置。新A概率为<code>0.6×exp(0.2) / (0.6×exp(0.2) + 0.3×exp(−0.15) + 0.1×exp(−0.05))</code>，约0.6747。平均损失随之降到0.3083。B没有当过这一行的答案，照样收到了梯度，因为它也在分母里与A竞争。</p>
+<p>真正的模型把同一份参数用在许多位置。假设某个输出分数来自隐藏值h乘权重w，分数的梯度乘h传给w，乘w传回h。所有用到这份权重的位置都贡献梯度。把它们合起来再更新，第二个位置的概率也可能改变。对照<a href="02-知识点/K14-全量微调怎样更新模型.md">全量微调中的共享权重</a>，可以继续算输入词表和输出层共用参数时的两路贡献。</p>
+<h2>同题两答，怎样从“更好”得到一次更新</h2>
+<p>评审者比较同一问题的回答。甲只有“A”，乙是“建议查件，A”。两者都理解了意图，只有甲能直接交给分流接口。要把偏好变成数字，可以先训练一个专门打分的模型。</p>
+<figure><button class="zoom" aria-label="放大图片，生成多份回答后由人排序再训练评分模型"><img src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/rlhf/reward-model.png" alt="生成多份回答后由人排序再训练评分模型" width="2080" height="1571" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Hugging Face奖励模型原图 · 生成多份回答后由人排序再训练评分模型　<a href="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/rlhf/reward-model.png">看原图</a> · <a href="https://huggingface.co/blog/rlhf">出处</a></figcaption></figure>
+<p>从左下角的生成模型读起。同一个问题得到多份回答，人给出相对次序。右上角的模型输入问题与回答，输出一个标量。若它给甲1.2分、乙0.2分，把差值1代入<code>sigmoid(t) = 1 / (1 + exp(−t))</code>，就得到约0.731的预测偏好概率。把甲确实胜出的损失写成<code>−ln(0.731)</code>，约0.313。这次更新的是打分模型。两个分数一起加10，差值没变，可见这里学到的首先是相对顺序。</p>
+<h3>RLHF和PPO怎样使用奖励</h3>
+<p>基于人类反馈的强化学习简称RLHF。一个常见做法是让语言模型现场生成回答，评分模型给反馈，再用近端策略优化PPO调整语言模型。在这里，策略就是给定前缀后，决定下一个词元概率的规则。生成一段回答时，每个选出来的词元都是一次动作。</p>
+<figure><button class="zoom" aria-label="放大图片，参考策略、生成策略与奖励共同参与更新"><img src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/rlhf/rlhf.png" alt="参考策略、生成策略与奖励共同参与更新" width="1973" height="1682" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Hugging Face强化学习原图 · 参考策略、生成策略与奖励共同参与更新　<a href="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/rlhf/rlhf.png">看原图</a> · <a href="https://huggingface.co/blog/rlhf">出处</a></figcaption></figure>
+<p>从中间往右看，生成的回答先接受评分。沿图下方再走一遍，参考模型还帮助衡量当前策略偏离原行为的程度。KL散度衡量两个概率分布的差异。给奖励减去一定权重的偏离代价，可以抑制为了追高分而大幅改变行为。实际训练常在同一条采样序列上比较策略和参考模型给出的对数概率，单次差值可能为负，不能把它直接等同于完整分布的KL散度。</p>
+<p>图里省略了一个判断。同样拿到0.8分，遇到本来只能得0.4分的难题是进步，遇到通常能得0.95分的简单题却让人失望。价值函数估计从当前前缀出发能得到多少累计回报。先用只有一步的任务，把回报减去这个估计，差额叫优势。多步版本还要沿生成序列估计各位置的贡献。</p>
+<p>用<a href="https://spinningup.openai.com/en/latest/algorithms/ppo.html">原版PPO裁剪目标</a>复算一小步。假设在同一前缀，采样时旧策略选中某词的概率是0.4。对这一批回答已经更新几次后，当前策略给这个词0.6，比值为1.5。取裁剪范围0.8至1.2，下面比较的是要尽量增大的目标。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">动作的优势</th>
+<th scope="col">实际比值乘优势</th>
+<th scope="col">裁剪后比值乘优势</th>
+<th scope="col">取较小者</th>
+</tr></thead><tbody>
+<tr>
+<td>+0.4</td>
+<td class="right">0.60</td>
+<td class="right">0.48</td>
+<td class="right">0.48</td>
+</tr>
+<tr>
+<td>−0.4</td>
+<td class="right">−0.60</td>
+<td class="right">−0.48</td>
+<td class="right">−0.60</td>
+</tr>
+</tbody></table></div>
+<p>好动作已经升得很多，继续推高它不再给这一项带来收益。坏动作反而变得更常见，惩罚仍然保留。这里的1.2只参与目标计算，更新后的真实概率比可以超过1.2。<strong>旧策略记录这批回答是怎样采出来的，参考模型提供更长期的比较基准。</strong> 两者即使开始时一样，后续也可能不同。</p>
+<h3>DPO为什么能直接用一对答案</h3>
+<p>如果手上已经有成对排序，可以使用<a href="https://arxiv.org/abs/2305.18290">直接偏好优化DPO</a>。它对同一问题的两条回答分别计分，直接更新生成模型。标准离线训练可以省掉单独训练奖励模型和反复现场采样这两步。</p>
+<figure><button class="zoom" aria-label="放大图片，相同回答在当前模型与参考模型中的对数概率"><img src="https://huggingface.co/datasets/trl-lib/documentation-images/resolve/main/dpo_figure.png" alt="相同回答在当前模型与参考模型中的对数概率" width="5391" height="2169" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>TRL直接偏好优化原图 · 相同回答在当前模型与参考模型中的对数概率　<a href="https://huggingface.co/datasets/trl-lib/documentation-images/resolve/main/dpo_figure.png">看原图</a> · <a href="https://huggingface.co/docs/trl/en/dpo_trainer">出处</a></figcaption></figure>
+<p>先看左边。蓝色前缀相同，绿色是被选中的甲，粉色是被拒绝的乙。当前模型和参考模型各算两条回答。每条回答的分数是它所有计分词元的条件对数概率之和。为方便手算，下面把这些和取指数，写回完整回答的概率。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">模型</th>
+<th scope="col">甲的概率</th>
+<th scope="col">乙的概率</th>
+<th scope="col">甲乙比</th>
+</tr></thead><tbody>
+<tr>
+<td>冻结参考模型</td>
+<td class="right">0.36</td>
+<td class="right">0.24</td>
+<td class="right">1.5</td>
+</tr>
+<tr>
+<td>当前模型</td>
+<td class="right">0.30</td>
+<td class="right">0.10</td>
+<td class="right">3</td>
+</tr>
+</tbody></table></div>
+<p>先算甲乙比相对参考放大了多少，得到3÷1.5＝2。标准sigmoid版本把这个倍数取对数，乘一个正的调节系数，再过sigmoid。教学取系数1，得到2/3。偏好损失为<code>−ln(2/3)</code>，约0.4055。若两套模型完全相同，倍数为1，损失约0.6931。</p>
+<p>值得停一下。甲的绝对概率从0.36掉到了0.30，偏好损失仍然变好，因为乙掉得更快。两条回答也没有占完全部概率。因此即使排序胜率提高，仍要实际生成回答，检查能通过接口的比例。</p>
+<h3>GRPO怎样在同一道题内找参照</h3>
+<p>现在换成可以自动判分的练习。对同一问题生成四次，严格检查字母和终止条件。答对且格式合规得1分，其他得0分。<a href="https://arxiv.org/abs/2402.03300">DeepSeekMath提出的GRPO</a>使用同题回答间的比较来估计优势，可以省去单独的价值模型。</p>
+<figure><button class="zoom" aria-label="放大图片，同题多份回答如何得到组内优势"><img src="https://huggingface.co/datasets/trl-lib/documentation-images/resolve/main/grpo_visual.png" alt="同题多份回答如何得到组内优势" width="3525" height="1861" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>TRL组相对策略优化原图 · 同题多份回答如何得到组内优势　<a href="https://huggingface.co/datasets/trl-lib/documentation-images/resolve/main/grpo_visual.png">看原图</a> · <a href="https://huggingface.co/docs/trl/en/grpo_trainer">出处</a></figcaption></figure>
+<p>上半部分每组粉色问题各有四行绿色回答。蓝色方块代表评分，紫色方块表示组内比较的结果。第一组得分为<code>[1, 0, 1, 0]</code>，均值0.5。这里用总体标准差，把四个偏差平方求平均再开根，得到0.5。减均值再除以0.5，优势就是<code>[1, −1, 1, −1]</code>。这些数可用于给生成动作的概率更新加权。下半部分画出与参考模型的偏离代价，是否启用和权重多大要看训练设置。</p>
+<p>第二组如果全错，减完均值全是0，不能直接除以0。使用稳定分母后，这组没有相对优劣信号。全对也会这样。若大量组都没差异，先分别统计全对、全错和评分异常，再考虑换题或修改采样。代码可能用样本标准差、整批缩放或不除标准差，复算时对照<a href="https://huggingface.co/docs/trl/en/grpo_trainer">TRL的GRPO训练说明</a>。</p>
+<p>还有一个反例。若程序只判断“包含A”，回答“AB”也能得分。模型可能在奖励上越来越好，线上却越来越差。保留独立的严格解析器，专门拿多余字符、空回答和提前截断测试评分程序。</p>
+<h2>两台八卡服务器分别要做什么</h2>
+<p>先在能装下小模型的一张A100上核对工单、标签平移和一次更新，再在H200上复现相同输入。比较同一权重、同一批数据和同一计分规则的结果，允许预先规定的数值误差。随后各自扩大到单机八卡。先测清显存峰值和吞吐，再决定要不要跨机。用<a href="03-经典框架与实战/八卡模型微调.md">八卡模型微调实验</a>核对工单分配和保存后的重载。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">安排</th>
+<th scope="col">先算清工作量</th>
+<th scope="col">最容易漏掉的检查</th>
+</tr></thead><tbody>
+<tr>
+<td>八卡A100做SFT</td>
+<td>纯数据并行，每卡4条，累积2次，全局64条</td>
+<td>每条回答长度不同，计分词元总数也会变</td>
+</tr>
+<tr>
+<td>八卡H200做同一组对照</td>
+<td>先保持64条不变，再单独改微批</td>
+<td>核对显存和每秒有效训练词元，不能只比每步秒数</td>
+</tr>
+<tr>
+<td>两机联合做SFT</td>
+<td>16路纯数据并行，每卡4条，累积1次</td>
+<td>先验证互通、通信组、同步等待和更新一致性</td>
+</tr>
+<tr>
+<td>两机分工做采样和训练</td>
+<td>例如H机采16道题，每题4答，A机接64条回答</td>
+<td>保留采样策略版本、旧对数概率、题目分组、奖励和结束位置</td>
+</tr>
+</tbody></table></div>
+<p>最后一行是另一种作业分工。16道题产生64条回答，不能当成64道独立题。更新后要按计划同步新权重，采样过旧时限制积压或重新生成。若角色分配对调，重新测生成端每秒交来的合格回答数和训练端每秒消化的回答数。哪一端长期在等，就从另一端的排队和资源用量查起。</p>
+<p><strong>最后一道验收题。</strong> 两个进程分别有1个和3个计分词元，平均损失为0.2和0.6。直接平均得到0.4，按词元平均则为<code>(0.2 + 3×0.6) / 4 = 0.5</code>。若目标是全局词元平均，梯度也要按相同权重合并。默认按进程平均梯度的两路DDP里，两个进程各自的均值损失应先分别乘0.5与1.5，再反向传播。若训练框架已经做了全局归一化，不能再乘一次。</p>
+<p>当训练损失趋稳、偏好分升高时，拿出从未用来调参的工单，分别统计分类正确率、格式通过率和真正完成路由的比例。只要有一项退化，先查计分规则、数据切分和生成结果，再决定是否值得继续训练。</p>
+<footer><a href="#unit-08">上一节<br><strong>从卷积到Transformer，模型怎样找出有关的那一条记录</strong></a><a href="#unit-10">下一节<br><strong>把一次训练交付成服务，为什么同一份权重会多报四秒</strong></a></footer></article>
+<article id="unit-10" data-quiz="05-面试题收集/机器学习与深度学习基础追问.md">
+<div class="meta"><span>交付与回退</span><span>第10章 / 共10章</span></div>
+<h1 tabindex="-1">把一次训练交付成服务，为什么同一份权重会多报四秒</h1><p>你给作业提交页加了一个功能，用户填完批块数，页面就显示“预计运行6秒”。测试环境算得准，换了一版服务，页面却显示10秒。两次加载的权重逐字节相同，机器也没有换。还有什么会让模型多报四秒？</p>
+<p>本章回到第一章的作业耗时预测。我们会训练一次、保存一次、重新加载一次，再把服务中的一个环节故意改错。你可以用纸笔验收，也可以在普通电脑上运行本章代码。所有作业和时间都是合成样本，不请求任何线上服务。</p>
+<h2>先确定用户从哪一秒开始计时</h2>
+<p>提交时间是12点整，调度器让作业等了30秒，执行进程报告开始，再过6秒完成。若产品要预告这次运算本身的时间，标签应是6秒。若要回答用户还要等多久，36秒才是这条记录的总耗时。两列都能从同一条日志算出，混用它们会让训练结果失去含义。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">约定</th>
+<th scope="col">本次决定</th>
+<th scope="col">违背后会发生什么</th>
+</tr></thead><tbody>
+<tr>
+<td>预测时刻</td>
+<td>提交参数已经确定，作业还没有启动</td>
+<td>训练时偷看了实际性能，线上拿不到同一特征</td>
+</tr>
+<tr>
+<td>适用范围</td>
+<td>同一类任务、固定软硬件配置、相同批块定义</td>
+<td>把另一种卡的记录混入，误把设备差异当成批量效应</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>整数批块数n，只接收1、2、3</td>
+<td>把4送进去属于外推，现有实验没有验证</td>
+</tr>
+<tr>
+<td>特征</td>
+<td>固定做一次x＝n−2</td>
+<td>漏做或做两次都会造成系统偏差</td>
+</tr>
+<tr>
+<td>输出与标签</td>
+<td>秒，实际执行结束减去执行开始</td>
+<td>若加入队列等待，繁忙时误差会突然放大</td>
+</tr>
+<tr>
+<td>特殊结果</td>
+<td>取消、失败和仍在运行的任务单列</td>
+<td>把空值填0会让失败越多的机器看起来越快</td>
+</tr>
+</tbody></table></div>
+<p>若只拿已成功的记录来训练，模型学到的是“在成功完成的条件下要多久”。对经常超时的新任务，这个数字可能过于乐观。交付时要一起报告超时率、失败率和没有预测的比例，避免只展示留下来的好结果。</p>
+<figure><button class="zoom" aria-label="放大图片，训练代码周围的数据、配置与服务组件"><img src="https://docs.cloud.google.com/static/architecture/images/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning-1-elements-of-ml.png" alt="训练代码周围的数据、配置与服务组件" width="1318" height="546" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Google Cloud机器学习系统原图 · 训练代码周围的数据、配置与服务组件　<a href="https://docs.cloud.google.com/static/architecture/images/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning-1-elements-of-ml.png">看原图</a> · <a href="https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning">出处</a></figcaption></figure>
+<p>先在Google Cloud原图里找到中间的“ML code”。把它想成第一章里计算梯度的几行程序。现在向左找数据核验和特征处理，向右找服务和监控。即使训练程序原封不动，只改了左侧一项或右侧一项，也可能出现开头的四秒偏差。机器学习运维通常称作MLOps，要把这些变化和最终结果一同管起来。</p>
+<h2>给模型一次公平的考试</h2>
+<p>为避免同一作业重复出现，先按作业来源归并重试记录，再按时间留出三段。前四条训练，中间三条验证，最后四条封存测试。表中的每一行是一项独立作业，输入相同也可能耗时不同。实际采样需要让一次业务事件衍生的所有重试留在同一段，有跨界冲突时先隔离，不能把早期重试放进训练、成功重试放进测试。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阶段</th>
+<th scope="col">作业编号</th>
+<th scope="col">批块数n</th>
+<th scope="col">实际秒数</th>
+</tr></thead><tbody>
+<tr>
+<td>训练</td>
+<td>1</td>
+<td class="right">1</td>
+<td class="right">2</td>
+</tr>
+<tr>
+<td>训练</td>
+<td>2</td>
+<td class="right">2</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td>训练</td>
+<td>3</td>
+<td class="right">2</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td>训练</td>
+<td>4</td>
+<td class="right">3</td>
+<td class="right">6</td>
+</tr>
+<tr>
+<td>验证</td>
+<td>5</td>
+<td class="right">1</td>
+<td class="right">2</td>
+</tr>
+<tr>
+<td>验证</td>
+<td>6</td>
+<td class="right">2</td>
+<td class="right">5</td>
+</tr>
+<tr>
+<td>验证</td>
+<td>7</td>
+<td class="right">3</td>
+<td class="right">6</td>
+</tr>
+<tr>
+<td>测试</td>
+<td>8</td>
+<td class="right">1</td>
+<td class="right">2.5</td>
+</tr>
+<tr>
+<td>测试</td>
+<td>9</td>
+<td class="right">2</td>
+<td class="right">3.5</td>
+</tr>
+<tr>
+<td>测试</td>
+<td>10</td>
+<td class="right">2</td>
+<td class="right">4.5</td>
+</tr>
+<tr>
+<td>测试</td>
+<td>11</td>
+<td class="right">3</td>
+<td class="right">6.5</td>
+</tr>
+</tbody></table></div>
+<p>线上原来有一条很便宜的规则，按训练均值固定报4秒。先把它作为旧版。新版用<code>f = w × (n−2) + b</code>，从零开始，学习率0.5，每步用完整四条训练数据，损失取平方误差均值的一半。这里保留重复的两条中间样本，因为它们确实来自两项作业。</p>
+<p>第一步w变为0.5，b变为2，对三种输入分别报1.5、2、2.5秒。训练损失从9降到2.5625。现在假装要把它交给用户，用验证集算一次。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">模型状态</th>
+<th scope="col">三条验证预测</th>
+<th scope="col">三条绝对误差</th>
+<th scope="col">平均绝对误差</th>
+</tr></thead><tbody>
+<tr>
+<td>旧版固定值</td>
+<td>4、4、4</td>
+<td>2、1、2</td>
+<td class="right">1.6667秒</td>
+</tr>
+<tr>
+<td>新版训练一步</td>
+<td>1.5、2、2.5</td>
+<td>0.5、3、3.5</td>
+<td class="right">2.3333秒</td>
+</tr>
+<tr>
+<td>新版收敛极限</td>
+<td>2、4、6</td>
+<td>0、1、0</td>
+<td class="right">0.3333秒</td>
+</tr>
+</tbody></table></div>
+<p>训练中进步最快的第一步，拿来服务仍然输给旧版。平均绝对误差简称MAE，把每条预测与真实值的差取绝对值再求均值，单位仍是秒。训练用平方损失便于求导，验收用秒便于判断误差能否接受。若晚报和早报代价不同，还要分开统计低估和高估。</p>
+<h3>训练到多少步才够</h3>
+<p>对这四条训练样本，x的平均值是0，x平方的平均值是0.5。把预测误差写成<code>(w−2)×x + (b−4)</code>。平方后求平均，中间那项含有x的平均值，正好为0。于是损失只剩<code>0.25×(w−2)² + 0.5×(b−4)²</code>。</p>
+<p>每次更新后，斜率与2的距离变成上一步的0.75倍，截距与4的距离变成上一步的0.5倍。走64步，斜率误差约为0.0000000202，普通浮点显示到小数点后六位，参数已经与2和4看不出区别。换一份数据，两个方向未必能这样分开，学习率也要重选。本例选64步方便复算，和总共使用64个样本是两件不同的事。</p>
+<p>把验收规则提前写下来。为了课堂演练，规定验证和留出测试各自都要达到MAE不超过0.75秒，最大绝对误差不超过1.5秒，且比同批旧版MAE至少降低0.25秒。验证用于选方案，确定方案后才开封测试。四条测试记录只够查出明显的计算错误，无法证明生产效果。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">测试作业</th>
+<th scope="col">真实值</th>
+<th scope="col">旧版预测</th>
+<th scope="col">新版极限预测</th>
+<th scope="col">旧版绝对误差</th>
+<th scope="col">新版绝对误差</th>
+</tr></thead><tbody>
+<tr>
+<td>8</td>
+<td class="right">2.5</td>
+<td class="right">4</td>
+<td class="right">2</td>
+<td class="right">1.5</td>
+<td class="right">0.5</td>
+</tr>
+<tr>
+<td>9</td>
+<td class="right">3.5</td>
+<td class="right">4</td>
+<td class="right">4</td>
+<td class="right">0.5</td>
+<td class="right">0.5</td>
+</tr>
+<tr>
+<td>10</td>
+<td class="right">4.5</td>
+<td class="right">4</td>
+<td class="right">4</td>
+<td class="right">0.5</td>
+<td class="right">0.5</td>
+</tr>
+<tr>
+<td>11</td>
+<td class="right">6.5</td>
+<td class="right">4</td>
+<td class="right">6</td>
+<td class="right">2.5</td>
+<td class="right">0.5</td>
+</tr>
+<tr>
+<td>平均绝对误差</td>
+<td class="right">—</td>
+<td class="right">—</td>
+<td class="right">—</td>
+<td class="right">1.25</td>
+<td class="right">0.50</td>
+</tr>
+</tbody></table></div>
+<p>新版在这批作业上平均少错0.75秒，最大绝对误差从2.5降到0.5秒。若看完测试结果又按这四条调参，下一轮就需要更晚、独立的新测试集。否则实验越多，越容易挑到恰好适合这张小表的模型。</p>
+<h2>做一次能重载的最小实验</h2>
+<p>在普通电脑用Python 3运行下面这段程序。它只用标准库，训练完成后把权重和输入转换约定写进临时目录，再读回。最后故意丢掉居中操作，观察能否在发布前拦截。程序结束会清理自己的临时文件。</p>
+<pre tabindex="0"><code>import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+train = [(1, 2), (2, 4), (2, 4), (3, 6)]
+valid = [(1, 2), (2, 5), (3, 6)]
+test = [(1, 2.5), (2, 3.5), (2, 4.5), (3, 6.5)]
+
+w = b = 0.0
+for step in range(64):
+    rows = [(n - 2, w * (n - 2) + b - y) for n, y in train]
+    dw = sum(x * error for x, error in rows) / len(rows)
+    db = sum(error for x, error in rows) / len(rows)
+    w, b = w - 0.5 * dw, b - 0.5 * db
+    if step == 0:
+        assert (w, b) == (0.5, 2.0)
+
+def predict(bundle, n):
+    if type(n) is not int or n not in (1, 2, 3):
+        raise ValueError("输入超出已验证范围")
+    return bundle["w"] * (n - bundle["center"]) + bundle["b"]
+
+def assess(bundle, data):
+    errors = [abs(predict(bundle, n) - y) for n, y in data]
+    mae = sum(errors) / len(data)
+    baseline = sum(abs(4 - y) for _, y in data) / len(data)
+    passed = mae &lt;= 0.75 and max(errors) &lt;= 1.5 and baseline - mae &gt;= 0.25
+    return round(mae, 4), round(max(errors), 4), passed
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "model.json"
+    path.write_text(json.dumps(dict(w=w, b=b, center=2)), encoding="utf-8")
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    for n in (1, 2, 3):
+        assert abs(predict(saved, n) - 2 * n) &lt; 1e-6
+    result = assess(saved, valid)
+    print("valid", result)
+    if not result[-1]:
+        raise SystemExit("验证失败，保留测试集")
+    print("test", assess(saved, test))
+    broken = dict(saved, center=0)
+    print("broken", round(predict(broken, 3), 6), assess(broken, valid))
+</code></pre>
+<p>第一行应显示<code>valid (0.3333, 1.0, True)</code>，第二行是<code>test (0.5, 0.5, True)</code>。第三行会把3个批块报成10秒，验证误差变成<code>(3.6667, 4.0, False)</code>。去掉居中相当于给每次预测多加了2w，收敛后约为4秒。无论输入多少，都偏同一个量。看到这种误差形状，先查特征和截距，比再训练一遍更有用。</p>
+<h2>实验记录和发布版本分别管什么</h2>
+<p>两位同学都说“昨天那次跑得最好”。一位把任务等待也算进了标签，另一位跑的是更小的保留集。比较分数前，先让记录能回答训练用了哪些数据、按哪套规则得出的结果，以及服务实际加载了什么。</p>
+<figure><button class="zoom" aria-label="放大图片，从单机记录到团队共用的追踪服务器"><img src="https://mlflow.org/docs/latest/assets/images/tracking-setup-overview-3d8cfd511355d9379328d69573763331.png" alt="从单机记录到团队共用的追踪服务器" width="2393" height="1454" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>MLflow实验追踪原图 · 从单机记录到团队共用的追踪服务器　<a href="https://mlflow.org/docs/latest/assets/images/tracking-setup-overview-3d8cfd511355d9379328d69573763331.png">看原图</a> · <a href="https://mlflow.org/docs/latest/ml/tracking/">出处</a></figcaption></figure>
+<p>MLflow原图从左到右展示三种记录方式。左侧把东西放在本机。中间把参数和指标等元数据交给数据库，文件仍单独存放。右侧由团队通过追踪服务共用记录。看右下方的两条分支，查询“哪个实验的验证误差最小”和下载“那次实验保存的模型文件”需要的东西不同。迁移时只复制其中一边，就会出现查得到分数却取不到权重的情况。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">何时写</th>
+<th scope="col">最少保留什么</th>
+<th scope="col">在本例怎样复核</th>
+</tr></thead><tbody>
+<tr>
+<td>取数时</td>
+<td>不可变数据版本、去重规则、时间边界、特征定义</td>
+<td>训练只有作业1至4，输入只用批块数</td>
+</tr>
+<tr>
+<td>训练开始时</td>
+<td>代码与依赖版本、设备类别、随机种子、精度、批量、优化器</td>
+<td>从零开始，全批梯度下降，学习率0.5</td>
+</tr>
+<tr>
+<td>训练结束时</td>
+<td>每步指标、权重、输入处理、单位、适用范围和文件摘要</td>
+<td>第一步0.5与2，64步趋近2与4，居中值2</td>
+</tr>
+<tr>
+<td>评估时</td>
+<td>固定评测集、逐条预测、旧版对照、分组指标与验收规则</td>
+<td>复查误差最大的作业11</td>
+</tr>
+<tr>
+<td>部署时</td>
+<td>确切模型版本、服务程序版本、发布时间、流量范围和回退目标</td>
+<td>每个副本都对1、2、3各做一次预测</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://mlflow.org/docs/latest/ml/model-registry/">模型注册表</a>给一组可交付的模型建立版本。将旧规则打包为版本1，新模型为版本2，给当前正式版一个可移动的别名。若今天别名指向版本2，明天移回版本1，昨天的预测日志还应该能查到当时的版本2。记录别名解析出来的确切版本，才能重放当时的决定。</p>
+<p>训练恢复需要优化器、数据游标等信息，线上预测只需推理所用的制品和运行条件。二者可以关联同一次实验。遇到中断续训，回到<a href="10-智算存储与数据基础设施/11-分布式检查点怎样落盘.md">分布式检查点</a>。只需回退服务时，先确认旧模型和对应的特征处理能一起加载。</p>
+<h2>在两台八卡机上怎样分工</h2>
+<p>这个小公式用CPU就能完成。把它当作核对流程的标尺，接下来有两种完全不同的扩展练习。</p>
+<ol>
+<li><strong>验证训练程序的等价性。</strong> 把四条记录依次重复16次，得到全局64条。A机八卡每卡连续取8条，H机八卡做相同对照。互通和环境都验证后，两机联合16卡每卡取4条。平均损失和第一步参数都应与单进程一致。这种重复不会增加独立样本数。由于每个进程刚好拿到了相同比例的样本，即使漏掉梯度同步也可能通过。</li>
+<li><strong>预测真实任务的执行时间。</strong> 换成有权限使用的脱敏训练记录时，先按卡型、卡数、模型版本和精度分组。可以分别训练，也可以把这些提交时已知的条件编码进模型。给两台机器各留一段未来时间的评测数据。没有见过H200记录的单一配置模型，即使在A100上很准，也不能据此承诺H200的耗时。</li>
+</ol>
+<p>如何识破第一种练习里的假成功？把同一批64条按批块数排序后再连续分配。在16卡实验里，前4个进程只见n＝1，中间8个只见n＝2，末4个只见n＝3。第一步在零权重处可以直接算出每组的局部梯度。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">进程分组</th>
+<th scope="col">进程数量</th>
+<th scope="col">本地斜率梯度</th>
+<th scope="col">本地截距梯度</th>
+<th scope="col">若漏同步，本地第一步的w和b</th>
+</tr></thead><tbody>
+<tr>
+<td>只见1</td>
+<td class="right">4</td>
+<td class="right">+2</td>
+<td class="right">−2</td>
+<td>−1、1</td>
+</tr>
+<tr>
+<td>只见2</td>
+<td class="right">8</td>
+<td class="right">0</td>
+<td class="right">−4</td>
+<td>0、2</td>
+</tr>
+<tr>
+<td>只见3</td>
+<td class="right">4</td>
+<td class="right">−6</td>
+<td class="right">−6</td>
+<td>3、3</td>
+</tr>
+<tr>
+<td>全组按进程平均</td>
+<td class="right">16</td>
+<td class="right">−1</td>
+<td class="right">−4</td>
+<td>同步正确时每张卡都是0.5、2</td>
+</tr>
+</tbody></table></div>
+<p>各进程样本数相等，才可以直接平均这些局部均值。完成一次更新后逐进程取回w和b检查。只看全体参数的均值也会被骗，上表三个错误结果的加权平均恰好也是0.5、2。完成正确性验收后，再在真实工作负载上比较每秒有效样本、最慢进程耗时、显存峰值和总卡时。小模型的通信占比不能代表大模型。</p>
+<h2>让新版本接请求，再等标签回来</h2>
+<p>先把同一批输入送给新旧两个版本，用户仍只看到旧版。这个阶段叫影子评估。用固定样本拦住居中值丢失这样的错误，再用真实分布检查输入拒绝率、超时和延迟。若预测会影响排队策略，影子结果无法还原用户看到新预测后改变提交行为的后果，还要分阶段放量。</p>
+<figure><button class="zoom" aria-label="放大图片，预测结果与事后真实标签如何汇合"><img src="https://docs.aws.amazon.com/images/sagemaker/latest/dg/images/model_monitor/mmv2-architecture.png" alt="预测结果与事后真实标签如何汇合" width="768" height="432" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>AWS模型监控原图 · 预测结果与事后真实标签如何汇合　<a href="https://docs.aws.amazon.com/images/sagemaker/latest/dg/images/model_monitor/mmv2-architecture.png">看原图</a> · <a href="https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor.html">出处</a></figcaption></figure>
+<p>沿AWS原图右侧向下读。服务收到请求时先留下输入摘要和预测值，应用稍后才拿到实际结果。图里“Merge Job”把两路记录按同一事件拼起来。左侧从训练数据计算的基准统计量，能帮助识别流量变化。中间的监控任务拿到实际结果后，还能检查预测误差。这样就能区分“输入变了”和“模型变差了”。</p>
+<p>假设第一轮试运行只把5%的合格作业交给新版，按稳定的作业标识分组，重试保持同组。每条预测带上作业标识、执行尝试、预测时间、确切服务版本和输入转换版本。结算时关联同一次执行的开始与结束。假设20条预测只回来了16个完成标签，当前可算误差的覆盖率是80%。另外4条可能恰好是最慢的，不能填成0，也不能凭先回来的16条继续放量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">现象</th>
+<th scope="col">可以先做的判断</th>
+<th scope="col">下一步验证</th>
+</tr></thead><tbody>
+<tr>
+<td>n＝3的占比从25%变成70%</td>
+<td>输入分布发生漂移</td>
+<td>分别对比每个n的误差，再按新占比重算总体误差</td>
+</tr>
+<tr>
+<td>相同配置、相同n的实际时间持续变长</td>
+<td>输入与标签的关系可能变化</td>
+<td>查任务版本、资源争用、存储等待与计时口径</td>
+</tr>
+<tr>
+<td>新版对所有n稳定多报4秒</td>
+<td>训练与服务端处理不一致的可能性很高</td>
+<td>对照同一条输入在两端生成的x，检查居中操作</td>
+</tr>
+<tr>
+<td>误差突然变小，但完成标签只回来一半</td>
+<td>快任务可能被优先统计了</td>
+<td>按预测时间分组，等同一批作业结算并核对失败记录</td>
+</tr>
+<tr>
+<td>服务响应变慢，最终预测仍准确</td>
+<td>服务耗时和预测的作业耗时是两项指标</td>
+<td>沿<a href="07-容器与云原生基础设施/GPU集群可观测性与生产排障/04-vLLM推理延迟.md">推理延迟排查</a>检查队列和执行时间</td>
+</tr>
+</tbody></table></div>
+<p>再做一次纸面值班。规定固定样本一旦与预期相差超过0.01秒，就暂停放量。对线上样本，预先留出足够的结果回传期，每个评估窗口至少有100条完整标签，覆盖率达到95%，才判断效果。若连续两个合格窗口的新版MAE比同批旧版影子结果高出0.25秒以上，则回退。窗口不合格先暂停扩量，排查结果采集。阈值为教学假设，实际要按业务损失、流量和自然波动校准。</p>
+<p>开头的例子已经被第一条挡住，无需等待两个窗口。将流量切回仍可用的旧副本，核实服务实际加载的模型、处理逻辑和路由，再跑三个固定输入。旧版是固定均值，三个结果都应为4秒。若把新版补好后再试，才应看到2、4、6秒。仅移动注册表别名无法保证常驻进程已经换了权重，需按<a href="07-容器与云原生基础设施/Kubernetes与八卡推理服务/10-八卡上线与排障.md">八卡上线与排障</a>逐副本查证。</p>
+<p>保留出错版本与对照结果，把这三个输入加入以后每次发布都要运行的测试。若证据指向输入分布变化，可参考<a href="https://developers.google.com/machine-learning/guides/rules-of-ml">训练与服务偏差检查</a>，先找出两端记录从哪一步开始分叉。确认数据和计时都正确、旧规律确实失效后，再收集新的代表性样本，重新走一次训练和独立评估。</p>
+<p><strong>结课自检。</strong> 如果服务报错，你能否找回那次预测的输入、处理规则和参数？如果误差变大，你能否分清样本变了、运行条件变了，还是代码把2漏减了一次？如果决定回退，你能否用三条输入证明用户已经在用旧版？这三份证据，才使第一章学到的两个数有了可以维护的交付方式。</p>
+<footer><a href="#unit-09">上一节<br><strong>大模型从预训练到对齐，每一次到底在学什么</strong></a><a href="05-面试题收集/机器学习与深度学习基础追问.md">复盘<br><strong>机器学习面试追问</strong></a></footer></article></main>
+<aside id="outline"><b>本章内容</b><nav aria-label="本章内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
+  document.title = title.textContent + ' · 机器学习与深度学习基础';
+  headings = [...current.querySelectorAll('h2')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '章';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+
+{
+ const el = name => document.getElementById(name);
+ const rows = (id, data, mark=-1) => {
+   const body=el(id); body.replaceChildren();
+   data.forEach((cells,i)=>{
+     const r=body.insertRow();
+     if(i===mark) r.className='current';
+     cells.forEach(n=>r.insertCell().textContent=n);
+   });
+ };
+ const f=n=>n===0?'0':Math.abs(n)<1e-5||Math.abs(n)>=1e4?n.toExponential(2):String(+n.toFixed(6));
+ const x=[-1,0,0,1],y=[2,4,4,6],holdout=[2,3.5,3.5,5];
+ const sum=arr=>arr.reduce((s,v)=>s+v,0);
+ const score=r=>sum(r.map(e=>e*e))/8;
+ function run(method, lr, end) {
+   const records=[],p=[0,0],m=[0,0],v=[0,0];
+   for(let t=0;t<=end;t++) {
+     const pred=x.map(z=>p[0]*z+p[1]);
+     const err=pred.map((z,i)=>z-y[i]);
+     const grad=[sum(err.map((e,i)=>e*x[i]))/4,sum(err)/4];
+     const state={t,p:p.slice(),pred,err,grad,loss:score(err),val:score(pred.map((z,i)=>z-holdout[i]))};
+     for(let j=0;j<2;j++) {
+       let g=grad[j],d=g;
+       if(method==='momentum') d=m[j]=.9*m[j]+g;
+       if(method==='adam'||method==='adamw') {
+         m[j]=.9*m[j]+.1*g; v[j]=.999*v[j]+.001*g*g;
+         d=(m[j]/(1-.9**(t+1)))/(Math.sqrt(v[j]/(1-.999**(t+1)))+1e-8);
+         if(method==='adamw' && !j)p[j]*=1-lr*.1;
+       }
+       p[j]-=lr*d;
+     }
+     state.after=p.slice();records.push(state);
+   }
+   return records;
+ }
+ let at=0;
+ const pair=p=>p.map(f).join('，');
+ function update(to){
+   at=to;
+   const rate=+el('rate').value, s=run('sgd',rate,at)[at];
+   el('back').disabled=!at;el('next').disabled=at===40;
+   el('step').textContent=at+' 步';el('weights').textContent=pair(s.p);el('trainloss').textContent=f(s.loss);
+   rows('jobs',x.map((z,i)=>['甲乙丙丁'[i],z+2,y[i],f(s.pred[i]),f(s.err[i])]));
+   el('propagate').textContent='把四个误差各乘自己的 x，求平均，得到 w 的梯度 '+f(s.grad[0])+'。直接平均误差，得到 b 的梯度 '+f(s.grad[1])+'。';
+   el('update').textContent='下一步从旧参数分别减去 '+rate+' 倍梯度，得到 w 和 b 为 '+pair(s.after)+'。';
+ }
+ el('next').onclick=()=>update(at+1);el('back').onclick=()=>update(at-1);
+ el('rate').onchange=el('reset').onclick=()=>update(0);update(0);
+ function network(){
+   const which=+el('sample').value, old=[1,-1,.5,.5,2,-2,3];
+   const single=x.map((z,i)=>{
+     const l=Math.max(z+.5,0),r=Math.max(-z+.5,0),g=(l*2-r*2+3-y[i])/4;
+     const u=l>0?g*2:0, v=r>0?-2*g:0;
+     return [z*u,z*v,u,v,l*g,r*g,g];
+   });
+   const grad=old.map((_,j)=>sum(single.map(c=>c[j]))),next=old.map((p,j)=>p-.1*grad[j]);
+   const [a,b,c,d,e,h,k]=next,pred=x.map(z=>Math.max(0,a*z+c)*e+Math.max(0,b*z+d)*h+k);
+   rows('netparams',old.map((p,j)=>[['A₁','A₂','c₁','c₂','V₁','V₂','b'][j],f(p),f((single[which]||grad)[j]),f(grad[j]),f(next[j])]));
+   el('route').textContent=['甲的第一条路被ReLU截断，只有另一条路把信号传回输入层。','乙的输入是0，输入权重得不到梯度，两个偏置仍会改变。','丙与乙是两个独立作业，虽然数值相同，仍要各算一遍。','丁没有贡献梯度，但同伴也使用这些参数。','对同一参数的四份贡献相加，再按学习率0.1一起更新。'][which];
+   el('outcome').textContent='更新后四条预测为 '+pair(pred)+' 秒。丁多报了0.34秒，整批损失从0.75降到 '+score(pred.map((s,i)=>s-y[i])).toFixed(8)+'。';
+ }
+ el('sample').onchange=network;network();
+ function compare(){
+   const end=+el('until').value, series=run(el('method').value,+el('speed').value,end);
+   const last=series[end],best=series.reduce((a,b)=>a.val<=b.val?a:b);
+   el('end-label').textContent=end+'步';
+   el('inloss').textContent=f(last.loss);el('outloss').textContent=f(last.val);
+   el('best').textContent='第'+best.t+'步';
+   const show=series.filter(s=>[0,1,2,3,4,5,10,20,end,best.t].includes(s.t));
+   rows('sweep',show.map(s=>[s.t,...s.p.map(f),f(s.loss),f(s.val)]),show.indexOf(best));
+   el('choice').textContent='验证损失最低为 '+f(best.val)+'。'+(best.t===end?'这次最后一步恰好最好，换个步数再比较。':'若按验证集选模型，保留第'+best.t+'步的参数 '+pair(best.p)+'。')+(el('method').value==='sgd'&&+el('speed').value===2?' 注意截距在0和8之间摆动。':'');
+ }
+ for(const id of ['method','speed','until'])el(id).oninput=compare;
+ el('restore').onclick=()=>{el('method').value='sgd';el('speed').value='0.5';el('until').value=20;compare()};compare();
+}
+</script>
+</body></html>
