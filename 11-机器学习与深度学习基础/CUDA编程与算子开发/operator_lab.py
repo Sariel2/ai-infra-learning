@@ -67,10 +67,11 @@ if __name__ == "__main__":
     parser.add_argument("--device", type=int, help="logical index within the visible GPUs (default 0)")
     parser.add_argument("--compile", action="store_true", help="Also check the compiled CUDA path")
     parser.add_argument("--bench", action="store_true", help="Time forward calls after validation")
-    parser.add_argument("--n", type=int, help="vector length (default 1003)")
+    parser.add_argument("--train", action="store_true", help="Compare four complete SGD steps")
+    parser.add_argument("--n", type=int, help="vector length (default 1003, or 4 with --train)")
     args = parser.parse_args()
     if args.summarize is not None:
-        if args.cuda or args.compile or args.bench or args.device is not None or args.n is not None:
+        if args.cuda or args.compile or args.bench or args.train or args.device is not None or args.n is not None:
             parser.error("--summarize DIR must be used alone")
         try:
             summarize(args.summarize)
@@ -78,11 +79,13 @@ if __name__ == "__main__":
             parser.error(str(exc))
         sys.exit(0)
     if args.n is None:
-        args.n = 1003
+        args.n = 4 if args.train else 1003
     if args.device is None:
         args.device = 0
     if not 1 <= args.n <= 4194304:
         parser.error("n must be between 1 and 4194304")
+    if args.train and (args.bench or args.n % 4):
+        parser.error("--train needs a multiple of 4 and cannot be combined with --bench")
     if (args.compile or args.bench) and not args.cuda:
         parser.error("--compile and --bench require --cuda")
 
@@ -186,12 +189,93 @@ def timing(name, op, n):
     return med
 
 
+def make_objective(add):
+    # Both compiled variants expose the prediction and loss to their caller.
+    def objective(x, r, target, w, v):
+        pred = add(w*x, v*r)
+        return pred, (pred-target).square().mean()
+    return objective
+
+
+def train_step(objective, data, w, v):
+    pred, loss = objective(*data, w, v)
+    dw, dv = torch.autograd.grad(loss, (w, v))
+    with torch.no_grad():
+        w.add_(dw, alpha=-0.125)
+        v.add_(dv, alpha=-0.125)
+    return pred.detach(), loss.detach(), dw, dv
+
+
+def initial_parameters(x):
+    return x.new_tensor(1., requires_grad=True), x.new_tensor(0., requires_grad=True)
+
+
+def check_training(name, objective, data):
+    x, r, _ = data
+    w, v = initial_parameters(x)
+    # x and r are orthogonal. Both parameter errors shrink by 5/8 per step.
+    for i in range(4):
+        pred, loss, dw, dv = train_step(objective, data, w, v)
+        d = (5/8)**i
+        after = d * 5/8
+        torch.testing.assert_close(pred, (2-d)*x + (1-d)*r, rtol=2e-5, atol=2e-6)
+        actual = torch.stack((loss, dw, dv, w.detach(), v.detach()))
+        expected = x.new_tensor([3*d*d, -3*d, -3*d, 2-after, 1-after])
+        torch.testing.assert_close(actual, expected, rtol=2e-5, atol=2e-6)
+        if i == 0:
+            print(name, "prediction[:4]", pred[:4].tolist())
+            print(name, "step 1 loss/dw/dv/w/v", actual.tolist())
+        if i == 1:
+            print(name, "next_loss", loss.item())
+    _, final_loss = objective(*data, w, v)
+    torch.testing.assert_close(final_loss, x.new_tensor(3*after*after), rtol=2e-5, atol=2e-6)
+
+
+def compare_training(n, device, compile_graph):
+    x = torch.tensor([1., 2., -1., 0.], device=device).repeat(n//4)
+    r = torch.tensor([0., 1., 2., 1.], device=device).repeat(n//4)
+    data = x, r, 2*x + r
+    methods = [("torch.add", make_objective(torch.add)), ("registered", make_objective(vector_add))]
+    if compile_graph:
+        methods += [("compiled."+name, torch.compile(fn, fullgraph=True)) for name, fn in methods]
+
+    for name, objective in methods:
+        check_training(name, objective, data)
+        w, v = initial_parameters(x)
+        for _ in range(4):
+            train_step(objective, data, w, v)
+
+    times = {name: [] for name, _ in methods}
+    stream = torch.cuda.current_stream() if x.is_cuda else None
+    print("train rounds 9 steps/round 4")
+    for i in range(9):
+        for name, objective in (methods if i % 2 == 0 else reversed(methods)):
+            w, v = initial_parameters(x)
+            if stream is not None:
+                stream.synchronize()
+            start = time.perf_counter()
+            for _ in range(4):
+                train_step(objective, data, w, v)
+            if stream is not None:
+                stream.synchronize()
+            times[name].append((time.perf_counter()-start)*1e6/4)
+    for name, samples in times.items():
+        print(name, "train_wall_us/step min/median/max", min(samples), statistics.median(samples), max(samples))
+    for prefix in (["", "compiled."] if compile_graph else [""]):
+        native, registered = prefix+"torch.add", prefix+"registered"
+        ratios = [a/b for a, b in zip(times[native], times[registered])]
+        print(native+"/"+registered, "paired median", statistics.median(ratios))
+
+
 def main(options):
     device = "cuda" if options.cuda else "cpu"
     print("torch", torch.__version__, "target", device, "n", options.n)
     if options.cuda:
         print("triton", triton.__version__, "CUDA build", torch.version.cuda,
               "capability", torch.cuda.get_device_capability())
+    if options.train:
+        compare_training(options.n, device, options.compile)
+        return
     for size in (0, 1, 255, 256, 257, options.n):
         print("n", size, "last", verify(vector_add, size, device))
     inputs = tuple(torch.randn(257, device=device, requires_grad=True) for _ in range(2))
