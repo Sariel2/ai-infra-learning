@@ -1,0 +1,1731 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>大模型预训练稳定性与数值排障 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+
+.lab{background:#f1f7f4;border:1px solid #a5c4b9;border-radius:16px;padding:20px;margin:24px 0;color:#1c3938;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.lab h2{font-size:21px;line-height:1.45;color:#163e3b;border:0;padding:0;margin:0 0 8px}
+.lab p{margin:8px 0;color:#244841;font-size:15px}
+.lab .tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}
+.lab label{font-size:13px;line-height:1.7;display:grid;gap:4px;min-width:0;font-weight:650;flex:auto}
+.lab select,.lab button{font:inherit;font-weight:600;cursor:pointer;padding:7px 11px;min-height:42px;border-radius:8px;border:1px solid #98b4a8;color:#17443c;background:#fff;min-width:0;max-width:100%}
+.lab .advance{background:#006052;color:white;border-color:#006052}
+.lab button:disabled{opacity:.52;cursor:default}
+.lab .readings{padding:12px 16px;color:#ddf5e9;background:#103e3b;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-size:13px;border-radius:10px}
+.lab .readings b{color:white;display:block;font-size:clamp(17px,2vw,22px);line-height:1.6}
+.lab .scroll{margin:12px 0;background:white}
+.lab table{min-width:0;width:100%;font-size:14px;line-height:1.4}
+.lab td,.lab th{min-width:0;padding:9px 8px;text-align:right;white-space:nowrap}
+.lab td:first-child,.lab th:first-child{text-align:left}
+.lab tr.current td{background:#d6ede4;color:#123d36;font-weight:700}
+.lab .tip{border-left:3px solid #ab7341;padding-left:12px;font-size:14px;color:#6c421b}
+.lab input[type=range]{width:100%;accent-color:#076353;cursor:pointer}
+@media(max-width:550px){
+ .lab{padding:13px}.lab label{flex-basis:40%}.lab button{flex:auto}
+ .lab .readings{grid-template-columns:1fr;padding:10px 13px;gap:1px}
+ .lab .readings span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .lab table{font-size:13px}.lab td,.lab th{padding:8px 4px}
+ #training table{font-size:12px}#training :is(th,td){padding:9px 3px}
+}
+
+.lab .tools label{display:flex;flex-direction:column;flex:1 1 7em}
+.lab output{font-size:15px;display:block;line-height:1.8}
+.lab select{max-width:100%;font:inherit;padding:6px;border:1px solid #64958c;
+ background:#fff;border-radius:6px;color:#163e3b}
+.lab .tools label.tick{display:flex;flex-direction:row;gap:8px;align-items:center}
+.lab input[type=checkbox]{accent-color:#076353;width:18px;height:18px;flex-shrink:0}
+.lab .tip{min-height:3.2em}
+.lab .tools :focus-visible{outline:3px solid #b75b15;outline-offset:3px}
+.lab td,.lab th{white-space:normal;overflow-wrap:anywhere}
+
+.compile .tools{align-items:end}
+.compile .tools label{flex:1 1 9rem}
+.compile .tools button{margin-bottom:0;min-height:40px}
+.compile .answer{margin-top:14px}
+.compile .answer strong{display:block;font-size:19px;line-height:1.5;color:#fff;background:#0a524a;padding:12px 14px;border-radius:10px}
+.compile .scroll{margin:12px 0;overflow:auto}
+.compile .scroll table{width:100%;margin:0;min-width:0;font-size:14px}
+.compile .scroll :is(th,td){padding:7px 10px;line-height:1.45;white-space:normal;word-break:normal}
+.compile tbody tr:last-child{color:#064d49;font-weight:600}
+
+header #menu,header a{white-space:nowrap}
+.brand small{font:inherit}
+@media(max-width:600px){.brand small{display:none}}
+.compile .answer td{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-01" class="brand"><span>AI Infra</span> 预训练稳定性<small>与数值排障</small></a>
+<a href="11-机器学习与深度学习基础/大模型预训练稳定性与数值排障/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/大模型预训练稳定性与数值排障追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">8节</span>
+<input id="query" type="search" placeholder="搜索损失、梯度或训练状态" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>损失突然升高，先算哪笔账</span></a><a href="#unit-02"><b>02</b><span>损失只多了0.5，怎样找出错在哪一格</span></a><a href="#unit-03"><b>03</b><span>损失还在正常下降，梯度怎么先坏了</span></a><a href="#unit-04"><b>04</b><span>都是16位，为什么换成BF16就不再溢出</span></a><a href="#unit-05"><b>05</b><span>梯度放大1000倍，权重跟着变多少</span></a><a href="#unit-06"><b>06</b><span>只有11号的损失异常，另外十五张卡能先更新吗</span></a><a href="#unit-07"><b>07</b><span>十五个进程都报通信超时，先读谁的日志</span></a><a href="#unit-08"><b>08</b><span>从第400步重新验收，怎样证明接下来的两步都对</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-01" data-quiz="05-面试题收集/大模型预训练稳定性与数值排障追问.md">
+<div class="meta"><span>损失分母</span><span>第1节 / 共8节</span></div>
+<h1 tabindex="-1">01 损失突然升高，先算哪笔账</h1><p>训练日志里第400次更新已经提交。准备做第401次更新时，H200服务器上有个进程报出的损失突然比平时高出一截。监控曲线冒出一个尖峰，值班同事提议把学习率减半再试。</p>
+<p>先看时间。假如这个值来自第401次更新前的前向计算，这一次还没用到的学习率，怎么会改变已经算出的损失？我们先保留第400次更新后的状态，沿着报出异常的那一批输入，查到每一个计分的位置。</p>
+<section class="lab compile" id="try-1">
+<h2>试一试，两个进程各报一个数，怎么求平均</h2><p>甲的每个有效位置都把正确答案排在第一，乙都排在第二。两类词元的分数相差4。目标是每个有效位置权重相同。把其中一边改成0，再试试两边都是0。</p>
+<div class="tools"><label>甲的有效位置数<select id="easyN"><option>8</option><option>4</option><option>0</option></select></label><label>乙的有效位置数<select id="hardN"><option>1</option><option>2</option><option>8</option><option>0</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先认出是哪一份损失</h2>
+<p>这组练习独立于上一卷的恢复任务。八卡A100和八卡H200各起八个进程，采用纯数据并行DDP。每张卡各有一份模型，处理不同的输入。全局进程号叫rank，从0开始。A100上是0至7，H200上是8至15。先查rank11，它是本例第二台机器上的第4个进程。</p>
+<p>同一时刻，三处都可能显示一个叫<code>loss</code>的数。先查这三个数各自用了哪些输入。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从哪里读</th>
+<th scope="col">可能覆盖的范围</th>
+<th scope="col">拿来做什么</th>
+</tr></thead><tbody>
+<tr>
+<td>rank11的训练日志</td>
+<td>它分到的一个微批</td>
+<td>找异常样本及位置</td>
+</tr>
+<tr>
+<td>训练程序的全局记录</td>
+<td>所有进程、本轮全部微批</td>
+<td>估算整个批次对目标函数的影响</td>
+</tr>
+<tr>
+<td>监控折线</td>
+<td>过去若干次记录的平滑结果</td>
+<td>看趋势，定位时再调出原始值</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.parallel.DistributedDataParallel.html">PyTorch的DDP说明</a>讲的是各副本间的梯度同步。在某个进程上打印<code>loss.item()</code>，这个标量仍可能只代表该进程看到的那份数据。哪怕只让rank0发日志，也要看写日志前有没有汇总全组数据。</p>
+<h2>2 一个词元就能让整批损失上升多少</h2>
+<p>先把rank11上的问题缩小到一条合成序列<code>[0,1,0,1,0,1,0,1,0]</code>。我们站在每个位置预测下一项，最后一个0后面没给答案，所以九个词元只有八个预测位置。下文的位置从0数起。</p>
+<p>模型每次给出两个未经归一化的分数，叫logits，分别对应词元0和1。输入0给出<code>[0,4]</code>，输入1给出<code>[4,0]</code>。两种情况都更看好下一个词元会换成另一个值。</p>
+<p>以第一项为例。把两个分数分别取指数，再除以总和，得到预测0的概率约0.0180、预测1的概率约0.9820。给正确答案分配的概率越低，负对数损失越大。这里取自然对数，不加类别权重和标签平滑。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">给第一项配的答案</th>
+<th scope="col">该答案的概率</th>
+<th scope="col">这个位置的损失</th>
+</tr></thead><tbody>
+<tr>
+<td>下一项1</td>
+<td><code>exp(4)/(1+exp(4))</code></td>
+<td class="right">0.018150</td>
+</tr>
+<tr>
+<td>同一项0</td>
+<td><code>1/(1+exp(4))</code></td>
+<td class="right">4.018150</td>
+</tr>
+</tbody></table></div>
+<p>两种答案的概率恰好相差<code>exp(4)</code>倍，取对数后损失相差4。输入1时两个分数交换，结论相同。若其余七处不动，只改错一处标签，整条序列的损失和就增加4，平均损失增加<code>4÷8=0.5</code>。这里连一个模型参数都没有改。</p>
+<h2>3 困惑度为什么能大过词表</h2>
+<p><a href="11-机器学习与深度学习基础/09-大模型从预训练到对齐.md">预训练基础课</a>用困惑度衡量语言模型预测后续词元的难度。把所有计分位置的平均负对数损失记作L，困惑度PPL就是<code>exp(L)</code>。先按位置求平均，最后才取指数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">八处预测中有几处把标签配成了当前输入</th>
+<th scope="col">平均损失</th>
+<th scope="col">困惑度</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td class="right">0.018150</td>
+<td class="right">1.018316</td>
+</tr>
+<tr>
+<td>1</td>
+<td class="right">0.518150</td>
+<td class="right">1.678919</td>
+</tr>
+<tr>
+<td>8</td>
+<td class="right">4.018150</td>
+<td class="right">55.598150</td>
+</tr>
+</tbody></table></div>
+<p>词表明明只有两项，怎么会冒出55.6？若每次都给两个词元各一半概率，困惑度恰好是2。拿最后一行来说，每次指定的答案都只分到约0.018的概率，倒数就有55.6。模型非常确信另一个答案，这比每次均匀猜测还要差。</p>
+<p>在真实语料上，换分词器、改变上下文长度或重复计算滑动窗口里的重叠部分，都会改变这张表的统计条件。可对照<a href="https://huggingface.co/docs/transformers/perplexity">Hugging Face的困惑度计算示例</a>。比较前先固定语料、分词方式、可见上下文与计分位置。若日志还加了专家负载均衡等辅助损失，先单独取出语言建模交叉熵，再计算困惑度。</p>
+<h2>4 两张卡各报一个均值，能直接平均吗</h2>
+<p>另做一道两进程的题。两边都预留八个预测位置。甲有八个简单位置，乙有七个位置用掩码排除，只剩一个困难位置。沿用上面的两个损失值，多留几位小数到最后再舍入。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">进程</th>
+<th scope="col">计分位置数</th>
+<th scope="col">损失和</th>
+<th scope="col">局部均值</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td class="right">8</td>
+<td class="right">0.145199</td>
+<td class="right">0.018150</td>
+</tr>
+<tr>
+<td>乙</td>
+<td class="right">1</td>
+<td class="right">4.018150</td>
+<td class="right">4.018150</td>
+</tr>
+<tr>
+<td>合计</td>
+<td class="right">9</td>
+<td class="right">4.163349</td>
+<td class="right">0.462594</td>
+</tr>
+</tbody></table></div>
+<p>若给两个进程一人一票，得到<code>(0.018150+4.018150)÷2=2.018150</code>。乙的一个位置占了一半权重。若训练目标规定每个有效位置一票，这个位置只占九分之一，应该把两边的损失和相加，再除以9。</p>
+<p>换回十六卡，各进程分别报<strong>未求平均的损失和、有效目标数</strong>。跨进程和微批分别累加这两列，最后只除一次。依照<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html">PyTorch交叉熵的归约规则</a>，本例用整数标签，忽略值为−100。若某卡所有目标都被忽略，就贡献零和零，别先在本地除以零。若全局有效数也是零，本轮均值无定义，应让各进程一起停止这次更新并查数据。</p>
+<p>修好报表还得核对反向。默认DDP对梯度求平均。假设只有一个微批、16个进程都参加同步，且没有其他缩放。若直接对本地损失和求导，最后还会除以16。为得到全局逐位置均值的梯度，可在反向前把每份本地损失和乘以<code>16÷全局有效数</code>。若框架已做等价换算，就不要再乘。多微批时还要核对整次更新的分母和框架自带的累积除数。</p>
+<h2>5 把尖峰与什么比较</h2>
+<figure><button class="zoom" aria-label="放大图片，第376步与第377步的两份全精度记录"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/10/figure-2-updated.webp" alt="第376步与第377步的两份全精度记录" width="1557" height="1010" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 第376步与第377步的两份全精度记录　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/10/figure-2-updated.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/">出处</a></figcaption></figure>
+<p>看上面几乎重合的两条线，再看下方第377步的原始读数。图中的实验要求逐位一致，因此很小的差异也要追。日常值班先看差异大小和持续时间，不能把曲线分开一点就叫作损失突增。</p>
+<p>先查此前同一数据来源、相近有效长度和同一训练阶段的原始记录。假设某组对照的五次局部均值是0.019、0.017、0.018、0.020、0.018。排序后中位数是0.018。若下一次报出0.518，先查多出的0.5集中在哪里。五个数仅用来练习比较，不能据此制定统一报警线。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">再做一次对照</th>
+<th scope="col">固定的条件</th>
+<th scope="col">看到什么就往哪里查</th>
+</tr></thead><tbody>
+<tr>
+<td>手算本轮全局均值</td>
+<td>同一组原始记录</td>
+<td>只在看板上突增，查汇总、平滑和采样时间</td>
+</tr>
+<tr>
+<td>重放此前正常的一批</td>
+<td>第400次更新后的权重、运行模式与随机条件</td>
+<td>旧批也异常，查模型状态和执行路径</td>
+</tr>
+<tr>
+<td>把可疑批交给另一进程重放</td>
+<td>相同输入、标签、掩码及权重</td>
+<td>同一位置仍然突增，先核对数据</td>
+</tr>
+<tr>
+<td>让rank11跑对照批</td>
+<td>与其他进程一致的对照条件</td>
+<td>只有该进程异常，继续排查精度、软件和设备</td>
+</tr>
+</tbody></table></div>
+<p>这些对照可先用离线副本完成，冻结权重，不写回原训练任务。保留样本位置、数据版本和各位置的损失即可，公共排查记录里不放原始语料。</p>
+<h2>6 算出一张卡上的尖峰在全局还剩多少</h2>
+<p><strong>练习。</strong> 假设16个进程各有八个有效位置，只有rank11配错一个标签，其余都按交替序列预测。局部与全局各报多少？</p>
+<p>在本目录已有PyTorch的环境运行<a href="11-机器学习与深度学习基础/大模型预训练稳定性与数值排障/stability_step.py">CPU数值实验</a>，先看八个预测位置的对照。下面只需要这个缩小实验提供的局部损失，十六卡部分用纸笔复算。</p>
+<pre tabindex="0"><code>python3 -B stability_step.py
+</code></pre>
+<p>rank11的均值约为0.518150。全局有128个位置，损失和只多出4，全局均值约为<code>0.018150+4÷128=0.049400</code>。只查全局会低估那一处错误的严重程度，只查rank11又会高估它在整批中的占比。</p>
+<p>现在回到那八个位置。模型一直偏爱另一个词元，究竟是样本本来就难，还是程序把答案放错了格子？下一节从标签开始逐项核对。</p>
+<footer><span></span><a href="#unit-02">下一节<br><strong>02 损失只多了0.5，怎样找出错在哪一格</strong></a></footer></article>
+<article id="unit-02" data-quiz="05-面试题收集/大模型预训练稳定性与数值排障追问.md">
+<div class="meta"><span>标签移位</span><span>第2节 / 共8节</span></div>
+<h1 tabindex="-1">02 损失只多了0.5，怎样找出错在哪一格</h1><p>rank11重放一条序列，八个位置的平均损失是0.518150。另一个进程拿到相同数据，算出来也一样。现在有人想把这条样本从训练集里剔除。</p>
+<p>先别动原始数据。让数据处理程序交出四样东西，按顺序摆在一起看。输入是什么，模型在每一行输出什么，拿哪一个词元给这一行评分，最后又有哪些行真的算了分。把这四行对齐，很多看似奇怪的损失就能逐个解释。</p>
+<section class="lab compile" id="try-2">
+<h2>试一试，只改标签，损失会变多少</h2><p>九个词元交替出现，只有八个预测位置。输入0给出分数[0,4]，输入1给出[4,0]。从第0个位置起，把指定数量的目标从下一项改成当前项。</p>
+<div class="tools"><label>配错的位置数<select id="wrongN"><option>0</option><option>1</option><option>8</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 站在下标3，应该猜哪一个词</h2>
+<p>沿用上一节的九个词元<code>[0,1,0,1,0,1,0,1,0]</code>，下标从0开始。假设已经读到下标3，手里有<code>[0,1,0,1]</code>。模型要根据这段前文预测下标4的词元0。训练时整条序列可以一次交给模型，预测这一行时仍然不能看到后面的答案。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">输出行号</th>
+<th scope="col">这一行读到的最后一项</th>
+<th scope="col">分数按0、1排列</th>
+<th scope="col">目标来自哪个下标</th>
+<th scope="col">正确目标</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">0</td>
+<td class="right">0</td>
+<td><code>[0,4]</code></td>
+<td class="right">1</td>
+<td class="right">1</td>
+</tr>
+<tr>
+<td class="right">1</td>
+<td class="right">1</td>
+<td><code>[4,0]</code></td>
+<td class="right">2</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td class="right">2</td>
+<td class="right">0</td>
+<td><code>[0,4]</code></td>
+<td class="right">3</td>
+<td class="right">1</td>
+</tr>
+<tr>
+<td class="right">3</td>
+<td class="right">1</td>
+<td><code>[4,0]</code></td>
+<td class="right">4</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td class="right">7</td>
+<td class="right">1</td>
+<td><code>[4,0]</code></td>
+<td class="right">8</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td class="right">8</td>
+<td class="right">0</td>
+<td><code>[0,4]</code></td>
+<td class="right">没有下一项</td>
+<td class="right">不计分</td>
+</tr>
+</tbody></table></div>
+<p>假如第3行错拿了下标3的词元1，程序就会惩罚本来预测正确的模型。对照前一节的概率表，这一行的损失从0.018150涨到4.018150。把它放回八行里，平均值正好增加0.5。</p>
+<p>看清这两个坐标非常重要。排查记录若写“位置3损失异常”，先问它指输出行还是原始标签下标。进到数据处理程序查时，两处往往相差一格。</p>
+<h2>2 谁负责把答案移一格</h2>
+<p>把原始序列叫作<code>ids</code>。可以在计算交叉熵之前手动配对，也可以把这一步交给模型。只看传给模型的两个数组一模一样，还不能判断是否配错。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">采用哪种约定</th>
+<th scope="col">程序提供什么</th>
+<th scope="col">最终拿第0行和谁比</th>
+</tr></thead><tbody>
+<tr>
+<td>直接对输出算交叉熵</td>
+<td>取前八行输出，配<code>ids[1:]</code></td>
+<td>下标1的词元1</td>
+</tr>
+<tr>
+<td>模型内部移位</td>
+<td>传完整输入和等长的原始标签，由模型截取对应两端</td>
+<td>下标1的词元1</td>
+</tr>
+<tr>
+<td>两边都没移</td>
+<td>前八行配<code>ids[:-1]</code></td>
+<td>下标0的词元0</td>
+</tr>
+<tr>
+<td>两边都移了一次</td>
+<td>外侧先配好下一项，内侧又把目标往后取一格</td>
+<td>下标2的词元0</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://huggingface.co/docs/transformers/model_doc/gpt2">Transformers的GPT-2语言模型接口</a>明确说明标签在内部移位。若直接调用<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html">PyTorch交叉熵</a>，函数会按传入的行与类别索引计算，调用方要先完成配对。</p>
+<p>这条序列有个陷阱。它每隔两项就重复一次，没移位和移了两次，都可能拿到与当前位置相同的值，损失同样偏高。要把两种错误分开，可以在纸上把输入换成四个不同的符号甲、乙、丙、丁，只检查下标。第一行正确答案是乙，拿到甲说明没移，拿到丙说明移了两次。这里不需要让两类输出的模型真的预测四种符号。</p>
+<h2>3 有三个地方都叫掩码</h2>
+<figure><button class="zoom" aria-label="放大图片，不同文档之间的分块注意力掩码"><img src="https://pytorch.org/wp-content/uploads/2024/11/image-29.png" alt="不同文档之间的分块注意力掩码" width="1600" height="1439" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方博客原图 · 不同文档之间的分块注意力掩码　<a href="https://pytorch.org/wp-content/uploads/2024/11/image-29.png">看原图</a> · <a href="https://pytorch.org/blog/flexattention/">出处</a></figcaption></figure>
+<p>横轴是被读取的键，纵轴是发起查询的位置。黄色方块表示同一篇文档内允许互相看的区域。比如第3行能看到第3、4列。这张图只限制文档边界。自回归训练还要叠加因果限制，挡住第4列，并单独决定第3个位置的答案是否计分。</p>
+<p>想象一个样本末尾补了三个空位来凑足长度。模型不应该从空位里读信息，也不应该为预测填充符得分。前一条控制它能看见什么，后一条控制它在哪些位置交作业。推理时不算损失，前一条仍然有用。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要管的事</th>
+<th scope="col">在哪一步生效</th>
+<th scope="col">拿第3行做什么检查</th>
+</tr></thead><tbody>
+<tr>
+<td>因果掩码</td>
+<td>算注意力时</td>
+<td>允许读自己和前文，不能偷看下标4及以后的内容</td>
+</tr>
+<tr>
+<td>填充或分段掩码</td>
+<td>算注意力时</td>
+<td>在允许的前文里，继续排除填充或不应读到的其他文档</td>
+</tr>
+<tr>
+<td>损失掩码</td>
+<td>核对预测与标签时</td>
+<td>目标是否有效，是否计入损失和与分母</td>
+</tr>
+</tbody></table></div>
+<p>以整数标签为例，交叉熵可用<code>ignore_index=-100</code>忽略指定目标。若原始等长标签在模型内部移位，要取消第3行的评分，应把原始标签下标4设为−100。若已在外侧配好八个目标，则修改配对后下标3。只改标签副本，保留原输入。否则模型可能拿−100去查词嵌入表。</p>
+<p>还得查填充符与结束符是否共用一个编号。若它们共用编号，见到这个编号就忽略，真实文档末尾的结束符也会被忽略。应根据真实长度或明确的填充位置生成标签掩码，再单独检查最后一项是否符合训练目标。</p>
+<h2>4 两篇都没错，拼起来却多了一次错误</h2>
+<p>现在换一条合成输入。文档甲是<code>[0,1,0,1]</code>，文档乙是<code>[1,0,1,0,1]</code>。两篇内部都严格交替。为了减少填充，把它们拼成<code>[0,1,0,1,1,0,1,0,1]</code>。先假设这两篇应该彼此独立，不附加分隔词元。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">输出行</th>
+<th scope="col">预测的内容</th>
+<th scope="col">是否计入独立文档的损失</th>
+</tr></thead><tbody>
+<tr>
+<td>0至2</td>
+<td>甲内部的后三项</td>
+<td>计入3项</td>
+</tr>
+<tr>
+<td>3</td>
+<td>用甲最后的1预测乙开头的1</td>
+<td>排除这1项</td>
+</tr>
+<tr>
+<td>4至7</td>
+<td>乙内部的后四项</td>
+<td>计入4项</td>
+</tr>
+<tr>
+<td>8</td>
+<td>后面没有目标</td>
+<td>排除</td>
+</tr>
+</tbody></table></div>
+<p>若把两篇当作一篇，边界上模型根据1预测0，实际却碰到1，八项的均值又是0.518150。按两篇独立文档处理，甲有3项，乙有4项，七项的均值回到0.018150。乙的首词元仍然留在输入里，它负责预测乙的第二个词元。</p>
+<p>只忽略边界这一次预测，乙里面的其他位置仍可能读到甲。若要求文档独立，还要在注意力计算中限制上下文。<a href="https://docs.nvidia.com/nemo/megatron-bridge/latest/training/packed-sequences.html">NVIDIA的序列拼接说明</a>专门区分了预训练中的文档注意力边界。若训练方案原来就把语料当连续流处理，是否跨文档计分要按该方案核对，不能为了降低损失擅自删掉难预测的位置。</p>
+<h2>5 让可疑数据和处理程序分开接受检查</h2>
+<p>把第400次更新后的权重固定，关闭随机扰动，先在一个隔离副本里重放。比较样本时，也固定分词器、位置编号和可见上下文。两台八卡服务器都可复用下面这份排查表。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">对照操作</th>
+<th scope="col">如果观察到</th>
+<th scope="col">接下来做什么</th>
+</tr></thead><tbody>
+<tr>
+<td>同一段输入分别走旧版和新版数据处理</td>
+<td>词元相同，目标下标不同</td>
+<td>查移位、截断和标签拷贝</td>
+</tr>
+<tr>
+<td>分别单独计算两篇，再按独立文档拼接</td>
+<td>计分数从7变成8</td>
+<td>找出被意外计分的跨文档目标</td>
+</tr>
+<tr>
+<td>固定乙，只替换等长的甲</td>
+<td>乙内部的预测随甲明显改变</td>
+<td>若要求隔离，核对注意力和分段信息</td>
+</tr>
+<tr>
+<td>将rank11的输入与另一进程互换</td>
+<td>异常始终跟随同一段有效内容</td>
+<td>查原始数据质量，也保留难样本的可能</td>
+</tr>
+</tbody></table></div>
+<p>这份两类分数的小模型只看最后一个词元，无法验证真实注意力是否隔离。第三项要用确实读取前文的模型检查。即使换了甲以后乙没变，也还要核对实际传入的边界和注意力配置。</p>
+<h2>6 把处置意见写到具体位置</h2>
+<p>在本目录运行<a href="11-机器学习与深度学习基础/大模型预训练稳定性与数值排障/stability_step.py">CPU数值实验</a>，对照标签正确、同位置误标和仅错一处的损失。程序的<code>one_bad</code>改错了下标0，前面的手算把错误放在下标3。两次平均损失相同，逐行看才能找出各自错在哪里。拼接的例子另外在纸上算。</p>
+<pre tabindex="0"><code>python3 -B stability_step.py
+</code></pre>
+<p><strong>练习。</strong> 按本节第一张表，原始交替序列的第3行配错了标签，本节拼接后的序列也只错一处。两边都是0.518150，是否都把第3行忽略掉？</p>
+<p>原始序列下标4有合法答案0。应修正标签，保留八个目标。独立拼接题的下标4是第二篇的开头，前一篇不负责预测它。此处按约定排除跨文档目标，留下七个。两个做法最后都能算出0.018150，正确分母却不同。</p>
+<p>只有查到原始记录确有解码损坏、内容截断违反约定等证据，才考虑按数据规则隔离相应记录并保留版本和原因。若标签、掩码与输入都对，模型只是没猜中，保留这条难样本。若某一行已经出现无穷大或非数，下一步应追查最早出现非有限值的运算。</p>
+<footer><a href="#unit-01">上一节<br><strong>01 损失突然升高，先算哪笔账</strong></a><a href="#unit-03">下一节<br><strong>03 损失还在正常下降，梯度怎么先坏了</strong></a></footer></article>
+<article id="unit-03" data-quiz="05-面试题收集/大模型预训练稳定性与数值排障追问.md">
+<div class="meta"><span>首个异常值</span><span>第3节 / 共8节</span></div>
+<h1 tabindex="-1">03 损失还在正常下降，梯度怎么先坏了</h1><p>同一批8个预测位置，同一份权重。第一次运行得到损失0.018150，参数动了一小步。第二次损失也是0.018150，实验程序却拒绝写入新权重。</p>
+<p>先猜一猜，哪一项会暴露这两次运行的差别？换一份标签重新算损失，可能一点也看不出来。<strong>前向计算问的是某一点上的函数值，反向计算问的是这个点附近的斜率。</strong> 值算得出来，斜率仍可能大到无法表示。</p>
+<section class="lab compile" id="try-3">
+<h2>试一试，同样的八个位置，在哪一步出错</h2><p>对照stability_step.py的CPU结果。前两项把分数乘20000，转换后再用FP32计算损失。第三项在原损失上加一个初值为零的参数的平方根。最后一项保留原计算。</p>
+<div class="tools"><label>选择独立实验<select id="probe"><option>fp16</option><option>bf16</option><option>backward_inf</option><option>clean</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 把三个容易混淆的读数分开</h2>
+<p>第401次更新尚未提交，11号进程打印了一行异常。翻日志之前先分清读数的类型。第2节错一处标签，损失从0.018150变成0.518150。这个数比较大，但仍然能拿来做算术。下面两种数就不同了。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">读数</th>
+<th scope="col">在这个例子里怎么来的</th>
+<th scope="col">继续计算会怎样</th>
+</tr></thead><tbody>
+<tr>
+<td>有限的大数80000</td>
+<td>把模型给出的分数4乘20000</td>
+<td>在单精度中能保存，写入范围更小的格式时可能越界</td>
+</tr>
+<tr>
+<td>正无穷Inf</td>
+<td>本例将80000写进FP16</td>
+<td>再转回更宽的浮点格式，读出来仍是无穷大</td>
+</tr>
+<tr>
+<td>非数NaN</td>
+<td>正无穷减正无穷没有确定结果</td>
+<td>许多后续运算也变成NaN，普通大小比较很难发现它</td>
+</tr>
+<tr>
+<td>精确的零</td>
+<td>两类分数相差太大，有限精度下正确类的概率舍入成1</td>
+<td>有可能同时得到零损失和零梯度，程序不会自动报警</td>
+</tr>
+</tbody></table></div>
+<p>只写<code>loss &gt; 10</code>会漏掉NaN。用<a href="https://docs.pytorch.org/docs/2.16/generated/torch.isfinite.html">torch.isfinite</a>逐元素判断，可以同时筛出NaN、正无穷和负无穷。若注意力实现有意把被遮住的位置设为负无穷，先按该算子的约定区分允许和不允许的位置。要检查的是有效分数、有效行和后续输出。完全被遮住的一行也要单列。</p>
+<h2>2 顺着一行分数找到第一次越界</h2>
+<p>在装有PyTorch的环境进入本节目录，运行<a href="11-机器学习与深度学习基础/大模型预训练稳定性与数值排障/stability_step.py">单步程序</a>。每次都从同一张两行两列的参数表开始。它只在CPU上算，刻意把一次格式转换放到可观察的位置。</p>
+<pre tabindex="0"><code>python3 -B stability_step.py --case clean
+python3 -B stability_step.py --case fp16
+python3 -B stability_step.py --case backward_inf
+</code></pre>
+<p>把<code>fp16</code>的<code>checks</code>按执行次序摊开。词元0查到第0行，列下标从0开始。<code>[0,1]</code>指第一个预测位置的第二个分数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察位置</th>
+<th scope="col">第0行或标量</th>
+<th scope="col">到这里知道了什么</th>
+</tr></thead><tbody>
+<tr>
+<td>取出分数logits</td>
+<td>[0,4]</td>
+<td>两个数都有限</td>
+</tr>
+<tr>
+<td>放大分数scaled_logits</td>
+<td>[0,80000]</td>
+<td>故意放大了差距，数据本身尚未越界</td>
+</tr>
+<tr>
+<td>写入半精度后再读回cast_logits</td>
+<td>[0,Inf]</td>
+<td>第一个坏点落在第0行第1列</td>
+</tr>
+<tr>
+<td>交叉熵ce</td>
+<td>NaN</td>
+<td>损失函数接到的输入已经坏了</td>
+</tr>
+<tr>
+<td>反向与更新</td>
+<td>未执行</td>
+<td>参数最大改变量为0</td>
+</tr>
+</tbody></table></div>
+<p>通常算指数前先减行内最大值，避免把大正数直接送进指数函数。对[0,80000]做这件事可以得到[−80000,0]。输入改成[0,Inf]，第二个位置会遇到Inf−Inf。这解释了为什么稳定的实现也救不回已经写坏的输入。本次实验特意观察坏值传播到损失为止。真实任务应按统一的异常协议尽早停止这一批的后续计算。</p>
+<h2>3 做一次损失完全相同的反向对照</h2>
+<figure><button class="zoom" aria-label="放大图片，沿计算图反向求导的中间量"><img src="https://pytorch.org/wp-content/uploads/2021/06/computational_graph_reverse_auto_differentiation.png" alt="沿计算图反向求导的中间量" width="1018" height="818" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方博客原图 · 沿计算图反向求导的中间量　<a href="https://pytorch.org/wp-content/uploads/2021/06/computational_graph_reverse_auto_differentiation.png">看原图</a> · <a href="https://pytorch.org/blog/overview-of-pytorch-autograd-engine/">出处</a></figcaption></figure>
+<p>上半行从左向右算乘法和对数，下半行从右向左传斜率。每个反向节点既要接上游传来的梯度，又要用到前向保存的量。沿着这个方向看，前向的最后一项反倒是反向排查的起点。</p>
+<p>实验给原来的交叉熵加了一项<code>sqrt(w[0,0])</code>。初始参数恰好是零。加上零，损失自然没变。可当这个参数是一个很小的正数x时，平方根的导数是1÷(2√x)。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">x</th>
+<th scope="col">前向贡献√x</th>
+<th scope="col">这一项的导数</th>
+</tr></thead><tbody>
+<tr>
+<td>0.01</td>
+<td class="right">0.1</td>
+<td class="right">5</td>
+</tr>
+<tr>
+<td>0.0001</td>
+<td class="right">0.01</td>
+<td class="right">50</td>
+</tr>
+<tr>
+<td>0.000001</td>
+<td class="right">0.001</td>
+<td class="right">500</td>
+</tr>
+<tr>
+<td>0</td>
+<td class="right">0</td>
+<td class="right">右侧斜率没有有限极限，本例反向得到正无穷</td>
+</tr>
+</tbody></table></div>
+<p>所以<code>backward_inf</code>的第一处异常出现在参数梯度<code>gradient[0,0]</code>。同一行列号在上个实验指模型输出，这里指参数表，必须一起记录张量名。可对照<a href="https://docs.pytorch.org/docs/2.9/notes/autograd.html">PyTorch对不可导点的约定</a>。若真实模型在求范数或归一化时遇到零，要先确认这个零来自合法输入、空分组还是上游截断。改成加一个小量会改变函数和梯度，需要验证新的定义是否符合训练目标。</p>
+<h2>4 在几十层模型里缩小范围</h2>
+<figure><button class="zoom" aria-label="放大图片，从端到端读数逐层缩小调查范围"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/10/figure-5-2.webp" alt="从端到端读数逐层缩小调查范围" width="1800" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 从端到端读数逐层缩小调查范围　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/10/figure-5-2.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/">出处</a></figcaption></figure>
+<p>原图讨论怎样定位两次运行之间的数值差异。把它借来排查非有限值时，可以先盯模块，再拆算子。只有当输入和状态都对得上，且输出首次出现差异时，才有理由把排查范围缩到这一步。</p>
+<p>假设日志只显示第24层之后的输出异常。在能稳定重放的副本上，先检查嵌入输出、第12层末和第24层末。若第12层干净，再看第18层。假设最终收窄到第17层，分别记录归一化、注意力、残差相加和前馈网络的输入输出。此法需要异常能沿这条路径持续传播。分支、掩码和数值替换都可能把异常暂时遮掉，必要时把分支和汇合处一起查。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要留的字段</th>
+<th scope="col">一条例子</th>
+<th scope="col">为什么要留</th>
+</tr></thead><tbody>
+<tr>
+<td>尝试号、进程、样本</td>
+<td>401、11、6411</td>
+<td>重做同一步时能找到原来那一条</td>
+</tr>
+<tr>
+<td>方向、模块、张量名</td>
+<td>前向、第17层、注意力输入</td>
+<td>把不同分支与反向梯度分开</td>
+</tr>
+<tr>
+<td>类型、有效元素、异常数</td>
+<td>FP16、有效8项、1项非有限</td>
+<td>避免把设计允许的遮挡值也算进去</td>
+</tr>
+<tr>
+<td>前一个正常位置</td>
+<td>转换前最大绝对值80000</td>
+<td>区别来源已经坏和写入时越界</td>
+</tr>
+</tbody></table></div>
+<p>表中层号是定位演练。CPU程序只有小参数表。它报告的是<strong>已布置的观察点中首次发现异常的位置</strong>，并不能给出融合内核内部哪条指令先出问题。</p>
+<h2>5 把检查放进一次可控的重放</h2>
+<p>下面的函数用于检查一个应当全部有限的小张量。它只留下位置和数值类型，不保存输入文本。先在单进程重放中确认能捕获异常。</p>
+<pre tabindex="0"><code>import torch
+
+def first_bad(name, tensor):
+    value = tensor.detach()
+    indices = (~torch.isfinite(value)).nonzero()
+    if not indices.numel():
+        return None
+    index = indices[0].tolist()
+    return name, index, str(value[tuple(index)].item())
+
+print(first_bad("scores", torch.tensor([[0., 80000.]]).half()))
+</code></pre>
+<p>预期返回<code>('scores', [0, 1], 'inf')</code>。检查每层全部元素、提取下标并读回CPU可能占用显存并引入同步。生产排查先限定一小段时间和少量层，复现时再加密检查。<a href="https://docs.pytorch.org/docs/2.16/autograd.html">自动求导异常检测</a>可以辅助寻找产生异常反向节点的前向调用。它有额外开销，而且只检查NaN时会漏掉本例的Inf。</p>
+<h2>6 练习，为什么11号先报警还不够</h2>
+<p>八卡A100上的0到7号、八卡H200上的8到15号各有一个模型副本。假设第一次只在11号上发现非有限梯度，其他进程稍后也报错。你能从这里断定H200的第3张卡有故障吗？</p>
+<p>先看采到的是本地梯度还是已经跨进程求和的梯度。再在独立重放中把6411号合成样本与一条已知正常样本交换，保持权重、随机状态和计算精度一致。若异常跟着样本走，去查标签、长度、输入范围和对应算子。若同一张卡反复在不同样本上失败，才继续对照软件栈、设备错误和相同精度下的重放记录。若第一次记录已在归约之后，先补本地证据。</p>
+<p>不能让11号自己返回，留下其他进程继续等它。第6节会把局部检查变成所有进程都能执行的决策。眼下先解决另一个问题，为什么把80000放进另一种同样只占16位的格式，程序就不再报错了？</p>
+<footer><a href="#unit-02">上一节<br><strong>02 损失只多了0.5，怎样找出错在哪一格</strong></a><a href="#unit-04">下一节<br><strong>04 都是16位，为什么换成BF16就不再溢出</strong></a></footer></article>
+<article id="unit-04" data-quiz="05-面试题收集/大模型预训练稳定性与数值排障追问.md">
+<div class="meta"><span>反向缩放</span><span>第4节 / 共8节</span></div>
+<h1 tabindex="-1">04 都是16位，为什么换成BF16就不再溢出</h1><p>同一组参数，同一条合成序列。把模型给出的4放大到80000，在一次转换之后，FP16实验报出无穷大，BF16实验给出79872。第二次实验能走到优化器，这个结果就能用来训练了吗？</p>
+<p>把这一步拆开看。有时数太大，装不下。有时两个数都装得下，存进去却变成了同一个数。还有一种更隐蔽的情况，损失看着正常，一条很小的梯度在回去的路上变成了零。三种情况处理起来各不相同。</p>
+<section class="lab compile" id="try-4">
+<h2>试一试，梯度先放大，再缩回去</h2><p>把真实梯度乘以缩放倍率，再检查这个结果转成FP16会怎样。倍率本身保存在FP32。这里只追踪一个中间值，FP16的最大有限正数为65504。</p>
+<div class="tools"><label>真实梯度<select id="trueGrad"><option>0.25</option><option>2</option></select></label><label>缩放倍率<select id="scale"><option>16384</option><option>32768</option><option>65536</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先把16位分给范围和精度</h2>
+<p>把一个二进制浮点数想成科学计数法。正负用一位表示，指数决定小数点可以移动多远，剩下的小数位决定在这一档里能排下多少个不同的数。以区间[1,2)为例，1后面加多小的一步才能碰到下一个数？</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">格式</th>
+<th scope="col">指数位</th>
+<th scope="col">显式小数位</th>
+<th scope="col">1右边的间距</th>
+<th scope="col">最大有限正数约为</th>
+</tr></thead><tbody>
+<tr>
+<td>FP16</td>
+<td>5</td>
+<td>10</td>
+<td>1/1024</td>
+<td>65504</td>
+</tr>
+<tr>
+<td>BF16</td>
+<td>8</td>
+<td>7</td>
+<td>1/128</td>
+<td>3.39×10³⁸</td>
+</tr>
+<tr>
+<td>FP32</td>
+<td>8</td>
+<td>23</td>
+<td>1/8388608</td>
+<td>3.40×10³⁸</td>
+</tr>
+</tbody></table></div>
+<p>1.001在FP16里能和1分开，在BF16里按最近值舍入就回到了1。再往上换一档，间距还会翻倍。80000落在65536与131072之间，BF16这一档相邻两个数相隔512。下面一个是79872，距离128。上面一个是80384，距离384。现在你能预报程序会选哪一个了。</p>
+<p>同样的间距问题也会发生在写回权重时。假设权重为1，本次只想增加0.001。如果每次都把结果写回BF16，连续做很多次也可能一直得到1。把权重和更新保留在FP32，再为适合的算子使用低精度，就有机会让这些小变化累积起来。检查实际参数、梯度和优化器状态各自的类型，别只读训练配置里的一项精度开关。</p>
+<h2>2 跟着80000走过一次前向</h2>
+<p>在本目录运行<a href="11-机器学习与深度学习基础/大模型预训练稳定性与数值排障/stability_step.py">单步程序</a>。两次都让高精度分数乘20000，随后只改变转换格式，最后转回FP32计算交叉熵。程序用CPU刻意隔开这些环节。</p>
+<pre tabindex="0"><code>python3 -B stability_step.py --case fp16
+python3 -B stability_step.py --case bf16
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">检查点</th>
+<th scope="col">FP16组</th>
+<th scope="col">BF16组</th>
+</tr></thead><tbody>
+<tr>
+<td>原始第一行</td>
+<td>[0,4]</td>
+<td>[0,4]</td>
+</tr>
+<tr>
+<td>放大后</td>
+<td>[0,80000]</td>
+<td>[0,80000]</td>
+</tr>
+<tr>
+<td><code>cast_logits</code>转回FP32后</td>
+<td>[0,inf]</td>
+<td>[0,79872]</td>
+</tr>
+<tr>
+<td>正确目标的交叉熵</td>
+<td>本例得到NaN</td>
+<td>本例得到0</td>
+</tr>
+<tr>
+<td>参数实际改变量</td>
+<td>0，拒绝更新</td>
+<td>0，调用了SGD，梯度为零</td>
+</tr>
+</tbody></table></div>
+<p>第一组在转换时已经丢掉了80000这个数。再用FP32接收，只能接到无穷大。稳定的Softmax通常先减去这一行的最大值，遇到正无穷减正无穷仍然会出错。此时去调反向的损失缩放倍率，赶不上这次故障。</p>
+<p>第二组的目标正好是分数更大的那一项。减掉最大值后，另一项的指数是<code>exp(-79872)</code>，在本次计算中舍入为0。正确类的概率成了1，两项梯度都为0。试着给相同的分数换一个错误目标，损失就会接近79872。该追查的是分数为什么被放大到这个程度。只看<code>stepped=true</code>，会漏掉整张参数表没有变化这个事实。</p>
+<h2>3 一个很小的梯度怎样活着传回来</h2>
+<figure><button class="zoom" aria-label="放大图片，单精度训练中的激活梯度分布"><img src="https://developer.nvidia.com/blog/parallelforall/wp-content/uploads/2017/10/ssd_ag_log_histo_coarse.png" alt="单精度训练中的激活梯度分布" width="898" height="575" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 单精度训练中的激活梯度分布　<a href="https://developer.nvidia.com/blog/parallelforall/wp-content/uploads/2017/10/ssd_ag_log_histo_coarse.png">看原图</a> · <a href="https://developer.nvidia.com/blog/mixed-precision-training-deep-neural-networks/">出处</a></figcaption></figure>
+<p>图里的横轴按2的幂划分梯度大小。先看最左边已经为零的那一栏，再看两条界线之间原本非零的数。FP16最小正规正数为2⁻¹⁴，再小还可以用次正规数表示到2⁻²⁴，能保留的有效位逐渐减少。具体算子也可能把次正规数冲成零。图里统计的是特定模型的一层层激活梯度，换模型要重做统计。</p>
+<p>假设反向传播途中要把一个2⁻³⁰的数写进FP16。等到它变成零，再乘上一万也没有用。我们把起点的标量损失先乘一个常数S。根据链式法则，求导时这个常数会一路乘下来。等反向走完，再在足够高的精度下把参数梯度除回去。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">路径</th>
+<th scope="col">经过FP16的值</th>
+<th scope="col">在FP32中还原</th>
+</tr></thead><tbody>
+<tr>
+<td>直接传递</td>
+<td>2⁻³⁰舍入成0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>S取2¹⁴</td>
+<td>2⁻¹⁶，可表示的次正规数</td>
+<td>若保留次正规数，得到2⁻³⁰</td>
+</tr>
+<tr>
+<td>S取2¹⁶</td>
+<td>2⁻¹⁴，正规数</td>
+<td>2⁻³⁰</td>
+</tr>
+</tbody></table></div>
+<p>代价是大的梯度也被放大。若同一条路径上还有一个梯度为2，乘2¹⁶后得到131072，已经越界。合适的倍率要同时照顾小数和大数。反向公式本身在某处无定义时，缩放同样救不回来，例如上一节的零点开方。</p>
+<h2>4 为什么倍率需要跟着训练改变</h2>
+<figure><button class="zoom" aria-label="放大图片，不同精度和损失缩放设置下的训练曲线"><img src="https://developer.nvidia.com/blog/parallelforall/wp-content/uploads/2017/10/bigLSTM_blog.png" alt="不同精度和损失缩放设置下的训练曲线" width="687" height="410" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 不同精度和损失缩放设置下的训练曲线　<a href="https://developer.nvidia.com/blog/parallelforall/wp-content/uploads/2017/10/bigLSTM_blog.png">看原图</a> · <a href="https://developer.nvidia.com/blog/mixed-precision-training-deep-neural-networks/">出处</a></figcaption></figure>
+<p>看图中灰线什么时候离开黑线，再看使用128倍缩放的绿线。黑线给出这次实验的单精度对照。能从图中读出的是这个模型在这些条件下的表现。直接把128填到另一份训练配置里，未必能得到相同的曲线。</p>
+<p>PyTorch的自动混合精度有两项可以分别检查。<code>autocast</code>按设备、算子和输入类型选择计算格式，实际计算中多种格式会同时出现。<code>GradScaler</code>则在反向之前放大损失，检查梯度是否出现非有限值，并根据结果调整后续倍率。常见的FP16训练会用到两者。BF16的指数范围较宽，许多流程直接使用自动选精度，仍需检查溢出、舍入和更新量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">本轮情况</th>
+<th scope="col">优化器这一次怎么做</th>
+<th scope="col">倍率接下来怎么走</th>
+</tr></thead><tbody>
+<tr>
+<td>梯度有限，连续成功次数还少</td>
+<td>正常更新</td>
+<td>保留倍率</td>
+</tr>
+<tr>
+<td>连续成功达到设置的间隔</td>
+<td>正常更新</td>
+<td>尝试放大</td>
+</tr>
+<tr>
+<td>检测到非有限梯度</td>
+<td>跳过受影响的优化器更新</td>
+<td>降低倍率，重新积累成功次数</td>
+</tr>
+</tbody></table></div>
+<p>偶尔一次回退和每一批都回退的诊断方向不同。把倍率、未缩放损失、是否真的写入参数和样本编号排在同一行。若总在同一条长序列上失败，拿这一条去查前向范围。若倍率一路下降，先找第一次坏值，别假定它永远大于等于1。</p>
+<h2>5 两个微批为什么只能在最后除一次</h2>
+<p>假设两个等权微批对同一参数的真实梯度分别为2和6，目标是平均值4。各自损失先除以2。若全程倍率为8，累积缓冲区先收到8，再加24，最后除8，正好得到4。若第一份提前除回去，缓冲区里就成了1加24，末尾再除8只剩3.125。</p>
+<p>下面按<a href="https://docs.pytorch.org/docs/2.9/notes/amp_examples.html">PyTorch 2.9的AMP示例</a>写出单进程、单个优化器的一次更新。假设已有两个等大小、有效目标数相同的微批，每批损失取均值。模型和优化器已准备好，<code>scaler</code>在训练开始时创建并跨步复用。这段是GPU代码的读法，前面的CPU程序没有调用CUDA。</p>
+<pre tabindex="0"><code># 训练开始前只做一次
+scaler = torch.amp.GradScaler("cuda")
+
+# 以下是一个完整的累积窗口
+optimizer.zero_grad(set_to_none=True)
+for inputs, targets in two_batches:
+    with torch.autocast(device_type="cuda", dtype=torch.float16):
+        loss = loss_fn(model(inputs), targets) / 2
+    scaler.scale(loss).backward()
+
+scaler.unscale_(optimizer)
+torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+scaler.step(optimizer)
+scaler.update()
+</code></pre>
+<p>每个优化器在同一次更新中最多显式反缩放一次。需要查看或裁剪真实梯度，就把这一步放在累积结束后。<code>step</code>会利用已记录的检查结果决定是否调用优化器，<code>update</code>随后处理倍率。例中假定优化器管理全部模型参数。若只训练部分参数，检查与裁剪也要对齐这部分。若有效词元数不同，第6节会给出新的分母。</p>
+<h2>6 两台机器怎样做同一份对照</h2>
+<p><strong>练习。</strong> 假设只有一个中间梯度需要转FP16。先用纸笔把两行补完，再打开阅读版切换倍率。倍率本身保存在FP32里。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">真实梯度</th>
+<th scope="col">乘16384</th>
+<th scope="col">乘32768</th>
+<th scope="col">乘65536</th>
+</tr></thead><tbody>
+<tr>
+<td>0.25</td>
+<td>4096</td>
+<td>8192</td>
+<td>16384</td>
+</tr>
+<tr>
+<td>2</td>
+<td>32768</td>
+<td>65536，溢出</td>
+<td>131072，溢出</td>
+</tr>
+</tbody></table></div>
+<p>在八卡A100与八卡H200上设计对照时，先各选一个隔离副本，固定权重和合成输入，按FP32、BF16、FP16分别记录同一算子前后的范围、梯度与参数差。再在各自八卡内核对副本一致性。两机联合做DDP时，如果归约的是放大后的梯度，各进程需要相同的倍率。一个进程用8，另一个用16，加起来后无法用一个共同除数还原任意两份原始梯度的和。</p>
+<p>下一节把倍率放在一边，直接追问一个所有值都有限的问题。若某一次梯度大了1000倍，权重究竟多走了多少？</p>
+<p>延伸阅读可查<a href="https://docs.pytorch.org/docs/2.9/amp.html">自动混合精度的算子与类型规则</a>和<a href="https://docs.nvidia.com/deeplearning/performance/mixed-precision-training/index.html">NVIDIA混合精度训练指南</a>。</p>
+<footer><a href="#unit-03">上一节<br><strong>03 损失还在正常下降，梯度怎么先坏了</strong></a><a href="#unit-05">下一节<br><strong>05 梯度放大1000倍，权重跟着变多少</strong></a></footer></article>
+<article id="unit-05" data-quiz="05-面试题收集/大模型预训练稳定性与数值排障追问.md">
+<div class="meta"><span>梯度裁剪</span><span>第5节 / 共8节</span></div>
+<h1 tabindex="-1">05 梯度放大1000倍，权重跟着变多少</h1><p>第401次更新前，标签正确，损失和梯度都通过了有限性检查。可是有一层的梯度范数从平常的0.018附近跳到了将近18。有人建议把裁剪上限设成1。先别急着选阈值。若这一层有四个参数，是让每个参数最多改1，还是让四个参数合起来最多改1？学习率又在哪里起作用？</p>
+<p>我们把模型缩小到四个参数，逐格算完这次更新。然后换掉优化器，再判断刚才的结论还能用几条。</p>
+<section class="lab compile" id="try-5">
+<h2>试一试，同一张参数表，最大一格改了多少</h2><p>沿用八个正确目标，四格参数的梯度绝对值相同。这里直接改变损失的倍数，不做反缩放。按总范数裁剪后，用学习率0.1的普通SGD更新一次。</p>
+<div class="tools"><label>损失倍数<select id="factor"><option>1000</option><option>1</option></select></label><label>裁剪设置<select id="clip"><option>上限1</option><option>不裁剪</option><option>上限0.1</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 梯度怎样越传越大</h2>
+<p>假设一串运算只处理一个数，每一层把输入乘2。最后一个输出增加一点，损失按同样的量增加。倒着算，最后一层的输入多一点，经过乘2，给损失带来的变化就会放大两倍。再往前一层，影响变成四倍。链式法则把沿途的局部导数乘到了一起。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从末端往前走</th>
+<th scope="col">每层局部导数为2</th>
+<th scope="col">每层局部导数为0.5</th>
+</tr></thead><tbody>
+<tr>
+<td>1层</td>
+<td>2</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td>5层</td>
+<td>32</td>
+<td>0.03125</td>
+</tr>
+<tr>
+<td>10层</td>
+<td>1024</td>
+<td>0.0009765625</td>
+</tr>
+</tbody></table></div>
+<p>在真实网络里，向量之间的导数要看方向，残差分支还会把不同路径的贡献相加。这个小例子只解释连续放大和衰减的来源。要判断是否发生了梯度爆炸，可以把同一微批在若干层输出处的梯度大小记下来，沿反向顺序找从哪一段开始异常偏大。比较不同宽度的层时，同时看每个元素的均方根，元素多的层自然可能有更大的总范数。</p>
+<p>还有一种特别容易混淆的情况。若训练程序把对1000个有效位置的平均改成了求和，同一批上每个参数的梯度都会恰好放大1000倍。模型的深度一层没变。见到突然出现的整数倍差距，先复算分母、累积次数和损失权重。</p>
+<h2>2 把四个偏导数算出来</h2>
+<p>继续用前四节的九个词元。参数表的第0行是[0,4]，第1行是[4,0]。输入决定读哪一行，两列分别给词元0和1打分。一共八个预测位置，刚好各读四次。八个答案全对齐，平均交叉熵约为0.018150。</p>
+<p>看第一个位置。正确答案是1，分数为4。记两个分数为a、b，这一项的损失可以写成<code>log(exp(a)+exp(b))-b</code>。对a求导，得到<code>exp(a)/(exp(a)+exp(b))</code>。对b求导，同理得到第二类的概率，再减1。于是梯度就是预测概率减去正确答案对应的独热向量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">读到的行</th>
+<th scope="col">一次预测的梯度</th>
+<th scope="col">参与八项平均后的两格梯度</th>
+</tr></thead><tbody>
+<tr>
+<td>第0行，目标1</td>
+<td>[+0.01798621,−0.01798621]</td>
+<td>[+0.008993105,−0.008993105]</td>
+</tr>
+<tr>
+<td>第1行，目标0</td>
+<td>[−0.01798621,+0.01798621]</td>
+<td>[−0.008993105,+0.008993105]</td>
+</tr>
+</tbody></table></div>
+<p>每行读了四次，最后除以八，所以每格都要再乘二分之一。普通随机梯度下降SGD沿负梯度方向走，第一行左边那一格会变小，右边会变大。这个方向合理，模型会把正确答案排得更靠前。</p>
+<p>把四格看作一个向量。二范数G就是四份平方相加再开方。由于绝对值相同，得到<code>G=2×0.008993105≈0.01798621</code>。先拿这条算式核对正常组，再把整个目标直接乘1000，得到约17.98621。</p>
+<h2>3 裁剪究竟改了哪一个数</h2>
+<p>想象只允许这根梯度向量的长度最多为1。让它保持方向，把每一格都乘相同的系数。按照本次<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.utils.clip_grad_norm_.html">PyTorch范数裁剪</a>实验的计算方式，可以用<code>min(1,上限/(G+0.000001))</code>复算。很小的正数用来保护分母。已经短于上限的向量不会被主动拉长。</p>
+<p>在本目录连续运行下面三次。每次都会重新创建同一张参数表，学习率都是0.1，没有动量和权重衰减。</p>
+<pre tabindex="0"><code>python3 -B stability_step.py --case clean
+python3 -B stability_step.py --case large_raw
+python3 -B stability_step.py --case large_clipped
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col"><a href="11-机器学习与深度学习基础/大模型预训练稳定性与数值排障/stability_step.py">单步程序</a>中的实验</th>
+<th scope="col">送去反向的损失</th>
+<th scope="col">裁剪前G</th>
+<th scope="col">交给SGD的范数</th>
+<th scope="col">最大一格改变量</th>
+</tr></thead><tbody>
+<tr>
+<td>clean</td>
+<td>0.018150</td>
+<td>0.017986</td>
+<td>0.017986</td>
+<td>0.00089931</td>
+</tr>
+<tr>
+<td>large_raw</td>
+<td>18.149928</td>
+<td>17.986210</td>
+<td>17.986210</td>
+<td>0.89931050</td>
+</tr>
+<tr>
+<td>large_clipped</td>
+<td>18.149928</td>
+<td>17.986210</td>
+<td>约1</td>
+<td>约0.05000000</td>
+</tr>
+</tbody></table></div>
+<p>看最后一行。每格梯度的绝对值原来约8.993，缩短后各约0.5。再乘学习率0.1，才得到每格约0.05。四格合在一起，<strong>参数改变量的二范数</strong>约为0.1。程序还保留了未乘1000的<code>ce</code>，三次读数相同。这里故意放大了训练目标，后面没有除回去，和上一节的AMP实验分开比较。</p>
+<p><code>clip_grad_norm_</code>会原地改梯度，返回的是裁剪前的总范数。若日志显示17.986，不足以说明裁剪失效。重新读取梯度并求一次范数，再对照<code>grad_norm_after</code>。遇到无穷大时，试图靠乘零挽救还可能得到NaN。隔离重放可以用<code>error_if_nonfinite=True</code>立刻停下并取证。训练进程要按下一节的约定共同处理异常。</p>
+<h2>4 为什么换了AdamW就要重算</h2>
+<p>普通SGD的第一步可以直接用学习率乘梯度。换成<a href="https://docs.pytorch.org/docs/2.9/generated/torch.optim.AdamW.html">AdamW</a>，优化器还存着过去梯度的移动平均，以及梯度平方的移动平均。前者影响方向，后者给不同参数调整步长。校正初期偏差后，用前者除以后者的平方根加上一个很小的正数，再乘学习率。权重衰减另外计算。</p>
+<p>为了单独看清差异，设一个参数初值为4，学习率0.1，历史从零开始，先关闭衰减。第一次非零梯度为g，经过偏差校正，两个平均值恰好是g和g²。取极小常数为10⁻⁸。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">这一步的g</th>
+<th scope="col">普通SGD减去多少</th>
+<th scope="col">AdamW第一步减去多少</th>
+</tr></thead><tbody>
+<tr>
+<td>0.01</td>
+<td>0.001</td>
+<td>约0.1</td>
+</tr>
+<tr>
+<td>10</td>
+<td>1</td>
+<td>约0.1</td>
+</tr>
+<tr>
+<td>−10</td>
+<td>−1</td>
+<td>约−0.1</td>
+</tr>
+</tbody></table></div>
+<p>两次正梯度相差1000倍，第一步的比值<code>g/(|g|+10⁻⁸)</code>却都接近1。若再把权重衰减设为0.01，这个参数还会因衰减减少<code>0.1×0.01×4=0.004</code>。从第二步起，历史也进入分子和分母。一次异常即使没把权重推远，也可能改变后面好多步的更新。</p>
+<p>同一层最好一起记下梯度范数、更新前的参数范数、更新前后之差的范数和实际学习率。若参数原来接近零，微小变化除以很小的数也能造出巨大的相对值。这时把绝对改变量放在旁边看。</p>
+<h2>5 在哪一刻采数，决定你能回答什么</h2>
+<figure><button class="zoom" aria-label="放大图片，两阶段BERT预训练中的学习率衰减对照"><img src="https://developer.nvidia.com/blog/wp-content/uploads/2019/12/BERT-Phase1-pretraining-Fig-5.png" alt="两阶段BERT预训练中的学习率衰减对照" width="647" height="442" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 两阶段BERT预训练中的学习率衰减对照　<a href="https://developer.nvidia.com/blog/wp-content/uploads/2019/12/BERT-Phase1-pretraining-Fig-5.png">看原图</a> · <a href="https://developer.nvidia.com/blog/pretraining-bert-with-layer-wise-adaptive-learning-rates/">出处</a></figcaption></figure>
+<p>图里比较的是BERT两阶段训练中不同的学习率衰减设置。读到第二阶段时，先核对横轴的起点与阶段边界，再看两种衰减曲线对应的损失。图中没有裁剪前后的梯度，无法据此挑选裁剪阈值。它提醒我们，查更新幅度时还要把学习率和训练阶段对齐。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察到的变化</th>
+<th scope="col">先对照哪份记录</th>
+<th scope="col">下一次只改什么</th>
+</tr></thead><tbody>
+<tr>
+<td>每层都多出近似相同的倍数</td>
+<td>损失分母、倍率、累积次数</td>
+<td>固定原批，恢复原归约方式</td>
+</tr>
+<tr>
+<td>只在某一层往前急剧放大</td>
+<td>该层前后的激活和反向输入</td>
+<td>固定样本，只把这一段切到高精度重放</td>
+</tr>
+<tr>
+<td>梯度正常，参数改变量突增</td>
+<td>实际学习率、优化器历史、衰减</td>
+<td>还原更新前的完整优化器状态</td>
+</tr>
+<tr>
+<td>每一批都触发裁剪</td>
+<td>同阶段的裁剪前分布与触发比例</td>
+<td>查清尺度变化后，用相同批次对照两个阈值</td>
+</tr>
+</tbody></table></div>
+<p>八卡A100与八卡H200组成纯DDP时，每个副本在同步结束后都有完整的平均梯度。同样的范数报十六遍，不能把十六份平方再相加，否则会多出四倍。若采用参数分片，每个进程可能只持有梯度的一段。先区分分片与副本，再用框架支持的全局裁剪方法，确保每个独立元素只计一次。</p>
+<h2>6 练习，两个分片各自裁剪会怎样</h2>
+<p>某个模型的梯度只有两格，分别为3和4，分属不同分片。上限是1。忽略保护分母的小量，先各自裁剪一次，再合起来裁剪一次。哪一种还能保持原方向？</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">计算方法</th>
+<th scope="col">最终两格</th>
+<th scope="col">最终长度</th>
+<th scope="col">两格之比</th>
+</tr></thead><tbody>
+<tr>
+<td>各自裁剪</td>
+<td>[1,1]</td>
+<td>约1.414</td>
+<td>1比1</td>
+</tr>
+<tr>
+<td>先求全局长度5，再共用系数0.2</td>
+<td>[0.6,0.8]</td>
+<td>1</td>
+<td>3比4</td>
+</tr>
+</tbody></table></div>
+<p>最后再换个条件。如果3和4来自两个完整副本对<strong>同一个参数</strong>的局部梯度，默认DDP会先求平均得到3.5，再对这一格裁剪。把副本当成分片，连要裁剪的向量都取错了。</p>
+<p>回到第401次更新。要是11号在其他人准备同步前已经发现异常，它能不能独自清空梯度、去读下一批？下一节沿着十六个进程各自的执行顺序往下查。</p>
+<footer><a href="#unit-04">上一节<br><strong>04 都是16位，为什么换成BF16就不再溢出</strong></a><a href="#unit-06">下一节<br><strong>06 只有11号的损失异常，另外十五张卡能先更新吗</strong></a></footer></article>
+<article id="unit-06" data-quiz="05-面试题收集/大模型预训练稳定性与数值排障追问.md">
+<div class="meta"><span>全局归约</span><span>第6节 / 共8节</span></div>
+<h1 tabindex="-1">06 只有11号的损失异常，另外十五张卡能先更新吗</h1><p>第400次更新已经提交。第401次尝试刚跑完前向，八卡A100上的损失都正常，八卡H200里有一张卡的损失成了NaN。假如你负责写异常处理，很容易想到在出错的进程里记一条日志，跳过这批数据，其他进程照常执行。</p>
+<p>先跟着一张正常的卡走进反向传播。它还没走到更新参数那一行，就可能开始等那张已经跳走的卡。出问题的地方在于，十六个进程各有一份Python程序，程序中却有一些步骤必须大家一起完成。</p>
+<section class="lab compile" id="try-6">
+<h2>试一试，进程11占了多少权重</h2><p>独立算例。十六个进程中，除11外每个进程各有两个有效位置，某参数的局部平均梯度均为1。改变进程11的有效位置数和平均梯度，比较两种汇总方法。</p>
+<div class="tools"><label>进程11的有效位置数<select id="rank11N"><option>1</option><option>2</option><option>4</option></select></label><label>进程11的平均梯度<select id="rank11Grad"><option>5</option><option>1</option><option>-1</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 从本机3号找到全局11号</h2>
+<p>这次采用普通分布式数据并行DDP。每张卡一个进程，每个进程都有完整模型，读取不同样本。没有流水线分段、张量切分、自定义通信钩子或不等长输入的特殊处理。先看一次前向、一次反向就更新的情形。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">位置</th>
+<th scope="col">本机进程号</th>
+<th scope="col">全局进程号</th>
+<th scope="col">这次前向检查</th>
+</tr></thead><tbody>
+<tr>
+<td>A100服务器</td>
+<td>0至7</td>
+<td>0至7</td>
+<td>八个都正常</td>
+</tr>
+<tr>
+<td>H200服务器</td>
+<td>0至2</td>
+<td>8至10</td>
+<td>三个都正常</td>
+</tr>
+<tr>
+<td>H200服务器</td>
+<td>3</td>
+<td>11</td>
+<td>发现非有限值</td>
+</tr>
+<tr>
+<td>H200服务器</td>
+<td>4至7</td>
+<td>12至15</td>
+<td>四个都正常</td>
+</tr>
+</tbody></table></div>
+<p>全局进程号常写作rank。本例H200上本机3号的全局编号是8+3=11。A100上也有本机3号，它的全局编号是3。若告警只写“3号发现NaN”，很可能拿错日志。排查时要带上本次作业尝试、节点、本机号和全局号，重启后重新核对映射。</p>
+<p>先保存11号在通信前看到的现象。比如输入有效位置数、哪一层的输出第一次失去有限性、当地的损失分子是否有限。等到所有人手里都有同一个异常值，再找源头就困难得多。</p>
+<h2>2 一张卡的坏梯度怎样传到十六张卡</h2>
+<figure><button class="zoom" aria-label="放大图片，CPU提交与GPU执行集合通信的时间差"><img src="https://pytorch.org/wp-content/uploads/2026/03/unnamed-5-1.png" alt="CPU提交与GPU执行集合通信的时间差" width="1600" height="1066" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方博客原图 · CPU提交与GPU执行集合通信的时间差　<a href="https://pytorch.org/wp-content/uploads/2026/03/unnamed-5-1.png">看原图</a> · <a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/">出处</a></figcaption></figure>
+<p>沿每个进程的CPU和GPU两条竖线向下看。虚线箭头表示提交，CPU可以先去做别的事。等到需要结果时，才会撞上还没完成的工作。看到一个进程打印了“已经提交”，还得确认其余进程也发起了对应操作，并查设备上是否完成。</p>
+<p>先做一个假设。跳过前向检查，让所有进程完成反向。选权重矩阵中的一个元素，观察它在每张卡上的本地梯度。普通DDP按进程平均这些梯度。为了看清传播路径，下面把求和与除以16分开写，实际实现也可以先缩放。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">情况</th>
+<th scope="col">其他十五个梯度</th>
+<th scope="col">11号梯度</th>
+<th scope="col">同步后每张卡看到的梯度</th>
+</tr></thead><tbody>
+<tr>
+<td>正常</td>
+<td>每个都是2</td>
+<td>10</td>
+<td>(15×2+10)÷16=2.5</td>
+</tr>
+<tr>
+<td>某一项无效</td>
+<td>每个都是2</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr>
+<td>擅自将坏值填零</td>
+<td>每个都是2</td>
+<td>0</td>
+<td>30÷16=1.875</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">AllReduce的求和操作</a>会把各进程缓冲区相同位置的数加起来，让每个参与者都得到结果。一个位置混入NaN，这个位置的普通浮点加法就会受影响。邻近的另一个元素有自己的求和过程，未必同时变坏。</p>
+<p>反向传播会逐层产生梯度。<a href="https://docs.pytorch.org/docs/2.15/notes/ddp.html">DDP归约器</a>把多个梯度编进同一批通信缓冲区，也叫梯度桶。某个桶准备好且轮到它时，归约就能启动。等到<code>backward()</code>返回才检查，看到的可能已经是同步后的梯度。若此时计算全局梯度范数，单个NaN还可能令整个范数变成NaN。沿用这个范数去缩放所有梯度，会把问题扩大。</p>
+<h2>3 在进入反向前，让所有人都得到同一个答案</h2>
+<p>回到案例甲。十六个进程都能完成前向，设备可用，所有人都能到达同一处约定好的检查位置。每个进程先把自己的检查结果转成整数。有异常写1，正常写0。然后大家按同一顺序，对这个整数做一次取最大值的AllReduce。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">步骤</th>
+<th scope="col">0号</th>
+<th scope="col">11号</th>
+<th scope="col">其余十四个</th>
+</tr></thead><tbody>
+<tr>
+<td>保留本地检查结果</td>
+<td>0</td>
+<td>1</td>
+<td>各自为0</td>
+</tr>
+<tr>
+<td>提交一个同类型整数做MAX</td>
+<td>参加</td>
+<td>参加</td>
+<td>全部参加</td>
+</tr>
+<tr>
+<td>读回最大值</td>
+<td>1</td>
+<td>1</td>
+<td>全部为1</td>
+</tr>
+<tr>
+<td>第401次尝试</td>
+<td>拒绝反向和更新</td>
+<td>拒绝反向和更新</td>
+<td>全体作相同决定</td>
+</tr>
+</tbody></table></div>
+<p>为什么单独传整数？我们要知道全组有没有人发现异常。直接比较损失大小没有回答这个问题，NaN本身也不适合按大小排序。MAX只告诉我们至少有一个1。要找具体进程，仍需回查保留下来的本地标记。</p>
+<p>下面是这次检查的伪代码。各进程的标记张量放在各自负责的设备上，类型和元素数相同。归约会原地修改输入，所以另留一份本地结果。</p>
+<pre tabindex="0"><code>本地标记 = 检查输入条件和前向结果，异常记1，正常记0
+全组标记 = 复制本地标记
+所有成员在约定的组上调用 AllReduce(MAX, 全组标记)
+读取已经就绪的全组标记
+若为1，全组结束此次尝试，保留现场，不进入反向
+若为0，全组继续按相同顺序执行后续检查和反向
+</code></pre>
+<p>这里选择统一停止本次尝试，从已验证的边界复验。前向可能已经更新模型缓冲区、消耗随机数，数据加载器也可能已经向前走了。直接<code>continue</code>不能把它们一起倒回去。若某个进程已退出，或设备错误让它根本无法参与通信，另外十五人也无法靠这次MAX得到决定。</p>
+<h2>4 十六个人都说正常，分母仍可能算错</h2>
+<p>另做一道所有值都有限的题。十五个进程各有两个有效词元，11号只有一个。我们希望每个有效词元权重相同。对同一个参数，十五个进程的局部平均梯度都是1，11号的是5。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">先数什么</th>
+<th scope="col">其他十五个进程合计</th>
+<th scope="col">11号</th>
+<th scope="col">全组</th>
+</tr></thead><tbody>
+<tr>
+<td>有效词元</td>
+<td class="right">30</td>
+<td class="right">1</td>
+<td class="right">31</td>
+</tr>
+<tr>
+<td>未平均的梯度和</td>
+<td class="right">30</td>
+<td class="right">5</td>
+<td class="right">35</td>
+</tr>
+<tr>
+<td>各进程局部平均梯度相加</td>
+<td class="right">15</td>
+<td class="right">5</td>
+<td class="right">20</td>
+</tr>
+</tbody></table></div>
+<p>直接用局部平均损失反向，普通DDP再按16个进程平均，得到20÷16=1.25。想要的却是35÷31，约1.129。单独落在11号上的那个词元，分到了与其他进程两个词元合计相同的权重。</p>
+<p>可以先对有效位置数做一次全组求和，得到31。每个进程把自己的有效损失求和，乘<code>16÷31</code>后交给反向。按照<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.parallel.DistributedDataParallel.html">普通DDP的平均规则</a>，最终梯度为<code>(30+5)×16÷31÷16=35÷31</code>。这里乘16恰好抵消进程平均。若通信钩子只求和，就要重新推导。</p>
+<p>某个进程有效数为0时，应从一开始就避开除以0，在运算合法且计算图连通的前提下让它贡献零梯度，仍参加该参加的通信。若全组有效数为0，所有人都应在除法前停止本次更新。<a href="https://docs.pytorch.org/docs/2.15/notes/autograd.html">自动求导文档的除零例子</a>说明，先做非法除法再遮掉结果，反向时仍可能得到NaN。</p>
+<h2>5 如果到反向才发现异常</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">发现的时机</th>
+<th scope="col">先确认什么</th>
+<th scope="col">本次尝试怎样处理</th>
+</tr></thead><tbody>
+<tr>
+<td>前向结束</td>
+<td>全员都能参加同一个标记归约</td>
+<td>如案例甲，统一拒绝进入反向</td>
+</tr>
+<tr>
+<td>反向途中</td>
+<td>梯度桶可能正在通信</td>
+<td>别在单个进程的回调里临时插入集合操作</td>
+</tr>
+<tr>
+<td>反向和规定的梯度通信均已完成</td>
+<td>全员仍可到达同一更新前检查点</td>
+<td>一同检查梯度，拒绝坏更新，清理本次累积</td>
+</tr>
+<tr>
+<td>已有进程改过参数</td>
+<td>副本和优化器历史可能分叉</td>
+<td>保留记录，全组回到可信版本</td>
+</tr>
+</tbody></table></div>
+<p>采用<a href="https://docs.pytorch.org/docs/2.15/notes/amp_examples.html">自动混合精度</a>时，还要核对各进程的损失缩放状态。若有梯度累积，在整个有效批次累积完后再按约定解除缩放，检查真实量级并决定是否裁剪。若触发缩放器的溢出处理，核对所有进程的实际跳步和缩放器变化。按成功更新推进的学习率和计数不能只看尝试次数。</p>
+<h2>6 练习，十六份日志里的1分别代表什么</h2>
+<p>进入本课目录运行<a href="11-机器学习与深度学习基础/大模型预训练稳定性与数值排障/rank_lab.py">离线案例</a>。它只重放合成记录，不会启动分布式训练。</p>
+<pre tabindex="0"><code>python3 -B rank_lab.py
+</code></pre>
+<p><strong>练习。</strong> 案例甲结束后，十六份日志都写着全组标记1。能判定十六张卡各自发生过数值错误吗？若11号先把损失填成零，其他进程能否按原分母更新？</p>
+<p><strong>核对。</strong> 本地标记里只有11号是1。全组标记相同，说明大家得到了同一个决定。填零既不能补回缺失的梯度，也没有修复产生异常的计算。第401次尝试仍未提交。接下来再看案例乙，若11号连标记都没发出来，其他人的记录会有什么不同。</p>
+<footer><a href="#unit-05">上一节<br><strong>05 梯度放大1000倍，权重跟着变多少</strong></a><a href="#unit-07">下一节<br><strong>07 十五个进程都报通信超时，先读谁的日志</strong></a></footer></article>
+<article id="unit-07" data-quiz="05-面试题收集/大模型预训练稳定性与数值排障追问.md">
+<div class="meta"><span>通信次序</span><span>第7节 / 共8节</span></div>
+<h1 tabindex="-1">07 十五个进程都报通信超时，先读谁的日志</h1><p>第401次尝试停在前向之后。A100上的八个进程都在等，H200上也有七个在等。最显眼的报错是集合通信超时。你先翻了0号的日志，最后一行说序号73没有完成。</p>
+<p>把0号那份日志暂时放在一旁。八加七只有十五，缺的正是H200的本机3号，也就是全局11号。先问它在序号72完成以后做了什么。这个问题能把两场外观相似的故障分开。</p>
+<section class="lab compile" id="try-7">
+<h2>试一试，把十六份通信记录对齐到序号73</h2><p>同一进程组的其他十五个进程约定用AllReduce取坏值标志的最大值，均提交0。改变进程11的记录，看看全组能不能作出一致决定。这里只推演日志。</p>
+<div class="tools"><label>进程11在序号73的操作<select id="collective"><option>正常</option><option>11先退出</option><option>11误调BROADCAST</option><option>11标坏</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 报错的那一行，离出错的地方可能有多远</h2>
+<p>CPU把计算和通信任务交给GPU后，可以继续往下执行。调用已经返回，可能只说明工作排进了队列。比如一次检查要先算损失，再生成异常标记，再把标记交给通信。倘若算损失的设备操作迟迟没有完成，排在它后面的通信就可能一直等不到输入。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">合成的本机记录</th>
+<th scope="col">能确认什么</th>
+<th scope="col">还缺什么证据</th>
+</tr></thead><tbody>
+<tr>
+<td>第2毫秒，CPU提交计算</td>
+<td>程序发出了请求</td>
+<td>GPU何时执行完</td>
+</tr>
+<tr>
+<td>第3毫秒，CPU提交异步通信</td>
+<td>主机已走到通信调用</td>
+<td>输入是否就绪，对端是否参加</td>
+</tr>
+<tr>
+<td>第8毫秒，计算完成事件出现</td>
+<td>该事件之前的同流计算已完成</td>
+<td>通信流是否满足启动条件</td>
+</tr>
+<tr>
+<td>第12毫秒，确认通信完成</td>
+<td>本地这次工作已完成</td>
+<td>其他进程后续是否走了相同分支</td>
+</tr>
+</tbody></table></div>
+<p>从第3到第12毫秒，一共9毫秒。若通信依赖第8毫秒才完成的计算，前5毫秒都在等输入。随后的4毫秒也可能包含等同伴、设备排队和观测延迟。用消息字节数除以9毫秒，算不出链路的实际带宽。</p>
+<p><a href="https://docs.pytorch.org/docs/2.15/notes/cuda.html">PyTorch的CUDA异步执行说明</a>还解释了为什么设备错误可能在后面的同步调用才被报告。在隔离复现中，可以把关键计算拆小，在可疑位置前后分别确认设备完成情况。强制同步会改变重叠和先后关系，复验得到的耗时不能直接替代原来的性能记录。</p>
+<h2>2 案例乙，只有十五个人走到了73</h2>
+<p>沿用上一节的约定。全组在前向检查后，要把各自的异常标记做一次取最大值的AllReduce，下面简写为MAX。表中的72和73是同一进程组在本次排障窗口内重新编号的相邻操作，400是训练开始以来成功提交的更新次数。两套计数各自递增，不能用401减去73推算漏了多少步。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">成员</th>
+<th scope="col">最后共同完成</th>
+<th scope="col">接下来做了什么</th>
+<th scope="col">最后拿到的证据</th>
+</tr></thead><tbody>
+<tr>
+<td>A100的0至7号</td>
+<td>72</td>
+<td>提交73号MAX</td>
+<td>未完成</td>
+</tr>
+<tr>
+<td>H200的8至10号、12至15号</td>
+<td>72</td>
+<td>提交73号MAX</td>
+<td>未完成</td>
+</tr>
+<tr>
+<td>H200的11号</td>
+<td>72</td>
+<td>前向检查发现异常，进入退出分支</td>
+<td>确认进程在调用73前退出</td>
+</tr>
+</tbody></table></div>
+<p>我们能把经过写清楚了。11号发现本地非有限值，异常处理让它直接退出。其余十五个进程已经提交MAX，等不到第十六份输入。一个进程先报超时，只能说明它先观测到等待超过时限。实际运行中也可能先收到对端断开或作业整体被终止的通知。</p>
+<p>这里有两件事需要分别修。11号为何出现非有限值，要沿前向记录回查数据和运算。为什么十五个同伴还在等，要查本地异常处理有没有绕过原定的全组决定。即使修好了跳步逻辑，坏值的来源仍需定位。</p>
+<p>假如手里只有十五份通信记录，缺少11号的退出证据，这时只能写“尚未看到11号进入73”。日志未刷盘、记录被覆盖、设备还在算和进程已退出都可能造成这个现象。</p>
+<h2>3 案例丙，十六个人都到了73</h2>
+<figure><button class="zoom" aria-label="放大图片，进程执行路径分叉后的集合通信等待"><img src="https://pytorch.org/wp-content/uploads/2026/03/unnamed-8.png" alt="进程执行路径分叉后的集合通信等待" width="1600" height="944" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方博客原图 · 进程执行路径分叉后的集合通信等待　<a href="https://pytorch.org/wp-content/uploads/2026/03/unnamed-8.png">看原图</a> · <a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/">出处</a></figcaption></figure>
+<p>从左右两边最上面的通信编号读起。图中一个进程准备完成第一个操作，另一个已走入不同路径。两边都有等待，汇报超时的那一侧不一定最先走错。下面用本课同一进程组标为73的通信检验这个区别。</p>
+<p>这次11号没有退出。它想通知同伴自己的样本有问题，于是临时调用广播。把十六份记录按组内序号排齐，大家都写着73，输入也只有一个整数。再多读一列，才发现差别。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要核对的字段</th>
+<th scope="col">其余十五个进程</th>
+<th scope="col">11号</th>
+</tr></thead><tbody>
+<tr>
+<td>上一次完成的序号</td>
+<td>72</td>
+<td>72</td>
+</tr>
+<tr>
+<td>本次序号</td>
+<td>73</td>
+<td>73</td>
+</tr>
+<tr>
+<td>本次操作</td>
+<td>AllReduce，取MAX</td>
+<td>BROADCAST，广播</td>
+</tr>
+<tr>
+<td>期望的结果</td>
+<td>收齐全组标记并取最大值</td>
+<td>把指定根进程的数据发给全组</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">NCCL的集合操作约定</a>要求各成员参加匹配的操作。一个人发起广播，其他人不会自动把取最大值改成接收广播。操作错位可能导致挂起、报错或错误数据。修复时把异常信息放进全员本来就要执行的标记归约里。确实需要额外收集详情时，让所有人先依据共同决定，再按相同次序参加下一次通信。</p>
+<p>若操作名也相同，就继续核对进程组成员、调用位置、形状、元素数、类型、归约方式或广播根进程。两台服务器各有一个本机0号，根进程的编号要按调用接口所要求的范围解释。尤其注意两次同形状的归约被交换时，程序甚至可能顺利返回，却把不同含义的数加在了一起。</p>
+<h2>4 到现场怎样找出最早的一处分叉</h2>
+<p>在<a href="07-容器与云原生基础设施/GPU集群可观测性与生产排障/06-训练卡死.md">进程卡死的监控课</a>里，我们从看板确认作业是否真的停住。这里再向训练代码走一步。先按本次尝试和进程组分开记录，从最后一个共同完成的操作往后比。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">顺序</th>
+<th scope="col">要取的记录</th>
+<th scope="col">它能排除什么误判</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>本次成员表、进程退出状态、最后成功更新</td>
+<td>重启前后的同号进程混在一起</td>
+</tr>
+<tr>
+<td>2</td>
+<td>每个进程的前向检查、分支选择与调用位置</td>
+<td>误把最早打印超时的进程当作首错</td>
+</tr>
+<tr>
+<td>3</td>
+<td>组内操作序号、操作类型和输入输出信息</td>
+<td>误把“都在73”当作“都做了同一件事”</td>
+</tr>
+<tr>
+<td>4</td>
+<td>设备完成事件、异常堆栈和通信记录</td>
+<td>误把主机提交当作设备完成</td>
+</tr>
+<tr>
+<td>5</td>
+<td>同一时间窗内的网口、交换机和GPU错误</td>
+<td>凭单条超时就断定跨机链路故障</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.pytorch.org/tutorials/unstable/flight_recorder_tutorial.html">PyTorch Flight Recorder教程</a>展示了各进程近期通信的记录方式。用组内的<code>collective_seq_id</code>对齐操作，结合<code>profiling_name</code>和<code>state</code>看进度。归约方式和分支原因可能要从应用日志补。各进程自己的<code>record_id</code>不能直接跨机器配对。</p>
+<p>记录器保留的历史有限，正常退出前也未必都来得及转储。优先保留故障尝试的原始记录，再安排复现。两台机器的系统时钟若未对齐，先用程序依赖和组内次序排序，不要仅凭日志时间戳相差几毫秒就判定谁先出错。</p>
+<h2>5 为什么补一个屏障有时会多出一次挂起</h2>
+<p>屏障要求成员都到齐。案例乙中11号已经退出，剩下十五个人再加屏障，仍然等不到它。案例丙中若只给11号的异常分支补屏障，原来广播与MAX错位，现在会变成屏障与MAX错位。</p>
+<p>在全员可启动的隔离复现里，可以事先建好独立的Gloo进程组，让所有成员在同一处执行<a href="https://docs.pytorch.org/docs/2.15/distributed.html">受监测的屏障</a>。<code>monitored_barrier</code>可协助确认哪些成员没按时到达这个主机端检查点。它只支持Gloo，不能证明前一个NCCL操作已经在GPU上正确完成。</p>
+<p>若全员提交了匹配操作，却只有部分设备开始执行，回查前置计算、流依赖和进程是否仍能前进。若设备工作也已开始，再把通信进展与链路计数、驱动异常和拓扑对上。只有证据表明操作确实在持续前进且正常耗时超过原预算，才值得讨论调整超时时间。</p>
+<h2>6 练习，能不能接着做第401次更新</h2>
+<p>运行<a href="11-机器学习与深度学习基础/大模型预训练稳定性与数值排障/rank_lab.py">离线重放</a>，比较案例乙和丙。练习程序只打印合成场景，无需让真实训练进程故意挂起。</p>
+<pre tabindex="0"><code>python3 -B rank_lab.py
+</code></pre>
+<p><strong>练习。</strong> 两次故障都停在73，最后共同完成的都是72。哪一份证据能最快把两者分开？能否捕获超时异常，清空梯度后继续训练？</p>
+<p><strong>核对。</strong> 先查11号从前向检查到下一次通信的调用记录。乙有确认退出的证据，丙有提交广播的证据。两者都没有完成原定的全组决定。NCCL操作失败后，后续设备操作可能读到不完整的数据，清空梯度无法使失败的通信恢复可信。保留现场，按作业管理方式结束失败尝试，修复原因后重新建立进程组，从第400次已提交的检查点重放，逐项验收第401次更新。</p>
+<footer><a href="#unit-06">上一节<br><strong>06 只有11号的损失异常，另外十五张卡能先更新吗</strong></a><a href="#unit-08">下一节<br><strong>08 从第400步重新验收，怎样证明接下来的两步都对</strong></a></footer></article>
+<article id="unit-08" data-quiz="05-面试题收集/大模型预训练稳定性与数值排障追问.md">
+<div class="meta"><span>原批重放</span><span>第8节 / 共8节</span></div>
+<h1 tabindex="-1">08 从第400步重新验收，怎样证明接下来的两步都对</h1><p>第401次尝试停了。排障后重启，损失曲线又回到了熟悉的位置。值班记录上还缺两个答案。上次出问题的那条样本，这回究竟有没有算进去？下一次改变学习率时，优化器会按原计划走吗？</p>
+<p>先用一份离线记录找到那条样本，再用一个参数算完两次更新。这里仍是十六卡纯DDP。两台服务器各有八张卡，每个进程每次读一条序列，不做梯度累积。本节的样本号与学习率是合成题，CPU程序的读数另列。</p>
+<section class="lab compile" id="try-8">
+<h2>试一试，损失恢复正常，重做的还是原来那一批吗</h2><p>第400次更新已提交。此前每次十六卡各处理一条样本，序号从0起。第401次更新在改写参数前被拒绝。目标是先在隔离环境复现原批，假设其他运行条件相同。</p>
+<div class="tools"><label>重启时下一条样本<select id="cursor"><option>6400</option><option>6416</option></select></label><label>第400步的训练状态<select id="state"><option>完整恢复</option><option>缺少优化器</option><option>缺少随机状态</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 从哪里再取出6411号样本</h2>
+<p>假设第400次更新的检查点已完整提交。此前没有跳步、补样或丢尾。样本按训练顺序从0编号，每次成功更新使用16条。前400次刚好消费<code>400×16=6400</code>条，最后一条是6399。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">全局进程号</th>
+<th scope="col">第401次尝试应读到</th>
+<th scope="col">第401次成功后，下一批应读到</th>
+</tr></thead><tbody>
+<tr>
+<td>A100上的0至7</td>
+<td>6400至6407</td>
+<td>6416至6423</td>
+</tr>
+<tr>
+<td>H200上的8至10</td>
+<td>6408至6410</td>
+<td>6424至6426</td>
+</tr>
+<tr>
+<td>H200上的11</td>
+<td>6411</td>
+<td>6427</td>
+</tr>
+<tr>
+<td>H200上的12至15</td>
+<td>6412至6415</td>
+<td>6428至6431</td>
+</tr>
+</tbody></table></div>
+<p>这次失败发生在第401次提交前，题目规定保留原批重做。若把数据加载器已经往前移动的位置6416当作恢复起点，16条都会被跳过。rank11下一次看到6427，曲线很可能就正常了。此时只有一件事得到证实，换了一批数据就没碰见原来的症状。</p>
+<p>反过来，若只是成功回执丢了，检查后发现第401次已有可信的完整提交，且确认包含这一批，就应从那份状态的6416接着走。若有些进程已经改过权重，整个作业却没留下可用的新提交，就让所有副本一起退回可信的400。避免把某张卡上更新过一次的参数再更新一遍。</p>
+<h2>2 先把定位故障和继续训练分开</h2>
+<p>从第400次检查点各取一份独立副本。第一份用来找原因，第二份用于修复后的完整验收。排查时可能多跑十次前向，消耗十次随机数，还可能改动训练模式下的缓冲区。原地接着训练，这十次就成了没有记录的额外历史。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">进入验收前要还原什么</th>
+<th scope="col">在哪里核对</th>
+</tr></thead><tbody>
+<tr>
+<td>模型参数、持久缓冲区和训练模式</td>
+<td>同一份已提交清单，加载后按层比对</td>
+</tr>
+<tr>
+<td>优化器与学习率调度器</td>
+<td>参数组、每个参数对应的历史量、本次实际学习率与下一次变更条件</td>
+</tr>
+<tr>
+<td>数据进度</td>
+<td>排列版本、6400至6415的分配、实际词元、标签和有效数</td>
+</tr>
+<tr>
+<td>随机状态</td>
+<td>每个进程的CPU和设备随机状态，采样和数据增强的独立生成器</td>
+</tr>
+<tr>
+<td>混合精度状态</td>
+<td>启用动态缩放时核对缩放倍数和增长计数</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html">PyTorch的保存与加载教程</a>给出了模型和优化器一起恢复的基本结构。分布式任务还得把各进程独有的状态对应回去。即便16个进程都用过同一个初始种子，走到这里时各自已经取过多少随机数也可能不同。</p>
+<p>若前一轮已发生通信超时，先取得修复后的健康进程组。重新核对全局编号与数据分配。这里按原来的编号验收，11号必须拿回6411。</p>
+<h2>3 重放同一批仍然溢出怎么办</h2>
+<p>在本目录已有PyTorch的环境里分别运行<a href="11-机器学习与深度学习基础/大模型预训练稳定性与数值排障/rank_lab.py">进程事件重放</a>与<a href="11-机器学习与深度学习基础/大模型预训练稳定性与数值排障/stability_step.py">单步数值实验</a>。前者只核对离线事件和游标。后者在CPU上执行小模型计算，每种情形都重新初始化。</p>
+<pre tabindex="0"><code>python3 -B rank_lab.py
+python3 -B stability_step.py
+</code></pre>
+<p>先翻到第一份输出的<code>replay</code>。六种组合里，只有<code>cursor</code>等于6400且<code>state</code>为<code>complete</code>时，<code>can_replay</code>才为真。把起点改成6416，<code>cursor_delta</code>会多出16。再回到6400，拿掉优化器历史或者随机状态，虽然11号依旧拿到6411，检查也不会放行。这道题只判断有没有条件开始重放。</p>
+<p>下面摘取一次PyTorch 1.12.1的CPU结果。各行的变化量取本次更新前后参数绝对差的最大值。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">实验</th>
+<th scope="col">损失</th>
+<th scope="col">最先查到的非有限值</th>
+<th scope="col">调用过SGD</th>
+<th scope="col">参数变化量约为</th>
+</tr></thead><tbody>
+<tr>
+<td><code>clean</code></td>
+<td class="right">0.018150</td>
+<td>未发现</td>
+<td>是</td>
+<td class="right">0.000899</td>
+</tr>
+<tr>
+<td><code>fp16</code></td>
+<td class="right">NaN</td>
+<td>转换后的分数</td>
+<td>否</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td><code>bf16</code></td>
+<td class="right">0</td>
+<td>未发现</td>
+<td>是</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td><code>backward_inf</code></td>
+<td class="right">0.018150</td>
+<td>梯度</td>
+<td>否</td>
+<td class="right">0</td>
+</tr>
+</tbody></table></div>
+<p>在<code>fp16</code>里，分数4乘20000得到80000，转成FP16时已经溢出。照原样重启多少次，80000也不会因此变小。先查这个倍率是否符合设计。若确有必要，单独对照扩大该运算的数值范围，再检查后续损失和梯度。降低反向用的损失缩放倍数，救不了前向里已经变成无穷大的数。</p>
+<p><code>bf16</code>保住了有限值，但本题两类分数差得太远，在计算精度下正确类别的概率已舍入到1，更新量为零。<code>backward_inf</code>则与正常分支损失相同，反向才出问题。两行放在一起看，单看损失或是否调用过优化器都不够。</p>
+<h2>4 遇到正常的自动混合精度跳步</h2>
+<p>另设一种情况。前向完全正常，只有放大后的梯度溢出。按照<a href="https://docs.pytorch.org/tutorials/recipes/recipes/amp_recipe.html">PyTorch的自动混合精度教程</a>，动态缩放器可以跳过这次优化器更新，并调整后续的缩放倍数。它不会替训练程序决定这批样本还要不要读。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">程序约定</th>
+<th scope="col">本次成功更新数</th>
+<th scope="col">下次取数位置</th>
+<th scope="col">缩放状态</th>
+</tr></thead><tbody>
+<tr>
+<td>全组跳过且按计划消费这批</td>
+<td class="right">仍为400</td>
+<td class="right">6416</td>
+<td>保留调整后的状态</td>
+</tr>
+<tr>
+<td>全组跳过，同一批降低缩放再试</td>
+<td class="right">仍为400</td>
+<td class="right">6400</td>
+<td>按重试设计使用调整后的状态</td>
+</tr>
+<tr>
+<td>本课主例，异常中断后完整恢复</td>
+<td class="right">回到400</td>
+<td class="right">6400</td>
+<td>还原可信状态，另行验证故障修复</td>
+</tr>
+</tbody></table></div>
+<p>若策略要求重试，恢复原批和随机条件时要保留这次有意降低的倍数，否则可能每次都回到同一个溢出点。三种情况都要核对全组的决定。按成功更新数推进的学习率在跳步时保持原位。若按已消费词元推进，就要依照相应的计数规则检查。</p>
+<h2>5 两次损失都相等，参数还能不同吗</h2>
+<figure><button class="zoom" aria-label="放大图片，从检查点接续的损失与连续运行的对照"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/10/figure-4-2.webp" alt="从检查点接续的损失与连续运行的对照" width="2048" height="1170" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 从检查点接续的损失与连续运行的对照　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/10/figure-4-2.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/">出处</a></figcaption></figure>
+<p>NVIDIA这张图对照连续运行和从检查点继续运行的两条轨迹。上方看接续点前后的损失，下方再查全精度差值。原图在第25步留存，本节在第400步留存。两组实验的编号与模型不同。</p>
+<p>取一份独立的纸笔对照。只有一个参数w，损失是<code>w²÷2</code>，梯度恰好等于w。采用不带动量的普通梯度下降。第400次结束时w为1。计划第401次用学习率0.2，第402次改成0.1。故意让恢复分支漏掉这次调整。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">更新前后</th>
+<th scope="col">按计划训练</th>
+<th scope="col">漏掉调整的分支</th>
+</tr></thead><tbody>
+<tr>
+<td>401前的损失</td>
+<td class="right">0.5</td>
+<td class="right">0.5</td>
+</tr>
+<tr>
+<td>401后的参数</td>
+<td class="right">1−0.2×1=0.8</td>
+<td class="right">0.8</td>
+</tr>
+<tr>
+<td>402前的损失</td>
+<td class="right">0.32</td>
+<td class="right">0.32</td>
+</tr>
+<tr>
+<td>402采用的学习率</td>
+<td class="right">0.1</td>
+<td class="right">0.2</td>
+</tr>
+<tr>
+<td>402后的参数</td>
+<td class="right">0.8−0.1×0.8=0.72</td>
+<td class="right">0.8−0.2×0.8=0.64</td>
+</tr>
+</tbody></table></div>
+<p>若只存两行更新前损失，得到的是两份一样的日志。第一处可发现的差异在学习率切换时，第二次更新后参数相差0.08。要是再看下一次损失，走错计划的分支甚至更低。验收时要问的是训练能否按指定方案接上。</p>
+<h2>6 交班练习，哪些结果可以签字</h2>
+<p>安排一次隔离演练。用修复后的同一版本从可信状态连续运行两步作参照。另起一份作业重做401，保存后重新读回，再运行402。逐步核对两组样本、有效位置数、梯度是否有限、实际学习率、缩放与跳步决定、更新后的参数和优化器状态。第一步后下一条应为6416，第二步后应为6432。</p>
+<p><strong>练习。</strong> 如果两份作业的401都直接从6416开始，参数也彼此相等，能通过吗？不能。两份作业犯了同一个取数错误。要单独回看第400次提交的游标和原先6411的异常记录，证明改动确实覆盖了那条样本。</p>
+<p>样本编号和计数要逐项一致。浮点误差则先在相同条件下重复运行，按<a href="https://docs.pytorch.org/docs/2.15/notes/randomness.html">PyTorch复现性说明</a>核对软硬件与算法差异，预先约定容差。若只有离线重放和单步CPU证据，交班时就写清这两项，十六卡连续两次更新仍待实际验证。</p>
+<footer><a href="#unit-07">上一节<br><strong>07 十五个进程都报通信超时，先读谁的日志</strong></a><a href="05-面试题收集/大模型预训练稳定性与数值排障追问.md">复盘<br><strong>八组预训练稳定性追问</strong></a></footer></article></main>
+<aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
+  document.title = title.textContent + ' · 大模型预训练稳定性与数值排障';
+  headings = [...current.querySelectorAll('h2')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '节';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+
+;(()=>{
+const val=id=>Number(document.getElementById(id).value);
+const idx=id=>document.getElementById(id).selectedIndex;
+const fmt=(n,d=6)=>n.toFixed(d);
+const tr=(cells,tag)=>'<tr>'+cells.map(c=>'<'+tag+'>'+c+'</'+tag+'>').join('')+'</tr>';
+const result=(title,head,rows,note)=>'<strong>'+title+'</strong><div class="scroll" tabindex="0">'+
+ '<table><thead>'+tr(head,'th')+'</thead><tbody>'+rows.map(row=>tr(row,'td')).join('')+
+ '</tbody></table></div><p>'+note+'</p>';
+const easy=Math.log1p(Math.exp(-4)),hard=easy+4;
+const experiments=[
+ ()=>{
+  const a=val('easyN'),b=val('hardN'),n=a+b,sum=a*easy+b*hard;
+  const mean=n?fmt(sum/n):'无定义',equal=a&&b?fmt((easy+hard)/2):'无定义';
+  return result('按有效位置平均为'+mean,['有效位置','损失和','按进程等权','按位置等权'],
+   [[n,fmt(sum),equal,mean]],!n?'全组都没有有效目标。共同跳过本次更新，检查标签与掩码。':
+   !a||!b?'空的一侧贡献损失和0、位置数0。不要在空进程上计算局部均值。':
+   '乙占有效位置的'+b+'/'+n+'，进程等权却分给它一半。'+(a===b?'两边一样长，两种结果重合。':'先合并损失和，再除以总位置数。'));
+ },
+ ()=>{
+  const wrong=val('wrongN'),sum=8*easy+4*wrong,mean=sum/8;
+  return result('平均损失为'+fmt(mean),['配错位置数','额外损失和','每位置增加','困惑度'],
+   [[wrong,4*wrong,fmt(4*wrong/8),fmt(Math.exp(mean),4)]],
+   '正确目标是1和0交替，从1开始。每配错一个位置，配给它的目标分数就从4降到0，平均损失增加0.5。'+
+   (wrong?'先核对标签的起点和移位次数，再考虑模型是否退化。':'这是移位一次的对照。'));
+ },
+ ()=>{
+  const i=idx('probe');
+  const labels=['首个非有限值在分数转换后','各观测点有限，损失为零','首个非有限值在反向梯度','各观测点有限，正常更新'];
+  const rows=[['[0, +∞]','非数','未执行','否'],['[0, 79872]','0','0','是'],
+              ['[0, 4]',fmt(easy),'+∞','否'],['[0, 4]',fmt(easy),fmt(1/(1+Math.exp(4))),'是']];
+  const notes=['80000在转换前仍有限，转换后的第0行第1列已经溢出。后续损失只供诊断。',
+   '80000被舍入到79872。如此大的分数差让正确目标的概率在本次计算中舍入到1，梯度为零。',
+   '平方根在0处取值为0，但右侧斜率趋向无穷。参数表第0行第0列的梯度先出错，禁止更新。',
+   '先留一份没有放大分数和附加项的记录，逐个观测点对照。'];
+  return result(labels[i],['首行分数','损失','梯度总范数','执行SGD'],[rows[i]],notes[i]);
+ },
+ ()=>{
+  const g=val('trueGrad'),s=val('scale'),x=g*s,ok=x<=65504;
+  return result('缩放后为'+x+'，'+(ok?'FP16可表示':'FP16溢出'),['乘法结果','转成FP16','反缩放后'],
+   [[x,ok?x:'+∞',ok?x/s:'拒绝使用']],
+   ok?'这组二进制数可精确表示，除回原倍率能得到原梯度。还需检查其他张量。':
+   '本题越界的两个取值为65536和131072。无穷大再除以倍率也拿不回原值。拒绝这次更新，降低倍率再试。');
+ },
+ ()=>{
+  const f=val('factor'),limit=[1,null,0.1][idx('clip')],before=f/(1+Math.exp(4));
+  const coefficient=limit===null?1:Math.min(1,limit/(before+1e-6));
+  const after=before*coefficient,delta=0.1*after/2;
+  return result('参数最大绝对变化为'+fmt(delta,9),['更新前损失','原总范数','裁剪系数','最终总范数'],
+   [[fmt(easy*f),fmt(before),fmt(coefficient,9),fmt(after,9)]],
+   '四个分量的绝对值都等于总范数的一半。'+(limit===null?'不裁剪，直接乘以学习率。':
+   '按CPU实验的算法，用上限除以（原总范数＋0.000001），系数最多取1。'+
+   (coefficient===1?'梯度已低于上限，保持原值。':'裁剪只能限制步幅，还要查放大的原因。')));
+ },
+ ()=>{
+  const n=val('rank11N'),g=val('rank11Grad'),size=30+n,sum=30+n*g,local=(15+g)/16;
+  return result('按位置平均的梯度为'+fmt(sum/size),['进程等权均值','梯度和','有效位置','进程11的目标权重'],
+   [[fmt(local),sum,size,n+'/'+size]],
+   '进程等权给11号的权重固定为1/16。'+(n===2?'各进程位置数相同，两种均值相等。':
+   g===1?'这次局部梯度恰好相等，分母错误会被掩盖。':
+   '若DDP最后对16路求平均，可让每个进程的局部梯度和先乘16/'+size+'，只换算一次。'));
+ },
+ ()=>{
+  const i=idx('collective'),ok=i===0||i===3;
+  const actions=['MAX，提交0','未参加','BROADCAST','MAX，提交1'];
+  const notes=['全组都提交了0。只表示这一项检查通过，仍需通过其他验收。',
+   '其余进程等不到完整的参与集合。追查11号更早的退出记录，不能把缺席当成0。',
+   '序号一致还要核对操作类型、组成员和张量规格。操作不匹配，不能解释为网络慢。',
+   '最大值1传给全体。所有进程都拒绝这次更新，保留异常样本和最早出错的记录。'];
+  return result(['全组通过本项检查','进程11缺席，无法形成全组结果','通信操作不匹配','全组一致拒绝更新'][i],
+   ['序号','其他十五个进程','进程11','全组最大值'],[[73,'MAX，提交0',actions[i],ok?Number(i===3):'不可用']],notes[i]);
+ },
+ ()=>{
+  const c=val('cursor'),i=idx('state'),skip=c-400*16;
+  return result(skip?'跳过了原批16条样本':i?'样本相同，训练状态不完整':'可以重放第401次更新',
+   ['读入的序号','进程11读到','漏掉的条数'],[[c+'至'+(c+15),c+11,skip]],
+   (skip?'从6400重读，保留原批排障。':'核对原批6400至6415，进程11应拿到6411。')+
+   ['先检查输入、损失、梯度与更新结果，再决定是否继续训练。','补回优化器的历史与计数，单看前向损失无法验证下一次更新。',
+    '有随机操作时，相同的样本仍可能产生不同输出。先找回对应的随机状态。'][i]);
+ }
+];
+document.querySelectorAll('.compile').forEach((panel,i)=>{
+ const refresh=()=>{panel.querySelector('.answer').innerHTML=experiments[i]()};
+ panel.addEventListener('change',refresh);
+ panel.querySelector('button').onclick=()=>{panel.querySelectorAll('select').forEach(s=>s.selectedIndex=0);refresh()};
+ refresh();
+});
+})();
+</script>
+</body></html>
