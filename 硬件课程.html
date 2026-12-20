@@ -482,6 +482,33 @@ for i in range(torch.cuda.device_count()):
 <p>这张是英伟达在H100架构文章中给出的GH100原图。<a href="https://www.nvidia.com/en-us/data-center/h200/">H200同属Hopper架构</a>，借图看SM的组织方式。再数左上角的两列FP32，每列增加到16个。四组加起来，从A100的64个变成128个。抬头看寄存器组，数字却没有翻倍。</p>
 <p>这个差别会影响刚才的选择。假设一个线程原来占用32个寄存器，改成同时算几列后占用64个。只按寄存器总量算，一个SM能容纳的线程数上限就从2048降到1024。实际还要看分配粒度、每块线程数和共享内存用量。单个线程手头多了独立的乘加，调度器能挑选的warp却可能减少。比较程序的两个版本时，这两项值得一起查。</p>
 <p><strong>更多的算术单元能同时接手更多独立计算，前后相依的两次累加仍有先后之分。</strong> 图上调度器旁的每拍32个线程，说的是发射宽度。由此读不出1946从上条指令传到这条指令需要几拍。</p>
+<h2>排三条指令，看看空出的那一拍能做什么</h2>
+<p>给这个线程再分配相邻一列。两列各用一个累加寄存器。把纸折一下，先遮住答案，在第0拍到第5拍下面分别填一条指令，不能发射就写出在等哪个寄存器。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">指令</th>
+<th scope="col">要算的值</th>
+<th scope="col">开始时已知的条件</th>
+</tr></thead><tbody>
+<tr>
+<td>甲，更新R8</td>
+<td><code>19 × 37 + 1243</code></td>
+<td>三个输入在第0拍都能读</td>
+</tr>
+<tr>
+<td>乙，更新R9</td>
+<td><code>4 × 7 + 400</code></td>
+<td>三个输入在第0拍都能读，和R8无关</td>
+</tr>
+<tr>
+<td>丙，再更新R8</td>
+<td><code>20 × 38 + R8</code></td>
+<td>20已经就绪，装着38的R3到第5拍才可读，R8要用甲的结果</td>
+</tr>
+</tbody></table></div>
+<p>先按甲、乙、丙的顺序排。假设这个调度器只有这一个warp，每拍最多发射一条，发射后过4拍结果才可用。比如第0拍发射的结果，第4拍开始能读。这是合成时序，不代表A100或H200的指令延迟。再试试编译器把顺序改为甲、丙、乙，两列最早何时都能用？</p>
+<p><strong>核对第一种顺序。</strong> 第0拍甲发射。第1拍甲还没算完，但乙只动R9，可以发射。第2、3拍丙同时等R8和R3。第4拍R8已经是1946，仍要等R3。第5拍R3就绪，丙发射。这时乙的428也能读了，到第9拍才拿到丙的2706。</p>
+<p><strong>换顺序再算。</strong> 如果丙紧跟着甲，丙仍要等到第5拍，排在它后面的乙到第6拍才发射，结果第10拍才可用。把乙提前只让两列全部算完的时刻早了1拍，2706出现的时刻根本没变。若后续只等2706，就看不见这1拍的收益。</p>
+<p>现在只把38的到达时间从第5拍提到第2拍，保留第一种顺序。丙最早第4拍发射，第8拍得到2706。提前3拍供数，只省下1拍，其余两拍仍受甲限制。看到发射空隙时，先把每个输入的就绪时刻列全，再对照<a href="https://docs.nvidia.com/cuda/archive/12.8.1/cuda-c-programming-guide/index.html#multiprocessor-level">CUDA编程指南的寄存器依赖说明</a>。换成有其他warp的SM，本题空下来的时隙还可能被别的工作用掉。</p>
 <h2>在A100和H200上，先核对这道题究竟有多小</h2>
 <p>沿用<a href="02-知识点/K03-线程怎样在SM上执行.md">K03逐格计算</a>的安排，一个块有16列、4行线程。这和晶体管课单独演示写回时每行安排64个线程是两个步骤。负责最后一个分数的是块<code>(2,1)</code>中第一个warp的2号位置。这个warp只有三个位置对应有效输出。</p>
 <p>假设编译结果让这三个位置执行最后一条FFMA，其他位置都不参与。有多少有效浮点运算？每个位置做一次乘法、一次加法，总共只有6次。换成32个位置全部参与，同一条warp指令就对应64次。两者都只发射了一条乘加。</p>
@@ -1495,6 +1522,28 @@ python3 -B 02-知识点/实验/memory_path.py --pitch 35 --trace
 </tr>
 </tbody></table></div>
 <p><a href="https://www.nvidia.com/en-us/data-center/h200/">H200产品资料</a>列出HBM3e，也列出SXM和NVL产品。换到H200时，本地读取和跨卡交换仍要分开计时。若单卡读权重变快，八卡汇总的时间却没变，整条请求就不会按显存带宽的比例加速。可以对照<a href="02-知识点/K03-第一次读八卡服务器.md">八卡盘点课</a>确认实际硬件，再做<a href="03-经典框架与实战/两台八卡的推理实验.md">两台八卡的推理实验</a>。</p>
+<h2>只挪动一份权重，哪条连接第一次用上了</h2>
+<p>把前面的三张图找出来，分别是处理器与HBM的截面、封装底面的焊球、SXM模组底面的保护盖。假设一台八卡SXM服务器已经确认0号卡能通过NVSwitch访问1号卡，且该方向的<a href="https://docs.nvidia.com/cuda/archive/12.8.1/cuda-c-programming-guide/index.html#peer-to-peer-memory-access">对等显存访问</a>已启用。下面两轮计算都在0号卡上进行，读同样的4096个FP16权重，每个2字节。假设读取都未命中缓存，忽略预取、压缩和其他流量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">轮次</th>
+<th scope="col">权重起初放在哪里</th>
+<th scope="col">操作</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td>0号卡的HBM</td>
+<td>0号卡直接读完一遍</td>
+</tr>
+<tr>
+<td>乙</td>
+<td>1号卡的HBM</td>
+<td>0号卡直接读完一遍，不预先复制到本地</td>
+</tr>
+</tbody></table></div>
+<p>先沿着<strong>权重返回的方向</strong>走一遍。在纸上给三张图各记两格，填哪一轮的权重数据要经过图中的横向布线、封装对外焊点和模组对外连接。再算有多少有效权重字节从1号卡传给了0号卡。</p>
+<p><strong>先核对截面。</strong> 甲从0号卡的HBM出发，乙从1号卡的HBM出发。两轮都要经过存放权重那块封装内的细密互连，沿截面图上的微凸点和中介层找到处理器一侧。走到这里，甲已经进入执行计算的GPU，乙还在另一块GPU。</p>
+<p><strong>再核对底面。</strong> 乙的数据还要经1号卡的对外接口离开封装，走过封装焊点、模组板线和SXM连接器，在底板上经过题设的NVSwitch，再经0号卡一侧的连接进入执行端。后两张图里的对外连接只在乙的权重返回路径上出现。甲的跨卡有效载荷为0，乙为<code>4096 × 2 = 8192</code>字节，即8KiB。读请求和协议开销另算，同一份数据经过多段链路也没有变成多份权重。</p>
+<p>如果记录里只有开头的一次跨卡传输，此后反复算这一层却没有相应的跨卡读量，先检查程序是否早已把权重复制到0号卡。复制之后读的是本地副本。给A100与H200各做这张表时，固定张量和读者位置，分别确认板型、实际路径与副本位置。若其中一台走PCIe，就要改写乙的对外路径，无法从封装截面推断两机的交换芯片。</p>
 <h2>合上图再答三题</h2>
 <p><strong>第一题。</strong> 如果同一批权重第二次读取时全在片上二级缓存里，刚才走过的哪一段可以省掉？</p>
 <p>这次读取可以直接在GPU内部得到数据，省去经中介层向HBM发起读取并把数据传回的过程。程序仍执行了加载指令，所以不能只数指令来估计显存流量。</p>
@@ -2534,6 +2583,53 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <li><strong>H端交还目标槽。</strong> 新内核消费完以后，再根据流上的完成事件交还接收槽。此时A才能把第8轮写进同一个位置。源区可复用和目标槽可覆盖是两个时刻。</li>
 </ul>
 <p>可见性常常由通信库负责。编写底层实现时，查<a href="https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__DEVICE.html">CUDA运行时对GPUDirect写可见性的说明</a>。<code>cudaDeviceFlushGPUDirectRDMAWrites</code>面向支持的目标、映射和作用范围。如果设备已经保证所需范围的顺序，调用可能不做额外工作。它不能替你等到还在网络里的最后一包，也不能证明消费内核已经结束。具体实现须查设备能力、通信库契约以及适用的同步原语。</p>
+<h2>双缓冲练习，找出第一次提前归还</h2>
+<p>把H机GPU3上的目标区扩成两个独立槽X和Y。A机GPU0发来的第7、8、9轮分别写X、Y、X。每块的前半、后半各带一个轮号，正确结果应该是两个相同的数字。下表是一份合成记录，序号只表达先后，不代表两机时钟已经对齐。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">顺序</th>
+<th scope="col">H端接收和消费</th>
+<th scope="col">A端得到的许可</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>X、Y最初都空闲</td>
+<td>各领一次许可</td>
+</tr>
+<tr>
+<td>2</td>
+<td>第7轮写X到齐，可见性已保证，提交消费任务</td>
+<td>第7轮源区已可复用</td>
+</tr>
+<tr>
+<td>3</td>
+<td>第7轮内核读完前半，主机此时把X交还</td>
+<td>收到X可再次写入的许可</td>
+</tr>
+<tr>
+<td>4</td>
+<td>第8轮写Y到齐，满足可见性条件，另一路消费Y</td>
+<td>仍持有X的许可</td>
+</tr>
+<tr>
+<td>5</td>
+<td>第9轮开始写X，此时第7轮内核还要读后半</td>
+<td>已用掉X的许可</td>
+</tr>
+<tr>
+<td>6</td>
+<td>第7轮消费完成事件才被主机确认</td>
+<td>等待后续许可</td>
+</tr>
+<tr>
+<td>7</td>
+<td>第8轮消费完成事件被确认，交还Y</td>
+<td>收到Y的许可</td>
+</tr>
+</tbody></table></div>
+<p>先不改动记录。哪一行给错了许可，哪一行首次发生危险的覆盖？如果第7轮抽样读出了<code>7、9</code>，能不能靠过滤迟到的通知修好？</p>
+<p><strong>按槽回放。</strong> X在第2行有了完整数据，此时消费者才刚开始。第3行的交还过早，第5行才真正让第9轮写入与第7轮读取发生冲突。第4行使用独立的Y，没有越界。即使所有通知都带着正确的轮号，旧内核仍然会沿原来的地址读取。并发读写存在数据竞争，<code>7、9</code>只是可能暴露错误的一种观察，偶尔读到<code>7、7</code>也不能证明安全。</p>
+<p><strong>只移一个交还动作。</strong> 把第3行交还X移到第6行确认事件之后，让第5行的写请求等到A端实际收到新许可。第8轮可以照常使用Y。第9轮写完X后仍须等到齐和可见，再提交消费。按这个顺序重放，三轮应分别读到<code>7、7</code>、<code>8、8</code>、<code>9、9</code>，并且每一次覆盖都能找到同一槽上一轮消费结束的记录。只给第9轮多等固定时间，换一批慢输入就可能再次出错。</p>
+<p>把收发端互换，让A100消费、H200发送，仍要逐轮核对数据标记和槽位交还顺序。若只有一个方向偶发错误，优先比较两边主机在什么事件后发回许可。压测结果再快，也不能替代这次顺序检查。</p>
 <p><strong>自测。</strong> H端第7轮偶尔读到第8轮的开头，但旧通知里的轮号仍然正确。先查什么？记录H提交消费、消费结束和A重新获得槽位的顺序。如果H在刚收到通知时就把槽交还，A可以在H的内核运行期间覆盖数据。即使网卡传输毫无错误，程序仍然会混入下一轮。先修正所有权交接，再谈链路性能。</p>
 <footer><a href="#unit-31">上一节<br><strong>网卡怎样执行一条远程写请求</strong></a><a href="#unit-33">下一节<br><strong>从A100显存到H200显存的64MiB</strong></a></footer></article>
 <article id="unit-33" data-quiz="05-面试题收集/从PCIe到跨机显存传输的追问.md">
@@ -2707,6 +2803,37 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p>假设几股流量同时汇向收端叶交换机的一个200Gb/s出口。它每微秒最多送出25,000字节。若连续10微秒合计每微秒流入40,000字节，忽略开销、暂停和丢弃，积压就会增加150,000字节，约146.5KiB。</p>
 <p>一开始，收端叶交换机还能靠缓存接着收。它腾出空间的速度跟不上流入，给脊交换机的可用信用逐渐不足。脊交换机发不下去，自己也开始积压。时间够长，等待可以一直传回A机。其他流若共用受阻的队列或缓存，也可能受牵连。这就是为什么A端观察到发送等待，还要往下游继续查。</p>
 <p>有些IB网络还启用端到端拥塞控制。经典机制里，交换机能给受拥塞影响的包做前向标记FECN，目的端通过反向通知BECN把消息传回去，源端据此拉大发包间隔。这里调的是源端持续注入网络的速率。逐跳信用管的是眼前这一包能否交给邻居。两种机制可以同时起作用，具体实现与开关要核对现场。参见<a href="https://www.ieee802.org/1/files/public/docs2006/new-cm-capabilities-of-various-fabrics-0106.pdf#page=10">IEEE 802.1公开技术资料第10页</a>。</p>
+<h2>练习，把三台交换机的记录按窗口排好</h2>
+<p>假设已经核实A机GPU0发往H机GPU3的路径，三个出口按数据前进方向排列。下面是为了演练构造的连续三个10微秒窗口。开始时相关队列均为空。每格左边是窗口结束时等待从这个出口发出的字节数，右边是窗口内该物理端口的XmitWait增量，单位是设备计数节拍。队列读数来自独立的缓存记录，不能从XmitWait换算出来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">窗口</th>
+<th scope="col">发端叶到脊</th>
+<th scope="col">脊到收端叶</th>
+<th scope="col">收端叶到H机</th>
+</tr></thead><tbody>
+<tr>
+<td>第一个</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>150000 / 0</td>
+</tr>
+<tr>
+<td>第二个</td>
+<td>0 / 0</td>
+<td>50000 / 12</td>
+<td>180000 / 0</td>
+</tr>
+<tr>
+<td>第三个</td>
+<td>25000 / 6</td>
+<td>90000 / 21</td>
+<td>180000 / 0</td>
+</tr>
+</tbody></table></div>
+<p>先只看最下面一行，圈出等待增量最大的出口。再从第一行向下读，圈出最早观察到积压的出口。这两次会选中同一根线吗？用上面的流入量和200Gb/s出口，复算第一格非零积压。</p>
+<p><strong>第一步，找先后。</strong> 第三个窗口读数21在脊交换机上。第一次出现积压却在收端叶到H机的出口。首窗共到达400000字节，最多发出250000字节，按满速服务正好留下150000字节。只要出口始终在发，它的发送等待就可能为零，队列仍能变长。</p>
+<p><strong>第二步，把解释和证据分开。</strong> 收端叶积压在先，脊和发端叶先后出现等待，符合下游空间不足逐跳限制上游的过程。表中没有给出每条VL的信用和仲裁记录，无法确认哪一个等待由信用不足造成，也无法把问题归到H200的计算速度。不同设备的节拍长度也要核对，不能凭21和6断言等待时长之比。</p>
+<p><strong>第三步，做一次反证。</strong> 在相同方向、端口、报文大小和同一条VL上，先保留GPU0到GPU3这一对，再恢复八对并发。若单对能稳定发满，八对才在收端叶同时汇入并积压，先查共享出口。若单对也停发且出口没发满，就要查该跳的接收信用、其他VL的仲裁和实际链路状态。反向从H机发往A机时重新核实出口，原表中的接收端已经换了。</p>
 <h2>自测，看到发送等待就能定位故障吗</h2>
 <p>假设八对设备同时通信时，A端一个口的XmitWait增量明显变大，重传却没有明显变化。能断定是H机网卡太慢吗？</p>
 <p>还不能。<a href="https://networking-docs.nvidia.com/ufmsdnappswum/4101/infiniband-port-counters">英伟达端口计数器定义</a>中，这个计数统计有数据待发却因信用不足或没有获得仲裁而整个计时单位都没发出数据的情况。先确认观察的是作业实际使用的端口，再沿前面的三跳比较同一时间段的出口流量、等待和队列。还要确认同一物理口上有没有其他VL在发送。若只有多对并发时同一上行出现积压，先查这些流为何共用了它。单看发端的一个累计值，分不清这些原因。</p>
@@ -2892,6 +3019,38 @@ nvidia-smi -q -i 0 | grep -i -A 2 Fabric
 <p>读<a href="https://docs.amd.com/r/en-US/pg051-tri-mode-eth-mac/Priority-Based-Flow-Control-Frames">AMD以太网MAC文档中的PFC帧格式</a>，先找两组字段。第一组是16位的使能向量，其中8位分别决定是否更新对应优先级的暂停计时器。第二组是8个16位的时间值，每个优先级一个。</p>
 <p>假设只选中优先级3。把它的时间值写成1,000，代表1,000份时间，每份等于以该链路速率传输512比特所用的时间。用200Gb/s计算，一份为2.56纳秒，1,000份就是2.56微秒。换成100Gb/s，同一个数字要等5.12微秒。它表达的是时间，不能解释成允许再发1,000个包。</p>
 <p>暂停期间又收到有效请求，计时可以更新。仍缺空间时，接收端能继续请求暂停。若提前腾出空间，可以选中3并把对应时间设为0，允许它恢复发送。若没有刷新，计时结束也可恢复。注意“这次没选中3”和“选中3并给0”会产生不同结果。前者不更新3原有的计时器。</p>
+<h2>练习，三次非零请求让链路停了多久</h2>
+<p>仍看S1发往LX的200Gb/s端口，A机送往H机的两份梯度都经过它。只研究优先级3。以下合成时刻取自S1本地计时器更新的瞬间，假设该优先级一直有数据待发，没有正在发送的帧需要收尾，也没有别的停发原因。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻，微秒</th>
+<th scope="col">是否选中优先级3</th>
+<th scope="col">对应时间字段</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>是</td>
+<td>1000</td>
+</tr>
+<tr>
+<td>1.280</td>
+<td>是</td>
+<td>750</td>
+</tr>
+<tr>
+<td>2.560</td>
+<td>是</td>
+<td>500</td>
+</tr>
+<tr>
+<td>3.072</td>
+<td>是</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p>每收到一行，先把原来写在纸上的恢复时刻划掉，再用这一行的时刻加上新的暂停时长。检查下一行是否赶在计时器到期前生效。算完再试一次，把最后一行的“是”改成“否”。</p>
+<p><strong>核对时间线。</strong> 第一次应在2.560微秒到期。第一次刷新发生在1.280微秒，加上<code>750 × 2.56 = 1920</code>纳秒，改到3.200微秒。第二次刷新在2.560微秒，加上1.280微秒，改到3.840微秒。两次刷新都赶在当时的到期点之前，中途没有恢复。</p>
+<p>最后一行选中3且给0，计时器提前清零。整段停发3.072微秒。若把三次非零字段直接相加，算出的时长是<code>2250 × 2.56 = 5760</code>纳秒，即5.760微秒，多算了2.688微秒。如果最后一行没有选中3，就会一直停到3.840微秒，即使那个字段里碰巧填了0。</p>
+<p>H机所连的LX向S1发出的这四帧，只能说明这一跳的控制过程。假设A机端口同时没有收到暂停，也不能排除中间这一段曾经停发。排查八卡训练时，把相同优先级、相同方向的暂停时段与梯度等待时段对齐。实际还要考虑队列里是否有数据、链路有没有在送其他优先级的帧，不能把3.072微秒直接加到训练步耗时上。</p>
 <h2>为什么要在缓存填满之前发</h2>
 <figure><button class="zoom" aria-label="放大图片，暂停阈值、恢复阈值与预留缓冲空间"><img src="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_6.jpg" alt="暂停阈值、恢复阈值与预留缓冲空间" width="480" height="373" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>思科AI与机器学习数据中心网络白皮书图6 · 暂停阈值、恢复阈值与预留缓冲空间　<a href="https://www.cisco.com/c/dam/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.docx/_jcr_content/renditions/cisco-data-center-networking-blueprint-for-ai-ml-applications_6.jpg">看原图</a> · <a href="https://www.cisco.com/c/en/us/td/docs/dcn/whitepapers/cisco-data-center-networking-blueprint-for-ai-ml-applications.html">出处</a></figcaption></figure>
 <p>从底往上读，先看到绿色的xON，再看到红色的xOFF，最后是Headroom。占用上升到暂停阈值时，就得向上游发出请求。请求还要等发送机会、沿线传播、被上游识别。上游可能正在发一帧，链路中还有已经发出的数据。在最后一段抵达之前，接收端仍要给它留位置，这部分余量叫Headroom。</p>
@@ -3343,7 +3502,7 @@ export NCCL_DEBUG_SUBSYS=INIT,GRAPH,NET,TUNING
 <p>用最简单的无动量SGD收尾。假设这项权重原值为2，学习率为0.01，不做权重衰减。16个进程都在本地算出<code>2 − 0.01 × 8.5 = 1.915</code>。正常这一步无需再把16份完整参数发送给rank 0集中更新。浮点归约顺序、混合精度和未同步的优化器状态都可能影响一致性，训练排查要先确认比较的是同一轮、同一参数和同一更新阶段。</p>
 <p><strong>自测。</strong> 若想让H机多做些工作，每张A卡仍用4个样本，每张H卡改成8个，直接平均16份本地均值还对吗？按上面的局部均值，96个样本的平均应为<code>(36 × 4 + 100 × 8) ÷ 96 = 9.8333...</code>。直接平均仍给8.5。若目标真是所有样本等权，可以先按各自样本数加权，再按总数归一化，注意把DDP已有的平均因子算进去。语言模型若按有效词元计算损失，就要换成相应的有效词元计数。</p>
 <footer><a href="#unit-42">上一节<br><strong>NCCL怎样选通道和网卡</strong></a><a href="#unit-13">下一节<br><strong>八卡服务器怎样放进机柜</strong></a></footer></article>
-<article id="unit-13" data-quiz="05-面试题收集/半导体与芯片封装追问.md">
+<article id="unit-13" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
 <div class="meta"><span>10  智算集群与数据中心</span><span>第40节 / 共67节</span></div>
 <h1 tabindex="-1">八卡服务器怎样放进机柜</h1>
 <p>机房给了两个选择。甲柜有两段各8U的空位，乙柜只剩一段7U。想把一台八卡A100和一台八卡H200放到同一柜，甲柜看起来正合适。负责排期的人还想知道，两台能不能同时跑满一夜。</p>
@@ -3414,6 +3573,10 @@ export NCCL_DEBUG_SUBSYS=INIT,GRAPH,NET,TUNING
 <figure><button class="zoom" aria-label="放大图片，DGX H100与H200前部风扇模组"><img src="https://docs.nvidia.com/dgx/dgxh100-service-manual/_images/fan-module.png" alt="DGX H100与H200前部风扇模组" width="1332" height="1084" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达手册原图 · DGX H100与H200前部风扇模组　<a href="https://docs.nvidia.com/dgx/dgxh100-service-manual/_images/fan-module.png">看原图</a> · <a href="https://docs.nvidia.com/dgx/dgxh100-service-manual/front-fan-replacement.html">出处</a></figcaption></figure>
 <p>看风扇模组前面的两个蜂窝状开口。DGX H200采用前进后出的气流方向，空气带走内部器件的热量，从机箱背后排出。如果热风从空位绕回正面，风扇吸到的空气就更热。机房的平均温度看上去正常，某台服务器的入口温度仍可能偏高。</p>
 <p><a href="https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/cooling.html">英伟达的冷却与气流指南</a>解释了冷热通道的分工。冷通道向机柜正面送风，热通道收集排风。判断散热条件既要核对能带走多少热量，也要看冷空气能否到达这台机器。若某台设备长时间运行后频率下降，可以对齐入口温度、风扇状态、整机功率和GPU降频原因的时间记录，再判断是否与散热有关。</p>
+<h2>两路电源都在，失去一路时能否跑满</h2>
+<p>把机柜的供电条件再拆一层。假设换到另一只柜，两路独立供电各剩12kW。正常时两台机器的16.7kW若恰好均分，每路只占8.35kW。可是机房还要求，任何一路失效后剩下那路都得有能力承担整份预算。现在只剩12kW，差4.7kW。做这一项检查要拿两路中较小的剩余额度来比，不能把它们相加。</p>
+<p>再往里看机箱。开头两本手册的电源规格里，同样能数到六个电源模块，DGX A100写的是3+3冗余，DGX H200写的是4+2。假如在其他条件满足时，一次供电故障恰好让三个模块失电，A100参考整机剩下三个模块仍支持满功率运行，H200参考整机此时可以继续工作，但性能会下降。</p>
+<p>一路失效究竟影响几个模块，取决于实际配电和接线，不能由机箱背面照片推定。交班时把机柜余量、整机冗余要求和故障后的运行能力分开写。算过下一节的原题后，再试<a href="05-面试题收集/从服务器上电到训练任务运行的追问.md">上电前的机柜追问</a>。换成两柜各空14U，看看哪些条件会先把合柜方案排除。</p>
 <h2>纸面规划与答案</h2>
 <p><strong>把两台拆到两个柜，怎样放？</strong> 乙柜只有连续7U，先排除8U的DGX H200。它留在甲柜，6U的DGX A100放乙柜。乙柜剩下1U、16.84千克、0.5kW和1,821BTU/h。甲柜在放入H200后，热输出这一栏还余19,443BTU/h，确实接不下另一台所需的22,179BTU/h。</p>
 <p><strong>两柜都通过了，能把16张卡交给同一个训练作业吗？</strong> 设备放得下只回答了机房容量问题。先查两柜可用的计算网络，确认端口能互通，两条路径有没有争用同一条上行。还要核对两台机器的调度归属和作业分配。即使都具备条件，同步训练也可能在等较慢的一端。回到<a href="#unit-12">跨机收发路径</a>、<a href="02-知识点/K15.md">K15的分配台账</a>和<a href="03-经典框架与实战/两台八卡的跨机通信.md">两台八卡的训练计时</a>，分别给出这三项证据。</p>
@@ -3633,6 +3796,33 @@ cat /proc/driver/nvidia/version
 <figure><button class="zoom" aria-label="放大图片，同一个可执行文件中的CPU代码与多份GPU代码"><img src="https://docs.nvidia.com/cuda/cuda-programming-guide/_images/fatbin.png" alt="同一个可执行文件中的CPU代码与多份GPU代码" width="754" height="867" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达CUDA编程指南图10 · 同一个可执行文件中的CPU代码与多份GPU代码　<a href="https://docs.nvidia.com/cuda/cuda-programming-guide/_images/fatbin.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/cuda-platform.html">出处</a></figcaption></figure>
 <p>现在可以回到开头的故障。看下方fatbin框里的四行。三行CUBIN是已经面向具体架构生成的二进制代码。PTX是可由驱动进一步编译的中间指令，同样有目标架构要求。图中的红色拼写标记来自原图。</p>
 <p>按<a href="https://developer.nvidia.com/cuda-gpus">英伟达计算能力表</a>，A100是8.0，H200是9.0。假设出问题的扩展只装了图中这四份代码。A机可选<code>SM_80 CUBIN</code>。H机没有对应的<code>SM_90</code>，不能直接拿另一个主架构的机器码来执行。图上唯一的<code>COMPUTE_120 PTX</code>面向更新的硬件，H200也不能靠它补齐这一份代码。把PTX换成适用两者的普通低目标版本，还要确认驱动能编译这种PTX版本、算子没有其他功能限制。编译与执行的关系可回看<a href="#unit-16">从CUDA源码到机器指令</a>。</p>
+<h2>练习，三份扩展包在两台机器上各跑一次</h2>
+<p>把同一个自定义向量加法内核打成三份扩展。固定输入<code>[1, 2]</code>和<code>[3, 4]</code>，输出应为<code>[4, 6]</code>。每次换包都在新进程里验证，先同步检查框架自带的加法，再单独调用扩展并等待结果。假设两台机器的框架加法都通过，扩展的主机依赖也齐全，只有下表这一个设备内核需要选择代码。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">扩展包</th>
+<th scope="col">已编译的机器码</th>
+<th scope="col">可供即时编译的PTX</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td>只有<code>sm_80</code></td>
+<td>没有</td>
+</tr>
+<tr>
+<td>乙</td>
+<td>只有<code>sm_90</code></td>
+<td><code>compute_80</code>，两端驱动都能解析</td>
+</tr>
+<tr>
+<td>丙</td>
+<td>只有<code>sm_80</code></td>
+<td><code>compute_80</code>，生成工具较新，超出H机驱动能解析的PTX版本</td>
+</tr>
+</tbody></table></div>
+<p>题设沿用<a href="https://docs.nvidia.com/cuda/hopper-compatibility-guide/index.html">英伟达Hopper兼容性指南</a>中的常规选择顺序，不强制即时编译，也不使用架构特有的指令变体。先在纸上画六个空格，每格填“直接执行”“即时编译后执行”或“失败”。失败时还要写出检查停在哪一步。</p>
+<p><strong>先查有没有能直接执行的版本。</strong> A100可以直接用甲、丙的<code>sm_80</code>。H200可以直接用乙的<code>sm_90</code>。这三格都应得到<code>[4, 6]</code>。即便丙里还留着一份较新的PTX，A机这一次也不必用到它。</p>
+<p><strong>剩下三格再检查PTX。</strong> A100跑乙时，先排除<code>sm_90</code>，驱动还能把适用的PTX编成自己的机器码，得到第四个正确输出。H200跑甲时找不到可用版本。H200跑丙时能找到目标合适的PTX，却在解析它时失败。两次都没有执行到加法，补救方向不同。甲需要补适用的设备代码，丙先核对生成PTX的工具与实际负责即时编译的驱动。</p>
+<p>把<code>compute_80</code>理解为这份程序要求的硬件起点。把PTX版本理解为写这份程序用的语言版本。硬件满足前者，驱动仍可能读不懂后者。现场加载可能提前发生，也可能推迟到第一次调用。留下最先失败的API和错误原文，不能仅凭日志打印的先后给两个包判同一个原因。</p>
 <p><strong>自测。</strong> 两机的基础张量加法都已通过，只有H机第一次调用某个扩展时报设备内核不适用，先查什么？先保留该次错误，核对扩展实际加载的文件、编译目标和可用PTX。框架本身能在H200上执行，只证明它刚才使用的那部分设备代码可用。若连初始化都没通过，先回查设备分配、驱动和机内互连的就绪情况。</p>
 <footer><a href="#unit-46">上一节<br><strong>BIOS怎样把八张卡交给操作系统</strong></a><a href="#unit-48">下一节<br><strong>Fabric Manager怎样让八张卡互通</strong></a></footer></article>
 <article id="unit-48" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
@@ -3676,6 +3866,77 @@ nvidia-smi nvlink -s
 </code></pre>
 <p>第一步看服务是否运行，再看本次开机是否完成配置。第二步逐卡对照<code>Fabric</code>栏、拓扑矩阵和链路状态。旧版输出可能出现<code>State = In Progress</code>与<code>Status = N/A</code>，表示还在等待握手。手册的成功示例是<code>Completed</code>与<code>Success</code>。只读状态中的“已结束”还缺结果。部分版本已将这两个字段标为弃用，需按<a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">当前管理工具说明</a>检查实际提供的健康摘要、带宽降级、路由恢复及平台记录。字段缺失时，保留未确认。</p>
 <p>第三步看任务是否真的用上。矩阵中看得见一条物理路径，与作业实际通过这条路径完成集合通信还隔着设备权限、通信库选择和运行时状态。核对已有的单机正确性、对等访问与集合通信记录，再看<a href="#unit-42">双机训练的选路</a>。若A机自己的八卡集合操作都没通过，暂时没有依据把双机失败归到交换机房的网络。</p>
+<h2>交付练习，先遮住注册记录读矩阵</h2>
+<p>换一份独立的合成记录，异常设备的编号变了。假设两台机器都已完成单卡加法。训练任务要求每台机器上的八张卡都能通过NVLink两两访问。下面是H机同一次开机、同一批设备的检查结果，行号是发起读取的GPU，列号是数据所在的GPU。</p>
+<p><code>Y</code>表示指定路径上的读取成功且结果正确，<code>N</code>表示该方向未通过NVLink访问检查，<code>-</code>表示自己访问自己，未列入测试。这里已经单独核对路径，其他通路的复制成功不算Y。</p>
+<pre tabindex="0"><code>    0 1 2 3 4 5 6 7
+0   - Y Y Y N Y Y Y
+1   Y - Y Y N Y Y Y
+2   Y Y - Y N Y Y Y
+3   Y Y Y - N Y Y Y
+4   N N N N - N N N
+5   Y Y Y Y N - Y Y
+6   Y Y Y Y N Y - Y
+7   Y Y Y Y N Y Y -
+</code></pre>
+<p>先写出所有失败方向共有的设备号，再核对下表。同一编号对应同一块物理设备。表内把H机平台记录简化为“成功”“失败”。A机另有整机初始化成功记录及56个方向全部通过的结果。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">H机设备号</th>
+<th scope="col">单卡加法</th>
+<th scope="col">链路训练</th>
+<th scope="col">交换网络注册</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>通过</td>
+<td>完成</td>
+<td>成功</td>
+</tr>
+<tr>
+<td>1</td>
+<td>通过</td>
+<td>完成</td>
+<td>成功</td>
+</tr>
+<tr>
+<td>2</td>
+<td>通过</td>
+<td>完成</td>
+<td>成功</td>
+</tr>
+<tr>
+<td>3</td>
+<td>通过</td>
+<td>完成</td>
+<td>成功</td>
+</tr>
+<tr>
+<td>4</td>
+<td>通过</td>
+<td>完成</td>
+<td>失败</td>
+</tr>
+<tr>
+<td>5</td>
+<td>通过</td>
+<td>完成</td>
+<td>成功</td>
+</tr>
+<tr>
+<td>6</td>
+<td>通过</td>
+<td>完成</td>
+<td>成功</td>
+</tr>
+<tr>
+<td>7</td>
+<td>通过</td>
+<td>完成</td>
+<td>成功</td>
+</tr>
+</tbody></table></div>
+<p><strong>核对结果。</strong> 第4行有七个N，第4列另有七个N，对角线不计。其余42个方向全是Y。失败方向都经过4号，注册记录又恰好指向4号，因此先查这张卡所在路径的注册日志和交换侧事件。单凭矩阵不能断定4号GPU硬件已损坏。若只有第4行失败而第4列全成功，就应保留方向差异，进一步核对由谁发起访问、上下文和对等访问授权。</p>
+<p><strong>给调度方的答复。</strong> 这批记录下，A机通过了本题的机内检查，H机还没有满足八卡条件。保留本次设备映射，等平台记录恢复正常后再核对全部56个方向和实际八卡集合通信的正确性。两台都通过机内检查后，仍需单独验收跨机通信。把H机的单卡结果算作八卡通过，可能在第一轮同步时才暴露问题。</p>
 <p><strong>自测。</strong> H机八张卡都能单独运算，只有包含7号的组合不正常，是否可以直接把训练改成七卡？题目每机都要八张整卡。先核对7号的注册结果、设备状态与通信路径，保留受影响范围。减少进程会改变训练并行度和全局批量，不能算原任务通过。</p>
 <footer><a href="#unit-47">上一节<br><strong>从PCIe设备到CUDA进程</strong></a><a href="#unit-49">下一节<br><strong>DCGM怎样发现一张卡不适合接任务</strong></a></footer></article>
 <article id="unit-49" data-quiz="05-面试题收集/从服务器上电到训练任务运行的追问.md">
