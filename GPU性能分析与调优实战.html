@@ -1,0 +1,1751 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>GPU性能分析与调优实战 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+
+.lab{background:#f1f7f4;border:1px solid #a5c4b9;border-radius:16px;padding:20px;margin:24px 0;color:#1c3938;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.lab h2{font-size:21px;line-height:1.45;color:#163e3b;border:0;padding:0;margin:0 0 8px}
+.lab p{margin:8px 0;color:#244841;font-size:15px}
+.lab .tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}
+.lab label{font-size:13px;line-height:1.7;display:grid;gap:4px;min-width:0;font-weight:650;flex:auto}
+.lab select,.lab button{font:inherit;font-weight:600;cursor:pointer;padding:7px 11px;min-height:42px;border-radius:8px;border:1px solid #98b4a8;color:#17443c;background:#fff;min-width:0;max-width:100%}
+.lab .advance{background:#006052;color:white;border-color:#006052}
+.lab button:disabled{opacity:.52;cursor:default}
+.lab .readings{padding:12px 16px;color:#ddf5e9;background:#103e3b;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-size:13px;border-radius:10px}
+.lab .readings b{color:white;display:block;font-size:clamp(17px,2vw,22px);line-height:1.6}
+.lab .scroll{margin:12px 0;background:white}
+.lab table{min-width:0;width:100%;font-size:14px;line-height:1.4}
+.lab td,.lab th{min-width:0;padding:9px 8px;text-align:right;white-space:nowrap}
+.lab td:first-child,.lab th:first-child{text-align:left}
+.lab tr.current td{background:#d6ede4;color:#123d36;font-weight:700}
+.lab .tip{border-left:3px solid #ab7341;padding-left:12px;font-size:14px;color:#6c421b}
+.lab input[type=range]{width:100%;accent-color:#076353;cursor:pointer}
+@media(max-width:550px){
+ .lab{padding:13px}.lab label{flex-basis:40%}.lab button{flex:auto}
+ .lab .readings{grid-template-columns:1fr;padding:10px 13px;gap:1px}
+ .lab .readings span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .lab table{font-size:13px}.lab td,.lab th{padding:8px 4px}
+ #training table{font-size:12px}#training :is(th,td){padding:9px 3px}
+}
+
+.lab .tools label{display:flex;flex-direction:column;flex:1 1 7em}
+.lab output{font-size:15px;display:block;line-height:1.8}
+.lab select{max-width:100%;font:inherit;padding:6px;border:1px solid #64958c;
+ background:#fff;border-radius:6px;color:#163e3b}
+.lab .tools label.tick{display:flex;flex-direction:row;gap:8px;align-items:center}
+.lab input[type=checkbox]{accent-color:#076353;width:18px;height:18px;flex-shrink:0}
+.lab .tip{min-height:3.2em}
+.lab .tools :focus-visible{outline:3px solid #b75b15;outline-offset:3px}
+.lab td,.lab th{white-space:normal;overflow-wrap:anywhere}
+
+.compile .tools{align-items:end}
+.compile .tools label{flex:1 1 9rem}
+.compile .tools button{margin-bottom:0;min-height:40px}
+.compile .answer{margin-top:14px}
+.compile .answer strong{display:block;font-size:19px;line-height:1.5;color:#fff;background:#0a524a;padding:12px 14px;border-radius:10px}
+.compile .scroll{margin:12px 0;overflow:auto}
+.compile .scroll table{width:100%;margin:0;min-width:0;font-size:14px}
+.compile .scroll :is(th,td){padding:7px 10px;line-height:1.45;white-space:normal;word-break:normal}
+.compile tbody tr:last-child{color:#064d49;font-weight:600}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-01" class="brand"><span>AI Infra</span> GPU性能分析与调优实战</a>
+<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/GPU性能分析与调优实战追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">7节</span>
+<input id="query" type="search" placeholder="搜索指标、内核或实验" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>先量准一个训练步</span></a><a href="#unit-02"><b>02</b><span>用Nsight Systems找空隙，更新为什么晚了4毫秒</span></a><a href="#unit-03"><b>03</b><span>Roofline与分层流量</span></a><a href="#unit-04"><b>04</b><span>用Nsight Compute读内核</span></a><a href="#unit-05"><b>05</b><span>占用率升高，内核为什么反而更慢</span></a><a href="#unit-06"><b>06</b><span>两次AllReduce共11毫秒，训练多等了多久</span></a><a href="#unit-07"><b>07</b><span>两台八卡合起来，训练到底快了多少</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-01" data-quiz="05-面试题收集/GPU性能分析与调优实战追问.md">
+<div class="meta"><span>计时范围</span><span>第1节 / 共7节</span></div>
+<h1 tabindex="-1">01 先量准一个训练步</h1><p>训练第418步，值班同事给出三个数。前向、反向和更新加起来20毫秒，从输入准备好到更新完成24毫秒，训练日志却记了26毫秒。究竟该拿哪一个去算明天能跑完多少样本？</p>
+<p>先别挑时钟。假如你负责交付这次训练，下一批数据没到的两毫秒，能不能从工期里扣掉？如果你只想知道前向换了一个算子有没有变快，又该从哪里开始计？</p>
+<p>这一课用一份合成的八卡训练记录做推演。单机八卡A100和单机八卡H200是练习环境，文中的时长均为题设。手边只有普通电脑也能算清每一笔时间。</p>
+<section class="lab compile" id="try-1">
+<h2>试一试，一次慢步改变了什么</h2><p>20步，每步256个有效样本。把其中几步从26毫秒换成46毫秒，观察最近秩P95与总吞吐。以下实验均为合成推演。</p>
+<div class="tools"><label>慢步数量<select id="slow"><option>1</option><option>0</option><option>2</option><option>5</option><option>10</option><option>20</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 从哪一行到哪一行，算作一步</h2>
+<p>本例使用分布式数据并行（DDP）。同一台机器上八个进程分别使用一张卡，各自处理32个有效样本。每个进程都有一份完整模型。反向算出一部分梯度后，进程间就可以开始汇总。最后用汇总好的梯度更新各自的参数。本题每批更新一次，没有梯度累积、补齐样本和跳过更新。</p>
+<p>先只看A100机上编号为0的进程，记作rank 0。第418步从需要取下一批数据开始，到本次参数更新完成为止。时间从0重新记，表中区间包括左端，不包括右端，例如2到8毫秒共6毫秒。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">第418步里的工作</th>
+<th scope="col">开始至结束，毫秒</th>
+<th scope="col">时长</th>
+<th scope="col">读数的范围</th>
+</tr></thead><tbody>
+<tr>
+<td>等输入就绪</td>
+<td>0到2</td>
+<td class="right">2</td>
+<td>已含本步暴露出来的主机到设备拷贝等待</td>
+</tr>
+<tr>
+<td>前向计算</td>
+<td>2到8</td>
+<td class="right">6</td>
+<td>其中第4到6毫秒运行一个融合的逐元素内核</td>
+</tr>
+<tr>
+<td>反向计算</td>
+<td>8到20</td>
+<td class="right">12</td>
+<td>只统计计算流上的这一段</td>
+</tr>
+<tr>
+<td>第0个梯度桶通信</td>
+<td>12到17</td>
+<td class="right">5</td>
+<td>另一条流，梯度凑齐一组就能开始传</td>
+</tr>
+<tr>
+<td>第1个梯度桶通信</td>
+<td>18到24</td>
+<td class="right">6</td>
+<td>最后一组梯度的通信</td>
+</tr>
+<tr>
+<td>参数更新</td>
+<td>24到26</td>
+<td class="right">2</td>
+<td>等反向计算和两组通信都完成</td>
+</tr>
+</tbody></table></div>
+<p>有两处容易重复计时。逐元素内核的2毫秒已经在前向的6毫秒内。通信共11毫秒，其中第一组的5毫秒和第二组开头的2毫秒都与反向计算重叠。把表里六行直接相加得到33毫秒，减去重叠的7毫秒，才得到26毫秒。第20到24毫秒，计算流没工作，最后一组通信仍在进行。</p>
+<p>再用另一种办法复算。三个前提分别在第20、17、24毫秒满足，更新最早只能在<code>max(20, 17, 24)</code>开始。再花2毫秒，正好在第26毫秒结束。想验证时间表，可以在本专题目录运行<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/performance_lab.py">离线推演程序</a>。</p>
+<pre tabindex="0"><code>python3 performance_lab.py
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">现在要回答的问题</th>
+<th scope="col">本例读数</th>
+<th scope="col">这个数漏掉了什么</th>
+</tr></thead><tbody>
+<tr>
+<td>三个阶段在计算流上执行了多久</td>
+<td class="right">6＋12＋2＝20毫秒</td>
+<td>计算流等待通信的4毫秒，以及开头的2毫秒</td>
+</tr>
+<tr>
+<td>输入就绪后，多久能得到新参数</td>
+<td class="right">26−2＝24毫秒</td>
+<td>开头等输入的2毫秒</td>
+</tr>
+<tr>
+<td>本进程从要下一批到完成更新用了多久</td>
+<td class="right">26−0＝26毫秒</td>
+<td>另外七个进程是否同时完成，还得回看各自记录</td>
+</tr>
+</tbody></table></div>
+<p>在<a href="03-经典框架与实战/从请求时间线追到GPU指令.md">从请求时间线追到GPU指令</a>里，终点是用户收到内容。训练还有一个常被忽略的区别。即使Python已经开始准备第419步，前一步的设备工作也可能没有结束。不能把下一次循环刚开始的时刻直接当作上一次更新已经完成的证据。</p>
+<h2>2 给CPU计时器选对结束位置</h2>
+<p>先在一张空闲的实验卡上想象一次调用。主机用0.8毫秒提交完本批工作，设备从开始计时算起要到第24毫秒才能产出新参数。若计时器紧贴着Python函数的返回，读数可能只有0.8毫秒。拿这个数去除样本数，等于把排进设备队列的工作当成已经完成了。</p>
+<p>下面的函数用于单进程、单设备的独立实验。<code>step</code>是你要测的无参数函数。如果它自己取数据，输入等待自然算在里面。若它使用事先备好的设备张量，读数就只覆盖设备数据已就绪后的训练部分。两种结果都可以记录，报告里要写明差别。</p>
+<pre tabindex="0"><code>import time
+import torch
+
+def one_step_ms(step):
+    torch.cuda.synchronize()
+    start = time.perf_counter()
+    step()
+    torch.cuda.synchronize()
+    return (time.perf_counter() - start) * 1000
+</code></pre>
+<p>第一次同步在计时外，排除先前还没执行完的工作。第二次同步在计时内，让主机等到当前设备相关流上已经提交的工作完成再读钟。<code>perf_counter</code>测的是这一段经过的时间，所以主机准备、调度、等待和同步开销都可能影响它。它不会告诉你其中哪一毫秒在跑矩阵乘法。</p>
+<p>试着交换最后两步。假如先取结束时间，随后再同步，设备确实会在函数返回前完成，但刚才取出的结束时间不会自己变晚。另一个方向也会错。若省掉起点同步，上一轮还有整整5毫秒的工作排在同一条流上，新一轮就可能替它多记5毫秒。</p>
+<p><a href="https://docs.pytorch.org/docs/2.9/generated/torch.cuda.synchronize.html">PyTorch的同步接口</a>按设备等待。分析一个小算子时，当前进程在这张卡上的其他流也可能影响读数。多卡训练里，它又不能证明别的进程已经更新完。先在单卡建立边界清楚的对照，再去核对整个作业的完成时刻。</p>
+<h2>3 CUDA Event为什么可能量出24毫秒</h2>
+<p>一条CUDA流里的工作有先后顺序。把两个允许计时的事件排进去，设备走到第一处记一次时间，走到第二处再记一次。调用<code>record()</code>时主机只是把记录动作排入流，真正的时间取决于设备什么时候走到那里。</p>
+<figure><button class="zoom" aria-label="放大图片，主机提交和不同CUDA流上的并发执行"><img src="https://docs.nvidia.com/cuda/cuda-programming-guide/_images/cuda_streams.png" alt="主机提交和不同CUDA流上的并发执行" width="11070" height="3687" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA CUDA编程指南原图 · 主机提交和不同CUDA流上的并发执行　<a href="https://docs.nvidia.com/cuda/cuda-programming-guide/_images/cuda_streams.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/asynchronous-execution.html">出处</a></figcaption></figure>
+<p>对照原图先沿一条流读执行顺序，再看别的流在同一时间能否工作。把第418步的两个记录点想象成放在计算流的前向之前、更新之后。设它们正好在第2和第26毫秒执行。两次记录之间相差24毫秒。计算流自己只干了20毫秒的活，为什么还能把等通信的4毫秒也算进去？</p>
+<p>计算流要等通信结束才能更新，排在更新之后的事件也就不能提前通过。反过来，假如另有一条流还在预取下一批数据，而本次更新不依赖它，结束事件完全可能早于预取完成。要计入另一条流的结果，先确认这条流的完成事件已经被测量流等待，或把终点设在所有必要工作已经汇合的地方。</p>
+<pre tabindex="0"><code>import torch
+
+def interval_ms(step):
+    begin = torch.cuda.Event(enable_timing=True)
+    end = torch.cuda.Event(enable_timing=True)
+    begin.record()
+    step()
+    end.record()
+    end.synchronize()
+    return begin.elapsed_time(end)
+</code></pre>
+<p>这里假定两个事件记在同一张卡的同一条当前流上，<code>step</code>返回前已经把末尾工作排到这条流，或者安排了相应等待。<code>end.synchronize()</code>让主机等到结束事件完成，<code>elapsed_time</code>已经以毫秒为单位。若记录了起点才在Python里慢慢准备输入，设备可能先走到起点再空等下一项，读数里也会出现这段等待。</p>
+<p>因此，拿CPU时间减事件时间，未必能得到CPU工作量。两个区间可能起点不同，也可能同时在走。第418步的26减24恰好等于2，是因为我们事先知道那两处边界。实测时要靠时间线核对。<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/index.html#timing">CUDA计时指南</a>和<a href="https://docs.pytorch.org/docs/2.9/generated/torch.cuda.Event.html">PyTorch事件接口</a>给出了两种计时方法的约束。</p>
+<h2>4 预热五次够不够，怎样自己判断</h2>
+<p>假设一次新进程先后跑出140、63、37、27、26、26毫秒。第一步可能在建立运行环境，首次看到某个形状时可能在选择实现或编译。到第六步看起来稳定了。若第七步换了新的序列长度，第一次遇到这个规格仍可能很慢。</p>
+<p>先列出要交付的工作。短作业总共只跑六步，上面六个数相加就是319毫秒，不能只拿最后两步乘六。若是研究长时间训练的常规速度，先重复代表性的输入和更新，再看连续几个窗口的用时有没有持续下降、新的编译或内存增长。遇到新规格，把首次出现的位置单独记下来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">看起来像预热的问题</th>
+<th scope="col">怎样对照</th>
+<th scope="col">结论凭什么成立</th>
+</tr></thead><tbody>
+<tr>
+<td>总是第一步慢</td>
+<td>换新进程重跑，分开记准备模型和第一次训练</td>
+<td>先核实是否每次都集中在同一段初始化</td>
+</tr>
+<tr>
+<td>每换一种长度就慢一次</td>
+<td>保留长度顺序，再只重复一种长度</td>
+<td>查对应位置是否有新的编译或算法选择</td>
+</tr>
+<tr>
+<td>跑了几百步才变慢</td>
+<td>保留前后窗口和等待输入的时间</td>
+<td>查数据是否断供、设备是否有其他工作，别继续扩大丢弃窗口</td>
+</tr>
+</tbody></table></div>
+<p>预热训练还会改变参数、优化器状态和随机数发生器。若两种实现要比较数值，先从同一份状态核对损失、梯度和更新。测速时让两边以同样的预热顺序进入测量窗口。若专门比较同一批数据上的一步，恢复必要状态的操作也要放在计时边界之外。</p>
+<h2>5 为什么逐步测得很仔细，整趟却跑慢了</h2>
+<p>为了给每一步读出准确的完成时间，刚才在每一步都让主机停下来等了。真实训练中，本来能提前准备下一批输入。逐步同步会改变这种重叠。想知道长期每秒能完成多少有效样本，可以只在一整段连续工作前后同步。</p>
+<pre tabindex="0"><code>import time
+import torch
+
+def throughput(step, batches, per_batch):
+    torch.cuda.synchronize()
+    start = time.perf_counter()
+    for _ in range(batches):
+        step()
+    torch.cuda.synchronize()
+    seconds = time.perf_counter() - start
+    return batches * per_batch / seconds
+</code></pre>
+<p>这段程序只算单设备、固定有效批量的吞吐。若中途有空样本、重复补齐或失败更新，要按实际有效数量另计。八卡作业要对齐同一段训练进度，汇总所有进程的有效样本，除以共同完成这个窗口的时间。不要把八个进程各自的每秒样本数简单相加。若每一步都加新的进程屏障来取时间，测量本身又可能改变原来的训练节奏。</p>
+<p>再看一份独立的合成窗口。假设八个进程每步都贡献32个有效样本，整组连续20步里，19步各26毫秒，另一步46毫秒。这里按共同完成的边界切分时间，没有重复区间。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要报告的量</th>
+<th scope="col">算法</th>
+<th scope="col">读数</th>
+</tr></thead><tbody>
+<tr>
+<td>有效工作量</td>
+<td>20 × 8 × 32</td>
+<td class="right">5120个样本</td>
+</tr>
+<tr>
+<td>窗口时长</td>
+<td>19 × 26 ＋ 46</td>
+<td class="right">540毫秒</td>
+</tr>
+<tr>
+<td>平均每步耗时</td>
+<td>540 ÷ 20</td>
+<td class="right">27毫秒</td>
+</tr>
+<tr>
+<td>中位数</td>
+<td>排好序以后取中间两个数的平均</td>
+<td class="right">26毫秒</td>
+</tr>
+<tr>
+<td>P95，按向上取整的名次</td>
+<td>从1开始数第19项</td>
+<td class="right">26毫秒</td>
+</tr>
+<tr>
+<td>整个窗口吞吐</td>
+<td>5120 ÷ 0.540</td>
+<td class="right">约9481.5样本每秒</td>
+</tr>
+</tbody></table></div>
+<p>最慢一步明明到了46毫秒，P95却仍是26毫秒。换用插值算法还有可能读到别的数字。小样本先保留原始次序、最大值和样本数。若把20步全按中位数估算，会把窗口缩成520毫秒，高估产出。把每一步的瞬时吞吐取平均也有问题，慢的那一步占了更多实际时间。</p>
+<h2>6 在A100机和H200机上各做一次</h2>
+<p>进入本专题目录。先在两台机器各用一张已分配的可见卡，核对PyTorch与CUDA可用，运行<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/step_probe.py">单进程训练实验</a>。模型先将每个样本的512个特征映射到1024维，经过ReLU，再回到512维，按均方误差求梯度，用SGD更新。每批32个合成样本，输入常驻设备。这次不测取数据和搬入设备的开销，也没有八卡通信。不能把第418步表中的2毫秒和4毫秒直接加到它的结果上。</p>
+<pre tabindex="0"><code>python3 step_probe.py --cuda --steps 20 --warmup 5 --mode throughput
+python3 step_probe.py --cuda --steps 20 --warmup 5 --mode latency
+python3 step_probe.py --cuda --steps 20 --warmup 5 --mode trace
+</code></pre>
+<p>第一趟看整窗吞吐，分子应是20乘32，共640个样本。第二趟逐步等待，看主机耗时和同一条流上的事件时间。两者各自的中位数未必来自同一步，不能把它们的差值写成某一步的调度开销。第三趟给测量段加标记，供下一课定位。三趟都先预热5步，再观察20步。若第一趟比按第二趟估算的快，优先验证每步同步有没有改变提交节奏。</p>
+<p>先记下模型、批量、精度、输入是否已经在设备上，以及这次观察覆盖了哪几步。再问三个问题。预热结束后还有没有首次出现的工作？每一次读时间前有没有等到所需结果？不挂分析器时，同一批工作能多快完成？跟踪运行用于解释，速度结论用关闭采集后的重复结果。</p>
+<p>只有当这些条件一致，才把两张卡的读数放到同一张表里。再扩到每台八卡时，需要另外运行真正的DDP训练，核对每个进程的样本量和更新完成时刻。若发现某张卡的计算流在更新前停了4毫秒，先保留同一步的其他流和主机记录。下一课就从这段空隙查起。</p>
+<footer><span></span><a href="#unit-02">下一节<br><strong>02 用Nsight Systems找空隙，更新为什么晚了4毫秒</strong></a></footer></article>
+<article id="unit-02" data-quiz="05-面试题收集/GPU性能分析与调优实战追问.md">
+<div class="meta"><span>设备时间线</span><span>第2节 / 共7节</span></div>
+<h1 tabindex="-1">02 用Nsight Systems找空隙，更新为什么晚了4毫秒</h1><p>八卡A100训练到第418步，rank 0的计算流在第20毫秒做完反向，第24毫秒才开始更新。中间整整4毫秒看不到计算内核。有人准备增加数据加载线程，另一个人想把最后一次梯度通信提前。怎样拿一份报告分清两人的判断？</p>
+<p>先练习把训练代码与时间线上的实际工作对上，再查空隙的右端究竟在等谁。下面有两份材料。随课脚本只跑一个进程，练习工具的用法。第418步是八卡合成记录，用来推断跨流等待。前一份实验不会自动生成后一份记录。</p>
+<section class="lab compile" id="try-2">
+<h2>试一试，第20毫秒以后，谁还在做事</h2><p>第418步只列计算与通信。前向2至8，反向8至20，随后要等两个桶结束才能更新。最初2毫秒未细分。</p>
+<div class="tools"><label>观察范围<select id="window"><option>0至26毫秒</option><option>12至17毫秒</option><option>18至20毫秒</option><option>20至24毫秒</option><option>24至26毫秒</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先给训练代码留下能搜索的标记</h2>
+<p>打开<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/step_probe.py">训练实验</a>，先找<code>step()</code>，再找<code>mark()</code>。程序用NVIDIA工具扩展接口NVTX，给主机线程上执行的一段代码标上名字。进入一段代码时压入标签，离开时弹出。几段范围可以互相嵌套。这里用<code>finally</code>收尾，即使里面抛出异常，也会尝试配对结束已经打开的范围。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要搜索的范围</th>
+<th scope="col">代码做了什么</th>
+<th scope="col">读时间线时容易漏掉什么</th>
+</tr></thead><tbody>
+<tr>
+<td><code>train_step</code></td>
+<td>从准备清梯度到优化器调用结束</td>
+<td><code>zero_grad</code>在里面，位于前向开始之前</td>
+</tr>
+<tr>
+<td><code>forward</code></td>
+<td>两层线性变换、中间的ReLU和均方误差</td>
+<td>目标函数也在这段里</td>
+</tr>
+<tr>
+<td><code>backward</code></td>
+<td>从标量损失反向求梯度</td>
+<td>跟踪真实训练时，工作可能由其他线程提交</td>
+</tr>
+<tr>
+<td><code>update</code></td>
+<td>SGD根据梯度更新参数</td>
+<td>主机退出这一段时，设备上的更新仍可能在排队</td>
+</tr>
+</tbody></table></div>
+<p>假设主机在第1毫秒退出<code>forward</code>，GPU到第3毫秒才开始执行某个前向内核。拿鼠标从这个内核垂直向上找，可能正好落到<code>backward</code>。这并没有改变内核所属的前向。你要找的是<strong>哪一次启动调用把它交给了GPU</strong>，再看那次调用位于哪段代码、哪个线程。</p>
+<p>这个实验在预热结束后才打开自定义标记。5步预热加20步测量，应能找到20段名为<code>train_step</code>的范围。没有这段标记的早期工作仍可能出现在报告里，因为分析器从程序启动就在采集。</p>
+<h2>2 单卡采一次短报告</h2>
+<p>在单独分配的实验环境里，用已有的CUDA版PyTorch和Nsight Systems。在本专题目录执行下面的命令。先选一个没有用过的输出名，保留以前的报告。示例中的<code>step_probe_a</code>可换成另一组名字，后续命令也一起换。</p>
+<pre tabindex="0"><code>nsys --version
+nsys profile --help
+nsys stats --help-reports
+python3 step_probe.py --cuda --warmup 5 --steps 20 --mode throughput
+</code></pre>
+<p>最后一行先跑不带分析器的对照，记下20步合计时间、样本吞吐和最后一批更新前的损失。随后启动独立的采集进程。模型、输入、批量和预热设置保持一致。</p>
+<pre tabindex="0"><code>nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none -o step_probe_a \
+    python3 step_probe.py --cuda --warmup 5 --steps 20 --mode trace
+nsys stats --report nvtx_sum,cuda_api_sum,cuda_gpu_kern_sum step_probe_a.nsys-rep
+</code></pre>
+<p>先读采集诊断，确认有CUDA活动记录，再看三张摘要表。<code>nvtx_sum</code>用来数标记，<code>cuda_api_sum</code>能看出主机调用了哪些接口，<code>cuda_gpu_kern_sum</code>把设备上的内核按名字汇总。各表有各自的分母。一个内核即使占所有内核累计时长的三成，也未必占整步经过时间的三成。</p>
+<p>这里关掉了CPU采样和线程切换记录，先只拿NVTX与CUDA的提交和执行证据。你能找出某次启动在哪个线程发出。若这个线程很晚才发出调用，还不能凭这份报告判断它之前在等磁盘、等锁，还是没有得到CPU时间。需要解释线程状态时，再按已获授权的采集能力补一份很短的记录。</p>
+<p><code>nsys stats</code>可能在报告旁边生成SQLite文件。报告和导出文件可能含有进程、路径等环境信息，留在实验环境。命令行开关和报告名称以正在使用的版本为准，核对<a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html">Nsight Systems用户指南</a>。</p>
+<h2>3 从一次前向跟到一次内核启动</h2>
+<p>用Nsight Systems的图形界面打开<code>step_probe_a.nsys-rep</code>。若分析机已有图形界面和相应命令，可以运行<code>nsys-ui step_probe_a.nsys-rep</code>。先不用追名字最长的内核，照着下面的次序找一个确实属于模型前向的事件。</p>
+<p><strong>第一步，缩到相邻两次训练。</strong> 展开启动Python的进程和带有NVTX标记的线程。搜索<code>train_step</code>，选中测量段中间的一次。把前后各一步也留在屏幕里，防止后发出的工作已经属于下一步。展开<code>forward</code>，留意它开始和结束时主机正在做什么。</p>
+<p><strong>第二步，选中提交动作。</strong> 展开这个线程下的CUDA API记录，找一次内核启动，例如运行时的<code>cudaLaunchKernel</code>或驱动层的<code>cuLaunchKernel</code>。同一个动作有时能看见上下层调用。先选一个能关联到GPU工作的事件，记下关联编号和进程。</p>
+<p><strong>第三步，沿关联找设备工作。</strong> 展开GPU下面的CUDA上下文和各条流，查看相应高亮或关联信息。核对设备、流、开始时间和持续时间。若找不到关联，从设备侧反过来选中一个内核，再回到它的主机启动记录，别按时间上离得最近来配对。</p>
+<figure><button class="zoom" aria-label="放大图片，CUDA上下文和设备流上的内核与拷贝记录"><img src="https://docs.nvidia.com/nsight-systems/_images/cuda-gpu-rows.png" alt="CUDA上下文和设备流上的内核与拷贝记录" width="1049" height="493" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA Nsight Systems原图 · CUDA上下文和设备流上的内核与拷贝记录　<a href="https://docs.nvidia.com/nsight-systems/_images/cuda-gpu-rows.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html">出处</a></figcaption></figure>
+<p>读原图先看左边的层次。一个上下文下面可以有多条流。再沿一条流看先后顺序，最后跨流看有没有重叠。主机线程和设备流没有固定的一一对应关系。即使一个线程很早把工作都发完了，设备端的先后次序仍取决于流上已有的工作和等待条件。</p>
+<p><strong>第四步，核对同名的另一次调用。</strong> 对同一步的<code>backward</code>重复刚才的动作。矩阵运算在前向和反向都可能出现。只拿内核名回去找，很容易把两次调用混到一起。把网格尺寸、线程块尺寸、所在范围和本轮第几次同名调用一起记下。</p>
+<p>若机器只有命令行，可以再读一次按发生顺序排列的明细。先在本机的报告帮助中确认支持下面的选项。</p>
+<pre tabindex="0"><code>nsys stats --report cuda_gpu_trace:nvtx-name step_probe_a.nsys-rep
+</code></pre>
+<p>这个报告可在内核名前附上能匹配到的最内层NVTX范围。用<code>CorrId</code>核对关联编号，<code>Strm</code>看流，<code>Start</code>和<code>Duration</code>看时间，先读表头单位。若显示纳秒，2毫秒就是2000000纳秒。遇到另一个线程发起的工作，缺少预期的范围名前缀时仍需查调用来源。<a href="https://docs.nvidia.com/nsight-systems/AnalysisGuide/index.html">官方报告字段说明</a>列出了明细和汇总的区别。</p>
+<h2>4 查空隙时，先找右边那件事</h2>
+<p>现在换回第418步。八个进程各处理32个有效样本。把rank 0整步缩到26毫秒。我们已知这一步输入在第2毫秒就绪，前向到第8毫秒结束，随后连续计算反向到第20毫秒。开始寻找第24毫秒才启动的参数更新。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">相对时刻，毫秒</th>
+<th scope="col">计算流</th>
+<th scope="col">NCCL通信流</th>
+<th scope="col">这时还缺什么</th>
+</tr></thead><tbody>
+<tr>
+<td>8到12</td>
+<td>继续反向</td>
+<td>尚未开始第0桶通信</td>
+<td>先等一批梯度算出</td>
+</tr>
+<tr>
+<td>12到17</td>
+<td>继续反向</td>
+<td>第0桶通信</td>
+<td>另一些梯度仍在计算</td>
+</tr>
+<tr>
+<td>17到18</td>
+<td>继续反向</td>
+<td>两次通信之间</td>
+<td>第0桶完成，不能代替第1桶</td>
+</tr>
+<tr>
+<td>18到20</td>
+<td>反向最后两毫秒</td>
+<td>第1桶通信已开始</td>
+<td>计算和通信都还没结束</td>
+</tr>
+<tr>
+<td>20到24</td>
+<td>没有计算内核</td>
+<td>第1桶仍在通信</td>
+<td>更新所需的归约结果</td>
+</tr>
+<tr>
+<td>24到26</td>
+<td>更新参数</td>
+<td>两桶都已结束</td>
+<td>等新参数写完</td>
+</tr>
+</tbody></table></div>
+<p>这份题设明确告诉我们，更新依赖最后一桶。假如数据加载能把第419步的输入提前准备好，仍不能代替第418步的梯度。眼下这4毫秒首先要查通信何时完成。再问一个容易答错的问题，能否据此认定网络用了整整4毫秒传输有效数据？</p>
+<p>NCCL内核活跃期间可能在等其他参与者，也可能在搬数据或做归约。只看rank 0，区分不了某个进程迟交梯度和所有进程都到齐后传输较慢。先对齐同一步、同一集合通信的顺序、数据量和各进程的梯度就绪情况，再去核对网络记录。跨机时钟未经校准时，不能把两台机器的原始时间戳直接相减。</p>
+<p><strong>换成实测，时间正好挨着只是线索。</strong> 如果能找到通信流记录完成事件，计算流等待这个事件，随后才启动更新，依赖的解释就有了直接依据。等待也可能发生在主机。要检查是设备流在等，还是主机等完才提交更新。</p>
+<figure><button class="zoom" aria-label="放大图片，记录CUDA事件与等待同一事件的调用关联"><img src="https://docs.nvidia.com/nsight-systems/_images/cuda-event-correlation.png" alt="记录CUDA事件与等待同一事件的调用关联" width="2445" height="699" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA Nsight Systems原图 · 记录CUDA事件与等待同一事件的调用关联　<a href="https://docs.nvidia.com/nsight-systems/_images/cuda-event-correlation.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html">出处</a></figcaption></figure>
+<p>对照原图找<code>cudaEventRecord</code>，再找使用同一事件的等待。<code>cudaStreamWaitEvent</code>给后续设备工作排入等待条件，主机可以继续提交。<code>cudaEventSynchronize</code>让发出调用的主机线程等事件完成。两者造成的空隙可能看起来很像，继续往上查时却要看不同的线程和流。</p>
+<p>需要更多关联信息时，检查本机帮助是否有<code>--cuda-event-trace=true</code>。按当前官方指南，这个选项需要12.8或更高版本的CUDA用户态驱动，跨进程事件及CUDA Graph中的事件有覆盖限制。只在第二次短采样中启用，换一个报告名。它可能引入额外开销甚至改变流间依赖。若两份记录的顺序明显不同，不能拿新增的等待解释原问题。</p>
+<h2>5 同样空了4毫秒，换一份证据就得换判断</h2>
+<p>下面三份是独立的排障练习。都假设上一项设备工作在第20毫秒结束，下一项到第24毫秒才开始。请用手挡住右边一列，先说自己会去找哪一条记录。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">额外发现</th>
+<th scope="col">现在能说什么</th>
+<th scope="col">做哪一个对照</th>
+</tr></thead><tbody>
+<tr>
+<td>其他流也没有已知工作，主机直到第24毫秒才调用启动接口</td>
+<td>下一项没能更早送到设备。还不知道主机迟交的原因</td>
+<td>给取数据、日志和提交分别加标记，先用常驻输入替代取数据</td>
+</tr>
+<tr>
+<td>主机在第19毫秒已经发出启动，计算流要等第24毫秒才完成的事件</td>
+<td>提交得早，前置条件却没满足</td>
+<td>到记录事件的那条流，查事件前最后一项工作</td>
+</tr>
+<tr>
+<td>主机在第19毫秒提交，当前流看不见等待，报告提示有活动记录丢失</td>
+<td>现有证据不足以确定空档内设备是否有活</td>
+<td>缩短采集窗口，检查诊断与其他上下文，再重看同一位置</td>
+</tr>
+</tbody></table></div>
+<p>第一行如果去掉取数以后，提交和设备执行都提前了，就有理由继续分开查读盘、解码、拼批与拷贝。若启动仍晚，再查是否每步都在取GPU上的标量用于打印。一次同步取值可以让发起下一批工作的线程停下来。只改一项，保持数据形状、精度和实际工作量一致。</p>
+<h2>6 把整步缩到一个值得检查的内核</h2>
+<p>回到完整记录，前向占6毫秒。假设已经从前向的启动记录定位到第4至6毫秒运行的融合逐元素内核。它占前向的三分之一，占整步约7.69%。这两个比例的分母不同。假如只把这一次执行缩短一半，所有下游都能同步提前，在其他时长不变的条件下，26毫秒最多降到25毫秒。若最终通信仍要等另一张卡，更新可能一刻也没提前。</p>
+<p>把这次启动单独交给下一轮分析时，至少带上三组信息。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要交给下一位同事的证据</th>
+<th scope="col">为什么需要</th>
+</tr></thead><tbody>
+<tr>
+<td>模型阶段、输入形状、数据类型、算子功能</td>
+<td>避免挑到形状或语义不同的同名工作</td>
+</tr>
+<tr>
+<td>设备、上下文、流、关联编号、内核全名和启动尺寸</td>
+<td>能在原报告里找到这一次调用</td>
+</tr>
+<tr>
+<td>前后依赖、出现次数、整步和单次设备时长</td>
+<td>判断优化这一处是否足以改变训练速度</td>
+</tr>
+</tbody></table></div>
+<p>在A100机和H200机上分别从单卡报告里挑一次真实前向。不要预设实现一定融合，也不要求真实内核恰好跑2毫秒。若一台把同一段计算拆成多个内核，先把相同功能的工作对齐。每次新运行还要重新定位，关联编号不能跨报告套用。</p>
+<p>最后回到不挂分析器的吞吐对照。若下一轮只证明一个内核快了，还需要把它放回完整训练，确认前向、最后一桶通信、更新完成和有效样本吞吐分别有没有改变。这样的记录才能回答最初的问题，下一次该优化数据准备、梯度交接，还是这次计算本身。</p>
+<footer><a href="#unit-01">上一节<br><strong>01 先量准一个训练步</strong></a><a href="#unit-03">下一节<br><strong>03 Roofline与分层流量</strong></a></footer></article>
+<article id="unit-03" data-quiz="05-面试题收集/GPU性能分析与调优实战追问.md">
+<div class="meta"><span>分层上界</span><span>第3节 / 共7节</span></div>
+<h1 tabindex="-1">03 Roofline与分层流量</h1><p>同一段GPU程序，一位同事说它每秒搬了1.2TB，另一位说1.6TB。两人都拿着第418步的记录，看的也是前向里同一次内核启动。假设显存带宽上界只有1.5TB/s，第二位同事的数是怎么来的？</p>
+<p>先别急着改单位。请两个人各自在数字后面补上半句话，<strong>这些字节经过了哪一层？</strong> 第一位看的是高带宽显存HBM，第二位看的是二级缓存L2。一次载入能在L2找到数据，就会给第二张表增加流量，却不必再去HBM读同样的数据。接下来我们用这两个分母，判断优化这段程序最多能省多少时间。</p>
+<section class="lab compile" id="try-3">
+<h2>试一试，先碰到哪一层上限</h2><p>计算量4 GFLOP。保持计算、HBM和L2上界分别为18 TFLOP/s、1.5 TB/s和4 TB/s。单位采用十进制。只估理想下界，不代表可达时延。</p>
+<div class="tools"><label>HBM读写量（GB）<select id="dram"><option>2.4</option><option>1.5</option><option>1.2</option><option>0.3</option></select></label><label>L2读写量（GB）<select id="cache"><option>3.2</option><option>4.8</option><option>1.6</option><option>0.8</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先给一次启动定好范围</h2>
+<p>第418步来自一份合成的A100单机八卡DDP训练记录。每张卡处理32个有效样本。我们先看rank 0，等输入用了2毫秒，前向从第2毫秒持续到第8毫秒，反向到第20毫秒结束。通信流上的最后一个梯度桶在第24毫秒完成，参数更新在第26毫秒结束。</p>
+<p>把前向放大。目标是其中一段融合逐元素运算，开始于第4毫秒，结束于第6毫秒。<strong>下面所有运算量和读写量都只对应这一次启动。</strong> 时间取设备上的2毫秒，不能改成整个前向的6毫秒，也不能拿CPU提交这次工作的调用时长来除。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">题设给出的记录</th>
+<th scope="col">数值</th>
+<th scope="col">换算前先问什么</th>
+</tr></thead><tbody>
+<tr>
+<td>实际执行的FP32浮点工作量</td>
+<td class="right">4GFLOP</td>
+<td>计入哪些运算，乘加算几次</td>
+</tr>
+<tr>
+<td>HBM读和写合计</td>
+<td class="right">2.4GB</td>
+<td>边界是不是本卡设备显存，是否已经含写入</td>
+</tr>
+<tr>
+<td>L2接口的读写合计</td>
+<td class="right">3.2GB</td>
+<td>是否统计同一范围的L2请求，有没有把总计与分项重复相加</td>
+</tr>
+<tr>
+<td>设备执行时长</td>
+<td class="right">2ms</td>
+<td>是否来自同一内核、同一组观测条件</td>
+</tr>
+</tbody></table></div>
+<p>本课统一用十进制。G代表十亿，T代表一万亿。4GFLOP是做完了40亿次浮点运算，除以0.002秒才得到每秒2万亿次，也就是2TFLOP/s。若有人报出0.667TFLOP/s，沿着单位反推就能发现，他很可能把整段前向的6毫秒当成了分母。</p>
+<p>4GFLOP怎样数？例如，若动态执行了15亿次FP32融合乘加，另有10亿次单独的浮点加法，按<a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html">一次乘加计两次浮点运算</a>的约定，合计就是40亿次。这里举的是一种可能的组成，题设没有提供指令清单。整数地址计算、循环控制和条件判断都可能耗时，却不能凑进这40亿次FP32运算里。</p>
+<h2>2 跟着同一批数据过两道边界</h2>
+<p>把场景缩小到一条记录。一个线程需要的浮点数刚好落在某个32字节的扇区里。假设请求已经到达L2，数据在那里也没找到，需要去本卡显存取。稍后又有请求到达L2，需要同一个扇区，这时它还在缓存里。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">按简化的只读情形推演</th>
+<th scope="col">L2收到的请求字节</th>
+<th scope="col">由此需要向HBM取的字节</th>
+</tr></thead><tbody>
+<tr>
+<td>第一次请求，L2未命中</td>
+<td class="right">32</td>
+<td class="right">32</td>
+</tr>
+<tr>
+<td>第二次请求，L2命中</td>
+<td class="right">32</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>合计</td>
+<td class="right">64</td>
+<td class="right">32</td>
+</tr>
+</tbody></table></div>
+<p>这张小表特意排除了其他访问。现实里有写入、脏数据回写、部分写入触发的额外读取，还有可能来自系统内存和其他卡的访问。若某个请求在更靠近计算单元的L1就命中，甚至不会出现在这张L2请求表里。查<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#memory-tables">Nsight Compute的存储表说明</a>，要分清请求字节、未命中扇区和设备读写。</p>
+<p>回到第418步。2.4GB加3.2GB得到5.6GB，这个数没有一条对应的总线。用5.6GB去除以2毫秒，再问为什么HBM能跑到2.8TB/s，就是在重复计算一部分数据。</p>
+<p>那把3.2GB减去2.4GB，能不能说有0.8GB的读取命中了L2，命中率为25%？先做一次反证。只为算题，假设两层都以相同大小的扇区传输，没有回写以外的额外流量，而且本轮所有写入都到达显存。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">假设的流量拆分</th>
+<th scope="col">L2读</th>
+<th scope="col">L2写</th>
+<th scope="col">HBM读</th>
+<th scope="col">HBM写</th>
+<th scope="col">按这组假设算出的读命中率</th>
+</tr></thead><tbody>
+<tr>
+<td>全部是读取</td>
+<td class="right">3.2GB</td>
+<td class="right">0</td>
+<td class="right">2.4GB</td>
+<td class="right">0</td>
+<td class="right">0.8÷3.2＝25%</td>
+</tr>
+<tr>
+<td>其中1.6GB是写入</td>
+<td class="right">1.6GB</td>
+<td class="right">1.6GB</td>
+<td class="right">0.8GB</td>
+<td class="right">1.6GB</td>
+<td class="right">0.8÷1.6＝50%</td>
+</tr>
+</tbody></table></div>
+<p>两行的总量完全相同。即使把事情简化到这个程度，仍能得到两个不同的答案。实际排查应回到L2读请求那一行，取相同访问类型的扇区命中数与请求扇区总数。单凭题设还判断不了读命中率。</p>
+<h2>3 把两层流量分别放上Roofline</h2>
+<p>在<a href="02-知识点/K03-用Roofline找性能上限.md">用Roofline找性能上限</a>里，我们从矩阵形状估算了权重读一次的理想情形。这里直接拿给定的接口流量来算。请先写出两份算术强度，也就是每经过该边界一个字节，内核平均完成多少次浮点运算。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要画的点</th>
+<th scope="col">算术强度，FLOP/字节</th>
+<th scope="col">纵坐标，TFLOP/s</th>
+<th scope="col">经过该层的平均带宽</th>
+</tr></thead><tbody>
+<tr>
+<td>按HBM读写</td>
+<td class="right">4÷2.4≈1.667</td>
+<td class="right">4÷2＝2</td>
+<td class="right">2.4÷2＝1.2TB/s</td>
+</tr>
+<tr>
+<td>按L2请求</td>
+<td class="right">4÷3.2＝1.25</td>
+<td class="right">4÷2＝2</td>
+<td class="right">3.2÷2＝1.6TB/s</td>
+</tr>
+</tbody></table></div>
+<p>为什么两个点一样高？内核做的工作和花的时间都没变。横坐标却随流量口径变化。同一次执行，经过L2的字节更多，摊到每个字节的工作量反而更少。可以反着验算，用1.25FLOP/字节乘以1.6TB/s，就能还原出2TFLOP/s。</p>
+<p>要画出上界，还需与这次运算、接口口径相配的三项能力。课堂假定FP32计算上界是18TFLOP/s，HBM带宽上界为1.5TB/s，L2接口带宽上界为4TB/s。<strong>这些数仅用于推演，不代表任何A100或H200板型的公开规格或实测成绩。</strong></p>
+<p>先看HBM。每秒最多搬1.5万亿字节，每个字节支持约1.667次运算，所以这段程序即使把HBM用满，每秒也只能靠它支持约2.5万亿次运算。换到L2，4乘以1.25得到5TFLOP/s。还要受FP32执行能力限制，三个上界必须同时满足，取其中最小的2.5TFLOP/s。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">能力</th>
+<th scope="col">本题对应的吞吐上界</th>
+<th scope="col">当前2TFLOP/s占几成</th>
+<th scope="col">单独完成这部分工作的最短时间</th>
+</tr></thead><tbody>
+<tr>
+<td>FP32运算</td>
+<td class="right">18TFLOP/s</td>
+<td class="right">11.1%</td>
+<td class="right">4÷18≈0.222ms</td>
+</tr>
+<tr>
+<td>L2接口</td>
+<td class="right">5TFLOP/s</td>
+<td class="right">40%</td>
+<td class="right">3.2÷4＝0.8ms</td>
+</tr>
+<tr>
+<td>HBM接口</td>
+<td class="right">2.5TFLOP/s</td>
+<td class="right">80%</td>
+<td class="right">2.4÷1.5＝1.6ms</td>
+</tr>
+</tbody></table></div>
+<p>用时长核对一次。三个条件要求时间至少为0.222、0.8和1.6毫秒，满足全部条件的最小值是1.6毫秒。不能把它们加成2.622毫秒。算第一个块的时候，下一个块的数据可以正在路上。也不能断言2减去1.6的0.4毫秒全花在某一类等待上。这个差值只给出流量和上界都不变时还能争取的空间。</p>
+<p>若想在图上找到折点，试着问显存每搬一个字节得配多少次运算，才有机会用尽18TFLOP/s。HBM这边要18÷1.5＝12次，L2这边要18÷4＝4.5次。把各自的强度放上去，1.667低于12，1.25也低于4.5。两个点都在各自折点左边，但我们仍得靠前面的时间下界，才能排出先查哪一层。</p>
+<h2>4 官方报告里哪个数才是计算点</h2>
+<figure><button class="zoom" aria-label="放大图片，同一份报告中的计算吞吐占比与单精度浮点性能"><img src="https://docs.nvidia.com/nsight-compute/_images/profiler-report-pages-section-rooflines.png" alt="同一份报告中的计算吞吐占比与单精度浮点性能" width="1265" height="633" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA Nsight Compute原图 · 同一份报告中的计算吞吐占比与单精度浮点性能　<a href="https://docs.nvidia.com/nsight-compute/_images/profiler-report-pages-section-rooflines.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/NsightCompute/index.html#rooflines">出处</a></figcaption></figure>
+<p>这张官方截图来自另一个内核。先看左上角的Compute (SM) Throughput，达到86.42%。再看图中圆点对应的提示框，单精度算术强度为72.30FLOP/字节，实际性能约为每秒1147亿次浮点运算，即0.115TFLOP/s。图上方的分析文字还说它只达到这台设备单精度峰值的约1%。两种百分比可以同时成立。</p>
+<p>原因藏在统计口径里。按<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">NVIDIA对吞吐指标的解释</a>，一组吞吐指标可以取组成计数器各自峰值占比的最大值。某条执行流水线很忙，不代表普通FP32加法和乘加就按同样比例跑满。想知道究竟谁忙，得继续展开组成项。不能把86.42%乘以FP32规格反推这个圆点的高度。</p>
+<p>自己画两层上界时也要防止误配。HBM那条斜线用HBM强度与带宽，L2那条用L2强度与带宽。若把工具里一张叠加图的横坐标拿来复算，先看它到底用了哪个流量表达式。把HBM的1.667直接乘L2的4，会得到约6.67TFLOP/s，已经偏离本题按L2请求量算出的5。</p>
+<h2>5 先动哪个量，下一道限制在哪里</h2>
+<p>假设优化目标是从2毫秒降到1毫秒。硬件和数据量保持原样，哪怕让所有FP32算术都瞬间完成，2.4GB仍要用至少1.6毫秒才能通过HBM。这就排除了“只换更快的算术指令就能达标”的解释。把式子倒过来，1毫秒最多允许1.5GB的HBM流量，至少要削掉0.9GB，也就是37.5%。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">只改变题设中的HBM流量</th>
+<th scope="col">HBM时间下界</th>
+<th scope="col">L2时间下界</th>
+<th scope="col">综合时间下界</th>
+<th scope="col">能否排除1毫秒目标</th>
+</tr></thead><tbody>
+<tr>
+<td>维持2.4GB</td>
+<td class="right">1.6ms</td>
+<td class="right">0.8ms</td>
+<td class="right">1.6ms</td>
+<td>可以排除</td>
+</tr>
+<tr>
+<td>降到1.5GB</td>
+<td class="right">1ms</td>
+<td class="right">0.8ms</td>
+<td class="right">1ms</td>
+<td>理论上刚好，完全没有余量</td>
+</tr>
+<tr>
+<td>降到1.2GB</td>
+<td class="right">0.8ms</td>
+<td class="right">0.8ms</td>
+<td class="right">0.8ms</td>
+<td>还要看实际执行</td>
+</tr>
+<tr>
+<td>降到0.9GB</td>
+<td class="right">0.6ms</td>
+<td class="right">0.8ms</td>
+<td class="right">0.8ms</td>
+<td>单减HBM流量已无法降低这个下界</td>
+</tr>
+</tbody></table></div>
+<p>表中每行都固定4GFLOP和3.2GB的L2流量，是为了看清转折。真把两段逐元素工作合在一起，有可能连L2上的中间读写也省了，也可能增加了重算。届时要把三项全部重填。不能一面减少字节数，一面沿用旧的算术强度。</p>
+<p>换精度同样要重算。若只把某一列从FP32改为BF16，每个元素的存储从4字节降为2字节。其他列、归约中间量、访问扇区和转换开销未必跟着减半。还得查实际使用的是标量指令、向量指令还是Tensor Core矩阵指令。即便输入是BF16，也不能拿矩阵峰值给普通逐元素加法定上界。先过数值与收敛要求，再选择相应精度的运算计数和上界。</p>
+<h2>6 把内核的收益放回第418步</h2>
+<p>再看一个容易报大的数。若流量不变，内核从2毫秒逼近1.6毫秒，局部最高加速比是1.25倍，局部耗时最多减少20%。若后续依赖全能跟着提前，其他工作耗时不变，整步最好从26毫秒降到25.6毫秒，耗时只减少约1.54%。若最后一个通信桶仍得等其他rank，到第24毫秒才能结束，整步甚至可能仍是26毫秒。</p>
+<p>可以在本专题目录运行<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/performance_lab.py">标准库推演程序</a>复算合成题。真机练习另起一份记录，A100和H200各从分配给自己的单卡开始，分别用相同模型、输入规模、精度和预热条件。别把前面的课堂上界直接填给两台机器。</p>
+<pre tabindex="0"><code>python3 performance_lab.py
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每台机器都要留下的证据</th>
+<th scope="col">出现问题时先回查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>目标内核的调用位置、形状、指令类型与工作量</td>
+<td>融合范围变了，就把对照双方都扩到相同的输入和输出</td>
+</tr>
+<tr>
+<td>同一报告中的设备时间、HBM读写和L2接口流量</td>
+<td>算出超过上界的带宽，先查字节与扇区、毫秒与微秒、总量和分项是否混用</td>
+</tr>
+<tr>
+<td>可追溯的同精度计算上界与各层带宽上界</td>
+<td>没有可靠的L2上界时先报告流量、强度和吞吐，保留缺失项</td>
+</tr>
+<tr>
+<td>关闭分析器后的重复计时及整步时长</td>
+<td>报告重放可能改变缓存状态，不能拿一轮的字节数和另一轮的时长拼成实测带宽</td>
+</tr>
+</tbody></table></div>
+<p>还要留意上界的来源。若1.5TB/s来自另一个拷贝实验的最好成绩，它只是那种读写比例和访问方式下的参照值。新内核跑出1.55TB/s并不自动证明计数器出错。先核对参照实验是否覆盖当前读写模式，再决定能否用它判定目标根本不可能实现。</p>
+<p>最后做一道反查题。某次优化后HBM流量降到了1.2GB，L2仍是3.2GB，内核却用了1.4毫秒。它已经达到极限了吗？按本题上界，两层传输下界都是0.8毫秒，1.4毫秒还高于这个值。下一步应查每条读取覆盖了多少扇区、哪类管线接近上限，以及程序是否有足够的工作同时推进。仅凭这组总量，不能给多出来的0.6毫秒指定一个原因。</p>
+<footer><a href="#unit-02">上一节<br><strong>02 用Nsight Systems找空隙，更新为什么晚了4毫秒</strong></a><a href="#unit-04">下一节<br><strong>04 用Nsight Compute读内核</strong></a></footer></article>
+<article id="unit-04" data-quiz="05-面试题收集/GPU性能分析与调优实战追问.md">
+<div class="meta"><span>访存请求</span><span>第4节 / 共7节</span></div>
+<h1 tabindex="-1">04 用Nsight Compute读内核</h1><p>把第418步前向里第4到6毫秒的长条放大，记下函数名。重新采集后，Nsight Compute给出一份很详细的报告，内核时长却只有几十微秒。你会先怀疑计时，还是先查报告选中了谁？</p>
+<p>同一个逐元素模板可能被激活函数、损失和反向计算反复调用，输入大小也各不相同。只按函数名取第一次，很可能抓到了预热，甚至是另一个张量。<strong>这节课从确认一次启动的身份开始，最后用一条加载指令检查报告给出的线索。</strong></p>
+<section class="lab compile" id="try-4">
+<h2>试一试，同样的有效字节，触及几个扇区</h2><p>一个线程束从32字节对齐的起点加载。活跃线程编号从0连续递增，每线程读一个独占的FP32值。步幅按元素计，不含缓存或下层传输。</p>
+<div class="tools"><label>活跃线程<select id="lanes"><option>32</option><option>16</option><option>8</option></select></label><label>相邻地址间距<select id="stride"><option>1</option><option>2</option><option>4</option><option>8</option></select></label><label>起点偏移（字节）<select id="offset"><option>0</option><option>4</option><option>16</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 从设备时间线反查谁提交了这次工作</h2>
+<p>第418步是合成的A100八卡训练记录。rank 0前向从第2毫秒到第8毫秒，目标是中间那次持续2毫秒的融合逐元素内核。真在Nsight Systems里查时，先点GPU流上的内核，再沿关联信息回到发起它的CUDA API调用。函数名相同的两次启动，在同一份追踪里可以用提交时刻和关联编号区分。</p>
+<p>为什么要回到主机？假设CPU在第3.1毫秒提交了内核，第3.3毫秒就离开了标记为<code>forward</code>的代码范围。GPU要等前面的工作结束，第4毫秒才真正开始执行。若要求GPU长条必须落在CPU标记的时间区间内，你会漏掉这次前向。NVTX是程序给主机代码加的标记，筛选启动时，要查发起调用的线程当时进入了哪一层标记。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从Systems记录的内容</th>
+<th scope="col">另起一次Compute采集时怎么用</th>
+</tr></thead><tbody>
+<tr>
+<td>进程所属的训练角色、设备和提交线程</td>
+<td>确认采的是同一类工作。进程号、线程号可能重分配</td>
+</tr>
+<tr>
+<td>主机调用所在的NVTX范围</td>
+<td>把搜索范围限制在训练步里的前向</td>
+</tr>
+<tr>
+<td>函数名、模板参数和输入规模</td>
+<td>先分辨同名调用是否处理不同形状</td>
+</tr>
+<tr>
+<td>网格大小、线程块大小、动态共享内存</td>
+<td>拿到报告后回查启动配置</td>
+</tr>
+<tr>
+<td>同一范围内的提交顺序</td>
+<td>在下一次相同程序运行中数到目标启动</td>
+</tr>
+</tbody></table></div>
+<p>关联编号用于串起一份追踪内的事件，换一次运行未必相同。不同流里，设备上先开始的也未必先提交。要把顺序写进采集命令，按符合筛选条件的<strong>启动顺序</strong>数。</p>
+<figure><button class="zoom" aria-label="放大图片，一次内核提交时所在的两层NVTX范围"><img src="https://docs.nvidia.com/nsight-compute/_images/profiler-report-pages-nvtx.png" alt="一次内核提交时所在的两层NVTX范围" width="564" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA Nsight Compute原图 · 一次内核提交时所在的两层NVTX范围　<a href="https://docs.nvidia.com/nsight-compute/_images/profiler-report-pages-nvtx.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/NsightCompute/index.html#profiler-report-pages-nvtx">出处</a></figcaption></figure>
+<p>看左边的Push/Pop Stack。外层是<code>starting_cuda</code>，内层是<code>starting_kernel_execution</code>。右边是相关API调用编号。它记录了提交时所在的上下文，没有告诉你两层各花了多少毫秒。我们的练习要在相同位置核对<code>train_step</code>与<code>forward</code>。</p>
+<h2>2 用单卡练习把范围缩到一次启动</h2>
+<p>先在八卡A100服务器上取一张分配给自己的卡。在本专题目录用<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/step_probe.py">单步实验</a>练习，命令只启动自己的单进程程序。它在设备上用32行合成样本运行两层线性网络，包含ReLU、均方误差和SGD。它没有DDP通信，也没有保证生成题设中那段融合内核。别在这20步里寻找第418步。</p>
+<p>先确认本机工具版本和报告章节。若已经有这组参数的Systems记录，直接用它选目标。否则给每轮采集取一个未使用过的输出名。下面按<a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html">Systems命令说明</a>只跟踪CUDA和NVTX，关闭CPU采样和上下文切换追踪。</p>
+<pre tabindex="0"><code>nsys --version
+ncu --version
+ncu --list-sections
+nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none -o a100-forward-01 \
+  python3 step_probe.py --cuda --steps 20 --warmup 5 --mode trace
+</code></pre>
+<p>打开<code>a100-forward-01.nsys-rep</code>。脚本先执行5步预热，完成同步后才启用标记。接下来的20步，每步都有<code>train_step</code>，里面分别是<code>forward</code>、<code>backward</code>和<code>update</code>。选前向中一个反复出现、网格大小可辨的内核。在前三个带标记的步骤里，查它每步出现几次。</p>
+<p>现在做一道计数题。假设每个前向都有两次同名启动，第一次处理较大的张量，第二次处理较小的张量。目标是第4个带标记前向的第二次。前三步各跳过2次，第4步还要跳过1次，共跳过7次。若每步只有一次同名启动，目标改为第4步那一次，只跳过3次。<strong>预热没有这些标记，不能再多加5。</strong></p>
+<p>根据自己的记录，在终端依次输入不含模板和参数的函数名、要跳过的匹配次数。若只想核对首次匹配，第二个输入填0。以下用Bash，保持在同一个终端，后面的命令还会用到这两个变量。</p>
+<pre tabindex="0"><code>{
+  IFS= read -r -p '输入函数名 ' kernel_name
+  read -r -p '输入跳过的匹配次数 ' skip
+  if [[ -n "$kernel_name" &amp;&amp; "$skip" =~ ^[0-9]+$ ]]
+  then
+    ncu --nvtx --nvtx-include 'train_step/forward' \
+      --kernel-name-base function --kernel-name "$kernel_name" \
+      --launch-skip "$skip" --launch-count 1 --clock-control none \
+      --section LaunchStats -o a100-launch-01 \
+      python3 step_probe.py --cuda --steps 20 --warmup 5 --mode trace &amp;&amp;
+    ncu --import a100-launch-01.ncu-rep --page details
+  else
+    printf '请重新输入函数名和非负整数\n'
+  fi
+}
+</code></pre>
+<p>对照<a href="https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html">Nsight Compute命令行手册</a>。这里的斜杠分开紧挨着的两层push/pop范围。只写内层时要用<code>forward/</code>，保留末尾斜杠。<code>--launch-skip</code>只数匹配的启动，<code>--launch-skip-before-match</code>从筛选前就开始数，两者不能互换。<code>--launch-count 1</code>限制报告里的目标启动数。</p>
+<p>第一轮只要Launch Statistics。先比对设备、函数、网格和块尺寸。网格不符，先回查同名函数的次序。不同模板共用短函数名时，可改用<code>--kernel-name-base demangled</code>并匹配含参数的完整名字，按新的筛选范围重新计数。若调用次序本身不稳定，先构造能重复的输入和执行路径，再讨论两次结果。</p>
+<h2>3 把计算和访存拆开读</h2>
+<p>确认目标后，才值得为它多收几组计数器。先核实本机列出了下面的章节。个别版本没有某一项，就去掉该项，记下哪些判断缺少数据。<code>--clock-control none</code>让工具不主动锁频，实际频率仍可能变化。下面明确选择内核重放和缓存刷新，便于把采集条件写进实验记录。</p>
+<pre tabindex="0"><code>ncu --nvtx --nvtx-include 'train_step/forward' \
+  --kernel-name-base function --kernel-name "$kernel_name" \
+  --launch-skip "$skip" --launch-count 1 --clock-control none \
+  --replay-mode kernel --cache-control all \
+  --section LaunchStats --section SpeedOfLight \
+  --section ComputeWorkloadAnalysis --section MemoryWorkloadAnalysis \
+  --section MemoryWorkloadAnalysis_Tables -o a100-detail-01 \
+  python3 step_probe.py --cuda --steps 20 --warmup 5 --mode trace &amp;&amp;
+ncu --import a100-detail-01.ncu-rep --page raw
+</code></pre>
+<p>在图形界面打开同一个报告，先看Details页，再回原始表查单位。按<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">官方各分析章节的定义</a>，可以依次回答下面的问题。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">报告位置</th>
+<th scope="col">这一页能告诉你什么</th>
+<th scope="col">还要查哪一步</th>
+</tr></thead><tbody>
+<tr>
+<td>SpeedOfLight</td>
+<td>Compute和Memory各自有多接近相应吞吐上界</td>
+<td>展开找贡献最大的组成项，别把两个百分比当作时间占比</td>
+</tr>
+<tr>
+<td>ComputeWorkloadAnalysis</td>
+<td>每周期指令和不同执行管线的使用情况</td>
+<td>查忙的是哪类指令，是否对应你拿来算FLOP的那一部分</td>
+</tr>
+<tr>
+<td>MemoryWorkloadAnalysis</td>
+<td>访存硬件忙、接口带宽紧，还是访存指令管线接近上限</td>
+<td>分别看Mem Busy、Max Bandwidth、Mem Pipes Busy</td>
+</tr>
+<tr>
+<td>MemoryWorkloadAnalysis_Tables</td>
+<td>L1/TEX、L2和设备显存分别接了多少请求、处理了多少数据</td>
+<td>固定Load或Store、访问类型和层次后再相除</td>
+</tr>
+</tbody></table></div>
+<p>假设报告里Compute为65%，Memory为85%，相加超过100%并不矛盾。多个硬件单元可以同时推进，两列的分母也不同。若85%来自L1/TEX，设备显存吞吐却很低，优先查每条加载让L1/TEX处理了多少扇区。若85%来自DRAM，再查读和写各占多少，有没有本来可以留在片上的中间结果。</p>
+<p>回到合成内核。2.4GB除以2毫秒是1.2TB/s，按课堂的1.5TB/s上界算出80%。这个80%只描述给定口径下的HBM带宽。报告里的Memory可能受别的单元主导，甚至采用不同的持续峰值基准。两列不相等时，先核实口径。</p>
+<h2>4 同样是每次请求8个扇区，谁值得改</h2>
+<p>在L1/TEX表里先找到Global Load。对这里讨论的普通全局加载，一条线程束加载指令向这一级发出一次请求。硬件把参与线程的地址放在一起，按覆盖到的对齐32字节区域组织访问。每个区域叫一个扇区，也叫sector。多个线程用到同一扇区，就有机会合并处理。</p>
+<p>设有32个线程都参与，起始地址按32字节对齐。每条业务记录有两个相邻的FP32字段，分别是价格和数量，合计8字节。现在比较两条在机器指令里确实采用了不同加载宽度的路径。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">一组32条记录</th>
+<th scope="col">甲只读价格</th>
+<th scope="col">乙一次读价格和数量</th>
+</tr></thead><tbody>
+<tr>
+<td>每线程本次加载的宽度</td>
+<td class="right">4字节</td>
+<td class="right">8字节</td>
+</tr>
+<tr>
+<td>相邻线程的起始地址间距</td>
+<td class="right">8字节</td>
+<td class="right">8字节</td>
+</tr>
+<tr>
+<td>整组实际需要的不同字节</td>
+<td class="right">128</td>
+<td class="right">256</td>
+</tr>
+<tr>
+<td>触及的扇区</td>
+<td class="right">8</td>
+<td class="right">8</td>
+</tr>
+<tr>
+<td>扇区覆盖的字节</td>
+<td class="right">256</td>
+<td class="right">256</td>
+</tr>
+</tbody></table></div>
+<p>第一扇区的四条记录，甲只要偏移0、8、16、24处的四个价格，32字节里只用16字节。乙每条记录把两个字段一起要，整块都用上了。如果后续一直只读价格，把价格单独连续存放，理论上可以把甲的一次请求从8个扇区降到4个。乙本来就要256字节，给它也定4个扇区的目标，连数据都装不下。</p>
+<p>现在拿一张合成表反推。1000次加载请求，共8000个扇区，对应<code>8000×32＝256000</code>字节，平均每次8个扇区。只有在确认每条都是甲那样的指令、活跃线程和对齐方式也一致时，才有依据估算这一层能少覆盖128000字节。若有些加载是乙，或者不同指令混在同一行，还要看源代码对应的机器指令和各自执行次数。</p>
+<p>还有两个容易查错的位置。第一，若编译器把乙拆成两次32位加载，就要把两条指令一起数。第二，L2请求按缓存行组织，一次L2请求最多涉及同一条128字节缓存行中的4个扇区。不能把L1/TEX那行的8直接搬到L2表。即便上层减少了扇区，下层原本就可能命中缓存，还得继续核对设备流量。</p>
+<h2>5 为什么只选了一次，工具却要跑好几遍</h2>
+<p>硬件能同时读取的计数器有限。若一轮放不下所选指标，Nsight Compute会把它们分到多轮采集，这叫重放，也叫replay。<code>--launch-count 1</code>选中一次逻辑启动，仍然可能发生多轮重放。查看<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#replay">重放机制</a>，有两种情况尤其值得区分。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">采集方式</th>
+<th scope="col">为下一轮做了什么</th>
+<th scope="col">容易影响哪个判断</th>
+</tr></thead><tbody>
+<tr>
+<td>Kernel Replay</td>
+<td>需要多轮时，先保存内核可访问的设备内存，后续轮次前恢复被它写过的部分</td>
+<td>保存和恢复有额外开销，缓存里原先有哪些数据也不能靠恢复内存还原</td>
+</tr>
+<tr>
+<td>Application Replay</td>
+<td>每轮重新运行程序，再匹配对应的启动</td>
+<td>输入顺序、算法选择或并发次序若变化，可能无法对应同一份工作</td>
+</tr>
+</tbody></table></div>
+<p>本例选<code>--cache-control all</code>，每轮内核重放前刷新缓存，方便重复，却可能打破刚由前一个内核留下的复用。若要研究前序工作预热缓存的作用，可在可重复的单进程实验里另做一组<code>--replay-mode application --cache-control none</code>，保留同样的筛选范围。两组同时改变了重放和缓存条件，差值只能提示需要进一步隔离变量。</p>
+<p>例如，新的报告显示HBM读取更多、时长也更长，先查两份报告的缓存策略与频率。再关闭工具，用同一组输入单独计时。不能把保存、恢复、重复执行所占的整个命令时长，当作正常训练一步的耗时。对依赖其他进程同步的集合通信，也不要直接套用这套单内核练习，孤立重放会改变原来的并发条件。</p>
+<h2>6 两台机器各交一份能复查的判断</h2>
+<p>换到H200服务器，另取一张已分配的卡，把输出名中的<code>a100</code>改为<code>h200</code>。从Systems重新找调用。两台机器上的库可能为相同层选择不同实现，不能沿用另一边的短函数名和跳过次数。保留相同模型、输入、步数和精度，若融合范围不同，先回到同一段前向比较，再分别解释里面的内核。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">现场现象</th>
+<th scope="col">先做的检查</th>
+<th scope="col">暂时能得出的结论</th>
+</tr></thead><tbody>
+<tr>
+<td>报告中没有内核</td>
+<td>核对<code>--mode trace</code>、NVTX层次、函数名格式和跳过次数</td>
+<td>没有匹配到目标，不能记作零耗时</td>
+</tr>
+<tr>
+<td>提示<code>ERR_NVGPUCTRPERM</code></td>
+<td>按<a href="https://developer.nvidia.com/ERR_NVGPUCTRPERM">官方权限说明</a>核对作业与宿主机的性能计数器授权，由管理员处理</td>
+<td>普通CUDA程序能跑，不代表能读取硬件计数器</td>
+</tr>
+<tr>
+<td>两边都显示8个扇区一次</td>
+<td>先核实访问层次、指令宽度和活跃线程数</td>
+<td>缺少这些条件就不能判定哪边合并得更好</td>
+</tr>
+<tr>
+<td>上层扇区数减少，整步仍没变快</td>
+<td>回查L2命中、HBM流量、无分析器计时和其他rank的等待</td>
+<td>这一处改动还没有证明能缩短训练</td>
+</tr>
+</tbody></table></div>
+<p>最后把报告合上，试着说出你选中了哪一次启动，哪一组计数支持你的判断，改变什么条件能推翻它。比如“只读价格却跨过数量字段”这个解释，一旦查到实际是64位成对加载、两个字段都被使用，就得收回。找到这样一条能核实的证据，比记住某个百分比应该低于多少更有用。</p>
+<footer><a href="#unit-03">上一节<br><strong>03 Roofline与分层流量</strong></a><a href="#unit-05">下一节<br><strong>05 占用率升高，内核为什么反而更慢</strong></a></footer></article>
+<article id="unit-05" data-quiz="05-面试题收集/GPU性能分析与调优实战追问.md">
+<div class="meta"><span>就绪和驻留</span><span>第5节 / 共7节</span></div>
+<h1 tabindex="-1">05 占用率升高，内核为什么反而更慢</h1><p>第418步，八张A100做数据并行训练，每张卡处理32个有效样本。进程0从第2毫秒开始前向，第8毫秒进入反向。其中第4到第6毫秒是一个融合了多步逐元素计算的内核。假设有人把它的寄存器用量从每线程80个压到了64个，理论占用率从37.5%升到50%。他预计内核能从2毫秒缩短到1.5毫秒。</p>
+<p>他把能驻留的线程束增加三分之一，当成了每秒完成的有效工作也能增加三分之一。先用第3课的带宽题设验算。如果这次内核仍要从高带宽显存读写2.4GB，上限仍为1.5TB/s，光搬这些数据就至少要1.6毫秒。要做到1.5毫秒，至少有一个条件得改变。</p>
+<p>再打开Nsight Systems里定位到的这一次调用，依次看它能放下多少线程束、实际驻留多少、每一拍又有多少能发出指令。</p>
+<p>下面的训练步和对照数字都是合成题设。官方截图用来认界面。两台训练机上需要另做采集。</p>
+<section class="lab compile" id="try-5">
+<h2>试一试，更多驻留能让哪一项变好</h2><p>每块256线程，假设每SM最多65536个寄存器、64个线程束、2048线程。此处忽略共享内存、子分区等额外上限。内核计时是单独给定的对照记录。</p>
+<div class="tools"><label>每线程寄存器数<select id="regs"><option>80</option><option>64</option><option>96</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先算每个SM能放下几块</h2>
+<p>一个线程块分配到GPU的一个流式多处理器，也就是SM。块内每32个线程组成一个线程束，英文叫warp。某个warp刚发出加载，下一条指令正等数据，调度器有机会先发另一个warp的指令。多留一些warp在SM里，可以给调度器更多选择。</p>
+<p>留在这里要付出空间。每个线程要保留自己的中间值。假如原来只能放下三块，现在能多放一块，这一块能不能恰好在别的块等待时接手，决定了省下的寄存器有没有用。</p>
+<p>取<a href="https://docs.nvidia.com/cuda/ampere-tuning-guide/index.html">A100所属的Ampere 8.0</a>和<a href="https://docs.nvidia.com/cuda/hopper-tuning-guide/index.html">H200所属的Hopper 9.0</a>共有的几项上限。每个SM最多驻留64个warp，也就是2048个线程，有65536个32位寄存器。这里用每块256个线程，即8个warp。假设有充足的块可派发，共享内存、屏障、块数等其他限制都还没碰到。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每线程寄存器</th>
+<th scope="col">每块寄存器</th>
+<th scope="col">按寄存器能放几整块</th>
+<th scope="col">每SM驻留warp上限</th>
+<th scope="col">理论占用率</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">64</td>
+<td class="right">16384</td>
+<td class="right">4</td>
+<td class="right">32</td>
+<td class="right">50%</td>
+</tr>
+<tr>
+<td class="right">80</td>
+<td class="right">20480</td>
+<td class="right">3</td>
+<td class="right">24</td>
+<td class="right">37.5%</td>
+</tr>
+<tr>
+<td class="right">96</td>
+<td class="right">24576</td>
+<td class="right">2</td>
+<td class="right">16</td>
+<td class="right">25%</td>
+</tr>
+</tbody></table></div>
+<p>看中间一行。只按线程数能放<code>2048÷256=8</code>块。现在每块要20480个寄存器，放完三块还剩4096个，第四块进不来。三块有24个warp，除以硬件上限64，得到37.5%。这里的百分比数的是能同时驻留的warp，分母没有用这次内核自己的24。</p>
+<p>这些数字选得整齐，是为了让你先看清整块分配的影响。按<a href="06-智算硬件与系统架构/02-GPU微架构/04-寄存器怎样限制并发.md">硬件课的分配粒度示例</a>，每个warp所需的寄存器向上取到256个的整数倍。表里三行正好都对齐。换成每线程65个，<code>65×32=2080</code>，要按2304个预留，等效于每线程72个。每块18432个，只能放三块。把80降到65看似省下不少，仍然跨不过第四块的门槛。</p>
+<figure><button class="zoom" aria-label="放大图片，线程块大小和寄存器用量怎样改变理论占用率"><img src="https://docs.nvidia.com/nsight-compute/_images/occupancy-calculator-graphs.png" alt="线程块大小和寄存器用量怎样改变理论占用率" width="2345" height="1375" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Compute官方截图 · 线程块大小和寄存器用量怎样改变理论占用率　<a href="https://docs.nvidia.com/nsight-compute/_images/occupancy-calculator-graphs.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/NsightCompute/index.html#occupancy-calculator">出处</a></figcaption></figure>
+<p>点开原图看下半张曲线。横轴是每线程寄存器数，纵轴是占用率。沿64往右走，曲线下降后还有一段平台。蓝点对应图中每线程128个寄存器的配置，别把它读成第418步的实测值。换块大小、共享内存或目标架构时，要重新用计算器核对分配粒度和SM内部的资源限制。</p>
+<h2>2 报告里还有一个更低的占用率</h2>
+<p>在Nsight Compute的Occupancy页，理论值叫Theoretical Occupancy，运行时观测值叫Achieved Occupancy。前者问按这次启动配置，资源都用上时能容纳多少个warp。后者看执行期间平均有多少活跃warp，相对于硬件上限占多少。一个正在等数据的warp仍然占着位置，也计入活跃数量。</p>
+<p>试着用四段等长的活跃时间近似实际执行。一个SM前面三段都驻留24个warp，最后一段只剩12个。先求平均<code>(24+24+24+12)÷4=21</code>，再除以64，约为32.8%。相对理论上限少了4.7个百分点。最后一段为什么少，得回到任务分配。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">在哪一处看到差距</th>
+<th scope="col">先怀疑什么</th>
+<th scope="col">怎样补证据</th>
+</tr></thead><tbody>
+<tr>
+<td>启动统计本来就只有少量线程块</td>
+<td>网格太小，许多SM分不到工作</td>
+<td>结合可用SM数、每SM可驻留块数和总块数，看是否连一轮都铺不满</td>
+</tr>
+<tr>
+<td>大部分块很快完成，最后几个块拖很久</td>
+<td>不同块工作量不均，或末轮只剩少量工作</td>
+<td>保持布局不变，改变总元素数，比较完整轮次和末轮的时长</td>
+</tr>
+<tr>
+<td>理论与实测接近，内核仍慢</td>
+<td>驻留数量已经接近上限，下一条指令还没准备好</td>
+<td>转查调度器发射情况和依赖</td>
+</tr>
+</tbody></table></div>
+<p>还有一个容易混淆的分母。即使有些SM从来没分到这次工作，只看活跃期间的平均占用率，也未必能看出有多少SM闲着。检查网格覆盖和每个活跃SM驻留多少warp，要分开做。</p>
+<h2>3 调度器连看四拍，哪一拍白白过去了</h2>
+<p>切到Scheduler Statistics。这里很多数按每个调度器统计。刚才的24个warp属于整个SM，不能直接和一个调度器的平均数相减。以下只跟一个调度器，假设它能从自己管理的6个活跃warp里每拍选一个。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时钟周期</th>
+<th scope="col">活跃Active</th>
+<th scope="col">就绪Eligible</th>
+<th scope="col">被选中发射Issued</th>
+<th scope="col">发生了什么</th>
+</tr></thead><tbody>
+<tr>
+<td>第1拍</td>
+<td class="right">6</td>
+<td class="right">2</td>
+<td class="right">1</td>
+<td>两个都能继续，先发其中一个</td>
+</tr>
+<tr>
+<td>第2拍</td>
+<td class="right">6</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td>六个都在等，这次机会空过</td>
+</tr>
+<tr>
+<td>第3拍</td>
+<td class="right">6</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td>依赖还没有解除</td>
+</tr>
+<tr>
+<td>第4拍</td>
+<td class="right">6</td>
+<td class="right">2</td>
+<td class="right">1</td>
+<td>两个等到了结果，选一个发射</td>
+</tr>
+</tbody></table></div>
+<p>四拍平均有6个活跃warp，1个就绪warp，实际只有两拍发出了指令。<strong>平均每拍有1个就绪，不保证每拍都能找到1个。</strong> 把就绪分布从<code>2、0、0、2</code>换成<code>1、1、1、1</code>，平均数不变，却有机会四拍都发出指令。</p>
+<p>这也是看停顿报告前要先查发射空档的原因。如果每一拍都能选出一个，其他warp即使还在等，当前调度器也没有浪费这次机会。若常常无事可发，才值得逐条找出为什么几个warp会同时等。发射率高时仍要检查指令是否在做有效工作，例如多出来的地址运算、重复加载和大量被屏蔽的线程都可能消耗执行资源。</p>
+<h2>4 长记分牌排第一，先找谁在等谁</h2>
+<p>假设发射机会经常空过。打开Warp State Statistics看warp在各种状态花了多少周期，再到Source Counters和源码页查停顿样本落在哪些指令附近。两处统计方法不同。<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">Nsight Compute分析指南</a>把周期统计与Warp Sampling分开说明。</p>
+<p>采样时，硬件按一定周期从活跃warp中选取一个，记录当时的程序计数器和调度状态。程序计数器让你能回到对应的机器指令。假设1000个有效样本里有420个标为Long Scoreboard，这说明该状态在这批样本里很常见。不能据此把2毫秒乘42%，说消除等待一定能节省0.84毫秒。采到一个warp等待时，另一个可能正在执行。</p>
+<p>把这次逐元素计算简化成三步，想象源码页里正在乘法附近聚集样本。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">执行顺序</th>
+<th scope="col">一个线程在做什么</th>
+<th scope="col">与下一步的关系</th>
+</tr></thead><tbody>
+<tr>
+<td>先发加载</td>
+<td>从输入数组取一个值，结果要写入寄存器R8</td>
+<td>请求已发出，值可能还没回来</td>
+</tr>
+<tr>
+<td>做独立计算</td>
+<td>根据当前下标算输出地址</td>
+<td>不读R8，有机会在等待中完成</td>
+</tr>
+<tr>
+<td>执行乘法</td>
+<td>要把R8里的数乘一个缩放系数</td>
+<td>数据还没就绪，只能等</td>
+</tr>
+</tbody></table></div>
+<p>记分牌跟踪尚未完成的依赖。Long Scoreboard常见于等待经过L1TEX路径的访问，包括全局内存和本地内存访问。样本落在乘法附近，就向前找给R8写值的加载，再从加载地址往下查。只优化乘法本身，很可能一点都没碰到等待的来源。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">状态或线索</th>
+<th scope="col">接下来查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>Long Scoreboard集中在读输入之后</td>
+<td>相邻线程是否读相邻位置，一次请求覆盖多少扇区，缓存命中与设备显存流量怎样变化</td>
+</tr>
+<tr>
+<td>Long Scoreboard随本地读写一起上升</td>
+<td>编译器有没有把临时值挪到本地内存，是否有动态下标的线程私有数组</td>
+</tr>
+<tr>
+<td>Barrier突出</td>
+<td>同一块里谁最后到达屏障，前面是否有分支或工作量不均</td>
+</tr>
+<tr>
+<td>Not Selected突出</td>
+<td>这些warp已能执行，只是同拍选中了另一个。先看发射机会是否已经充分利用</td>
+</tr>
+</tbody></table></div>
+<p>别把依赖延迟和带宽饱和混在一起。即使整卡每秒搬运的字节还不多，一条必须等前一次读取完成才能继续的链，也能让调度器连续空过许多拍。若内核很短、样本很少，换几次相同输入复核分布，保留样本数。采不到的项目标成缺测。</p>
+<h2>5 为多放一块，付出了什么代价</h2>
+<p>回到最初的提议。假设这次融合让多个输入、中间结果和地址同时存活。限制每线程可用寄存器后，某个暂时用不到、稍后还要读取的值找不到地方放。编译器可以先写到线程私有的本地内存，用时再加载。这叫寄存器溢出，也就是spill。这里的“本地”描述线程的可见范围，数据可能经过缓存，最终还可能访问设备显存。</p>
+<p>用两份假想报告来验收这次改动。除了寄存器限制，输入、布局、精度、块大小和计算目标都相同，两版输出和梯度也都通过校验。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">对照项目</th>
+<th scope="col">原版</th>
+<th scope="col">限制寄存器后</th>
+</tr></thead><tbody>
+<tr>
+<td>实际分配的寄存器数，每线程</td>
+<td class="right">80</td>
+<td class="right">64</td>
+</tr>
+<tr>
+<td>理论占用率</td>
+<td class="right">37.5%</td>
+<td class="right">50%</td>
+</tr>
+<tr>
+<td>观测到的平均活跃warp，每SM</td>
+<td class="right">21</td>
+<td class="right">28</td>
+</tr>
+<tr>
+<td>对应的实际占用率</td>
+<td class="right">约32.8%</td>
+<td class="right">约43.8%</td>
+</tr>
+<tr>
+<td>编译报告中的溢出读写</td>
+<td class="right">未报告溢出</td>
+<td class="right">出现溢出</td>
+</tr>
+<tr>
+<td>运行时本地读写与长记分牌样本</td>
+<td class="right">较少</td>
+<td class="right">两项均增加</td>
+</tr>
+<tr>
+<td>关闭分析器后同形状内核耗时</td>
+<td class="right">2.0毫秒</td>
+<td class="right">2.3毫秒</td>
+</tr>
+</tbody></table></div>
+<p>算一次，实际占用率上升约11个百分点，耗时却增加15%。对这组输入应先保留原版。要证明溢出是主因，还要沿着新增的本地存取指令检查依赖，确认这些指令出现在频繁执行的路径上。若能调整展开程度，缩短中间值从产生到最后一次使用的间隔，再看溢出、发射空档和耗时是否一起回落。</p>
+<p>编译报告里的<code>spill stores</code>与<code>spill loads</code>描述编译产生的读写，循环执行几次还得运行时确认。若使用CUDA 13引入的<a href="https://developer.nvidia.com/blog/how-to-improve-cuda-kernel-performance-with-shared-memory-register-spilling/">可选共享内存溢出机制</a>，溢出还可能占用共享内存。此时要重算每块共享内存是否先限制了驻留数量。</p>
+<h2>6 在两台八卡机上各做一次可复查的对照</h2>
+<p>先在八卡A100和八卡H200上各选一张已分配的独立测试卡。拿已有的单卡复现程序，固定这次内核的输入形状、步幅、数据类型和前后依赖。用<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/performance_lab.py">配套重放程序</a>只能核对纸上的区间，不能让Nsight Compute采到这次内核。</p>
+<p>若实验机已有报告，先按以下方式查看。最后一条中的文件名换成本机保存的报告名。使用前通过<a href="https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html">命令行手册</a>和本机帮助核对选项。</p>
+<pre tabindex="0"><code>ncu --version
+ncu --list-sections
+ncu --import step418.ncu-rep --page details
+</code></pre>
+<ol>
+<li>先用系统时间线确认训练步、调用次序、目标内核和输入。做单卡采集时按同一组条件筛选。若编译器换了内核名，按前后算子与读写内容重新定位。</li>
+<li>首轮只查<code>LaunchStats</code>、<code>Occupancy</code>和<code>SchedulerStats</code>。发射机会常空过，再补<code>WarpStateStats</code>、<code>SourceCounters</code>与<code>MemoryWorkloadAnalysis</code>。保留重放次数、缓存设置与采样范围。分析器重放可能改变并发关系，尤其别用单个进程的重放时间推断其他七个进程等了多久。</li>
+<li>分别在同一张卡上复测原版和改版，关闭分析器，先验数值，再比较内核与完整训练步的重复计时。若只有一张卡变快，回到八卡作业还要看最后一张交出梯度的卡有没有变快。</li>
+</ol>
+<p><strong>换一道题。</strong> 每线程从96个寄存器降到88个，每块仍为256线程。仅看寄存器，能多放一块吗？若继续降到80个呢？</p>
+<p><strong>核对。</strong> 88个时每块22528个，三块需要67584个，仍然只能放两块。降到80个才放得下三块。即使这时实际驻留也增加了，仍需要发射情况、额外读写和无采集计时，才能回答开头的性能问题。</p>
+<footer><a href="#unit-04">上一节<br><strong>04 用Nsight Compute读内核</strong></a><a href="#unit-06">下一节<br><strong>06 两次AllReduce共11毫秒，训练多等了多久</strong></a></footer></article>
+<article id="unit-06" data-quiz="05-面试题收集/GPU性能分析与调优实战追问.md">
+<div class="meta"><span>同步依赖</span><span>第6节 / 共7节</span></div>
+<h1 tabindex="-1">06 两次AllReduce共11毫秒，训练多等了多久</h1><p>训练第418步，一名同事圈出两段NCCL活动。第一段5毫秒，第二段6毫秒。他建议先处理第一段，因为“光是去掉前面这5毫秒，就足以让26毫秒的一步降到21毫秒”。</p>
+<p>把第一段从时间线上遮住看看。反向传播仍会算到第20毫秒，最后一批梯度仍要到第24毫秒才同步完。若其余工作丝毫不变，更新还是从第24毫秒开始。第一段通信明明在运行，为什么整步可能一毫秒也没省？</p>
+<p>本课用A100单机八卡的合成时间线，先跟着一份梯度走，再换到另一张卡看同一次通信。整个例子使用普通的分布式数据并行训练，简称DDP。每个进程管理一张卡，各有完整模型，每步处理32个有效样本，无梯度累积和自定义通信钩子。</p>
+<section class="lab compile" id="try-6">
+<h2>试一试，只改早到的进程有用吗</h2><p>基线中反向第20毫秒完成，桶0为12至17，桶1从18开始。假设其他进程按设定时刻就绪，最后一桶到齐后才传，更新用2毫秒。改前向只平移本地后续工作。</p>
+<div class="tools"><label>前向目标核（毫秒）<select id="kernel"><option>2</option><option>1.6</option><option>2.3</option></select></label><label>其他进程最后就绪（毫秒）<select id="ready"><option>21</option><option>20</option><option>19</option><option>18</option><option>17</option></select></label><label>到齐后通信（毫秒）<select id="wire"><option>3</option><option>2</option><option>1</option><option>5</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 八张卡要拿到什么，才能各自更新</h2>
+<p>假设某个权重在前七张卡上的本地梯度都是2，最后一张卡上是10。每张卡的损失都对自己那32个样本取平均。八卡合起来有256个有效样本，按同样的权重求平均，这个参数应当收到<code>(7×2+10)÷8=3</code>。</p>
+<p>如果先完成的七张卡直接拿2去更新，最后一张拿10去更新，即使起点相同，一步后权重也会分开。我们需要每张卡拿到相同的3。DDP通常把多个参数的梯度聚到一块连续的通信缓冲区，称为梯度桶。桶里每个位置在不同进程上都对应相同的参数元素。</p>
+<p>NCCL是负责多卡通信的库。它提供的<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">AllReduce集合操作</a>可以把同组各卡同一位置的数求和，再让每张卡都得到完整结果。用加法归约，上面那个位置求得24。普通DDP的缩放和归约合起来才得到平均梯度3。实现也可以先缩放再求和。</p>
+<p>可以把AllReduce拆开理解。假设桶按位置分成八片，先让各卡分别拿到其中一片的归约结果，这一步叫ReduceScatter。再互相交换完整的结果片段，让每张卡集齐八片，这一步叫AllGather。真实实现可以边传边归约，按拓扑选环、树等算法，不要求时间线上出现两个独立的内核。</p>
+<p>本例每张卡样本数恰好相同。若某张卡只有一半有效样本，简单按八个进程平均会改变样本权重。遇到填充或按词元计分，先用<a href="02-知识点/K13-DDP怎样同步梯度.md">DDP的加权练习</a>核对目标。调快一个算错目标的训练步没有意义。</p>
+<h2>2 本地梯度齐了，通信流何时才能读它</h2>
+<p>从输出向输入做反向时，后面的层往往先算出参数梯度。我们可以让这部分先传，其他层继续算。为看清这件事，假设第418步已经过了预热，按实际发起顺序观察两个梯度桶。进程在组内的编号叫rank，以下先站在较早到达的rank 0。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">发生的事</th>
+<th scope="col">现在知道了什么</th>
+<th scope="col">还不能保证什么</th>
+</tr></thead><tbody>
+<tr>
+<td>一个参数的梯度累加节点执行，触发DDP回调</td>
+<td>归约器可以更新本地桶还缺几份梯度的记录</td>
+<td>同桶其他参数已经就绪</td>
+</tr>
+<tr>
+<td>本地桶的待完成计数归零</td>
+<td>这一桶满足本地就绪条件</td>
+<td>其他七个rank都到了，或者这桶已轮到提交</td>
+</tr>
+<tr>
+<td>按桶序提交通信</td>
+<td>通信工作已经交给后端安排</td>
+<td>GPU已经读取梯度，或归约已经结束</td>
+</tr>
+<tr>
+<td>通信流跑到完成事件</td>
+<td>本次结果在设备上已产生</td>
+<td>任意一条没有等待关系的流都能安全地提前读取</td>
+</tr>
+</tbody></table></div>
+<p>为什么需要按桶序？同一进程组的参与者必须按一致顺序发起匹配的集合操作。若rank 0先送输出层，rank 7先送输入层，就可能把无关梯度合在一起，甚至等不到对应操作。因此，本地桶1先齐也得等桶0先提交。<strong>提交顺序固定，并不要求CPU等桶0传完才提交桶1。</strong></p>
+<p>还差两处设备上的先后关系。假设计算流正在写梯度，通信流要读梯度。计算流在相关写入之后记录一个事件，通信流走到等待点才检查它。事件未完成，后面的读取就不能越过这道依赖。与此同时，计算流还可以继续安排其他反向工作。等优化器要读同步结果，方向倒过来，计算流需要等通信流的完成事件。</p>
+<p>用PyTorch 2.9.1源码对照时，先看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/csrc/distributed/c10d/reducer.cpp">归约器的桶计数和发起顺序</a>，搜<code>mark_bucket_ready</code>。再看<a href="https://github.com/pytorch/pytorch/blob/v2.9.1/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp">ProcessGroupNCCL</a>中的<code>syncStream</code>与<code>WorkNCCL::synchronizeStream</code>。这两组等待解释了为什么Python提交可以很快返回，设备上的更新却仍在后面排队。<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html">NCCL的流语义</a>说明了入队和执行完成的区别。</p>
+<h2>3 两段通信占了11毫秒，只有4毫秒露在反向之后</h2>
+<p>把所有时间对齐到第418步的同一起点。区间包含左端，不包含右端。表中反向只算设备上的计算工作，通信放在单独一行。不要再拿整个<code>backward()</code>调用的墙钟时间叠上去。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">rank 0上看到的工作</th>
+<th scope="col">区间，毫秒</th>
+<th scope="col">历时</th>
+<th scope="col">结束意味着什么</th>
+</tr></thead><tbody>
+<tr>
+<td>等输入</td>
+<td>[0,2)</td>
+<td class="right">2</td>
+<td>可以开始前向</td>
+</tr>
+<tr>
+<td>前向计算</td>
+<td>[2,8)</td>
+<td class="right">6</td>
+<td>其中[4,6)是前面分析的融合内核</td>
+</tr>
+<tr>
+<td>反向计算</td>
+<td>[8,20)</td>
+<td class="right">12</td>
+<td>本地计算结束，仍要看梯度是否同步完成</td>
+</tr>
+<tr>
+<td>通信流，桶0</td>
+<td>[12,17)</td>
+<td class="right">5</td>
+<td>这一桶的设备活动结束</td>
+</tr>
+<tr>
+<td>通信流，桶1</td>
+<td>[18,24)</td>
+<td class="right">6</td>
+<td>最后一个同步结果可用</td>
+</tr>
+<tr>
+<td>参数更新</td>
+<td>[24,26)</td>
+<td class="right">2</td>
+<td>本次更新完成</td>
+</tr>
+</tbody></table></div>
+<p>最后一桶已经在第18毫秒开始通信，怎么还剩2毫秒反向？参数梯度全部交给归约器以后，反向图里还可能有别的工作。比如训练还要求输入的梯度，某一层可以先算出权重梯度，再继续算输入梯度。后者不在参数桶里。这是满足题设的一种依赖关系，真实程序里要到时间线上确认。</p>
+<p>可以先在纸上画两条刻度一样的时间轴，也可以在本专题目录运行<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/performance_lab.py">重放程序</a>。默认只重放合成记录，不会启动DDP。</p>
+<pre tabindex="0"><code>python3 -B performance_lab.py
+</code></pre>
+<p>两个区间的交集从较晚的起点开始，到较早的终点结束。若终点不晚于起点，交集长度记零。桶0的5毫秒全在反向里面。桶1只有<code>[18,20)</code>这2毫秒与反向同时出现。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要回答的问题</th>
+<th scope="col">怎么算</th>
+<th scope="col">结果</th>
+</tr></thead><tbody>
+<tr>
+<td>两段通信活动持续多久</td>
+<td>5+6，本例两段互不相交</td>
+<td class="right">11毫秒</td>
+</tr>
+<tr>
+<td>有多少时间与反向计算重叠</td>
+<td>5+2</td>
+<td class="right">7毫秒</td>
+</tr>
+<tr>
+<td>反向计算结束后，更新还要等多久</td>
+<td>24−20</td>
+<td class="right">4毫秒</td>
+</tr>
+<tr>
+<td>两条流合起来，从反向开始到更新前占多久</td>
+<td>12+11−7</td>
+<td class="right">16毫秒</td>
+</tr>
+<tr>
+<td>从等输入到更新完成</td>
+<td>2+6+16+2</td>
+<td class="right">26毫秒</td>
+</tr>
+</tbody></table></div>
+<p>这4毫秒常叫暴露在计算之外的通信时间。它成立的条件是本例反向连续，最后一桶完成后立即更新，期间没有别的阻塞。若存在多个通信流，先把重合区间合并，再求与计算的交集。同一段时间被两条流覆盖，也只能让墙上的钟走一次。</p>
+<p>约64%的通信区间与计算重叠，不能据此断言通信成本减少了64%。一方面，NCCL内核可能在等别的卡。另一方面，就算通信在推进，也可能与反向争用设备资源。接下来把两件事分开验证。</p>
+<h2>4 在另一张卡上找到同一次AllReduce</h2>
+<figure><button class="zoom" aria-label="放大图片，两张GPU上同一次AllReduce的记录和操作详情"><img src="https://docs.nvidia.com/nsight-systems/_images/nccl-report-example.png" alt="两张GPU上同一次AllReduce的记录和操作详情" width="1414" height="676" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>英伟达Nsight Systems官方截图 · 两张GPU上同一次AllReduce的记录和操作详情　<a href="https://docs.nvidia.com/nsight-systems/_images/nccl-report-example.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html#nvidia-nccl-trace">出处</a></figcaption></figure>
+<p>这张官方图展示的是两张卡的通信测试。先看红色那组，上方GPU标了4.364毫秒，下方标了6.981毫秒。再看下方黄色提示里的<code>Rank</code>、<code>SeqNumber</code>、<code>Count</code>、<code>Datatype</code>和通信器信息。图中还能读到这次使用了环形算法。两张卡看到的持续时间不同，截图本身还不能告诉我们谁先把输入准备好。</p>
+<p>实际排查时，先按进程组、训练步和集合操作序号对齐，再用操作类型、元素个数和数据类型复核。训练步418、桶1、集合操作序号是三个不同的编号。模型还可能在同一步里同步缓冲区、计算指标。若只找“第二条红线”，很容易对错操作。同一张卡上的NCCL行、通信器行和底层内核行也可能在展示同一份工作，不能累加。</p>
+<p>现在给教学样本补一条新证据。桶1在rank 0从第18毫秒开始有设备活动，最后一个参与者rank 7在第21毫秒才具备参与条件。先用一个简化模型，假定所有参与者到齐后才传，实际传输与归约固定花3毫秒。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">区间</th>
+<th scope="col">rank 0在等什么</th>
+<th scope="col">是否推迟本地更新</th>
+</tr></thead><tbody>
+<tr>
+<td>[18,20)</td>
+<td>等最后的参与者，本地还在算</td>
+<td>这2毫秒和反向重合</td>
+</tr>
+<tr>
+<td>[20,21)</td>
+<td>本地计算已结束，参与者还没齐</td>
+<td>多等1毫秒</td>
+</tr>
+<tr>
+<td>[21,24)</td>
+<td>传输并完成归约</td>
+<td>多等3毫秒</td>
+</tr>
+</tbody></table></div>
+<p>原来rank 0上6毫秒的活动，有3毫秒在等人。露在反向之后的4毫秒里，只有1毫秒属于这段等待。如果能让最后一个参与者从21提前到20，归约就能在23结束。再让它提前到19，虽然这次消掉的等待原本和反向重合，后面的传输也跟着提前了，归约能在22结束。<strong>判断收益要把后续工作一起移动。</strong></p>
+<p>用下面两次重放核对。<code>--last-ready</code>指定其余七个进程中最后就绪的时刻。读输出的<code>rank0</code>行，<code>wait</code>从3降到2再降到1，<code>tail</code>从4降到3再降到2，<code>step</code>从26降到25再降到24。这是对rank 0的推演，其他进程能不能也在同一时刻完成更新，得看各自剩下的工作。</p>
+<pre tabindex="0"><code>python3 -B performance_lab.py --last-ready 20
+python3 -B performance_lab.py --last-ready 19
+</code></pre>
+<p>真实NCCL可能把消息切成小块，部分通道先动起来，另一些还在等。仅凭两张卡的起止差，不能把实际传输精确切成上表三段。回到晚到的rank，沿着上一条流依赖检查数据准备、反向算子、主机提交和前一轮通信。若各卡输入几乎同时就绪，归约仍然一起变长，再转查互连与通信实现。</p>
+<h2>5 桶拆小了，为什么有时整步更慢</h2>
+<p>把一批已就绪的梯度和一份很晚才算出的梯度放在同一个大桶里，前面那批就得一起等。拆开以后，先就绪的部分可能更早交出去。但每多发一个桶，都要多做一轮提交、依赖处理和通信调度。若早早发出的小桶占住通信流，反而可能让最后一个关键桶排队。</p>
+<p>再做一道反例。调小桶后，假设最后的通信仍在第24毫秒完成，反向计算却从第20毫秒延长到第23毫秒。这样暴露时间从4毫秒降到1毫秒，整步依然是26毫秒。重叠比例看起来好看了，优化器并没有早一刻开工。</p>
+<p>一个可能的解释是争用。采用GPU内核执行通信时，NCCL也要用线程块和内存系统。原来独占计算资源的反向内核可能分到更少的执行机会，或在读取数据时等得更久。<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html">NCCL资源说明</a>解释了通道数、线程块与计算资源的关系。要判断是否发生争用，需要对齐同形状反向内核，再比较它与通信同时执行和错开执行时的变化。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">看到的证据</th>
+<th scope="col">先做哪组对照</th>
+<th scope="col">什么结果才支持这次修改</th>
+</tr></thead><tbody>
+<tr>
+<td>许多参数早已就绪，只差一份梯度拖住整个大桶</td>
+<td>试一档较小的桶，确认实际分组变化</td>
+<td>较早的独立部分开始传，最后一桶也提前完成</td>
+</tr>
+<tr>
+<td>大量小消息排成一串</td>
+<td>试一档较大的桶，核对操作次数与消息大小</td>
+<td>提交和排队减少，最晚完成时刻提前</td>
+</tr>
+<tr>
+<td>某一rank始终晚到</td>
+<td>固定桶配置，先换成等量、形状一致的合成输入</td>
+<td>到达差距缩小，说明应继续查各卡负载</td>
+</tr>
+<tr>
+<td>通信尾部缩短，整步没变</td>
+<td>对照反向内核自身的时长与时间线</td>
+<td>找出省下来的时间被哪段新增工作抵消</td>
+</tr>
+</tbody></table></div>
+<h2>6 在A100和H200上分别做一次调桶实验</h2>
+<p>有独立的八卡训练程序时，在两台机器上各做单机八卡对照。沿用相同模型、精度、参数注册顺序、每卡32个有效样本和相同更新规则。先保留原有配置，再各选一档较小和较大的<code>bucket_cap_mb</code>。<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.parallel.DistributedDataParallel.html">PyTorch 2.9接口</a>用MiB表示这个容量，未指定时默认25MiB。它控制分桶目标，每个桶实际有多大仍要从运行记录核对。若小模型怎样设置都只有一桶，这个实验无法回答多桶重叠的问题。</p>
+<ol>
+<li>先验证同一批样本更新后的梯度和参数，允许合理的浮点归约误差。等预热与可能的分桶重建结束，再取相同步号范围。不要额外在每次通信前插入全组屏障，那会改掉要观察的到达差。</li>
+<li>用<code>nsys --version</code>与<code>nsys profile --help</code>核对本机能力。Nsight Systems从2025.6.1引入高级NCCL跟踪，完整使用要核对NCCL 2.28及以上版本的支持情况。若只有CPU调用记录，就标明缺少设备证据。跨机对齐之前还要核实两机时钟误差。</li>
+<li>每个rank记录最后一桶就绪、设备活动起止、反向计算结束和更新结束。关闭详细采集后再比较重复运行的整步耗时和有效样本吞吐。先在同一台机器内判断改动是否有收益，再讨论两台机器的差异。</li>
+</ol>
+<p><strong>换一道题。</strong> 若只让桶0提前2毫秒结束，桶1原样不动，rank 0何时完成更新？第二次改成桶0不变，桶1在第18毫秒全部到齐，只用1毫秒完成归约，而反向仍算到20呢？</p>
+<p><strong>核对。</strong> 第一种仍在第26毫秒结束。第二种可用<code>python3 -B performance_lab.py --last-ready 18 --transfer 1</code>复核。归约在第19毫秒完成，更新仍须等反向算完，到第22毫秒结束。</p>
+<footer><a href="#unit-05">上一节<br><strong>05 占用率升高，内核为什么反而更慢</strong></a><a href="#unit-07">下一节<br><strong>07 两台八卡合起来，训练到底快了多少</strong></a></footer></article>
+<article id="unit-07" data-quiz="05-面试题收集/GPU性能分析与调优实战追问.md">
+<div class="meta"><span>扩展验收</span><span>第7节 / 共7节</span></div>
+<h1 tabindex="-1">07 两台八卡合起来，训练到底快了多少</h1><p>同一份模型，八卡A100每步26毫秒，换到八卡H200要19毫秒。现在把两台同时分给一个作业，一步变成32毫秒。训练平台问你，这次多给的八张卡有没有用？</p>
+<p>先别算加速比。请同事把每个进程真正用于更新参数的样本数也写下来。每卡仍然做32个样本，十六卡的一步就比八卡多完成一倍工作。如果全局批量必须保持256，十六卡就要换成每卡16个样本，先前32毫秒的读数不能直接拿来用。</p>
+<p>本节的时间、样本数与到达记录全部是教学假设。前六节研究的是八卡A100上第418步的一段时间线。现在给它加四份对照。先为一个训练作业做选择，再站到整个集群的角度重新判断。</p>
+<section class="lab compile" id="try-7">
+<h2>试一试，一个作业和两份作业的答案相同吗</h2><p>每个进程有32条有效样本。A100八卡26毫秒，H200八卡19毫秒。两机共同更新一次共512条。这里只比吞吐，未测收敛时间。</p>
+<div class="tools"><label>两机联合一步（毫秒）<select id="joint"><option>32</option><option>38</option><option>40</option><option>22</option><option>21</option></select></label><label>参照<select id="compare"><option>最快单机</option><option>两份独立作业</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 给一步训练找对分母</h2>
+<p>假设每卡一个数据并行进程，设备间样本互不重复，每步一次更新。这里没有梯度累积，没有空样本或填充。先确认计算结果与训练目标相符，再记录共同窗口内的有效样本和实际经过的墙钟时间。下面用代表性步时作等速推演，吞吐保留一位小数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">组别</th>
+<th scope="col">每卡样本</th>
+<th scope="col">全局样本</th>
+<th scope="col">整步毫秒</th>
+<th scope="col">每秒有效样本</th>
+</tr></thead><tbody>
+<tr>
+<td>一张A100</td>
+<td>32</td>
+<td>32</td>
+<td>22</td>
+<td>1454.5</td>
+</tr>
+<tr>
+<td>一张H200</td>
+<td>32</td>
+<td>32</td>
+<td>16</td>
+<td>2000.0</td>
+</tr>
+<tr>
+<td>八张A100</td>
+<td>32</td>
+<td>256</td>
+<td>26</td>
+<td>9846.2</td>
+</tr>
+<tr>
+<td>八张H200</td>
+<td>32</td>
+<td>256</td>
+<td>19</td>
+<td>13473.7</td>
+</tr>
+<tr>
+<td>两台合计十六张</td>
+<td>32</td>
+<td>512</td>
+<td>32</td>
+<td>16000.0</td>
+</tr>
+</tbody></table></div>
+<p>只看最后两行。步时从19变到32，增加约68.4%。单个作业的样本吞吐从13473.7变到16000，反而增加18.75%。两者都正确。如果要按同样的样本数处理一轮，时间比为<code>32 ÷ (2 × 19)</code>，约为84.21%。这个条件下，时间减少约15.79%。减少的时间比例和增加的吞吐比例，分母不同。</p>
+<p>先做一份反例。两步分别耗时20和40毫秒，每步256条。两步整体处理512条，用60毫秒，实际约8533.3条每秒。如果把两次速率12800和6400直接平均，就会得到9600。后者给两步相同权重，低估了慢步占用的时间。真实报告请用整段总有效样本除以整段时间，再单列逐步中位数和尾部。</p>
+<p>还有两个常见的分母错误。数据并行为了把批量补齐，末尾可能重复某些样本。先约定统计实际处理量还是去重后的业务进度。长短序列混合时增加一列有效词元数，排除填充位置。同样32条样本也可能有完全不同的工作量。</p>
+<h2>2 给每台机器算自己的扩展效率</h2>
+<p>先只在同一台机器内部扩展。固定本地批量32、数据类型、模型与优化器、输入形状和更新规则。把单卡吞吐乘8，得到八张卡互不等待时的参照。实际八卡吞吐除以该参照，就得到了固定每卡工作量时的扩展效率。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">机器</th>
+<th scope="col">按单卡推算的八卡吞吐</th>
+<th scope="col">八卡实得</th>
+<th scope="col">效率</th>
+<th scope="col">一步多用的时间</th>
+</tr></thead><tbody>
+<tr>
+<td>A100组</td>
+<td>11636.4</td>
+<td>9846.2</td>
+<td>84.62%</td>
+<td>4毫秒</td>
+</tr>
+<tr>
+<td>H200组</td>
+<td>16000.0</td>
+<td>13473.7</td>
+<td>84.21%</td>
+<td>3毫秒</td>
+</tr>
+</tbody></table></div>
+<p>核对一遍A100。单卡22毫秒，假设没有新增成本，八卡仍用22毫秒应能做256条。现在用了26毫秒，效率就是22除以26。H200多用了更少的毫秒，效率却略低，因为它的单卡起点也更短。</p>
+<p>留意A100一行的4毫秒。第418步里，反向在第20毫秒结束，最后一桶在第24毫秒结束。两个数恰好一样。要证明新增的4毫秒全部来自通信，还需要证明单卡与八卡的输入等待、内核实现、并发争用和更新时长都相同。若八卡在反向期间还发生了访存竞争，计算本身也会变慢。先对齐阶段，再解释差值。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">想回答的问题</th>
+<th scope="col">固定的量</th>
+<th scope="col">十六卡如何做</th>
+</tr></thead><tbody>
+<tr>
+<td>同样的更新任务能否缩短</td>
+<td>全局256样本，每次更新用相同样本与权重</td>
+<td>每卡16个样本，重测形状与通信，不借用上表的32毫秒</td>
+</tr>
+<tr>
+<td>更多设备能否提高处理能力</td>
+<td>每卡32个样本，保持输入分布相同</td>
+<td>每步512个样本，统计有效吞吐，同时报告更新次数变化</td>
+</tr>
+<tr>
+<td>模型能否更早达到目标</td>
+<td>验证集指标、训练规则、数据预算、复现实验条件</td>
+<td>按实际达到目标的总时间判断，包含冷启动、评估和保存成本</td>
+</tr>
+</tbody></table></div>
+<p>采用每卡16行后，如果本地损失是均值、有效数相等，标准DDP梯度平均可以得到全局均值梯度。各卡有效数不同时，对每卡均值再做一次简单平均会让小批量的每个样本占更大权重。设进程数为W，第i个进程损失求和为S_i，全局有效数为N。若DDP按进程数平均，可对每个进程的<code>W × S_i / N</code>做反向，平均之后得到全局按样本计的梯度。以所有进程同样参与且没有改写归约语义为前提。若全局有效数为零，应让所有进程一致地跳过这次更新。</p>
+<h2>3 从两个机器的记录找到同一次同步</h2>
+<p>假设你收到了16份报告。每份文件左端都从0开始。把它们的零点直接对齐，可能让后启动的进程看起来最先准备好。先从训练程序找出共同的更新步号，接着对上进程组、集合通信的调用顺序、操作类型和负载大小。只写“第二次AllReduce”仍可能把不同进程组里的操作配到一起。</p>
+<figure><button class="zoom" aria-label="放大图片，把多份采样报告加入同一时间线"><img src="https://docs.nvidia.com/nsight-systems/_images/multi-report-view.png" alt="把多份采样报告加入同一时间线" width="572" height="186" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA Nsight Systems原图 · 把多份采样报告加入同一时间线　<a href="https://docs.nvidia.com/nsight-systems/_images/multi-report-view.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html#viewing-multiple-reports-in-the-same-timeline">出处</a></figcaption></figure>
+<p>图中有三份报告。先选本机一名早到的进程、另一台上一名可能迟到的进程，再加同机的一份对照。点Apply后，只能确定工具把这些报告放进了同一个视图。下一步要检查时间的来源。</p>
+<figure><button class="zoom" aria-label="放大图片，在分析摘要中查看报告时间对齐来源"><img src="https://docs.nvidia.com/nsight-systems/_images/report-alignment-source-UTC.png" alt="在分析摘要中查看报告时间对齐来源" width="498" height="157" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA Nsight Systems原图 · 在分析摘要中查看报告时间对齐来源　<a href="https://docs.nvidia.com/nsight-systems/_images/report-alignment-source-UTC.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html#time-synchronization">出处</a></figcaption></figure>
+<p>在每份报告的分析摘要找到<code>Report alignment source</code>。图中这一份使用UTC。两台机器都显示UTC，只能说明用了同一种时间基准，不能证明两台机器的钟只差几微秒。根据<a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html#time-synchronization">Nsight Systems时间同步说明</a>，同机与跨机适用的校时条件不同。把多次可识别的同步事件放大，检查先后关系和整个采集窗口内的漂移。</p>
+<p>举个数字。记录里甲到达时刻为18毫秒，乙为21毫秒。若两端<strong>相对时差的不确定度</strong>为正负4毫秒，实际到达差就可能在−1至7毫秒之间。此时连谁先到都不确定。先看每份报告在本地时钟内的阶段耗时与步号。直到跨机相对误差收紧到正负0.2毫秒，才能把这次到达差写成2.8至3.2毫秒。不要拿一个进程上的CUDA Event去减另一台机器上的Event。</p>
+<h2>4 同样要等到第24毫秒，应该先优化谁</h2>
+<p>先回到八卡A100的第418步。为了能在纸上验证，以下每次只改变一个条件，重点看最后一个桶。把传输简化成等所有进程准备好以后再用3毫秒，暂不考虑分块流水。早到进程的桶1从第18毫秒开始等待，本地反向第20毫秒结束，其他进程最晚第21毫秒准备好，更新还要2毫秒。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">改动</th>
+<th scope="col">早到者桶1开始</th>
+<th scope="col">其他进程最后就绪</th>
+<th scope="col">本地反向结束</th>
+<th scope="col">桶1结束</th>
+<th scope="col">本地更新结束</th>
+</tr></thead><tbody>
+<tr>
+<td>原记录</td>
+<td>18</td>
+<td>21</td>
+<td>20</td>
+<td>24</td>
+<td>26</td>
+</tr>
+<tr>
+<td>只把早到者的前向核从2缩到1.6</td>
+<td>17.6</td>
+<td>21</td>
+<td>19.6</td>
+<td>24</td>
+<td>26</td>
+</tr>
+<tr>
+<td>只把其他进程最后就绪提前到18</td>
+<td>18</td>
+<td>18</td>
+<td>20</td>
+<td>21</td>
+<td>23</td>
+</tr>
+<tr>
+<td>只把传输从3缩到2</td>
+<td>18</td>
+<td>21</td>
+<td>20</td>
+<td>23</td>
+<td>25</td>
+</tr>
+</tbody></table></div>
+<p>第二行最容易判断错。目标核已经碰到本题的HBM下界，后续本地工作也早了0.4毫秒。早到者的两次通信都可以更早发起，但最晚就绪的进程没有动，桶1仍到第24毫秒才能结束。早到者暴露在反向之后的时间从4毫秒增加到4.4毫秒，更新没有提前。第三行节省了3毫秒，前提是我们确实找到了决定最后就绪时间的那一批进程，并且没有其他进程接替它成为更晚的人。</p>
+<p>在专题目录运行<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/performance_lab.py">离线重放程序</a>，每次只改一个条件。</p>
+<pre tabindex="0"><code>python3 performance_lab.py
+python3 performance_lab.py --kernel 1.6
+python3 performance_lab.py --last-ready 18
+python3 performance_lab.py --transfer 2
+</code></pre>
+<p>逐次读第一行数值。<code>wait</code>是本地进入桶1到条件满足的等待，<code>wire</code>是题设中到齐以后剩下的时间，<code>tail</code>是反向结束以后还要等的时长。它们有交叠，不能加在一起。<code>gpu_union</code>只合并了列出的计算、通信和更新区间，最初2毫秒的输入准备不在其中。</p>
+<p>这张表给出的是早到进程的反事实推演。要把它写成整组收益，还要检查每个进程的更新是否都能在这个时刻前完成，并用整组的共同窗口复测。</p>
+<h2>5 两台机器合起来用，还是各跑一份</h2>
+<p>如果只有一个需要同步更新的训练作业，题设十六卡比八卡H200多交付18.75%的样本吞吐。现在换一个问题。队列里有两份互不依赖的作业，数据充足，允许分开训练。两台各跑一份能处理多少？</p>
+<p>两台独立运行合计约23319.8条每秒。联合训练交付16000条每秒，相当于这个总处理能力的68.61%。这里的独立作业没有共享权重，不能把两份结果当成同一个训练作业完成了两倍更新。这个比值只适合衡量在可独立执行的负载下占用整组资源的机会成本。</p>
+<p>如果联合训练仍然每步512条，必须把整步压到<code>512000 ÷ 23319.84 ≈ 21.956</code>毫秒才与上面的独立处理能力接近。把命令换成<code>python3 performance_lab.py --mixed-ms 22</code>，你会看到约23272.7条每秒，仍然略慢。换成21毫秒才超过。程序最后一行是单独的扩展实验，修改早到者的内核不会自动改写十六卡的步时。</p>
+<h2>6 给下一位同事一份能重做的结论</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">现象</th>
+<th scope="col">下一次只改什么</th>
+<th scope="col">什么结果能推翻原判断</th>
+</tr></thead><tbody>
+<tr>
+<td>某个进程总是最后进桶</td>
+<td>把同一份长样本换到另一个进程，保持有效数一致</td>
+<td>迟到仍固定在原进程，应检查它的输入路径、CPU排队和设备状态</td>
+</tr>
+<tr>
+<td>两机都准时，跨机传输明显增长</td>
+<td>对齐消息大小、进程组与拓扑，比较隔离传输和训练期传输</td>
+<td>单独传输正常而共跑变慢，继续查争用与重叠</td>
+</tr>
+<tr>
+<td>内核少用0.4毫秒，作业却没变快</td>
+<td>检查最晚就绪者与更新依赖，关闭分析工具再重测</td>
+<td>若最晚就绪和更新都已提前，检查数据准备、评估与保存是否成为新限制</td>
+</tr>
+</tbody></table></div>
+<p>先在两个单卡环境分别运行<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/step_probe.py">计时程序</a>，它不启动分布式作业，也不读取真实样本。八卡与跨机分片另接<a href="11-机器学习与深度学习基础/PyTorch底层执行原理/07-从单卡梯度到十六卡更新.md">十六卡更新实验</a>。多进程验收要使用能够记录同一步进度的训练任务。PyTorch的<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.parallel.DistributedDataParallel.html">DDP说明</a>和<a href="https://docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html">训练速度不均的处理</a>提供归约与同步边界。</p>
+<p>最后写下证据允许的结论。按这组假设，目标是提高单个作业的样本吞吐时，联合训练比只用八卡H200更快。想让两份独立作业合计处理更多样本时，分开运行更有利。至于哪个方案更早收敛，手里还没有同一验证指标下的完成时间。把这一格留空。</p>
+<footer><a href="#unit-06">上一节<br><strong>06 两次AllReduce共11毫秒，训练多等了多久</strong></a><a href="05-面试题收集/GPU性能分析与调优实战追问.md">复盘<br><strong>七组性能分析追问</strong></a></footer></article></main>
+<aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
+  document.title = title.textContent + ' · GPU性能分析与调优实战';
+  headings = [...current.querySelectorAll('h2')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '节';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+
+;(()=>{
+const val=id=>Number(document.getElementById(id).value);
+const idx=id=>document.getElementById(id).selectedIndex;
+const num=(n,p=3)=>String(Number(n.toFixed(p)));
+const ms=n=>num(n)+' ms';
+function result(title,columns,items,conclusion){
+ const tr=(cells,tag)=>'<tr>'+cells.map(c=>'<'+tag+'>'+c+'</'+tag+'>').join('')+'</tr>';
+ return '<strong>'+title+'</strong><div class="scroll" tabindex="0"><table><thead>'+tr(columns,'th')+
+   '</thead><tbody>'+items.map(row=>tr(row,'td')).join('')+'</tbody></table></div><p>'+conclusion+'</p>';
+}
+const experiments=[
+ ()=>{
+  const n=val('slow'),total=520+20*n,p95=n<=1?26:46;
+  return result('吞吐 '+num(5120000/total,1)+' 条/秒',['常规步','慢步','P95','总时间'],
+    [[20-n,n,ms(p95),ms(total)]],'第19个值决定最近秩P95。'+(n===1?'唯一的慢步在第20位，P95看不到它。':'把慢步改成1步和2步，再看P95。')+' 整段总时间始终包含所有步。');
+ },
+ ()=>{
+  const [a,b]=[[0,26],[12,17],[18,20],[20,24],[24,26]][idx('window')];
+  const active=(l,r)=>Math.max(0,Math.min(r,b)-Math.max(l,a));
+  const comp=active(2,20)+active(24,26),comm=active(12,17)+active(18,24),both=active(12,17)+active(18,20);
+  return result('仅通信 '+ms(comm-both),['计算与更新','通信','重叠','两流并集'],
+    [[ms(comp),ms(comm),ms(both),ms(comp+comm-both)]],
+    ['先扣掉同时发生的7毫秒。并集24毫秒，输入准备另看。','桶0的5毫秒都落在反向计算里。','第二桶已开始，反向仍在继续。','计算流已无反向工作，最后一个桶还未完成。','两个桶都已结束，更新才能执行。'][idx('window')]);
+ },
+ ()=>{
+  const h=val('dram'),l=val('cache'),bounds=[4/18,h/1.5,l/4],limit=Math.max(...bounds);
+  const layers=['计算','HBM','L2'],slow=layers.filter((_,i)=>Math.abs(bounds[i]-limit)<1e-9);
+  return result('至少 '+ms(limit)+' · '+slow.join('和')+'受限',['参照','对应强度 FLOP/B','时间下界'],
+   layers.map((layer,i)=>[layer,['—',num(4/h),num(4/l)][i],ms(bounds[i])]),
+   '在这组假设下最多约'+num(4/limit)+' TFLOP/s。若最慢的两层打平，只降低其中一层的流量仍不能缩短下界。');
+ },
+ ()=>{
+  const addresses=Array.from({length:val('lanes')},(_,i)=>val('offset')+i*val('stride')*4);
+  const sectors=new Set(addresses.map(a=>Math.floor(a/32))),issued=sectors.size*32,needed=addresses.length*4;
+  return result('扇区有效字节占比 '+num(100*needed/issued,2)+'%',['起始字节','扇区数','有效字节','扇区总字节'],
+    [[addresses[0],sectors.size,needed,issued]],'前四个线程从字节位置'+addresses.slice(0,4).join('、')+'开始读。这里只数触及的32字节扇区，最终HBM流量还受缓存影响。');
+ },
+ ()=>{
+  const reg=val('regs'),blocks=Math.min(8,Math.floor(65536/(256*reg))),warps=blocks*8;
+  return result('理论占用率 '+num(warps*100/64)+'%',['每块寄存器','每SM块数','驻留Warp','对照耗时'],
+   [[reg*256,blocks,warps,reg===96?'未测':reg===80?'2 ms':'2.3 ms']],
+   reg===96?'没有给96档的实测记录，无法只凭驻留数补出时间。':'从80降到64会多驻留一个块。若出现寄存器溢出，就绪数和实际发射未必增加。');
+ },
+ ()=>{
+  const delta=val('kernel')-2,local=18+delta,back=20+delta,start=Math.max(local,val('ready'));
+  const finish=start+val('wire'),step=Math.max(finish,back)+2;
+  return result('本地训练步 '+ms(step),['本地进桶','反向结束','桶1结束','暴露尾部'],
+    [[ms(local),ms(back),ms(finish),ms(Math.max(0,finish-back))]],
+    '等到齐 '+ms(start-local)+'，随后通信 '+ms(val('wire'))+'。反向与桶1中较晚结束的一项决定更新何时开始。其他进程的更新时间需要另查。');
+ },
+ ()=>{
+  const a=256000/26,h=256000/19,n=val('joint'),joint=512000/n,base=idx('compare')?a+h:h;
+  const gap=100*(joint/base-1);
+  return result('相对参照'+(Math.abs(gap)<1e-8?'持平':(gap>0?'提高 ':'降低 ')+num(Math.abs(gap),2)+'%'),
+   ['A100八卡','H200八卡','联合十六卡','本次参照'],[[a,h,joint,base].map(v=>num(v,1))],
+   '表内均为有效样本/秒。联合步时约'+ms(512000/base)+'时打平。两份作业之间不共享梯度，全局批量固定时必须重测。');
+ }
+];
+document.querySelectorAll('.compile').forEach((panel,i)=>{
+ const refresh=()=>{ panel.querySelector('.answer').innerHTML=experiments[i]() };
+ panel.addEventListener('change',refresh);
+ panel.querySelector('button').onclick=()=>{panel.querySelectorAll('select').forEach(s=>s.selectedIndex=0);refresh()};
+ refresh();
+});
+})();
+</script>
+</body></html>
