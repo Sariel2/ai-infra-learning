@@ -1,0 +1,1946 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>MoE专家并行与分布式训练系统 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+
+.lab{background:#f1f7f4;border:1px solid #a5c4b9;border-radius:16px;padding:20px;margin:24px 0;color:#1c3938;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.lab h2{font-size:21px;line-height:1.45;color:#163e3b;border:0;padding:0;margin:0 0 8px}
+.lab p{margin:8px 0;color:#244841;font-size:15px}
+.lab .tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}
+.lab label{font-size:13px;line-height:1.7;display:grid;gap:4px;min-width:0;font-weight:650;flex:auto}
+.lab select,.lab button{font:inherit;font-weight:600;cursor:pointer;padding:7px 11px;min-height:42px;border-radius:8px;border:1px solid #98b4a8;color:#17443c;background:#fff;min-width:0;max-width:100%}
+.lab .advance{background:#006052;color:white;border-color:#006052}
+.lab button:disabled{opacity:.52;cursor:default}
+.lab .readings{padding:12px 16px;color:#ddf5e9;background:#103e3b;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-size:13px;border-radius:10px}
+.lab .readings b{color:white;display:block;font-size:clamp(17px,2vw,22px);line-height:1.6}
+.lab .scroll{margin:12px 0;background:white}
+.lab table{min-width:0;width:100%;font-size:14px;line-height:1.4}
+.lab td,.lab th{min-width:0;padding:9px 8px;text-align:right;white-space:nowrap}
+.lab td:first-child,.lab th:first-child{text-align:left}
+.lab tr.current td{background:#d6ede4;color:#123d36;font-weight:700}
+.lab .tip{border-left:3px solid #ab7341;padding-left:12px;font-size:14px;color:#6c421b}
+.lab input[type=range]{width:100%;accent-color:#076353;cursor:pointer}
+@media(max-width:550px){
+ .lab{padding:13px}.lab label{flex-basis:40%}.lab button{flex:auto}
+ .lab .readings{grid-template-columns:1fr;padding:10px 13px;gap:1px}
+ .lab .readings span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .lab table{font-size:13px}.lab td,.lab th{padding:8px 4px}
+ #training table{font-size:12px}#training :is(th,td){padding:9px 3px}
+}
+
+.lab .tools label{display:flex;flex-direction:column;flex:1 1 7em}
+.lab output{font-size:15px;display:block;line-height:1.8}
+.lab select{max-width:100%;font:inherit;padding:6px;border:1px solid #64958c;
+ background:#fff;border-radius:6px;color:#163e3b}
+.lab .tools label.tick{display:flex;flex-direction:row;gap:8px;align-items:center}
+.lab input[type=checkbox]{accent-color:#076353;width:18px;height:18px;flex-shrink:0}
+.lab .tip{min-height:3.2em}
+.lab .tools :focus-visible{outline:3px solid #b75b15;outline-offset:3px}
+.lab td,.lab th{white-space:normal;overflow-wrap:anywhere}
+
+.compile .tools{align-items:end}
+.compile .tools label{flex:1 1 9rem}
+.compile .tools button{margin-bottom:0;min-height:40px}
+.compile .answer{margin-top:14px}
+.compile .answer strong{display:block;font-size:19px;line-height:1.5;color:#fff;background:#0a524a;padding:12px 14px;border-radius:10px}
+.compile .scroll{margin:12px 0;overflow:auto}
+.compile .scroll table{width:100%;margin:0;min-width:0;font-size:14px}
+.compile .scroll :is(th,td){padding:7px 10px;line-height:1.45;white-space:normal;word-break:normal}
+.compile tbody tr:last-child{color:#064d49;font-weight:600}
+
+header #menu,header a{white-space:nowrap}
+.brand small{font:inherit}
+@media(max-width:520px){.brand small{display:none}}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-01" class="brand"><span>AI Infra</span> MoE专家并行<small>与分布式训练系统</small></a>
+<a href="11-机器学习与深度学习基础/MoE专家并行与分布式训练系统/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/MoE专家并行与分布式训练系统追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">8节</span>
+<input id="query" type="search" placeholder="搜索专家、路由或实验" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>一个词元走了两条路，下一层收到几行</span></a><a href="#unit-02"><b>02</b><span>每卡都读512个词元，为什么卡0要算2560行</span></a><a href="#unit-03"><b>03</b><span>卡3发了1024行，为什么只收到768行</span></a><a href="#unit-04"><b>04</b><span>前向结果完全一样，为什么路由器没学到东西</span></a><a href="#unit-05"><b>05</b><span>每张卡都放两个专家，为什么先撑满的是卡0</span></a><a href="#unit-06"><b>06</b><span>同一张卡，什么时候和七个邻居通信，什么时候只找一张远端卡</span></a><a href="#unit-07"><b>07</b><span>把派发留在机内，跨机流量为什么反而更大</span></a><a href="#unit-08"><b>08</b><span>回收用了四毫秒，谁让其他卡等了三毫秒</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-01" data-quiz="05-面试题收集/MoE专家并行与分布式训练系统追问.md">
+<div class="meta"><span>词元路由</span><span>第1节 / 共8节</span></div>
+<h1 tabindex="-1">01 一个词元走了两条路，下一层收到几行</h1><p>假设你正在检查八卡A100上的一层模型。进入这一层的有效词元有4096个，专家计算记录里却有8192行。下一层又只拿到4096行。哪一处发生了重复计算，哪一处丢了数据？</p>
+<p>先追踪卡3上的一个位置。它的输入只有一行，分给专家3和专家8各算一次，最后收回两行结果，按权重加成一行。只要弄清这三种行数各在数什么，就能解释这份记录。下面用合成数据逐项验算，同一套数字也能在八卡H200上复核。</p>
+<section class="lab compile" id="try-1">
+<h2>试一试，预测这个词元去了哪里</h2><p>单机八卡，卡r持有专家r和8+r。选择一行，观察热点路由下哪一份要出卡。八组推演都用合成数据，各节可以独立调整。</p>
+<div class="tools"><label>源卡r<select id="src"><option>3</option><option>0</option><option>1</option><option>2</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label><label>位置类型t<select id="position"><option>2</option><option>0</option><option>1</option><option>3</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 进入路由器的是哪一行</h2>
+<figure><button class="zoom" aria-label="放大图片，Transformer块中的普通前馈层与混合专家层"><img src="https://pytorch.org/wp-content/uploads/2024/06/fg1.png" alt="Transformer块中的普通前馈层与混合专家层" width="1504" height="750" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方博客原图 · Transformer块中的普通前馈层与混合专家层　<a href="https://pytorch.org/wp-content/uploads/2024/06/fg1.png">看原图</a> · <a href="https://pytorch.org/blog/training-moes/">出处</a></figcaption></figure>
+<p>从图B的前馈层往右看。图C画出一个门控前馈网络的内部计算，图D把这样的网络放成一排。沿右侧的实线往上追，路由器还要把权重送到合并处。记录专家编号只能回答去哪里，缺了权重就无法还原输出。</p>
+<p>把“银行开户”和“河流左岸”里的英文对应词都写成bank。分词结果里即便出现同一个词元编号，经过前面各层和当前的注意力计算，这两个位置已经吸收了不同的上下文。进入前馈网络时，每个位置携带的都是一串浮点数。模型可以据此选出不同的计算路径。没有人预先给某个专家写好“只处理金融”的规则。</p>
+<p>在普通稠密前馈层里，所有位置都使用同一组权重。这里换成稀疏混合专家层，简称MoE。准备16份结构相同、参数分别训练的前馈网络，再用一个小的线性层给它们打分。这个线性层叫路由器。每个位置只进入得分最高的两个专家。注意力层、残差连接和归一化仍有各自的计算，以下只看前馈分支。</p>
+<p><a href="https://arxiv.org/html/2401.04088v1">Mixtral原论文第2.1节</a>给出了八选二和加权合并的实例。为方便接下来的八卡、十六卡对照，本课自设十六选二，不设共享专家，所有选中的分支都执行。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察位置</th>
+<th scope="col">一行代表什么</th>
+<th scope="col">八卡合计形状</th>
+</tr></thead><tbody>
+<tr>
+<td>送进前馈分支</td>
+<td>一个有效位置的隐藏向量</td>
+<td>4096行，每行4096个数</td>
+</tr>
+<tr>
+<td>路由打分</td>
+<td>同一位置对16个专家的偏好</td>
+<td>4096行，每行16个分数</td>
+</tr>
+<tr>
+<td>专家各自的输入</td>
+<td>一个位置委托给一个专家的工作</td>
+<td>各专家行数相加得8192，每行4096个数</td>
+</tr>
+<tr>
+<td>交回下一段计算</td>
+<td>原位置的加权结果</td>
+<td>4096行，每行4096个数</td>
+</tr>
+</tbody></table></div>
+<p>恰好有两个4096。前一个是这批数据里的有效位置数，换批次就能变。后一个是模型隐藏宽度，换批次后仍不变。一个很好的自查办法是把批次缩小一半，先指出哪些维度应该跟着变。</p>
+<h2>2 两个分数如何变成0.75和0.25</h2>
+<p>取卡3上的一行输入<code>x</code>。写成行向量后，<code>x</code>乘形状为<code>4096×16</code>的路由矩阵，得到16个原始分数。矩阵的第3列与这行输入做点积，结果就是专家3的得分。列号从0开始。路由矩阵在训练中更新，专家3的前馈权重此时还没有参与计算。</p>
+<p>为便于手算，令专家3的分数是自然对数<code>ln(3)</code>，专家8得0，其余14个都得−2。保留最高的两项，在保留项上做Softmax。指数把分数变成正数，再除以这些正数的和。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">专家</th>
+<th scope="col">原始分数</th>
+<th scope="col">保留后的指数值</th>
+<th scope="col">用于合并的权重</th>
+</tr></thead><tbody>
+<tr>
+<td>3</td>
+<td class="right">约1.0986</td>
+<td class="right">3</td>
+<td class="right">3÷4＝0.75</td>
+</tr>
+<tr>
+<td>8</td>
+<td class="right">0</td>
+<td class="right">1</td>
+<td class="right">1÷4＝0.25</td>
+</tr>
+<tr>
+<td>其余14个</td>
+<td class="right">各−2</td>
+<td class="right">未保留</td>
+<td class="right">0</td>
+</tr>
+</tbody></table></div>
+<p>若先对16项做Softmax，前两项都要除以<code>4+14×exp(−2)</code>。它们的比值仍为3比1，和却小于1。选出两项后再除以这两项的和，就能回到上表。<a href="https://github.com/huggingface/transformers/blob/v4.53.0/src/transformers/models/mixtral/modeling_mixtral.py">Transformers中Mixtral的实现</a>可以沿<code>routing_weights</code>追到这次归一化。读其他模型也要检查它在哪一步缩放权重。</p>
+<p>再把第三名改成0。这时第二个名额有并列选择。<a href="https://docs.pytorch.org/docs/2.9/generated/torch.topk.html">PyTorch的topk说明</a>提醒，并列项的索引不保证稳定。两次运行若分数很接近，先对照入选编号，再比较最终输出。</p>
+<h2>3 专家拿到完整输入后算什么</h2>
+<p>两个专家各拿到同一行完整输入。专家3的权重占四分之三，工作量可没有按四分之三打折。每个专家都需要完成下面这组SwiGLU计算。用<code>n</code>表示这个专家本轮收到的行数，中间宽度设为8192，线性层省略偏置。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">操作</th>
+<th scope="col">权重形状，按右乘书写</th>
+<th scope="col">得到的张量</th>
+</tr></thead><tbody>
+<tr>
+<td>输入乘门控矩阵</td>
+<td>4096×8192</td>
+<td>门控值G，n×8192</td>
+</tr>
+<tr>
+<td>同一输入乘另一组矩阵</td>
+<td>4096×8192</td>
+<td>内容U，n×8192</td>
+</tr>
+<tr>
+<td>逐元素计算SiLU(G)再与U相乘</td>
+<td>没有新增矩阵</td>
+<td>中间激活，n×8192</td>
+</tr>
+<tr>
+<td>投影回隐藏宽度</td>
+<td>8192×4096</td>
+<td>专家输出，n×4096</td>
+</tr>
+</tbody></table></div>
+<p>路由器负责选网络，网络里面的门控值负责调节各个中间特征。两者容易混淆。假设某个特征的门控值为0，按<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.SiLU.html">SiLU公式</a>，<code>SiLU(0)=0</code>，相乘后该特征消失。其余8191个特征仍然能参与最后的投影，这个专家也仍算作一次入选。</p>
+<p>一个专家有<code>3×4096×8192＝100663296</code>个权重。每个权重按BF16占2字节，只放一份需要192MiB。一个位置只用两位专家，这一层的16位专家却都可能被其他位置用到。只算这一层的专家权重就要3GiB，路由器、梯度、优化器状态和临时张量还得另算。</p>
+<h2>4 专家8为什么要去卡0上找</h2>
+<p>专家并行简称EP。把一层的不同专家分配给不同进程，进程各管一张GPU。这个组有八个进程，组内编号叫rank。这里rank与卡号按顺序对应，rank r保存专家r和专家8+r。于是专家8在卡0，专家11在卡3。卡3能直接算专家3，调用专家8就得把输入送出去。</p>
+<p>回到每卡的512个位置。分成四类，编号t为0到3，每类128个。先把每类缩成一个代表，只看卡3。规定首选是本卡的专家3，正常次选是下一张卡上的专家12。制造热点时，把后两类的次选改成专家8。这个表用来重放路由结果，真实路由器会读取输入计算分数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">位置类别</th>
+<th scope="col">首选及所在卡</th>
+<th scope="col">次选及所在卡</th>
+<th scope="col">合并结果回到哪里</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>专家3，卡3</td>
+<td>专家12，卡4</td>
+<td>卡3的原位置</td>
+</tr>
+<tr>
+<td>1</td>
+<td>专家3，卡3</td>
+<td>专家12，卡4</td>
+<td>卡3的原位置</td>
+</tr>
+<tr>
+<td>2</td>
+<td>专家3，卡3</td>
+<td>专家8，卡0</td>
+<td>卡3的原位置</td>
+</tr>
+<tr>
+<td>3</td>
+<td>专家3，卡3</td>
+<td>专家8，卡0</td>
+<td>卡3的原位置</td>
+</tr>
+</tbody></table></div>
+<p>展开回512个位置，卡3发起512份本地计算和512份异卡计算。其他卡也可能把工作交给卡3的专家11。下一节就要把“自己交出去多少”和“自己接手多少”分别统计。</p>
+<h2>5 怎样把两行收成一行</h2>
+<p>看表中类别2的一个位置，只截取两个输出坐标。专家3算出<code>(2,−2)</code>，专家8算出<code>(6,2)</code>。实际每行有4096个坐标，逐个做同样的乘加。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">部分</th>
+<th scope="col">第一个坐标</th>
+<th scope="col">第二个坐标</th>
+</tr></thead><tbody>
+<tr>
+<td>专家3乘0.75</td>
+<td class="right">1.5</td>
+<td class="right">−1.5</td>
+</tr>
+<tr>
+<td>专家8乘0.25</td>
+<td class="right">1.5</td>
+<td class="right">0.5</td>
+</tr>
+<tr>
+<td>回到原位置后相加</td>
+<td class="right">3</td>
+<td class="right">−1</td>
+</tr>
+</tbody></table></div>
+<p>现在有了前馈分支的输出<code>(3,−1)</code>。接下来若有残差相加，还要加上旁路保留的原值。调试时先确认取数点，别拿残差之后的张量同这两个坐标比较。</p>
+<p>即便专家8先返回，0.25也要跟着专家8走。最小核对记录至少要能还原来源进程、原始行号、两条分支各自的专家编号与权重。实际实现可以靠排列索引保留对应关系，无须把这些字段全都发出去。</p>
+<h2>6 拿三个错误答案反查实现</h2>
+<p><strong>练习。</strong> 同一位置的两个专家输出完全一致地复现了。合并结果依次出现<code>(4,0)</code>、<code>(5,1)</code>、<code>(1.5,−1.5)</code>三种异常。每种情况先查什么？若把这批有效词元减到2048个，所有位置仍选两个专家，哪个数字能最快暴露漏算？</p>
+<p><strong>核对。</strong> 第一个结果恰好是简单平均，先看合并时有没有使用路由权重。第二个可以用专家3乘0.25、专家8乘0.75复现，先查排序后权重是否跟错分支。第三个只剩本地专家的贡献，查异卡回收、容量限制和写回索引。单看两个坐标只能提出假设，还需用完整行及分支记录确认。</p>
+<p>缩小批次后，专家输入应合计4096行，合并后应剩2048行。若总行数正确，还要逐位置核对两个不同的专家都返回一次。一个位置重复两次、另一个位置恰好漏掉，总数照样能过关。</p>
+<footer><span></span><a href="#unit-02">下一节<br><strong>02 每卡都读512个词元，为什么卡0要算2560行</strong></a></footer></article>
+<article id="unit-02" data-quiz="05-面试题收集/MoE专家并行与分布式训练系统追问.md">
+<div class="meta"><span>容量与倾斜</span><span>第2节 / 共8节</span></div>
+<h1 tabindex="-1">02 每卡都读512个词元，为什么卡0要算2560行</h1><p>把八张卡的输入计数打印出来，整齐的八个512。再把每张卡选出的分支数打印出来，仍是整齐的八个1024。可一到专家计算阶段，卡0总要多干一阵。等它的进程能在通信记录里留下很长的一段活动。</p>
+<p>先不猜互连带宽。前两个计数都站在发送方，真正进入矩阵乘法的行数要站在接收方数。这一课只改次选专家，其他条件全部保留，看看最忙的卡是怎么出现的。</p>
+<section class="lab compile" id="try-2">
+<h2>试一试，按平均数给位置，谁会装不下</h2><p>4096个词元各派两份。每个专家容量等于512乘容量因子后向上取整。只标出超过容量的部分，后续实验仍接收全部行。</p>
+<div class="tools"><label>路由<select id="policy"><option>热点</option><option>均衡</option></select></label><label>容量因子<select id="factor"><option>1</option><option>1.25</option><option>1.5</option><option>2</option><option>4</option><option>0.5</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 每卡只留四行，找出所有改道的位置</h2>
+<p>八张卡编号0到7。每张卡先各取四个位置，编号t为0到3。卡r的四个位置都首选专家r。均衡时，次选专家是<code>8+((r+1)对8取余)</code>，所在卡沿编号往后移一位，卡7再回卡0。热点方案下，除了卡0以外，各卡的后两个位置都改选专家8。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">来源卡</th>
+<th scope="col">四个位置的首选</th>
+<th scope="col">均衡时四个次选</th>
+<th scope="col">出现热点后四个次选</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>均为0</td>
+<td>9、9、9、9</td>
+<td>9、9、9、9</td>
+</tr>
+<tr>
+<td>1</td>
+<td>均为1</td>
+<td>10、10、10、10</td>
+<td>10、10、8、8</td>
+</tr>
+<tr>
+<td>2</td>
+<td>均为2</td>
+<td>11、11、11、11</td>
+<td>11、11、8、8</td>
+</tr>
+<tr>
+<td>3</td>
+<td>均为3</td>
+<td>12、12、12、12</td>
+<td>12、12、8、8</td>
+</tr>
+<tr>
+<td>4</td>
+<td>均为4</td>
+<td>13、13、13、13</td>
+<td>13、13、8、8</td>
+</tr>
+<tr>
+<td>5</td>
+<td>均为5</td>
+<td>14、14、14、14</td>
+<td>14、14、8、8</td>
+</tr>
+<tr>
+<td>6</td>
+<td>均为6</td>
+<td>15、15、15、15</td>
+<td>15、15、8、8</td>
+</tr>
+<tr>
+<td>7</td>
+<td>均为7</td>
+<td>8、8、8、8</td>
+<td>8、8、8、8</td>
+</tr>
+</tbody></table></div>
+<p>卡7后两个位置也执行了改选规则，结果和原来一样。真正改变目的地的只有卡1到6各两行。数最后一列，专家8原来就有卡7给的四行，再加上十二行，共十六行。专家9仍有四行，专家10到15各剩两行。</p>
+<h2>2 把缩小表还原，别把两种平均数混在一起</h2>
+<p>每个代表位置展开成128个真实计数单位。八卡总共<code>8×4×128＝4096</code>个有效词元，每个词元进两个不同专家，共8192次分配。先按专家编号汇总，再依照专家放在哪张卡加总。表中的数量都是每个专家各自收到的行数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">专家编号</th>
+<th scope="col">均衡时</th>
+<th scope="col">热点时</th>
+<th scope="col">热点时的来源</th>
+</tr></thead><tbody>
+<tr>
+<td>0到7</td>
+<td class="right">512</td>
+<td class="right">512</td>
+<td>各自本地的首选</td>
+</tr>
+<tr>
+<td>8</td>
+<td class="right">512</td>
+<td class="right">2048</td>
+<td>卡7给512，卡1到6各给256</td>
+</tr>
+<tr>
+<td>9</td>
+<td class="right">512</td>
+<td class="right">512</td>
+<td>卡0给512</td>
+</tr>
+<tr>
+<td>10到15</td>
+<td class="right">512</td>
+<td class="right">256</td>
+<td>各自的上一个来源卡给256</td>
+</tr>
+</tbody></table></div>
+<p>平均每专家<code>8192÷16＝512</code>行，最忙的专家8达到平均的4倍。再看卡0，它还有一位本地专家0。把每卡两个专家的输入合并统计，分母换成八张卡。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">执行卡</th>
+<th scope="col">本卡持有的专家</th>
+<th scope="col">热点时两位专家合计</th>
+<th scope="col">相对每卡平均值</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>0和8</td>
+<td class="right">512+2048＝2560</td>
+<td class="right">2.5倍</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1和9</td>
+<td class="right">512+512＝1024</td>
+<td class="right">1倍</td>
+</tr>
+<tr>
+<td>2到7，每卡</td>
+<td>r和8+r</td>
+<td class="right">512+256＝768</td>
+<td class="right">0.75倍</td>
+</tr>
+</tbody></table></div>
+<p>相加检查，<code>2560+1024+6×768＝8192</code>。如果只看到“峰值是平均的4倍”，一定要问清统计对象。专家的峰值决定每个专家要预留多少槽位，卡的峰值关系到同一设备合计接下多少工作。</p>
+<h2>3 由行数能推多远</h2>
+<p>做一个理想化实验。假定每张卡顺次执行自己的两个专家，每行用时1微秒，没有启动开销，不与通信重叠，下一阶段要等全部卡完成。均衡时大家都用1.024毫秒。热点时卡0要用2.560毫秒，卡2算到0.768毫秒就得等，余下1.792毫秒可能落在后续集合操作的时间区间内。</p>
+<p>八张卡一共做8192行。若每张都能在这段时间处理2560行，可用总量为20480行。实际完成量占40%。这个比值只描述上述等速假设下的负载分布，不能填进GPU利用率一栏。</p>
+<p>在A100和H200上分别测试时，记录每个专家实际矩阵的行数与耗时。有的实现把不同形状的矩阵乘法合成一组提交，常称Grouped GEMM。小矩阵启动开销、填充、同卡竞争都可能改变每行成本。若卡0的行数最多，耗时却没有同比增长，先检查这几项，再修正预测。</p>
+<h2>4 给每个专家设上限，省下的是什么</h2>
+<figure><button class="zoom" aria-label="放大图片，固定容量与按实际行数打包"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/08/capacity-based-versus-dropless-moe-comparison.webp" alt="固定容量与按实际行数打包" width="1701" height="1053" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 固定容量与按实际行数打包　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/08/capacity-based-versus-dropless-moe-comparison.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/accelerating-dropless-moe-training-in-jax-with-nvidia-transformer-engine/">出处</a></figcaption></figure>
+<p>原图用另一批数。三个专家共收到23份，预留了30个槽，仍有3份没有算到，因为中间的专家单独收到了13份。下半图把4、13、6份紧挨着放，全部保留。两头空出来的容量能不能借给中间，是这两种布局真正不同的地方。</p>
+<p>假设只在本节做一次截断实验。全组统一给每个专家分配<code>向上取整(8192÷16×容量因子)</code>个槽位，每个槽位允许处理一行。超出部分直接舍弃，不转交其他专家。不同专家之间不能借空位。对照<a href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/core/transformer/moe/moe_utils.py">NVIDIA的容量计算与路由工具</a>时，先弄清传给容量函数的计数是否已乘上每个词元的选择数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">因子</th>
+<th scope="col">每专家上限</th>
+<th scope="col">专家8舍弃</th>
+<th scope="col">全组实际保留</th>
+<th scope="col">若填满固定形状，全组空槽</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td class="right">512</td>
+<td class="right">1536</td>
+<td class="right">6656</td>
+<td class="right">1536</td>
+</tr>
+<tr>
+<td>1.25</td>
+<td class="right">640</td>
+<td class="right">1408</td>
+<td class="right">6784</td>
+<td class="right">3456</td>
+</tr>
+<tr>
+<td>2</td>
+<td class="right">1024</td>
+<td class="right">1024</td>
+<td class="right">7168</td>
+<td class="right">9216</td>
+</tr>
+<tr>
+<td>4</td>
+<td class="right">2048</td>
+<td class="right">0</td>
+<td class="right">8192</td>
+<td class="right">24576</td>
+</tr>
+</tbody></table></div>
+<p>因子1.25时，16位专家共有10240个槽位，明明大于8192，专家8仍然装不下。若实现按实际行数算，空槽未必产生填充计算。若每个来源进程在派发前各自限制发往某专家的数量，空位就更难借用，也不能照搬这张表。</p>
+<p>这里超限的全是次选分支。丢1408份意味着1408个位置各少一次专家贡献。它们的首选还在，不能把有效词元数减掉1408。剩下的0.75是否重新归一到1也会改变输出。主实验始终保留全部分支，截断结果不能冒充同一模型的无损提速。</p>
+<h2>5 路由器怎样学会少选拥挤的专家</h2>
+<p>训练时可以给主损失加一个负载均衡辅助损失。想象两位专家都排在第二名附近，得分只差一点。让经常入选的那一位分数略降，就有机会把下批的一部分工作移开。直接数入选次数很难求导，分数经过Softmax得到的概率却可以求导。</p>
+<p>以一种常见写法为例。先在同一个统计范围内算两列数，再把对应项相乘求和。这里暂时去掉损失系数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">量</th>
+<th scope="col">怎样统计</th>
+<th scope="col">为什么要用它</th>
+</tr></thead><tbody>
+<tr>
+<td>分配占比f</td>
+<td>某专家入选次数除以8192</td>
+<td>反映已经产生的负载，专家8占0.25</td>
+</tr>
+<tr>
+<td>平均概率P</td>
+<td>该专家在全部4096个位置的完整16路Softmax概率取平均</td>
+<td>保留对路由分数的梯度</td>
+</tr>
+<tr>
+<td>辅助项</td>
+<td>16乘所有专家的f与P乘积之和</td>
+<td>固定此次分配计数时，高负载专家的概率在损失里占更大权重</td>
+</tr>
+</tbody></table></div>
+<p>完全均衡时各项f都是1/16，概率总和为1，辅助项就等于1。热点时只知道前两名合并权重0.75和0.25，推不出完整16路概率。上面的计数表不能单独给出辅助损失。训练时还要乘系数，并检查按序列、微批还是更大范围聚合。</p>
+<p>另一种办法见<a href="https://arxiv.org/html/2408.15664v1">按负载调整专家选择偏置的论文</a>。根据过去的负载降低热门专家下次参与排名的优势，选择时的偏置与合并时使用的原始分数分开处理。无论采取哪种方法，都要观察后续批次的分布和任务损失，不能保证当前批次刚好均分。</p>
+<h2>6 一项不改变模型的排查练习</h2>
+<p><strong>练习。</strong> 同一批数据先重放均衡路由，再重放热点路由。每次只记录实际派发前的分配计数。若只把卡2的两个专家加速一倍，理想实验里的2.560毫秒能缩短多少？若容量因子设为1，监控却显示最忙专家正好512行，能否宣布均衡问题已解决？</p>
+<p><strong>核对。</strong> 卡2从0.768毫秒缩到0.384毫秒，卡0仍需2.560毫秒，阶段没有提前。第二问先查统计是在截断前还是截断后。截断后最大值变成512，保留总量却只剩6656。把请求分支数、保留分支数、填充行数分开记录，这种“改善”就会显出来。</p>
+<p>实际训练中不要为了做对照而随意改写路由。这里重放固定分配表，只比较负载。下一节保留热点表的8192次分配，跟着卡3发给卡0的256行去核对收发。</p>
+<footer><a href="#unit-01">上一节<br><strong>01 一个词元走了两条路，下一层收到几行</strong></a><a href="#unit-03">下一节<br><strong>03 卡3发了1024行，为什么只收到768行</strong></a></footer></article>
+<article id="unit-03" data-quiz="05-面试题收集/MoE专家并行与分布式训练系统追问.md">
+<div class="meta"><span>派发与回收</span><span>第3节 / 共8节</span></div>
+<h1 tabindex="-1">03 卡3发了1024行，为什么只收到768行</h1><p>在数据并行训练里，几张卡常常对同一形状的梯度求和。现在，卡3要把不同的输入交给不同的专家。若直接把各卡的第一个位置相加，专家就没法分别处理原来的词元。我们要保留每一行的内容，只改变它所在的位置。</p>
+<p>先把一次MoE前向拆成两趟。第一趟叫派发，每个来源把各行交给持有对应专家的进程。中间由各个专家执行计算。第二趟叫回收，结果按原路返回，再按词元位置和权重合并。只看第一趟，就能解释标题里的差额。</p>
+<section class="lab compile" id="try-3">
+<h2>试一试，从一张卡读派发矩阵</h2><p>选择目的卡看一列，选择源卡看一行。每份隐藏向量为8KiB。下表按对端卡号列出行数，本卡也列出，但不计入传输。</p>
+<div class="tools"><label>卡号<select id="rank"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label><label>视角<select id="side"><option>接收列</option><option>发送行</option></select></label><label>路由<select id="pattern"><option>热点</option><option>均衡</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 从一张表读出每个进程的收发清单</h2>
+<p>沿用八卡热点例子，每卡512个位置，每个位置有两个分支，不截断也不填充。竖着往下读来源编号，横着往右读目的编号。把从进程i交给进程j的行数记成<code>M[i,j]</code>。对角线上的行由本地专家处理，先一起写进表，算链路字节时再扣掉。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">来源与去向</th>
+<th scope="col">卡0</th>
+<th scope="col">卡1</th>
+<th scope="col">卡2</th>
+<th scope="col">卡3</th>
+<th scope="col">卡4</th>
+<th scope="col">卡5</th>
+<th scope="col">卡6</th>
+<th scope="col">卡7</th>
+</tr></thead><tbody>
+<tr>
+<td>卡0</td>
+<td class="right">512</td>
+<td class="right">512</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>卡1</td>
+<td class="right">256</td>
+<td class="right">512</td>
+<td class="right">256</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>卡2</td>
+<td class="right">256</td>
+<td class="right">0</td>
+<td class="right">512</td>
+<td class="right">256</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>卡3</td>
+<td class="right">256</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">512</td>
+<td class="right">256</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>卡4</td>
+<td class="right">256</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">512</td>
+<td class="right">256</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>卡5</td>
+<td class="right">256</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">512</td>
+<td class="right">256</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>卡6</td>
+<td class="right">256</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">512</td>
+<td class="right">256</td>
+</tr>
+<tr>
+<td>卡7</td>
+<td class="right">512</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">512</td>
+</tr>
+<tr>
+<td>合计收到</td>
+<td class="right">2560</td>
+<td class="right">1024</td>
+<td class="right">768</td>
+<td class="right">768</td>
+<td class="right">768</td>
+<td class="right">768</td>
+<td class="right">768</td>
+<td class="right">768</td>
+</tr>
+</tbody></table></div>
+<p>沿卡3这一行看，256行交给卡0的专家8，512行留给专家3，256行交给卡4的专家12。再沿卡3这一列看，只有卡2额外交来256行给专家11。两次都包含本地的512行。于是卡3逻辑上发1024行、收768行，真正跨卡发512行、收256行。</p>
+<p>对整组而言，每行都必须有接收者，发送与接收总数都为8192。落到一对进程上，卡3给卡0的256行也得在卡0的接收清单里占256行。卡0给卡3的数量却可以是零，这正是读表时容易把方向弄反的地方。</p>
+<h2>2 同一行输入怎样分到两个连续片段</h2>
+<figure><button class="zoom" aria-label="放大图片，两张GPU之间的专家派发与回收"><img src="https://pytorch.org/wp-content/uploads/2024/06/fg3.png" alt="两张GPU之间的专家派发与回收" width="1504" height="1170" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方博客原图 · 两张GPU之间的专家派发与回收　<a href="https://pytorch.org/wp-content/uploads/2024/06/fg3.png">看原图</a> · <a href="https://pytorch.org/blog/training-moes/">出处</a></figcaption></figure>
+<p>从底部第一块橙色追到上方。先在专家一侧聚集同色数据，再回到来源端的位置。图中用两个专家说明重排，下面的Top-2样例还要保留同一行的两条去向。</p>
+<p>传输接口通常按连续片段分发。假设卡3的四类位置依次排好，原行号从0到511。为每行列出两条记录，带上目的进程、目标专家、来源行号与分支序号。按目的进程排序，同一目的内保持原行号递增。将输入按排序后的行号取出，就得到下面这个发送缓冲区。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">排序后的行号，含两端</th>
+<th scope="col">取自卡3的原行号</th>
+<th scope="col">交给谁</th>
+<th scope="col">返回后乘什么</th>
+</tr></thead><tbody>
+<tr>
+<td>0到255</td>
+<td>256到511</td>
+<td>卡0的专家8</td>
+<td class="right">0.25</td>
+</tr>
+<tr>
+<td>256到767</td>
+<td>0到511</td>
+<td>卡3的专家3</td>
+<td class="right">0.75</td>
+</tr>
+<tr>
+<td>768到1023</td>
+<td>0到255</td>
+<td>卡4的专家12</td>
+<td class="right">0.25</td>
+</tr>
+</tbody></table></div>
+<p>原行256会出现两次，分别在发送缓冲区的第0行和第512行。两条记录内容一样，目标不同。保存这份索引，回收时就知道两行结果应该加到哪里。若把重复行号简单去重，其中一路计算就消失了。</p>
+<p>目的进程拿到的数据通常按来源依次排列。若多个来源都向本卡两位专家交活，还需把同一专家的行排到一起，记下这第二次排列。先对照<a href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/core/transformer/moe/token_dispatcher.py">NVIDIA的派发实现</a>里的<code>input_splits</code>和<code>output_splits</code>，再找跨卡交换前后各做了什么排序。实现可融合几步，行与专家的对应关系仍须成立。</p>
+<h2>3 变长All-to-All要给接口什么信息</h2>
+<p>把卡3的发送清单按目的进程列出，把接收清单按来源进程列出。两张清单都是八个数，零也得保留。否则后面的数字会对应到错误的进程。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">卡3上的对象</th>
+<th scope="col">按进程0到7排列</th>
+<th scope="col">行数合计</th>
+</tr></thead><tbody>
+<tr>
+<td>输入切分<code>input_split_sizes</code></td>
+<td>256、0、0、512、256、0、0、0</td>
+<td class="right">1024</td>
+</tr>
+<tr>
+<td>输出切分<code>output_split_sizes</code></td>
+<td>0、0、256、512、0、0、0、0</td>
+<td class="right">768</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.pytorch.org/docs/2.9/distributed.html#torch.distributed.all_to_all_single">PyTorch 2.9的all_to_all_single</a>沿第0维切分。若输入已整理成<code>[1024,4096]</code>，卡3应预先准备<code>[768,4096]</code>的输出。切分数字按行填写。若先把二维张量展成一维，每段计数也要相应乘4096。显式传入两个切分参数可以避免把顺序写反。</p>
+<p>进程只凭自己的路由结果，通常只能算出自己要发多少。可以先让每人给每个对端发一个整数，写明接下来交付多少行。按来源收到的八个整数就是本地的输出切分。有了它们才能算好接收缓冲区和各段偏移。第一次小交换解决长度，第二次大交换才搬激活。</p>
+<h2>4 等长交换要多付多少代价</h2>
+<p><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">NCCL集合通信说明</a>中的标准AlltoAll给每个目的地同样长的一段。若用它承载上表，取全表最大值512作为统一长度，缺少的行补齐，接收端再按有效长度去掉填充。另一种做法是使用支持变长的交换实现。上层一次调用究竟走哪个底层路径，要查实际后端与版本。</p>
+<p>一行含4096个BF16数，占8192字节，即8KiB。只统计异卡发送端，每一行算一次。下面暂不计索引、对齐和协议开销。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">一次派发</th>
+<th scope="col">异卡行数</th>
+<th scope="col">异卡载荷</th>
+</tr></thead><tbody>
+<tr>
+<td>按有效行变长传输</td>
+<td class="right">8×512＝4096</td>
+<td class="right">32MiB</td>
+</tr>
+<tr>
+<td>每对进程都发送512行</td>
+<td class="right">8×7×512＝28672</td>
+<td class="right">224MiB</td>
+</tr>
+<tr>
+<td>等长方案多出的填充</td>
+<td class="right">24576</td>
+<td class="right">192MiB</td>
+</tr>
+</tbody></table></div>
+<p>填充到512只是一种对照。真实方案也可以分组交换或跳过空段。均衡与热点两张路由表按有效行派发都只发32MiB，但卡0接收的异卡载荷从4MiB变为16MiB。只看全机汇总会漏掉这处变化。</p>
+<h2>5 回收为什么要倒着做两次排列</h2>
+<p>专家执行完后每行又是4096个数。先撤销目的卡内部按专家做的排序，恢复原来的来源分段，再把第一趟的接收清单当成返程发送清单。回收的收发矩阵正好是原表的转置。卡3此时交出768行，取回1024行。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">还原卡3原行256</th>
+<th scope="col">回收缓冲区行号</th>
+<th scope="col">两个示意坐标</th>
+<th scope="col">加权贡献</th>
+</tr></thead><tbody>
+<tr>
+<td>卡0算出的次选</td>
+<td class="right">0</td>
+<td>6、2</td>
+<td>1.5、0.5</td>
+</tr>
+<tr>
+<td>本地算出的首选</td>
+<td class="right">512</td>
+<td>2、−2</td>
+<td>1.5、−1.5</td>
+</tr>
+<tr>
+<td>按来源行号累加</td>
+<td class="right">写回原行256</td>
+<td>两项相加</td>
+<td>3、−1</td>
+</tr>
+</tbody></table></div>
+<p>最后一次还原要累加。若第二次写入直接覆盖第一次，只剩一位专家的贡献。前向回收同样有32MiB异卡有效载荷，两趟共64MiB。接收端看到的是同一批传输，不能再加一遍。反向传播的梯度另算。</p>
+<h2>6 用一条错误记录检查收发契约</h2>
+<p><strong>练习。</strong> 卡3把目的0和目的4的两段数据装反，每段恰好都是256行。检查形状、总字节和每对进程的长度，哪一项能发现问题？如果只看卡0发回卡3的结果，怎样判断有没有算错专家？</p>
+<p><strong>核对。</strong> 三项都发现不了。用合成输入给每行附上来源进程、原行号和分支序号，先让专家只返回标记和自己的专家编号。卡0的专家8应该收到卡3的256到511行，若收到0到255行，就在派发阶段找错。若入口正确而卡3回收后对不上，逐次核对撤销专家排序、返程分段和原行写回。</p>
+<p>在八卡A100和八卡H200上分别做这项检查时，先固定同一份分配表。标记验证通过后移除调试字段，再比较真实激活传输。否则额外字段和核验操作也会算进耗时。</p>
+<footer><a href="#unit-02">上一节<br><strong>02 每卡都读512个词元，为什么卡0要算2560行</strong></a><a href="#unit-04">下一节<br><strong>04 前向结果完全一样，为什么路由器没学到东西</strong></a></footer></article>
+<article id="unit-04" data-quiz="05-面试题收集/MoE专家并行与分布式训练系统追问.md">
+<div class="meta"><span>反向传播</span><span>第4节 / 共8节</span></div>
+<h1 tabindex="-1">04 前向结果完全一样，为什么路由器没学到东西</h1><p>有人把逐词元的循环换成按专家打包。对齐了随机种子，输出逐项相等，损失相等，每个专家的参数梯度也相等。直到检查路由器，才发现它的梯度是<code>None</code>。一次看似成功的加速，漏掉了哪条路？</p>
+<p>先用第一课的两维切片手算，再运行一个故意做错的程序。前半段只算主任务的损失。暂时关掉负载均衡等辅助项，免得它们单独给路由器提供梯度，把问题遮住。</p>
+<section class="lab compile" id="try-4">
+<h2>试一试，路由分数往哪边调</h2><p>专家3输出(2, −2)，专家8输出(6, 2)。两者先选定，再对分数做Softmax。调节第一项权重，第二项取余量。表中梯度针对归一化之前的两个分数。</p>
+<div class="tools"><label>上游梯度g<select id="upstream"><option>(1, 0)</option><option>(0, 1)</option><option>(1, −1)</option></select></label><label>专家3的权重<select id="weight"><option>0.75</option><option>0.5</option><option>0.25</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 从下一层送回的一行开始</h2>
+<figure><button class="zoom" aria-label="放大图片，两张卡上的Top-2派发、分组矩阵乘与合并"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/08/jax-dropless-moe-transformer-engine-combine.webp" alt="两张卡上的Top-2派发、分组矩阵乘与合并" width="995" height="1204" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 两张卡上的Top-2派发、分组矩阵乘与合并　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/08/jax-dropless-moe-transformer-engine-combine.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/accelerating-dropless-moe-training-in-jax-with-nvidia-transformer-engine/">出处</a></figcaption></figure>
+<p>先看底部四个求和符号，再沿绿色箭头逆向走。右边的专家3在这批里没有输入，不能给它补一条真样本。图用另一套专家编号，下面继续算第一课的专家3和8。</p>
+<p>保留卡3上那个位置。两份专家输出分别是<code>a=(2,−2)</code>和<code>b=(6,2)</code>。第一份占0.75，第二份占0.25，合成<code>y=(3,−1)</code>。把其余维度固定，假设后续计算在此处给出的上游梯度是<code>g=(1,0)</code>。它告诉我们，把第一个坐标调高一点，损失会近似上升同样多，微调第二个坐标的一阶影响为零。</p>
+<p>先只改专家3返回的第一项。增加0.01，经过合并只剩0.0075。因此同样一行上游梯度，传给两位专家时缩放比例不同。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">求谁的梯度</th>
+<th scope="col">微调时保持不动的量</th>
+<th scope="col">计算</th>
+<th scope="col">结果</th>
+</tr></thead><tbody>
+<tr>
+<td>专家3的输出a</td>
+<td>权重和b</td>
+<td>0.75乘g</td>
+<td>(0.75,0)</td>
+</tr>
+<tr>
+<td>专家8的输出b</td>
+<td>权重和a</td>
+<td>0.25乘g</td>
+<td>(0.25,0)</td>
+</tr>
+<tr>
+<td>第一份权重，先当独立变量</td>
+<td>两位专家输出和另一权重</td>
+<td>g与a的内积</td>
+<td>2</td>
+</tr>
+<tr>
+<td>第二份权重，同上</td>
+<td>两位专家输出和另一权重</td>
+<td>g与b的内积</td>
+<td>6</td>
+</tr>
+</tbody></table></div>
+<p>前两行要送给专家，后两行要送进路由器的反向计算。只实现上面的两行，专家仍能正常更新。</p>
+<h2>2 离散选了谁，连续学什么</h2>
+<p>选中的编号是整数。两位专家的排名和入选集合不变时，调一点分数不会改变编号，却能改变它们各占的比例。记两个入选前的分数为s和t，在它们之间做softmax得到第一份权重p，第二份为1−p。</p>
+<p>把第一份权重从0.75调成0.76，同时第二份降到0.24。新输出第一项是<code>0.76×2+0.24×6=2.96</code>。权重增加0.01，第一项反而减少0.04。这里真正有关的是两个专家在当前损失方向上的差值。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">沿哪一段求导</th>
+<th scope="col">本例的式子</th>
+<th scope="col">得到什么</th>
+</tr></thead><tbody>
+<tr>
+<td>让两份权重此消彼长</td>
+<td>g与(a−b)的内积</td>
+<td>−4</td>
+</tr>
+<tr>
+<td>只提高分数s</td>
+<td>p对s的导数为p(1−p)</td>
+<td>0.1875</td>
+</tr>
+<tr>
+<td>只提高分数t</td>
+<td>p对t的导数为−p(1−p)</td>
+<td>−0.1875</td>
+</tr>
+<tr>
+<td>合起来看损失对两个分数的梯度</td>
+<td>−4分别乘上两项</td>
+<td>−0.75和+0.75</td>
+</tr>
+</tbody></table></div>
+<p>这两个数相加为零。两个分数一起上移，softmax比例不变，可以用它检查符号。再将上游换成<code>(1,−1)</code>，两个专家在这个方向上的内积恰好都是4，路由分数梯度变成零。<strong>算出来恰好为零和根本没有参与求导是两种现象。</strong></p>
+<p>这里只讨论入选后重新归一化、没有额外损失的一段。若先在全体专家上归一化、截取后不再归一化，未入选分数也可能通过分母起作用。排名恰好交换处还涉及离散选择，不能把上面的局部导数外推到换了专家之后。</p>
+<h2>3 输入行为什么也少了一段梯度</h2>
+<p>把专家当成两个函数。输入x改变时，它既改变专家输出，又改变路由分数。为了看清每一项，先把专家3和8各自的输入梯度记在两张纸上，最后再把路由器对应的那张放进来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从哪条路回来</th>
+<th scope="col">反向做什么</th>
+<th scope="col">结果在哪里相加</th>
+</tr></thead><tbody>
+<tr>
+<td>专家3</td>
+<td>以0.75g为输出梯度，沿下投影、激活和两次上投影传回</td>
+<td>卡3的原位置</td>
+</tr>
+<tr>
+<td>专家8</td>
+<td>以0.25g为输出梯度，做同样计算</td>
+<td>先从卡0送回卡3</td>
+</tr>
+<tr>
+<td>路由器</td>
+<td>把两个分数的梯度放回原来的16列，沿打分矩阵传回</td>
+<td>卡3的同一行</td>
+</tr>
+</tbody></table></div>
+<p>以行向量写<code>分数=xR</code>。若一行分数梯度记作d，按矩阵乘法的链式法则，路由矩阵收到外积<code>xᵀd</code>，输入还要加上<code>dRᵀ</code>。同一输入被多个专家使用，恢复原行号后要累加，后一份不能覆盖前一份。残差若在本层外相加，还有一条直达的梯度，这里只列MoE分支。</p>
+<p><a href="https://docs.pytorch.org/docs/2.9/notes/autograd.html">PyTorch自动微分机制</a>说明前向执行怎样留下可求导的记录。核对代码时，跟着被乘的浮点权重往上找，单独保存一个正确的整数排列还不够。</p>
+<h2>4 每次跨卡时，装进缓冲区的究竟是什么</h2>
+<figure><button class="zoom" aria-label="放大图片，Hybrid EP的前向派发和反向梯度交换"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/01/Hybrid-EP-Architecture-png.webp" alt="Hybrid EP的前向派发和反向梯度交换" width="1999" height="719" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · Hybrid EP的前向派发和反向梯度交换　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/01/Hybrid-EP-Architecture-png.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/optimizing-communication-for-mixture-of-experts-training-with-hybrid-expert-parallel/">出处</a></figcaption></figure>
+<p>上排从左往右读，下排从右往左读。前向合并的结果在原位置，反向的第一段要把梯度重新送给专家。图中的元数据预处理供两趟复用，这是该实现的一种安排。</p>
+<p>沿用第三课的单机八卡，假设在来源卡加权，不做重计算，四次交换都逐份传4096个BF16元素。统计每次从发送端经过异卡路径的有效字节，只算一次。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">次序</th>
+<th scope="col">方向</th>
+<th scope="col">这次带什么</th>
+<th scope="col">八卡合计</th>
+</tr></thead><tbody>
+<tr>
+<td>前向派发</td>
+<td>来源到专家</td>
+<td>输入x</td>
+<td>32MiB</td>
+</tr>
+<tr>
+<td>前向回收</td>
+<td>专家到来源</td>
+<td>未加权的输出</td>
+<td>32MiB</td>
+</tr>
+<tr>
+<td>合并的反向</td>
+<td>来源到专家</td>
+<td>已经乘上系数的输出梯度</td>
+<td>32MiB</td>
+</tr>
+<tr>
+<td>派发的反向</td>
+<td>专家到来源</td>
+<td>各条专家分支给输入的梯度</td>
+<td>32MiB</td>
+</tr>
+</tbody></table></div>
+<p>四趟共128MiB。把一个专家的结果传回来时，权重参数仍在原来的专家卡上。专家参数梯度有没有跨机同步，取决于同一专家有没有副本，留到第六课再算。若激活和梯度精度不同，逐趟算宽度。</p>
+<p>程序里的逆排列可以自动求导。若换成手写的跨进程收发，需要验证算子是否支持所需的反向，或由框架实现逆向交换和累加。通信调用成功只说明这次数据搬完了。</p>
+<h2>5 三个词元就能复现</h2>
+<p>在本节所在目录，用已有PyTorch的Python环境运行<a href="11-机器学习与深度学习基础/MoE专家并行与分布式训练系统/moe_grad.py">CPU梯度对照程序</a>。这个小例子用双精度放大检查精度，不需要GPU，也不初始化通信组。</p>
+<pre tabindex="0"><code>python3 moe_grad.py
+</code></pre>
+<p>程序将三行输入依次设为<code>(1,0)</code>、<code>(0,1)</code>和<code>(1,1)</code>。路由矩阵的两行是<code>(3,2,0,−1)</code>和<code>(0,3,1,−2)</code>。第三个词元的分数就是前两行相加。先盖住最后两列，自己排一次名。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">词元</th>
+<th scope="col">四个分数</th>
+<th scope="col">选中专家</th>
+<th scope="col">展开的份号</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>3、2、0、−1</td>
+<td>0、1</td>
+<td>0、1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0、3、1、−2</td>
+<td>1、2</td>
+<td>2、3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3、5、1、−3</td>
+<td>1、0</td>
+<td>4、5</td>
+</tr>
+</tbody></table></div>
+<p>按专家稳定排序后，原份号依次是<code>0、5、1、2、4、3</code>。原份号1的新位置是2，原份号5的新位置是1。把这句对所有份号做一遍，得到逆排列<code>0、2、3、5、4、1</code>。专家3这次收到零行。</p>
+<p>一条路径按词元逐个算。另一条排序、成组计算、恢复顺序后再加权。两边都以输出各元素平方和的一半为损失。用同一份权重，先对比输出，再逐项对比输入、路由矩阵和三块专家矩阵的梯度。绝对误差阈值是本例双精度检查的选择，不能直接拿来验收BF16。</p>
+<h2>6 让程序故意漏掉一条路</h2>
+<p>第三次运行只给路由权重加<code>detach()</code>。按<a href="https://docs.pytorch.org/docs/2.9/generated/torch.Tensor.detach.html">PyTorch的定义</a>，这会使返回的张量脱离当前计算图，数值仍能参与后续乘法。原路由矩阵只通过这条浮点路径影响损失，程序允许报告未用到的输入。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">检查项</th>
+<th scope="col">正常分组与逐词元对照</th>
+<th scope="col">切断权重后的现象</th>
+</tr></thead><tbody>
+<tr>
+<td>输出、损失</td>
+<td>相同或在容差内</td>
+<td>仍相同</td>
+</tr>
+<tr>
+<td>专家参数梯度</td>
+<td>逐块匹配</td>
+<td>仍匹配</td>
+</tr>
+<tr>
+<td>路由矩阵梯度</td>
+<td>有值且匹配</td>
+<td>返回None</td>
+</tr>
+<tr>
+<td>输入梯度</td>
+<td>匹配</td>
+<td>少了路由打分那一项</td>
+</tr>
+</tbody></table></div>
+<p>把这个实验迁到A100或H200时，先用同一批固定输入、同一参数和相同入选集合核对单卡，再把分组路径替换为真实派发。分别记录每一处差异第一次出现在哪里。若前向就不同，先查排列和权重。若只在反向出现，检查逆向收发、重复行累加和切断计算图的位置。这里的CPU对照验证了排序与梯度逻辑，跨机通信仍需独立证据。</p>
+<footer><a href="#unit-03">上一节<br><strong>03 卡3发了1024行，为什么只收到768行</strong></a><a href="#unit-05">下一节<br><strong>05 每张卡都放两个专家，为什么先撑满的是卡0</strong></a></footer></article>
+<article id="unit-05" data-quiz="05-面试题收集/MoE专家并行与分布式训练系统追问.md">
+<div class="meta"><span>显存峰值</span><span>第5节 / 共8节</span></div>
+<h1 tabindex="-1">05 每张卡都放两个专家，为什么先撑满的是卡0</h1><p>八卡上每张卡起初都有512个有效词元，也都装了两个专家。路由结束后，卡0要算2560行，卡2只算768行。两张卡的权重一样大，轮到反向传播时，差距有多大？</p>
+<p>先只看一个MoE层中专家所在的一侧。把收到的激活按专家排好，一行就是一个词元交给一个专家的一次计算。同一个词元交给两个专家，就会在全组留下两行。下面的数字是按指定实现手算的教学值，适合分别在八卡A100和八卡H200上核对，不能据此推断整机可用显存。</p>
+<section class="lab compile" id="try-5">
+<h2>试一试，估算反向两条支路同时写出时的峰值</h2><p>单机八卡，每卡两个专家常驻3072MiB。此层预算3200MiB，只计本节所列状态和实际处理行。先猜卡0和卡7是否都装得下。</p>
+<div class="tools"><label>卡号<select id="device"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label><label>路由<select id="skew"><option>热点</option><option>均衡</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 一份权重为什么要算三块矩阵</h2>
+<p>把一个词元的4096个数排成一行。SwiGLU专家让它走两条路。一路算出8192个门控值，经过SiLU函数，另一路算出8192个内容值。两路逐元素相乘，最后压回4096维。这里的门控只改变一个专家内部各个通道的值。决定词元去哪个专家的路由器另有一套参数。</p>
+<p>令这一批交给该专家的输入为X。按照右乘权重的记法，忽略偏置，三块权重分别如下。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">用途</th>
+<th scope="col">计算</th>
+<th scope="col">权重形状</th>
+<th scope="col">BF16权重</th>
+</tr></thead><tbody>
+<tr>
+<td>门控投影</td>
+<td>G=X×Wg</td>
+<td>4096×8192</td>
+<td class="right">64MiB</td>
+</tr>
+<tr>
+<td>内容投影</td>
+<td>U=X×Wu</td>
+<td>4096×8192</td>
+<td class="right">64MiB</td>
+</tr>
+<tr>
+<td>下投影</td>
+<td>H=SiLU(G)逐元素乘U，Y=H×Wd</td>
+<td>8192×4096</td>
+<td class="right">64MiB</td>
+</tr>
+</tbody></table></div>
+<p>同一块矩阵给每一行复用。即使本轮专家8收到2048行，也只放一份Wg。每个专家共计<code>3×4096×8192=100663296</code>个参数。每个BF16占2字节，用字节数除以1048576才得到MiB。一个专家的权重占192MiB，两个占384MiB。某个词元只选两个专家，训练期间其余专家的参数仍要有存放位置。</p>
+<h2>2 更新一次参数，要让哪些值留到下一步</h2>
+<p>设本层没有分片优化器，也不把状态移到主机。Adam用一阶矩追踪梯度的移动平均，用二阶矩追踪梯度平方的移动平均。它们记录此前各步的信息。为了能累积小于BF16表示间隔的更新，再为每个参数留一个FP32主副本。优化器更新主副本，再把新值转换给下一次前向使用。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">对象</th>
+<th scope="col">每参数字节</th>
+<th scope="col">每个专家</th>
+<th scope="col">每卡两个专家</th>
+</tr></thead><tbody>
+<tr>
+<td>BF16计算权重</td>
+<td class="right">2</td>
+<td class="right">192MiB</td>
+<td class="right">384MiB</td>
+</tr>
+<tr>
+<td>BF16参数梯度缓冲</td>
+<td class="right">2</td>
+<td class="right">192MiB</td>
+<td class="right">384MiB</td>
+</tr>
+<tr>
+<td>FP32主权重</td>
+<td class="right">4</td>
+<td class="right">384MiB</td>
+<td class="right">768MiB</td>
+</tr>
+<tr>
+<td>FP32一阶矩</td>
+<td class="right">4</td>
+<td class="right">384MiB</td>
+<td class="right">768MiB</td>
+</tr>
+<tr>
+<td>FP32二阶矩</td>
+<td class="right">4</td>
+<td class="right">384MiB</td>
+<td class="right">768MiB</td>
+</tr>
+<tr>
+<td>合计</td>
+<td class="right">16</td>
+<td class="right">1536MiB</td>
+<td class="right">3072MiB</td>
+</tr>
+</tbody></table></div>
+<p>表中按优化器已完成初始化、梯度缓冲整步预留、更新时就地写回计算。清空梯度值仍保留空间。因此从前向开始，这3072MiB就一直占着。前两行末列的384MiB分别对应权重和梯度，跨机同步时要看梯度那一行。</p>
+<p>换成FP32主梯度替代BF16梯度，每参数多2字节，两个专家就多384MiB。<a href="https://docs.nvidia.com/megatron/0.21.0/dist-optimizer">Megatron Core的分布式优化器说明</a>列出的BF16参数配FP32梯度在未分片时占18字节。若改用分片训练，要逐项核对哪几个进程持有同一专家的副本，再按<a href="03-经典框架与实战/八卡训练分片对照.md">八卡训练分片对照</a>计算。直接把总数除以八，会把本来就只在这张卡上的专家又拆一次。</p>
+<h2>3 反向要读什么，决定前向能丢什么</h2>
+<figure><button class="zoom" aria-label="放大图片，从前向保存到反向使用的激活"><img src="https://pytorch.org/wp-content/uploads/2025/03/fg3.png" alt="从前向保存到反向使用的激活" width="1466" height="1068" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方博客原图 · 从前向保存到反向使用的激活　<a href="https://pytorch.org/wp-content/uploads/2025/03/fg3.png">看原图</a> · <a href="https://pytorch.org/blog/activation-checkpointing-techniques/">出处</a></figcaption></figure>
+<p>沿左边向下的箭头做前向，再沿右边向上做反向。跨过中线的连线说明有些值必须等到很晚才被读取。给每个值标出最后一次读取的时刻，就能判断哪些项会同时占用显存。</p>
+<p>下投影的权重梯度要用H的转置乘输出梯度dY。要把梯度送回两条支路，又需要G和U。轮到门控投影和内容投影算权重梯度时，最早进来的X还得在。</p>
+<p>设每张卡把本地专家的数据排进同一组缓冲，实际收到N行就分配N行，不做容量填充。所有列出的激活与激活梯度都用BF16，SiLU与乘法融合，单独的SiLU结果不落到显存。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">保存的值</th>
+<th scope="col">每行元素数</th>
+<th scope="col">每行空间</th>
+<th scope="col">卡0的2560行</th>
+</tr></thead><tbody>
+<tr>
+<td>输入X</td>
+<td class="right">4096</td>
+<td class="right">8KiB</td>
+<td class="right">20MiB</td>
+</tr>
+<tr>
+<td>门控投影G</td>
+<td class="right">8192</td>
+<td class="right">16KiB</td>
+<td class="right">40MiB</td>
+</tr>
+<tr>
+<td>内容投影U</td>
+<td class="right">8192</td>
+<td class="right">16KiB</td>
+<td class="right">40MiB</td>
+</tr>
+<tr>
+<td>相乘结果H</td>
+<td class="right">8192</td>
+<td class="right">16KiB</td>
+<td class="right">40MiB</td>
+</tr>
+<tr>
+<td>交还输出后仍要保留的四项</td>
+<td class="right">28672</td>
+<td class="right">56KiB</td>
+<td class="right">140MiB</td>
+</tr>
+</tbody></table></div>
+<p>卡0的20MiB输入还包含本地专家0直接接手的512行。它们占4MiB，不经过卡间链路。其余2048行来自其他卡，占16MiB。拿网络接收量去估整个输入缓冲，会少算这4MiB。</p>
+<h2>4 峰值出现在哪一刻</h2>
+<p>现在让两个专家按同一进度批量计算。收到的X直接供矩阵乘法使用，输出交还后释放Y。反向先把下投影的参数梯度写进预留空间，H就能释放。随后用dY和Wd算dH，释放dY。门控反向一次写出两路梯度，在写完之前要保留输入和上游梯度。各行列出该时刻还占空间的张量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">专家侧同时存在的值</th>
+<th scope="col">每行空间</th>
+<th scope="col">卡0加上常驻状态</th>
+</tr></thead><tbody>
+<tr>
+<td>派发完成</td>
+<td>X</td>
+<td class="right">8KiB</td>
+<td class="right">3092MiB</td>
+</tr>
+<tr>
+<td>前向输出待回收</td>
+<td>X、G、U、H、Y</td>
+<td class="right">64KiB</td>
+<td class="right">3232MiB</td>
+</tr>
+<tr>
+<td>等下游反向</td>
+<td>X、G、U、H</td>
+<td class="right">56KiB</td>
+<td class="right">3212MiB</td>
+</tr>
+<tr>
+<td>收到输出梯度</td>
+<td>X、G、U、H、dY</td>
+<td class="right">64KiB</td>
+<td class="right">3232MiB</td>
+</tr>
+<tr>
+<td>释放H后计算dH</td>
+<td>X、G、U、dY、dH</td>
+<td class="right">64KiB</td>
+<td class="right">3232MiB</td>
+</tr>
+<tr>
+<td>两条支路刚写出梯度</td>
+<td>X、G、U、dH、dG、dU</td>
+<td class="right">88KiB</td>
+<td class="right">3292MiB</td>
+</tr>
+<tr>
+<td>向输入回传，累加到同一份dX</td>
+<td>X、dG、dU、dX</td>
+<td class="right">48KiB</td>
+<td class="right">3192MiB</td>
+</tr>
+<tr>
+<td>交还dX，更新专家</td>
+<td>只保留常驻状态</td>
+<td class="right">0</td>
+<td class="right">3072MiB</td>
+</tr>
+</tbody></table></div>
+<p>最高一行是<code>8+5×16=88</code>KiB。卡0有2560行，临时多占<code>2560×88÷1024=220</code>MiB。把这张表从上加到下会重复计算X，还会让早已释放的Y和后来才出现的dY同时占一份空间。</p>
+<h2>5 换批次或换分组，先改哪一列</h2>
+<p>在上述执行顺序下，只要知道本卡完整专家数和实际处理行数，就能算出这批张量的峰值。用MiB表示，公式是<code>1536×本地专家数+88×N÷1024</code>。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">位置</th>
+<th scope="col">专家数</th>
+<th scope="col">N</th>
+<th scope="col">临时峰值</th>
+<th scope="col">合计</th>
+</tr></thead><tbody>
+<tr>
+<td>八卡热点，卡0</td>
+<td class="right">2</td>
+<td class="right">2560</td>
+<td class="right">220MiB</td>
+<td class="right">3292MiB</td>
+</tr>
+<tr>
+<td>八卡热点，卡1</td>
+<td class="right">2</td>
+<td class="right">1024</td>
+<td class="right">88MiB</td>
+<td class="right">3160MiB</td>
+</tr>
+<tr>
+<td>八卡热点，卡2至7各自</td>
+<td class="right">2</td>
+<td class="right">768</td>
+<td class="right">66MiB</td>
+<td class="right">3138MiB</td>
+</tr>
+<tr>
+<td>两机各自八卡，平分输入，每台卡0</td>
+<td class="right">2</td>
+<td class="right">1280</td>
+<td class="right">110MiB</td>
+<td class="right">3182MiB</td>
+</tr>
+<tr>
+<td>两机合成一组，每卡一个专家，持有专家8的卡</td>
+<td class="right">1</td>
+<td class="right">2048</td>
+<td class="right">176MiB</td>
+<td class="right">1712MiB</td>
+</tr>
+</tbody></table></div>
+<p><strong>先算一道题。</strong> 假设扣掉其他开销后，每卡恰好还能给这层专家留3200MiB。八卡上平均每卡1024行，按平均值看还剩40MiB。是否可以放行？</p>
+<p>卡0超出92MiB。两专家常驻后只剩128MiB，最多能放下<code>128×1024÷88</code>向下取整的1489行。若改成均衡路由，每卡1024行才都能放下。真正训练时要保留余量，也要核对均衡策略有没有改变词元去向和损失。</p>
+<h2>6 为什么实验中的峰值可能对不上</h2>
+<p>先核对分配形状。若每个专家按容量分配，空槽也会占显存。若两位专家串行运行并复用临时区，两边反向的临时张量又可能错开。再看同时在途的微批次。前一批保留的140MiB激活，可能正好遇到后一批反向。此时需要按发生时间重新列出重叠的张量。</p>
+<p><a href="https://docs.pytorch.org/docs/2.9/checkpoint.html">激活检查点</a>可以保留输入，在反向需要时重算中间值。假设只留X，卡0等待下游时能从140MiB降到20MiB。但若反向仍同时生成表中的六项，220MiB的局部高点还在。真正能省下多少，取决于最高点发生时其他层留着什么。</p>
+<p>核对A100或H200记录时，先按进程记下专家行数、每块缓冲的形状和精度，再找分配与释放时刻。<a href="https://docs.pytorch.org/docs/2.9/torch_cuda_memory.html">PyTorch显存快照说明</a>指出部分NCCL分配在快照中不可见。路由器、派发暂存、回收排序、矩阵乘法工作区、分配器保留块和其他层也都在本表之外。先能解释两张卡之间154MiB的差额，再追程序整体为什么还多占了一截。</p>
+<footer><a href="#unit-04">上一节<br><strong>04 前向结果完全一样，为什么路由器没学到东西</strong></a><a href="#unit-06">下一节<br><strong>06 同一张卡，什么时候和七个邻居通信，什么时候只找一张远端卡</strong></a></footer></article>
+<article id="unit-06" data-quiz="05-面试题收集/MoE专家并行与分布式训练系统追问.md">
+<div class="meta"><span>并行组</span><span>第6节 / 共8节</span></div>
+<h1 tabindex="-1">06 同一张卡，什么时候和七个邻居通信，什么时候只找一张远端卡</h1><p>八卡A100跑通了，现在加入另一台八卡H200。有人建议把原来的专家并行组扩大一倍，另一人想在新机器上再放一套相同的专家。两种方案都能把4096个输入词元分给十六张卡，却会让完全不同的数据穿过机房网络。</p>
+<p>拿专家8的第一块权重举例。每次更新之前，先找出还有谁保存着这块权重的同一个位置。找到了，才知道哪些梯度要合起来。再找出哪些进程的词元会来这里计算。两份名单通常不同。</p>
+<section class="lab compile" id="try-6">
+<h2>试一试，找到同一个专家的另一份参数</h2><p>A100机器使用全局rank 0至7，H200机器使用8至15。本题每张卡一个进程。专家分组和共享参数分组分开看。</p>
+<div class="tools"><label>全局rank<select id="globalRank"><option>8</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select></label><label>专家布局<select id="layout"><option>EP8×2</option><option>EP16</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 给每张卡写两个编号</h2>
+<p>设每卡一个进程。八卡A100上的全局进程编号为0到7，八卡H200上为8到15。每台机器各自在本机从0编到7。本机编号记为r，第二台的全局编号就是8+r。以下是本课指定的映射，实际作业要从启动记录核对。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">进程</th>
+<th scope="col">所在机器</th>
+<th scope="col">本机编号</th>
+<th scope="col">在本例中读取的词元</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>A100</td>
+<td class="right">0</td>
+<td>原卡0输入的一半</td>
+</tr>
+<tr>
+<td>8</td>
+<td>H200</td>
+<td class="right">0</td>
+<td>原卡0输入的另一半</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A100</td>
+<td class="right">3</td>
+<td>原卡3输入的一半</td>
+</tr>
+<tr>
+<td>11</td>
+<td>H200</td>
+<td class="right">3</td>
+<td>原卡3输入的另一半</td>
+</tr>
+</tbody></table></div>
+<p>每个进程拿256个词元。原来四种位置各有128个，现在每种各64个，保持所有路由选择不变。切分只在这层的输入处做对照，真实训练还要保留序列边界与注意力依赖。验算时应该看到4096个有效词元、8192份专家输入。两台机器若各读一遍原始批次，就已经把训练问题改了。</p>
+<h2>2 每台机器各有一套专家</h2>
+<figure><button class="zoom" aria-label="放大图片，一套分片与多套分片副本的对照"><img src="https://pytorch.org/wp-content/uploads/2024/06/fg4.png" alt="一套分片与多套分片副本的对照" width="1600" height="1038" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方博客原图 · 一套分片与多套分片副本的对照　<a href="https://pytorch.org/wp-content/uploads/2024/06/fg4.png">看原图</a> · <a href="https://pytorch.org/blog/training-moes/">出处</a></figcaption></figure>
+<p>原图画的是数据并行里的参数分片。右边同色的四张卡合起来是一套分片，不同颜色之间有副本关系。借用这个读图方法，先找齐一套参数，再找另一个副本。下文按完整专家划分，分片粒度和图中不同。</p>
+<p>先让每台机器在本地完成专家并行（EP）。一组八个进程合起来持有16个专家，本机编号r负责专家r和8+r。以进程0为例，它和进程1至7交换激活。进程8也保存专家0和8，两边各处理了一部分训练数据，反向过后要同步同一份参数的梯度。这种在不同数据上训练相同专家副本的安排叫专家数据并行。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">任务</th>
+<th scope="col">进程0和谁组队</th>
+<th scope="col">为什么</th>
+</tr></thead><tbody>
+<tr>
+<td>本机派发和回收</td>
+<td>全局0到7</td>
+<td>能在这台机器上找到全部专家</td>
+</tr>
+<tr>
+<td>另一台机器的派发和回收</td>
+<td>进程0不参加，8到15单独组队</td>
+<td>另一半输入在对面完成</td>
+</tr>
+<tr>
+<td>专家0和8的梯度归约</td>
+<td>0和8</td>
+<td>只有这两个进程保存这两个专家的对应参数</td>
+</tr>
+<tr>
+<td>完整复制的注意力层与路由器权重梯度归约</td>
+<td>全局0到15</td>
+<td>此例没有张量切分，各进程都处理了不同输入</td>
+</tr>
+</tbody></table></div>
+<p>照这个规律，专家3和11的副本组是进程3与11。全机共有八对。每个进程的两个专家合计有384MiB的BF16参数梯度。若每对直接互发各自的梯度再相加，每个进程发送384MiB、接收384MiB。单台机器向另一台共发送<code>8×384=3072</code>MiB。这里只计一次更新中这一层的专家梯度，未计其他共享参数。</p>
+<p>同一机器内，专家0与专家1的矩阵形状完全一样。把这两块梯度相加，通信可能照常结束，得到的值却属于两个不同函数。<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.parallel.DistributedDataParallel.html">PyTorch的DDP说明</a>中，未指定进程组时使用全局组。把包含本地专家的整个模型直接交给默认DDP，连初始化同步都可能把不同专家的权重覆盖成一样。</p>
+<h2>3 谁负责除以4096</h2>
+<p>假设训练目标是全局4096个有效词元的损失平均值。挑专家8的一个参数，把每个词元对它的梯度贡献列出来。没有选中它的词元贡献为零。已选中的贡献里已经算入路由权重。</p>
+<p>设第一台机器合计贡献120，第二台合计贡献80，两个值都还没有除以词元数。先在纸上算一次，得到<code>(120+80)÷4096=0.048828125</code>。框架如何拆分缩放与归约，最后都该回到这个值。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">两边各自交给归约的数</th>
+<th scope="col">副本组做什么</th>
+<th scope="col">结果</th>
+</tr></thead><tbody>
+<tr>
+<td>120和80</td>
+<td>求和后除以4096</td>
+<td class="right">0.048828125</td>
+</tr>
+<tr>
+<td>120÷2048和80÷2048</td>
+<td>两边求平均</td>
+<td class="right">0.048828125</td>
+</tr>
+<tr>
+<td>120÷256和80÷256</td>
+<td>两边求平均</td>
+<td class="right">0.390625</td>
+</tr>
+</tbody></table></div>
+<p>最后一行为什么大了八倍？每个来源进程确实有256个词元，但专家8汇集了同机八个来源。若来源的损失已经按256取平均，反向经过派发和回收后，同机的八份贡献会在专家端相加。只在两个专家副本间再平均一次，少除了本机来源数。实际要检查损失函数、梯度缩放与归约钩子已经做过哪些除法，别再把框架算过的因子除第二遍。</p>
+<p>同理，专家8被选中2048次，也不能直接拿2048当全局损失的分母。若某个副本本批没有命中，数学上它贡献零，程序中仍须让同组进程执行匹配的同步操作。</p>
+<h2>4 十六张卡合起来只放一套专家</h2>
+<p>改成EP16，全局进程号与专家号相同。现在专家8只在第二台的进程8上。它接到全部2048行，反向时本地就能汇集这个权重的全部贡献。前提仍然是正确处理全局损失的缩放。专家副本间的梯度同步消失了，复制在各卡上的注意力和路由器仍要同步。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">输入从哪里来</th>
+<th scope="col">首选专家在哪里</th>
+<th scope="col">次选专家在哪里</th>
+<th scope="col">跨机派发</th>
+</tr></thead><tbody>
+<tr>
+<td>A100上的进程r</td>
+<td>本机进程r</td>
+<td>H200上的某一进程</td>
+<td class="right">每进程256行</td>
+</tr>
+<tr>
+<td>H200上的进程8+r</td>
+<td>A100上的进程r</td>
+<td>H200上的某一进程</td>
+<td class="right">每进程256行</td>
+</tr>
+</tbody></table></div>
+<p>从第一台向第二台，每个词元的次选都过机，共<code>8×256×8KiB=16MiB</code>。反方向，第二台的首选也贡献16MiB。这是单次前向派发的双向分项。回收、反向两次交换另算。不能把前面的每卡384MiB直接和这里的整机16MiB比。</p>
+<p>还有一处容易看漏。第二台上进程11的词元若选中专家8，派发要从进程11送到进程8。这一行要走卡间互联，却没有跨机。两机的网卡发送量相同，专家8依然可能是整层最后完成的进程。</p>
+<h2>5 再加张量并行和流水线并行，十六张卡够不够</h2>
+<p>换一道独立的排布题。模型按深度分成两段，A100负责前段，H200负责后段，形成两级流水线并行（PP）。前段把微批次的中间结果交给后段，反向时后段把对应梯度交回来。不同微批次可以同时处在不同阶段，较慢的一段会让另一段等待。</p>
+<p>每段内部有八张卡。让相邻两张卡用张量并行（TP）共同计算一个专家，把8192维中间通道各取4096维。门控和内容投影切相同的列，下投影切对应的行。两个局部输出要相加才能恢复完整贡献。每段余下四个位置分配不同的专家集合，组成EP4。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察对象</th>
+<th scope="col">进程组举例</th>
+<th scope="col">传递或合并的值</th>
+</tr></thead><tbody>
+<tr>
+<td>前段的张量切片</td>
+<td>0与1，2与3，4与5，6与7</td>
+<td>同一专家的不同通道产生的部分和</td>
+</tr>
+<tr>
+<td>前段专家分布</td>
+<td>0、2、4、6一组，1、3、5、7一组</td>
+<td>相同切片编号之间派发和回收</td>
+</tr>
+<tr>
+<td>后段</td>
+<td>前两行进程号各加8</td>
+<td>后段另一些层的权重和激活</td>
+</tr>
+<tr>
+<td>段间交接</td>
+<td>0与8，1与9，依次到7与15</td>
+<td>对应微批次的阶段输出与反向梯度</td>
+</tr>
+</tbody></table></div>
+<p>每段四对卡，每对合算四个专家。按专家层看，<code>PP 2×专家TP 2×EP 4×专家副本数1=16</code>。按完整复制到四对卡的注意力层看，<code>PP 2×TP 2×数据并行4=16</code>。同一批卡在不同层承担不同工作，两套乘法不能再乘在一起。</p>
+<p><a href="https://docs.nvidia.com/megatron/0.21.0/moe">Megatron Core的MoE并行说明</a>允许注意力与专家层采用不同布局。<a href="https://docs.nvidia.com/megatron/0.21.0/parallelism-guide">同版本并行指南</a>要求同时使用TP与EP时启用序列并行，将部分激活沿序列维分开。表中给出一种逻辑编号，实际派发前后还可能在张量组内收集或切分激活。启动时要逐组核对成员和形状。</p>
+<h2>6 拿两个进程号做验收</h2>
+<p><strong>手算题。</strong> 进程3和11都在两台机器的本机3号卡上。抓到一段它们之间的通信，能否据此判断正在同步专家梯度？</p>
+<p>在两套EP8布局中，两者各有同一层的专家3和11，确实要同步梯度。在EP16布局中，进程3只有专家3，进程11只有专家11。进程11会把首选送给进程3，返回时又收到结果。最后那道流水线题中，两者属于前后两段，交换的可能是阶段边界的激活。</p>
+<p>要验证判断，拿这次操作的层号、参数名、全局进程组成员、操作类型和元素个数逐项对照。若拿到的是一批4096维激活，先追它来自哪一批词元。若拿到的是权重梯度，再确认两边保存的层号、专家号与切片范围全部一致。下一节把两种主布局放回同一训练步，算清哪些交换真正拖长了更新。</p>
+<footer><a href="#unit-05">上一节<br><strong>05 每张卡都放两个专家，为什么先撑满的是卡0</strong></a><a href="#unit-07">下一节<br><strong>07 把派发留在机内，跨机流量为什么反而更大</strong></a></footer></article>
+<article id="unit-07" data-quiz="05-面试题收集/MoE专家并行与分布式训练系统追问.md">
+<div class="meta"><span>跨机通信</span><span>第7节 / 共8节</span></div>
+<h1 tabindex="-1">07 把派发留在机内，跨机流量为什么反而更大</h1><p>两台八卡服务器，A装A100，H装H200。有人建议每台放一套专家，用机内互连完成所有词元派发。另一位同事想把16个专家平铺到两台机器，哪怕每一层都得跨机交换。先把交换的东西列全，再判断哪种安排能少传。</p>
+<p>本节只追踪一层MoE中因专家布局而改变的通信。路由器、注意力等共享参数仍有自己的同步组。下文不把这些共同开销说成零，也不假设任何一台机器已经配好了某种网卡。</p>
+<section class="lab compile" id="try-7">
+<h2>试一试，累积几次后，两种通信量打平</h2><p>每微批4096个词元。两机可同时双向传输，所选速率为每个方向的整机合计。专家梯度只在最后同步一次。忽略启动、计算和共享参数。</p>
+<div class="tools"><label>每向速率（MiB/ms）<select id="bandwidth"><option>64</option><option>32</option><option>128</option><option>256</option></select></label><label>累积的微批数<select id="batches"><option>1</option><option>4</option><option>8</option><option>48</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 把同一批输入拆成两半</h2>
+<p>单机例题中，来源r的四类位置各有128个。现在把每一类均分给两台机器的本地卡r，每台各64个。A的全局进程号是r，H是8+r。同一个词元只去其中一台，保持全局4096个有效词元和8192份专家任务。这样比较的两种布局可以共享同一张逻辑路由表。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">布局</th>
+<th scope="col">A上本地卡r</th>
+<th scope="col">H上本地卡r</th>
+<th scope="col">怎样认出同一个专家</th>
+</tr></thead><tbody>
+<tr>
+<td>两套EP8</td>
+<td>持有r和8+r</td>
+<td>持有r和8+r</td>
+<td>两台相同本地卡号上各有一份</td>
+</tr>
+<tr>
+<td>一套EP16</td>
+<td>只持有r</td>
+<td>只持有8+r</td>
+<td>全局进程号等于专家号</td>
+</tr>
+</tbody></table></div>
+<p>拿来源3、位置类别2举例。它选中专家3和8。如果输入在A的卡3上，第一种布局在本机卡0就能找到专家8，第二种必须发给H的卡0。如果输入在H的卡3上，第二种布局要把首选发给A的卡3，次选留在H，却仍要从H的卡3走到H的卡0。把同机异卡也算进网卡流量，第一行算式就会错。</p>
+<h2>2 两套EP8省下派发，何时又要跨机</h2>
+<p>每台机器只处理原来一半的词元。每张卡的256个首选留在本地，256个次选发给同机其他卡。异卡派发共<code>8×256×8KiB=16MiB</code>，两台机器各算一次。跨机派发为零。</p>
+<p>反向后，A的专家8只知道A上的数据给它贡献了哪些梯度，H的同名专家也只知道另一半。若两边直接各自更新，下一步同一权重就有两个不同的值。必须在更新前把两份贡献按第六课规定的缩放方式合起来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">这层需要同步的对象</th>
+<th scope="col">单份大小</th>
+<th scope="col">每台机器向对端发送</th>
+</tr></thead><tbody>
+<tr>
+<td>一个专家的BF16梯度</td>
+<td>3×4096×8192×2字节</td>
+<td>192MiB</td>
+</tr>
+<tr>
+<td>一张卡持有的两个专家</td>
+<td>两份同样大小的梯度</td>
+<td>384MiB</td>
+</tr>
+<tr>
+<td>八对卡并行交换</td>
+<td>八条逻辑路径</td>
+<td>3072MiB，即3GiB</td>
+</tr>
+</tbody></table></div>
+<p>这里假设每对副本直接互换完整梯度，各自在本地归约，累积结束只同步一次。每台同时还会收到3GiB。一条从A发出的消息已计入H的接收，不能把两端的发送和接收四项都加起来当作全网通行量。若运行时实际用FP32通信、梯度分片或其他归约算法，先改传输对象和实现，再填表。</p>
+<h2>3 一套EP16为什么每趟每向都是16MiB</h2>
+<p>A存放所有首选专家，H存放所有次选专家。A上2048个词元各有一份次选跨机，H上2048个词元各有一份首选跨机。一行8KiB，每个方向正好16MiB。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">A发给H</th>
+<th scope="col">H发给A</th>
+<th scope="col">各方向有效载荷</th>
+</tr></thead><tbody>
+<tr>
+<td>前向派发</td>
+<td>A的次选输入</td>
+<td>H的首选输入</td>
+<td>16MiB</td>
+</tr>
+<tr>
+<td>前向回收</td>
+<td>H的首选输出</td>
+<td>A的次选输出</td>
+<td>16MiB</td>
+</tr>
+<tr>
+<td>反向重新派发</td>
+<td>A的次选输出梯度</td>
+<td>H的首选输出梯度</td>
+<td>16MiB</td>
+</tr>
+<tr>
+<td>反向送回</td>
+<td>H的首选输入梯度贡献</td>
+<td>A的次选输入梯度贡献</td>
+<td>16MiB</td>
+</tr>
+</tbody></table></div>
+<p>这层一个微批每向共64MiB。一个专家只放在一张卡，专家参数仍有梯度，每卡192MiB，但在这套布局中没有第二个专家副本要交换这块张量。每张卡都存一份的路由器仍要按其数据并行组处理。</p>
+<p>最容易忽略的是接收端。H的卡0持有专家8，共接2048份，其中1024份来自A，另1024份来自H上其他卡。它光从远端就收8MiB，占A发出的16MiB的一半。H的卡1接到的跨机数据只有2MiB，其余每卡各1MiB。加起来正好16MiB。这个等式可以用来核对分流，但它还不能证明每个物理网口各收了多少。</p>
+<h2>4 一行发到远端，途中经过谁</h2>
+<figure><button class="zoom" aria-label="放大图片，Hybrid EP派发路径中的跨机与机内搬运"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/01/Data-Pipeline-png.webp" alt="Hybrid EP派发路径中的跨机与机内搬运" width="1414" height="669" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · Hybrid EP派发路径中的跨机与机内搬运　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/01/Data-Pipeline-png.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/optimizing-communication-for-mixture-of-experts-training-with-hybrid-expert-parallel/">出处</a></figcaption></figure>
+<p>左下角的网卡把一份数据送到另一台机器上对应的进程。右上角收到远端数据后，还可能在机内重新分发。图中还列出了概率和缩放因子，提醒我们区分表里只算的激活字节和网卡计数。</p>
+<p>假设拓扑允许按本地卡号配对跨机。A的卡3要把一行送给H的卡0。某种实现可以先把这行通过对应网卡送到H的卡3，再借机内互连转给卡0。另一种实现可以按目的卡选择路径。前面计算的最终接收者相同，实际经过的端口可能完全不同。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察位置</th>
+<th scope="col">先记录什么</th>
+<th scope="col">用来排除哪种误读</th>
+</tr></thead><tbody>
+<tr>
+<td>模型路由</td>
+<td>来源、专家号、每对行数</td>
+<td>最终接收卡忙，不一定是它旁边的网口忙</td>
+</tr>
+<tr>
+<td>设备拓扑</td>
+<td>GPU到网卡的亲近关系，机内有哪些可用连接</td>
+<td>进程号相邻不能证明物理路径近</td>
+</tr>
+<tr>
+<td>交换实现</td>
+<td>是否同机合并、分块流水、压缩、填充</td>
+<td>有效字节与实际发送字节可能不同</td>
+</tr>
+<tr>
+<td>设备计数</td>
+<td>同一窗口内每端口发送与接收增量，计数器单位</td>
+<td>把整机双向合计误当成单向有效带宽</td>
+</tr>
+</tbody></table></div>
+<p>回看<a href="https://developer.nvidia.com/blog/optimizing-communication-for-mixture-of-experts-training-with-hybrid-expert-parallel/">NVIDIA介绍的Hybrid EP实现</a>。同一词元的多个目标若都在同一个远端节点，某些实现可以跨机只搬一次，再在远端复制。本例每个词元恰好只有一个远端目标，无法靠这种合并再砍掉一半跨机激活。</p>
+<h2>5 为什么累积48个微批时会碰头</h2>
+<p>把每次参数更新前处理的微批数记作m。每个微批都是新的4096个有效词元。比较同一行时，两种布局看到的全局数据量相同。假设梯度累积有足够空间，且两套EP8只在最后一次做专家梯度同步。每个微批都要取得各自的专家结果，无法把EP16的四趟交换推迟到参数更新时再一起做。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每次更新的微批数</th>
+<th scope="col">有效词元数</th>
+<th scope="col">EP8两副本每向</th>
+<th scope="col">EP16每向</th>
+<th scope="col">哪边少传</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>4096</td>
+<td>3072MiB</td>
+<td>64MiB</td>
+<td>EP16</td>
+</tr>
+<tr>
+<td>8</td>
+<td>32768</td>
+<td>3072MiB</td>
+<td>512MiB</td>
+<td>EP16</td>
+</tr>
+<tr>
+<td>48</td>
+<td>196608</td>
+<td>3072MiB</td>
+<td>3072MiB</td>
+<td>相同</td>
+</tr>
+<tr>
+<td>64</td>
+<td>262144</td>
+<td>3072MiB</td>
+<td>4096MiB</td>
+<td>两副本</td>
+</tr>
+</tbody></table></div>
+<p>交点来自<code>3072÷64=48</code>。将每向载荷除以同一单位的有效速率，才得到只考虑字节的时间。例如每向整机聚合64MiB/ms，且两向可同时达到该值，第一行分别是48毫秒和1毫秒。换成8个微批，后者增至8毫秒。延迟、拥塞、分块、计算重叠都可能移动真实的时间交点。</p>
+<p>检查<a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.parallel.DistributedDataParallel.html">DDP的同步控制</a>时要确认前向也进入相应上下文，还要查专家参数究竟由哪个通信组和钩子处理。只改累积参数，未必少发一次梯度。对照轨迹数每次更新内实际完成的归约次数。</p>
+<h2>6 用两次重放给结论找反例</h2>
+<p>在本目录运行<a href="11-机器学习与深度学习基础/MoE专家并行与分布式训练系统/moe_lab.py">路由重放程序</a>。不传参数保留热点，第二次只让次选沿原来的环形路径走。</p>
+<pre tabindex="0"><code>python3 moe_lab.py
+python3 moe_lab.py --balanced
+</code></pre>
+<p>两次都先找<code>A_to_H</code>和<code>H_to_A</code>，再看<code>EP16 cards</code>。两列跨机数字仍然是16MiB，最忙卡却从2048行降到512行。原因是更换次选只改变H上的收件人，所有次选依然在H。两次的计算负担和接收集中程度都变了。</p>
+<p>这个对照能帮助定位问题，却不能直接当成模型优化方案。强行改变路由可能改变训练目标和模型质量。要验证放置优化，先固定词元和入选结果，只改变专家与卡的映射，并重新核对输出和梯度。下一节再把实际等到哪张卡的问题放回时间线上。</p>
+<footer><a href="#unit-06">上一节<br><strong>06 同一张卡，什么时候和七个邻居通信，什么时候只找一张远端卡</strong></a><a href="#unit-08">下一节<br><strong>08 回收用了四毫秒，谁让其他卡等了三毫秒</strong></a></footer></article>
+<article id="unit-08" data-quiz="05-面试题收集/MoE专家并行与分布式训练系统追问.md">
+<div class="meta"><span>整步验收</span><span>第8节 / 共8节</span></div>
+<h1 tabindex="-1">08 回收用了四毫秒，谁让其他卡等了三毫秒</h1><p>假设我们观察两台八卡机器上的一次EP16训练。进程9提交回收很早，过了4毫秒才等到结果。进程8最后提交，却只等了1毫秒。先给哪张卡查网络？</p>
+<p>先把进程8的上一段工作找出来。它独自持有专家8，处理2048份输入，进程9只处理512份。如果把每个进程从提交到完成的整段时间都算成传输，先到的人就会被记成网络最慢的人。本节给出一份能推翻这个初步判断的实验。</p>
+<section class="lab compile" id="try-8">
+<h2>试一试，把慢卡放回时间表</h2><p>单个微批。固定开销6毫秒，加上最慢卡的专家计算和跨机通信，三者串行。速率均为假设。H200的64行/毫秒选项用来模拟异常降速。</p>
+<div class="tools"><label>每向速率（MiB/ms）<select id="stepRate"><option>64</option><option>32</option><option>128</option><option>256</option></select></label><label>A100（行/ms）<select id="aRate"><option>256</option><option>128</option><option>512</option></select></label><label>H200（行/ms）<select id="hRate"><option>512</option><option>256</option><option>64</option></select></label><label>路由<select id="workload"><option>热点</option><option>均衡</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 对齐同一层的两份记录</h2>
+<p>下面是独立的回收阶段小例子。两条时间线已对齐到同一个起点，单位毫秒。为方便推理，假设必须全员就绪后才开始传输，每个参与者在该时刻之前都已到达或恰好到达。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">进程</th>
+<th scope="col">专家计算结束</th>
+<th scope="col">提交回收</th>
+<th scope="col">回收完成</th>
+<th scope="col">这段跨度</th>
+</tr></thead><tbody>
+<tr>
+<td>9</td>
+<td>1</td>
+<td>1</td>
+<td>5</td>
+<td>4</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>1</td>
+</tr>
+</tbody></table></div>
+<p>从第1到第4毫秒，进程9已经可以交出结果，进程8还在算。两者都在第5毫秒完成。按题设，进程9的4毫秒里有3毫秒来自到达差。即使第4毫秒之后的传输可以瞬间完成，进程9也要等到第4毫秒。把进程9的专家计算加速一倍，等待区间还会变长。</p>
+<p>真实通信能分块、流水和重叠。早到的进程可能已经开始发送一部分数据。先用<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/02-用Nsight-Systems找空隙.md">训练时间线的读法</a>分清CPU提交、设备开始执行和下游首次使用结果三个时刻。跨机要记录校时误差，误差比观察到的先后差还大时，只报告机内持续时间，暂不判断哪一台先到。</p>
+<h2>2 用每张卡的实际工作量估算整步</h2>
+<p>另起一个完整的合成训练步。微批数为1，两机合计4096个有效词元，沿用上节的两种布局。把同一行专家输入完成前向和反向所需的计算合在一起，设A每毫秒处理256行，H每毫秒处理512行。这两个数是可调的教学假设。实际速率要按每卡专家矩阵形状和精度分别量。</p>
+<p>为了能手算，假设各阶段都同时开工，前后向的负载比例固定，决定两段结束时间的是同一张卡。将机内交换、共享层、参数更新等剩余工作统一设成6毫秒，暂时不让计算与跨机交换重叠。两向同时收发，每向整机合计64MiB/ms。第1节的单趟1毫秒不带入此表。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">整步里的项目</th>
+<th scope="col">EP8两套副本</th>
+<th scope="col">EP16一套专家</th>
+</tr></thead><tbody>
+<tr>
+<td>A上最忙卡的计算</td>
+<td>1280÷256=5毫秒</td>
+<td>512÷256=2毫秒</td>
+</tr>
+<tr>
+<td>H上最忙卡的计算</td>
+<td>1280÷512=2.5毫秒</td>
+<td>2048÷512=4毫秒</td>
+</tr>
+<tr>
+<td>两机并行，最后结束的一边</td>
+<td>A，5毫秒</td>
+<td>H，4毫秒</td>
+</tr>
+<tr>
+<td>专家相关的跨机交换</td>
+<td>3072÷64=48毫秒</td>
+<td>4×16÷64=1毫秒</td>
+</tr>
+<tr>
+<td>整步</td>
+<td>6+5+48=59毫秒</td>
+<td>6+4+1=11毫秒</td>
+</tr>
+</tbody></table></div>
+<p>为什么第二行里H更快，却在右列拖到最后？每行处理时间减半，工作量却是A上单卡的四倍。两种影响都要算进去。两台机器的计算同时进行，因此选较大的时间。计算和通信按本题假设串行，因此相加。换成有重叠的记录，应沿依赖找最后完成的一条路径。</p>
+<h2>3 给结论加两个反例</h2>
+<p>先把第七课的路由切到均衡，保留相同的卡速和带宽。两种布局最忙的卡都只有512行。EP16在H上的计算从4降到1毫秒，A仍要2毫秒，整步从11降到9毫秒。H省出的3毫秒有1毫秒被另一边的等待抵消。</p>
+<p>再恢复热点。假设某次故障中H处理速率降到64行/ms，同时跨机有效速率提高到256MiB/ms。这个组合刻意用来挑战刚才的判断。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">对照条件</th>
+<th scope="col">EP8两套副本</th>
+<th scope="col">EP16一套专家</th>
+<th scope="col">两者的差异来自哪里</th>
+</tr></thead><tbody>
+<tr>
+<td>热点、原速率</td>
+<td>59毫秒</td>
+<td>11毫秒</td>
+<td>两副本的梯度交换时间长</td>
+</tr>
+<tr>
+<td>均衡、原速率</td>
+<td>56毫秒</td>
+<td>9毫秒</td>
+<td>EP16改由A最后结束</td>
+</tr>
+<tr>
+<td>热点、H降速、网络提速</td>
+<td>6+20+12=38毫秒</td>
+<td>6+32+0.25=38.25毫秒</td>
+<td>专家8集中在降速的一侧</td>
+</tr>
+</tbody></table></div>
+<p>最后一行只差0.25毫秒。实际采样若抖动就有1毫秒，不能用一次跑分排出先后。需要交替多轮测量，保留离散程度。若前向和反向的最慢卡换了人，要先分段取最大值，再看重叠。</p>
+<h2>4 从异常现象挑下一项实验</h2>
+<p>把问题缩小到一个微批、一个层号、一次派发或回收。为每份记录保留全局进程号、专家号和真实收到的行数。所谓计算速率是这一批的有效行数除以执行时间。若拿填充后的行数作分子，程序多算了空行也会被算成提速。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">看到什么</th>
+<th scope="col">下一轮只改什么</th>
+<th scope="col">怎样判断原解释站不住</th>
+</tr></thead><tbody>
+<tr>
+<td>同一位专家总是最后结束</td>
+<td>保留输入和专家权重，把热点专家与同机冷专家交换放置，更新映射</td>
+<td>慢点仍留在原物理卡，检查该卡的执行状态与路径</td>
+</tr>
+<tr>
+<td>某张卡行数正常，内核偏慢</td>
+<td>在同机另一张卡重放相同形状和相同分组</td>
+<td>慢点跟着形状走，检查小矩阵和分组效率</td>
+</tr>
+<tr>
+<td>计算时间接近，回收差距很大</td>
+<td>固定收发表，先单独重放通信，再和训练并发</td>
+<td>只有并发时变慢，检查流依赖和资源争用</td>
+</tr>
+<tr>
+<td>一张卡偶尔显存溢出</td>
+<td>逐步对齐实际接单峰值、缓冲区扩容和保存的激活</td>
+<td>溢出批次行数正常，继续查工作区、碎片与其他存活张量</td>
+</tr>
+<tr>
+<td>某一步所有卡长期等待</td>
+<td>对照最后一项完成的集合操作与下一项的收发长度</td>
+<td>发现某个进程提前报错或未参与，先追第一条错误</td>
+</tr>
+</tbody></table></div>
+<p>更换专家位置后，需要把对应权重、优化器状态和梯度同步关系一起核对。排查时优先在隔离的重放实验里做，保留原训练作业。路由计数已足够判断是否有热点时，无需保留真实输入内容。</p>
+<h2>5 怎样读厂商的带宽图</h2>
+<figure><button class="zoom" aria-label="放大图片，四台DGX Hopper上派发和合并的带宽读数"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/01/4-DGX-Hopper-Perf-png.webp" alt="四台DGX Hopper上派发和合并的带宽读数" width="1999" height="1197" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 四台DGX Hopper上派发和合并的带宽读数　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/01/4-DGX-Hopper-Perf-png.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/optimizing-communication-for-mixture-of-experts-training-with-hybrid-expert-parallel/">出处</a></figcaption></figure>
+<p>看横轴4个CUDA块处，蓝柱43.4与橙柱119.1都在描述派发，单位都写GB/s，分子分别按网卡和算法统计。图中使用四台机器、Top-8。把橙柱代进本课两台机器的Top-2网卡公式，会在第一步就用错口径。</p>
+<p>厂商图帮助我们识别指标。若同一行输入送往一个节点里的多个专家，算法可以按多个目的地数行，网络实现可能先跨机传一份，再在节点内复制。把最终专家拿到的总字节除以时间，与网卡真实移动的字节除以时间，可能得到不同的数字。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">准备引用的数字</th>
+<th scope="col">必须一并写下的条件</th>
+</tr></thead><tbody>
+<tr>
+<td>每向带宽</td>
+<td>单网口、单卡或整机，单向还是发送接收相加，分子按有效行还是硬件计数</td>
+</tr>
+<tr>
+<td>端到端吞吐</td>
+<td>有效词元总数、是否丢份、计时窗口、是否包含同步和更新</td>
+</tr>
+<tr>
+<td>优化前后比值</td>
+<td>模型、精度、微批、路由分布、专家放置和网络拓扑是否一致</td>
+</tr>
+</tbody></table></div>
+<p>对照<a href="https://docs.nvidia.com/megatron/moe">Megatron Core的MoE训练说明</a>，先确定框架使用的派发器，再找对应时间段。不要只搜名为All-to-All的内核。融合后的数据移动与重排可能在同一段中出现。</p>
+<h2>6 怎样把两台服务器的实验交给下一位同事</h2>
+<p>第一轮只用本地<a href="11-机器学习与深度学习基础/MoE专家并行与分布式训练系统/moe_lab.py">路由程序</a>和<a href="11-机器学习与深度学习基础/MoE专家并行与分布式训练系统/moe_grad.py">梯度程序</a>，核对专家8的行数、原位置、四趟有效载荷和缺梯度的反例。第二轮在具备训练条件的环境中分别测两台机器。第三轮才比较联合布局。下面是一张待填表，所有空缺都表示未测。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">环境</th>
+<th scope="col">先固定什么</th>
+<th scope="col">每轮要交的证据</th>
+<th scope="col">实测值</th>
+</tr></thead><tbody>
+<tr>
+<td>每机单卡</td>
+<td>同一层的参数、精度、相同的专家分组形状</td>
+<td>逐词元参考误差、有效行数与内核时间</td>
+<td>待测</td>
+</tr>
+<tr>
+<td>A100单机八卡</td>
+<td>EP8、4096词元、热点和均衡各一轮</td>
+<td>逐卡接收矩阵、反向峰值、回收跨度</td>
+<td>待测</td>
+</tr>
+<tr>
+<td>H200单机八卡</td>
+<td>与A同一套输入和入选集合</td>
+<td>同形状下每行耗时和机内派发时间</td>
+<td>待测</td>
+</tr>
+<tr>
+<td>两机十六卡</td>
+<td>全局4096词元，每卡256，逐一比较两套布局</td>
+<td>梯度一致性、每向字节、最后就绪进程、整步分位数</td>
+<td>待测</td>
+</tr>
+</tbody></table></div>
+<p>单卡不一定能放下完整模型。可以只重放这一层的部分专家与相同形状，写清楚它只能验证局部计算。对比系统时用未开启分析器的多步窗口，先预热，再用同一口径统计整组完成时间。有效吞吐用整段有效词元除以整段墙钟时间，不平均每张卡各算的吞吐。</p>
+<p>交班时先回答一个问题。最晚完成的那张卡是拿到了更多行，还是每行算得更慢，还是结果已经算完却发不出去？把支持这一判断的两列数据和能推翻它的一项实验一起交出去。若还没对齐梯度，停在正确性检查，暂不选择更快的布局。</p>
+<footer><a href="#unit-07">上一节<br><strong>07 把派发留在机内，跨机流量为什么反而更大</strong></a><a href="05-面试题收集/MoE专家并行与分布式训练系统追问.md">复盘<br><strong>八组专家并行追问</strong></a></footer></article></main>
+<aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
+  document.title = title.textContent + ' · MoE专家并行与分布式训练系统';
+  headings = [...current.querySelectorAll('h2')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '节';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+
+;(()=>{
+const val=id=>Number(document.getElementById(id).value);
+const idx=id=>document.getElementById(id).selectedIndex;
+const num=n=>String(Number(n.toFixed(4)));
+const ms=n=>num(n)+' ms';
+const mib=n=>num(n)+' MiB';
+const vec=xy=>'('+xy.map(num).join(', ')+')';
+function result(title,columns,items,conclusion){
+ const tr=(cells,tag)=>'<tr>'+cells.map(c=>'<'+tag+'>'+c+'</'+tag+'>').join('')+'</tr>';
+ return '<strong>'+title+'</strong><div class="scroll" tabindex="0"><table><thead>'+tr(columns,'th')+
+   '</thead><tbody>'+items.map(row=>tr(row,'td')).join('')+'</tbody></table></div><p>'+conclusion+'</p>';
+}
+const range=n=>Array.from({length:n},(_,i)=>i);
+const sum=xs=>xs.reduce((a,b)=>a+b,0);
+function route(r,t,balanced){
+ return [r,!balanced && r!==0 && t>=2 ? 8 : 8+(r+1)%8];
+}
+function dispatch(balanced){
+ const matrix=range(8).map(()=>Array(8).fill(0)),experts=Array(16).fill(0);
+ for(const r of range(8)) for(const t of range(4)) for(const e of route(r,t,balanced)){
+  matrix[r][e%8]+=128;
+  experts[e]+=128;
+ }
+ const cards=range(8).map(c=>sum(matrix.map(row=>row[c])));
+ return {matrix,experts,cards};
+}
+const payloads=n=>[8*384,4*16*n];
+const experiments=[
+ ()=>{
+  const r=val('src'),t=val('position'),ids=route(r,t,false);
+  return result('两个专家，回收后仍是一行',['专家','权重','目的卡','去程'],
+   ids.map((e,i)=>[e,[0.75,0.25][i],e%8,e%8===r?'本卡':'异卡8KiB']),
+   ids[1]===8 && r!==7?'原本发给专家'+(8+(r+1)%8)+'的次选改给了专家8。改变t再看。':
+   r===7?'卡7的环形次选原本就是专家8。四种位置在这张卡上去向相同。':'次选走环形下一张卡。两份都是完整向量，权重只改变合并结果。');
+ },
+ ()=>{
+  const {experts,cards}=dispatch(idx('policy')),cap=Math.ceil(512*val('factor'));
+  const extra=experts.map(n=>Math.max(0,n-cap));
+  return result('每专家容量'+cap+'行，共超出'+sum(extra)+'份',['专家','收到行数','超出份数'],
+   [[0,experts[0],extra[0]],[8,experts[8],extra[8]],[9,experts[9],extra[9]],['10至15各自',experts[10],extra[10]]],
+   '专家0至7各收到512行。最忙专家是平均的'+num(Math.max(...experts)/512)+'倍，最忙卡是平均的'+num(Math.max(...cards)/1024)+'倍。超出的是分支份数，同一词元可能占两份。');
+ },
+ ()=>{
+  const r=val('rank'),send=idx('side'),{matrix}=dispatch(idx('pattern'));
+  const row=matrix[r],col=matrix.map(a=>a[r]),counts=send?row:col;
+  const wire=a=>mib((sum(a)-a[r])/128);
+  return result((send?'发送':'接收')+'共'+sum(counts)+'行，异卡'+wire(counts),['对端卡号','行数','传输量'],
+   counts.map((n,i)=>[i,n,i===r?'留在本卡':mib(n/128)]),
+   '卡'+r+'派发时向外发送'+wire(row)+'，从外接收'+wire(col)+'。同宽回收时两个方向互换。');
+ },
+ ()=>{
+  const g=[[1,0],[0,1],[1,-1]][idx('upstream')],p=val('weight'),q=1-p;
+  const a=[2,-2],b=[6,2],y=a.map((v,i)=>p*v+q*b[i]);
+  const dot=v=>g[0]*v[0]+g[1]*v[1],d=p*q*(dot(a)-dot(b));
+  return result('合并输出'+vec(y),['专家','权重','专家输出的梯度','分数梯度'],
+   [[3,p,vec(g.map(x=>p*x)),num(d)],[8,q,vec(g.map(x=>q*x)),num(-d)]],
+   '上游梯度与两份输出之差的内积为'+num(dot(a)-dot(b))+'。'+(d===0?'当前损失沿这条混合方向的一阶变化为零，专家仍会收到梯度。':'乘以两个权重的积得到专家3的分数梯度。两项分数梯度之和为零。'));
+ },
+ ()=>{
+  const r=val('device'),{cards}=dispatch(idx('skew')),n=cards[r],peak=3072+88*n/1024;
+  return result('卡'+r+'处理'+n+'行，峰值'+mib(peak),['时点','每行临时量','临时合计','加常驻'],
+   [['派发后',8],['前向待回收',64],['等待反向',56],['两支梯度',88],['更新',0]].map(([s,k])=>[s,k+' KiB',mib(k*n/1024),mib(3072+k*n/1024)]),
+   (peak>3200?'本卡超出预算'+mib(peak-3200):'本卡剩余'+mib(3200-peak))+'。全组有'+cards.filter(v=>3072+88*v/1024>3200).length+'张卡超出预算。真实作业还要核对其他层和工作区。');
+ },
+ ()=>{
+  const r=val('globalRank'),i=r%8,global=idx('layout'),start=r-i;
+  return result((r<8?'A100':'H200')+'本地卡'+i+'，全局rank '+r,['EP组成员','本卡专家','对应副本rank'],
+   [[global?'0至15':start+'至'+(start+7),global?r:i+'和'+(i+8),global?'无':(r+8)%16]],
+   global?'全组每个专家只有一份参数。跨机派发激活，共享参数仍须按其副本关系同步。':'两机各自完成派发。同号本地卡持有相同专家，更新前还要跨机同步这些专家的梯度。');
+ },
+ ()=>{
+  const n=val('batches'),rate=val('bandwidth'),[a,b]=payloads(n);
+  return result(n*4096+'个词元，'+(a===b?'两种传输用时相同':'EP16传输用时较短'),['布局','每向合计','传输时间'],
+   [['EP8×2',mib(a),ms(a/rate)],['EP16',mib(b),ms(b/rate)]],
+   '每个方向，EP8×2在最后同步8份384MiB梯度，EP16每个微批做4趟16MiB交换。两向并行，时间不再翻倍。');
+ },
+ ()=>{
+  const a=val('aRate'),h=val('hRate'),rate=val('stepRate'),{cards,experts}=dispatch(idx('workload'));
+  const n=Math.max(...cards)/2,wire=payloads(1);
+  const loads=[[n,n],[Math.max(...experts.slice(0,8)),Math.max(...experts.slice(8))]];
+  const times=loads.map(([na,nh],i)=>6+Math.max(na/a,nh/h)+wire[i]/rate);
+  const delta=times[0]-times[1];
+  return result(delta===0?'两种布局打平':(delta>0?'EP16':'EP8×2')+'少用'+ms(Math.abs(delta)),
+   ['布局','A最慢','H最慢','跨机','整步'],
+   loads.map(([na,nh],i)=>[i?'EP16':'EP8×2',ms(na/a),ms(nh/h),ms(wire[i]/rate),ms(times[i])]),
+   '两机同时计算，取较大的时间。EP8×2两边各最多'+n+'行，EP16两边最多分别为'+loads[1].join('和')+'行。调高带宽后再降低H200速率，观察结论何时改变。');
+ }
+];
+document.querySelectorAll('.compile').forEach((panel,i)=>{
+ const refresh=()=>{ panel.querySelector('.answer').innerHTML=experiments[i]() };
+ panel.addEventListener('change',refresh);
+ panel.querySelector('button').onclick=()=>{panel.querySelectorAll('select').forEach(s=>s.selectedIndex=0);refresh()};
+ refresh();
+});
+})();
+</script>
+</body></html>
