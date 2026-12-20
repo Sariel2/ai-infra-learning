@@ -33,7 +33,8 @@
 "08-Linux与服务器操作系统",
 "09-国产信创软硬件与AI-Infra适配",
 "10-智算存储与数据基础设施",
-"11-机器学习与深度学习基础"
+"11-机器学习与深度学习基础",
+"12-AI-Infra-Benchmark与性能评测实战"
 ],
 "criteria":[
 "学习动机",
@@ -85,7 +86,8 @@
 ],
 [
 21,
-22
+22,
+23
 ]
 ],
 "topics":[
@@ -203,6 +205,11 @@
 "项目参考与技术动态",
 "项目与教程和框架目录",
 "核对版本、触发条件和改动范围，决定哪条旧结论值得重测。"
+],
+[
+"Benchmark与性能评测",
+"十二章实战和回归报告",
+"复算每秒达标数，用逐题对照判断新版本能否上线。"
 ]
 ],
 "types":[
@@ -397,7 +404,7 @@
 "26 RTX PRO 6000 Workstation Edition",
 "在两台八卡服务器上验图"
 ],
-"x":"A100 H200 Hopper Blackwell PCIe NVLink NVSwitch InfiniBand Ring Tensor-Core CUDA L2 HBM SM Roofline TPS ATen Tensor S3 MIG 调度 显存 带宽 矩阵乘法 注意力 推理 缓存 拓扑 集合通信 共享内存 线程束 解码 吞吐 IB卡",
+"x":"A100 H200 Hopper Blackwell PCIe NVLink NVSwitch InfiniBand Ring Tensor-Core CUDA L2 HBM SM Roofline TPS MLPerf ATen Tensor S3 MIG 调度 显存 带宽 矩阵乘法 注意力 推理 缓存 拓扑 集合通信 共享内存 线程束 解码 吞吐 IB卡",
 "r":"",
 "pre":[
 "02-知识点/K03.md"
@@ -450,7 +457,7 @@
 "12 L40",
 "13 L40S"
 ],
-"x":"A100 H200 Ampere PCIe NVLink NVSwitch AllReduce Ring Tensor-Core CUDA L2 HBM SM FP16 FLOPS Roofline TPS Python Tensor MIG 调度 显存 带宽 分片 矩阵乘法 推理 缓存 拓扑 集合通信 共享内存 线程束 解码 吞吐",
+"x":"A100 H200 Ampere PCIe NVLink NVSwitch AllReduce Ring Tensor-Core CUDA L2 HBM SM FP16 FLOPS Roofline TPS MLPerf Python Tensor MIG 调度 显存 带宽 分片 矩阵乘法 推理 缓存 拓扑 集合通信 共享内存 线程束 解码 吞吐",
 "r":"",
 "pre":[
 "02-知识点/K03.md"
@@ -638,7 +645,7 @@
 "GB300 NVL72　交换托盘有9个，为什么每个GPU有18条连接",
 "DGX Vera Rubin NVL72　走出机柜还要经过谁"
 ],
-"x":"H200 Ampere Hopper Blackwell PCIe NVLink NVSwitch Ring Tensor-Core CUDA L2 HBM SM FP16 TPS ATen Tensor S3 调度 显存 带宽 推理 缓存 解码 吞吐",
+"x":"H200 Ampere Hopper Blackwell PCIe NVLink NVSwitch Ring Tensor-Core CUDA L2 HBM SM FP16 TPS MLPerf ATen Tensor S3 调度 显存 带宽 推理 缓存 解码 吞吐",
 "r":"",
 "pre":[
 "02-知识点/K03.md"
@@ -2108,7 +2115,7 @@
 "长提示词为何会打断别人的流式输出",
 "进一步减少等待的两种思路"
 ],
-"x":"TTFT TPS vLLM Python 调度 分块 缓存 预填充 解码 吞吐 首词元 PD分离 投机解码 SpeculativeDecoding",
+"x":"TTFT TPS Benchmark AIPerf vLLM Python 调度 分块 缓存 预填充 解码 吞吐 首词元 PD分离 投机解码 SpeculativeDecoding",
 "r":"",
 "pre":[
 "02-知识点/K04.md",
@@ -2661,7 +2668,7 @@
 "做一次可比较的压测",
 "从原始记录复算达标请求数"
 ],
-"x":"ITL TPOT TTFT TPS vLLM Python ATen 调度 缓存 压测 预填充 吞吐",
+"x":"ITL TPOT TTFT TPS Benchmark AIPerf vLLM Python ATen 调度 缓存 压测 预填充 吞吐",
 "r":"",
 "pre":[
 "02-知识点/K07.md",
@@ -4084,7 +4091,7 @@
 "把用户反馈变成一次实验",
 "交付一条笔记"
 ],
-"x":"Triton TPOT TTFT TPS 调度 推理 缓存 压测 吞吐 首字",
+"x":"Triton TPOT TTFT TPS AIPerf 调度 推理 缓存 压测 吞吐 首字",
 "r":"",
 "pre":[],
 "a":[
@@ -4126,6 +4133,7 @@
 "d":0,
 "h":[
 "同一批工单如何比较三种微调方案",
+"vLLM和SGLang的结果能直接比吗",
 "重启成功后，怎样验收下一次参数更新",
 "两台八卡各放12层，为什么还会互相等",
 "专家梯度应该发给哪张卡",
@@ -5945,6 +5953,27 @@
 ]
 },
 {
+"k":"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md",
+"t":"AI Infra Benchmark与性能评测实战追问",
+"m":5,
+"b":2,
+"d":21,
+"h":[
+"1. 两次P95都合格，尾部还有问题吗",
+"2. 内存复制和矩阵乘法谁更能代表一张卡",
+"3. 网卡带宽正常，AllReduce仍然慢",
+"4. 磁盘小块读取成绩翻倍，模型启动会快一倍吗",
+"5. TTFT一样，两条回答的体验为什么不同",
+"6. 明明限到每秒100条，服务只收到了60条",
+"7. 两种压测工具都叫首词延迟，为什么差了半秒",
+"8. 输入和输出平均长度都一样，显存压力也一样吗",
+"9. 多答对两题，质量验收为什么还能失败",
+"10. 训练卡都很忙，为什么有效吞吐下降",
+"11. 每百万输出便宜的机器，低峰也合算吗",
+"12. 新版提速，自动回归为什么拦住它"
+]
+},
+{
 "k":"05-面试题收集/CUDA编程与算子开发追问.md",
 "t":"CUDA编程与算子开发追问",
 "m":5,
@@ -6078,6 +6107,7 @@
 "b":2,
 "d":21,
 "h":[
+"吞吐提高了，为什么还不能上线",
 "把推理优化讲成一份上线决定",
 "一次模型改动为什么让结果变差",
 "长上下文的四轮追问",
@@ -7107,7 +7137,7 @@
 "为什么计算到一半会跨出封装",
 "把判断写成可以推翻的假设"
 ],
-"x":"A100 H200 Ampere Tensor-Core HBM BF16 TPS ATen Tensor 显存 带宽 分片 推理 拓扑 吞吐",
+"x":"A100 H200 Ampere Tensor-Core HBM BF16 TPS MLPerf ATen Tensor 显存 带宽 分片 推理 拓扑 吞吐",
 "r":"硬件课程.html#unit-7",
 "pre":[
 "06-智算硬件与系统架构/04-芯片封装技术/02-HBM的层数容量与带宽.md"
@@ -7597,7 +7627,7 @@
 "写完成了，H200何时才能读",
 "双缓冲练习，找出第一次提前归还"
 ],
-"x":"A100 H200 PCIe GPUDirect RDMA NCCL CUDA SM TPS Linux 显存 带宽 梯度 分块 缓存 压测",
+"x":"A100 H200 PCIe GPUDirect RDMA NCCL CUDA SM TPS Benchmark Linux 显存 带宽 梯度 分块 缓存 压测",
 "r":"硬件课程.html#unit-32",
 "pre":[
 "06-智算硬件与系统架构/09-智算网络与RDMA/02-网卡怎样执行一条远程写请求.md"
@@ -8599,7 +8629,7 @@
 "实验四，实机先看设备身份，再看传输方向",
 "试着读一组不太好解释的数字"
 ],
-"x":"A100 H200 PCIe NUMA GPUDirect RDMA InfiniBand NCCL CUDA L2 SM TPS Python Linux 显存 带宽 分块 拓扑 吞吐 IB卡",
+"x":"A100 H200 PCIe NUMA GPUDirect RDMA InfiniBand NCCL CUDA L2 SM TPS Benchmark Python Linux 显存 带宽 分块 拓扑 吞吐 IB卡",
 "r":"硬件课程.html#unit-34",
 "pre":[
 "06-智算硬件与系统架构/12-A100与H200实战实验室/02-顺着一条指令核对两台八卡服务器.md"
@@ -15596,7 +15626,7 @@
 "5 一份前向记录占多久",
 "6 少存了三批，为什么整步还要30毫秒"
 ],
-"x":"A100 H200 TPS PyTorch 调度 显存 梯度",
+"x":"A100 H200 TPS 基准测试 PyTorch 调度 显存 梯度",
 "r":"流水线并行与大规模训练调度.html#unit-03",
 "pre":[
 "11-机器学习与深度学习基础/流水线并行与大规模训练调度/02-GPipe与流水线气泡.md"
@@ -15851,6 +15881,522 @@
 "d":0
 },
 {
+"k":"12-AI-Infra-Benchmark与性能评测实战/01-怎样设计可信的基准测试.md",
+"t":"01 同样每秒来五条请求，哪套服务能交付更多",
+"m":12,
+"b":1,
+"d":23,
+"h":[
+"1 把这次测试要做的决定写下来",
+"2 用一条请求钉住四个判断",
+"3 按相同输入复算四组结果",
+"4 P95相同，最慢的一条可以差多少",
+"5 把同一份测试带到两台八卡",
+"6 练习，调一道验收线再做决定"
+],
+"x":"A100 H200 TPS P99 Benchmark 基准测试 vLLM Python 调度 推理 缓存 压测 吞吐",
+"r":"AI-Infra-Benchmark与性能评测实战.html#unit-01",
+"pre":[],
+"a":[
+"2222222",
+"同一组到达记录配四种结果，逐项算成功率、首段分位数与每秒达标数。",
+"用三轮重复测量讲明波动多大时应当保留两版继续采样。"
+],
+"p":3,
+"q":[
+[
+"Benchmark · 第1题",
+"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md"
+]
+],
+"l":[
+[
+"合成负载回放",
+"03-经典框架与实战/实验/compare.py"
+],
+[
+"相关 · 逐请求回归报告",
+"12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py"
+]
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/02-GPU算力与显存带宽.md",
+"t":"02 一张卡能搬多少数据，能算多少次乘加",
+"m":12,
+"b":1,
+"d":23,
+"h":[
+"1 先从设备清单挑出测试对象",
+"2 三次除法把单位变成可比较的数字",
+"3 两个矩阵相乘，为什么要写清三个维度",
+"4 为什么生成一个词元时，方阵成绩很难兑现",
+"5 给两台八卡做一张逐卡记录表",
+"6 练习，矩阵乘法快了，整步能快多少"
+],
+"x":"A100 H200 Tensor-Core CUDA HBM GEMM BF16 FLOPS Roofline TPS P99 Python PyTorch Tensor Nsight 调度 显存 带宽 矩阵乘法 推理 缓存",
+"r":"AI-Infra-Benchmark与性能评测实战.html#unit-02",
+"pre":[
+"12-AI-Infra-Benchmark与性能评测实战/01-怎样设计可信的基准测试.md",
+"02-知识点/K03.md"
+],
+"a":[
+"2222222",
+"对照显存读写字节和乘加次数，核对数值、计时边界与整步收益。",
+"加入一份冷热缓存下的显存实际事务计数。"
+],
+"p":3,
+"q":[
+[
+"Benchmark · 第2题",
+"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md"
+]
+],
+"l":[
+[
+"带宽与计算计时",
+"02-知识点/实验/gpu_probe.py"
+]
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/03-从单链路到集合通信.md",
+"t":"03 一对网口跑得快，十六张卡却等了很久",
+"m":12,
+"b":1,
+"d":23,
+"h":[
+"1 为什么先看一张拓扑表",
+"2 把一对网口和一对GPU分开测",
+"3 八条路有一条慢，为什么总速率只降一点",
+"4 把卡数和每次通信量一起带进公式",
+"5 在两台八卡上逐层加入参与者",
+"6 练习，十六卡的慢出现在哪一步"
+],
+"x":"A100 H200 PCIe NUMA NVLink RDMA NCCL AllReduce SM TPS SLO 基准测试 Python Linux 调度 显存 带宽 梯度 分片 拓扑 集合通信",
+"r":"AI-Infra-Benchmark与性能评测实战.html#unit-03",
+"pre":[
+"12-AI-Infra-Benchmark与性能评测实战/02-GPU算力与显存带宽.md",
+"02-知识点/K09.md"
+],
+"a":[
+"2222222",
+"分开单链路、机内和跨机对照，按参与卡数折算总线带宽并定位慢步。",
+"补一组小消息下改变通道数前后的延迟曲线读数。"
+],
+"p":3,
+"q":[
+[
+"Benchmark · 第3题",
+"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md"
+]
+],
+"l":[
+[
+"单机AllReduce",
+"02-知识点/实验/collective_probe.py"
+],
+[
+"端口与分片带宽",
+"06-智算硬件与系统架构/13-智算网络与高速互连实战/fabric_lab.py"
+]
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/04-存储与模型加载.md",
+"t":"04 存储每秒能读多少，模型多久才能接第一条请求",
+"m":12,
+"b":1,
+"d":23,
+"h":[
+"1 先看加载器在读什么",
+"2 从IOPS、带宽反推同时有多少笔在途",
+"3 用fio做一次只读对照",
+"4 找到决定十六张卡何时就绪的那一台",
+"5 比较经过主存与直接读入显存",
+"6 练习，搬运快了八秒，启动能省多少"
+],
+"x":"A100 H200 NVMe GPUDirect GDS SM TPS P99 Python Linux 显存 带宽 分片 缓存 吞吐",
+"r":"AI-Infra-Benchmark与性能评测实战.html#unit-04",
+"pre":[
+"12-AI-Infra-Benchmark与性能评测实战/03-从单链路到集合通信.md",
+"10-智算存储与数据基础设施/02-SSD控制器和闪存映射.md"
+],
+"a":[
+"2222222",
+"从读盘请求追到权重进显存，区分缓存、并行重叠与最慢一组。",
+"加一份多进程同时读取同一分片产生重复流量的记录。"
+],
+"p":3,
+"q":[
+[
+"Benchmark · 第4题",
+"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md"
+]
+],
+"l":[
+[
+"十六卡权重加载",
+"10-智算存储与数据基础设施/load_lab.py"
+]
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/05-读懂流式推理指标.md",
+"t":"05 一秒交付了多少条按时完成的回答",
+"m":12,
+"b":1,
+"d":23,
+"h":[
+"1 把第一条流拆开",
+"2 卡顿300毫秒，平均每词却只有80毫秒",
+"3 先给六次尝试判结果",
+"4 同样的四秒，为什么有四种吞吐",
+"5 从现有实验里找证据",
+"6 练习，服务只改了收尾"
+],
+"x":"A100 H200 ITL TPOT TTFT TPS QPS Benchmark Goodput ATen 调度 推理 缓存 吞吐",
+"r":"AI-Infra-Benchmark与性能评测实战.html#unit-05",
+"pre":[
+"12-AI-Infra-Benchmark与性能评测实战/04-存储与模型加载.md",
+"02-知识点/K11.md"
+],
+"a":[
+"2222122",
+"用六条流式样本追到末段，逐请求重算成功输出和按时交付数。",
+"增加两台机器上首段相同但收尾延迟不同的配对原始记录。"
+],
+"p":2,
+"q":[
+[
+"Benchmark · 第5题",
+"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md"
+]
+],
+"l":[
+[
+"本机流式采样",
+"03-经典框架与实战/实验/stream_bench.py"
+],
+[
+"相关 · 逐请求回归报告",
+"12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py"
+]
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/06-并发和到达率.md",
+"t":"06 同一场一秒钟的停顿，为什么一次只测到一条慢请求",
+"m":12,
+"b":1,
+"d":23,
+"h":[
+"1 并发数和每秒请求数控制不同的事",
+"2 把漏掉的九条等待补回时间线",
+"3 平均每秒十条，为什么也会突然来三条",
+"4 当发压机自己排起了队",
+"5 在两台八卡上怎样找容量边界",
+"6 练习，报告声称每秒能接住40条"
+],
+"x":"A100 H200 TTFT TPS Benchmark AIPerf vLLM Python 分片 缓存 压测 吞吐",
+"r":"AI-Infra-Benchmark与性能评测实战.html#unit-06",
+"pre":[
+"12-AI-Infra-Benchmark与性能评测实战/05-读懂流式推理指标.md",
+"02-知识点/K08.md"
+],
+"a":[
+"2222222",
+"从计划发送和实际发送时刻还原一次停顿，辨别服务排队与客户端滞后。",
+"用相同平均速率的突发记录重放一分钟并比较恢复时长。"
+],
+"p":3,
+"q":[
+[
+"Benchmark · 第6题",
+"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md"
+]
+],
+"l":[
+[
+"定时到达的16条请求",
+"03-经典框架与实战/实验/arrival_lab.py"
+],
+[
+"相关 · 逐请求回归报告",
+"12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py"
+]
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/07-用五种工具交叉验证.md",
+"t":"07 同一台服务换了压测工具，首词为什么快了400毫秒",
+"m":12,
+"b":1,
+"d":23,
+"h":[
+"1 给每个工具留一份版本记录",
+"2 先让两个框架的客户端走同一条路径",
+"3 NVIDIA两套工具的计时差在哪儿",
+"4 用EvalScope检查一条固定问题",
+"5 五份结果不一致，先查哪一列",
+"6 练习，都是每秒一百词吗"
+],
+"x":"A100 H200 Triton L2 SM TTFT TPS P99 Benchmark AIPerf EvalScope vLLM SGLang Python S3 MIG 推理 缓存 压测 解码 吞吐",
+"r":"AI-Infra-Benchmark与性能评测实战.html#unit-07",
+"pre":[
+"12-AI-Infra-Benchmark与性能评测实战/06-并发和到达率.md",
+"02-知识点/K07.md"
+],
+"a":[
+"2222122",
+"核对五种工具的计时边界，用同一条推理回答分离内容首段与可见答案。",
+"补同版服务在两种设备上的五份脱敏原始输出，逐项复核。"
+],
+"p":2,
+"q":[
+[
+"Benchmark · 第7题",
+"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md"
+]
+],
+"l":[
+[
+"相关 · 逐请求回归报告",
+"12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py"
+],
+[
+"相关 · 本机流式采样",
+"03-经典框架与实战/实验/stream_bench.py"
+]
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/08-让压测负载贴近业务.md",
+"t":"08 两批请求平均长度完全一样，为什么一批装不下",
+"m":12,
+"b":1,
+"d":23,
+"h":[
+"1 把长度放回同一行",
+"2 只保留需要的特征，怎样造一批能复测的样本",
+"3 一样长的开头，缓存为什么差这么多",
+"4 从一个八卡布局换到另一个，哪些条件必须保留",
+"5 不要一开始就把所有档位乘起来",
+"6 练习，谁在替谁承担等待"
+],
+"x":"A100 H200 SM TPS Benchmark AIPerf vLLM 调度 显存 推理 缓存 压测",
+"r":"AI-Infra-Benchmark与性能评测实战.html#unit-08",
+"pre":[
+"12-AI-Infra-Benchmark与性能评测实战/07-用五种工具交叉验证.md",
+"02-知识点/K06.md"
+],
+"a":[
+"2222222",
+"在相同长度分布下改变输入输出配对，分开前缀命中与并发的影响。",
+"增加一次多轮会话中断后仍继续占用缓存的对照。"
+],
+"p":3,
+"q":[
+[
+"Benchmark · 第8题",
+"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md"
+]
+],
+"l":[
+[
+"相关 · 逐请求回归报告",
+"12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py"
+],
+[
+"相关 · 定时到达的16条请求",
+"03-经典框架与实战/实验/arrival_lab.py"
+]
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/09-模型效果与质量回归.md",
+"t":"09 两次都答对84题，为什么还要拦下新版",
+"m":12,
+"b":1,
+"d":23,
+"h":[
+"1 先让两份答卷一一对应",
+"2 给一个问题选对试卷",
+"3 换个评分器，模型没动，分数也会变",
+"4 一道题能试几次，长文又读到了哪里",
+"5 在两台服务器上拆开三个同时发生的变化",
+"6 练习，换八道新题能证明什么"
+],
+"x":"A100 H200 Ring SM BF16 TPS 量化 推理 解码",
+"r":"AI-Infra-Benchmark与性能评测实战.html#unit-09",
+"pre":[
+"12-AI-Infra-Benchmark与性能评测实战/08-让压测负载贴近业务.md"
+],
+"a":[
+"2222222",
+"从两份同分答卷找回关键题得失，控制模型、模板和推理环境三种变化。",
+"用多轮重复判分计算关键题分歧率与人工复核量。"
+],
+"p":3,
+"q":[
+[
+"Benchmark · 第9题",
+"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md"
+]
+],
+"l":[
+[
+"相关 · 逐请求回归报告",
+"12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py"
+]
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/10-训练吞吐和算力利用率.md",
+"t":"10 训练每秒读入两万个位置，模型实际学到了多少",
+"m":12,
+"b":1,
+"d":23,
+"h":[
+"1 跟一条序列走到更新边界",
+"2 每个词元为什么常估成6N次运算",
+"3 把模型工作量除以同口径峰值",
+"4 GPU一直忙，为何没多学一条样本",
+"5 从八卡扩到十六卡，参照怎么选",
+"6 练习，关掉填充后报表变难看了"
+],
+"x":"A100 H200 Tensor-Core BF16 MoE TPS MFU HFU PyTorch Tensor FSDP OOM 显存 梯度 矩阵乘法 注意力 检查点 吞吐 异构",
+"r":"AI-Infra-Benchmark与性能评测实战.html#unit-10",
+"pre":[
+"12-AI-Infra-Benchmark与性能评测实战/09-模型效果与质量回归.md",
+"02-知识点/K13.md"
+],
+"a":[
+"2222222",
+"剔除填充位置后算有效吞吐，核对重计算、异构峰值与十六卡扩展效率。",
+"补一组检查点保存占用训练窗口的长周期记录。"
+],
+"p":3,
+"q":[
+[
+"Benchmark · 第10题",
+"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md"
+]
+],
+"l":[
+[
+"相关 · 第418步离线重放",
+"11-机器学习与深度学习基础/GPU性能分析与调优实战/performance_lab.py"
+],
+[
+"相关 · 单进程训练采样",
+"11-机器学习与深度学习基础/GPU性能分析与调优实战/step_probe.py"
+]
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/11-行业标准与单位成本.md",
+"t":"11 八卡H200的机时费翻倍，哪种情况下反而更省钱",
+"m":12,
+"b":1,
+"d":23,
+"h":[
+"1 一行公开成绩能回答哪个问题",
+"2 同一模型名下还要核对什么",
+"3 用完成交付的词元算一遍账",
+"4 需求不足时，哪边开始占优",
+"5 功率高，完成同一份工作用电也多吗",
+"6 练习，给第二天的选型会留一张算得回去的表"
+],
+"x":"A100 H200 TPS Benchmark MLPerf 推理 缓存 吞吐 首字 首词元",
+"r":"AI-Infra-Benchmark与性能评测实战.html#unit-11",
+"pre":[
+"12-AI-Infra-Benchmark与性能评测实战/10-训练吞吐和算力利用率.md"
+],
+"a":[
+"2222222",
+"按需求和饱和两种负载复算达标词元的单位成本、能耗与选型。",
+"比较分时到达的整日成本与一天只测峰时的偏差。"
+],
+"p":3,
+"q":[
+[
+"Benchmark · 第11题",
+"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md"
+]
+],
+"l":[
+[
+"相关 · 逐请求回归报告",
+"12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py"
+]
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/12-从原始记录到回归报告.md",
+"t":"12 输出快了20%，为什么还要暂停上线",
+"m":12,
+"b":1,
+"d":23,
+"h":[
+"1 先给一次实验留好身份证明",
+"2 从三张表生成一份能重算的报告",
+"3 三种吞吐，三个不同的结论",
+"4 把判定接到自动流程",
+"5 把一次离线复算扩展成团队共用的评测平台",
+"6 双机验收，先决定下一档该测什么"
+],
+"x":"A100 H200 TPS P99 Benchmark AIPerf 基准测试 Python runc 调度 显存 缓存 压测 解码 吞吐",
+"r":"AI-Infra-Benchmark与性能评测实战.html#unit-12",
+"pre":[
+"12-AI-Infra-Benchmark与性能评测实战/11-行业标准与单位成本.md"
+],
+"a":[
+"2222222",
+"对照两个版本三份表，保留超时和关键题退步，调整门槛并验证退出码。",
+"增加多轮交替运行的汇总方法和不确定性报告。"
+],
+"p":3,
+"q":[
+[
+"Benchmark · 第12题",
+"05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md"
+]
+],
+"l":[
+[
+"逐请求回归报告",
+"12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py"
+]
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/README.md",
+"t":"AI Infra Benchmark与性能评测实战",
+"m":12,
+"b":0,
+"d":0,
+"h":[
+"先选一个问题",
+"用笔记本复核第一份报告",
+"把问题搬到两台八卡服务器"
+]
+},
+{
+"k":"12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py",
+"t":"benchmark_lab.py",
+"m":12,
+"b":6,
+"d":0
+},
+{
+"k":"AI-Infra-Benchmark与性能评测实战.html",
+"t":"AI-Infra-Benchmark与性能评测实战.html",
+"m":0,
+"b":5,
+"d":0
+},
+{
 "k":"CUDA编程与算子开发.html",
 "t":"CUDA编程与算子开发.html",
 "m":0,
@@ -15941,6 +16487,7 @@
 "b":0,
 "d":0,
 "h":[
+"AI Infra Benchmark与性能评测实战",
 "推理性能优化",
 "机器学习与深度学习基础",
 "Linux、Ubuntu与国产环境适配",
@@ -15961,7 +16508,7 @@
 "自己跑一遍推理引擎",
 "五个动手项目",
 "进阶课",
-"十一个模块",
+"十二个模块",
 "更新与续学"
 ]
 },
@@ -16373,7 +16920,7 @@ function catalog(rs,expand=true){
  }).join('')+'</div>';
 }
 function modules(){
- return cover('按目录查课','对应原稿的11个模块。展开目录可看每一篇正文和配套文件。')+'<div class="grid">'+D.modules.slice(1).map((s,i)=>{
+ return cover('按目录查课','对应原稿的12个模块。展开目录可看每一篇正文和配套文件。')+'<div class="grid">'+D.modules.slice(1).map((s,i)=>{
   const all=rows.filter(r=>r.m===i+1),rs=all.filter(r=>r.b===1);
   return anchor('#module/'+(i+1),'<span class="tag">模块 '+pad(i+1)+'</span><b>'+esc(s.slice(3))+'</b><p>'+(rs.length?rs.length+'篇正文 · ':'')+(all.length-rs.length)+'份配套资料</p><span class="small dim">'+(rs.length?'已掌握 '+num(done(rs),rs.length):'参考与练习')+'　→</span>','card');
  }).join('')+anchor('#pages','<span class="tag">交互与实验</span><b>阅读器、推演和实验</b><p>'+rows.filter(r=>r.b===5).length+'个独立交互页</p><span>浏览全部 →</span>','card')+'</div>'+link('#files','按目录找脚本、算例和配置 →');
@@ -16444,7 +16991,7 @@ function audit(){
  const sel=auditFilters;
  return cover('课程深度审计','逐章核对正文和直接配套。点击任一维度看待补项，点击章节查看证据和建议。')+
  '<div class="metric">'+sums+'</div><details class="book"><summary>怎么读这张表</summary><div class="panel"><p>分母为已审且适用的章节。展开表示有明确解释或可核对步骤，局部表示只讲了一部分，未见表示没有找到直接证据。不适用不算缺项。练习可为带输入、步骤与预期结果的纸笔或离线推演。双机对照需说明差异或给出同条件比较步骤。这里不代表实机验证或个人掌握。</p><p>优先补缺项、学习动机或原理欠缺、练习无法独立复核的章节。其次补其余局部内容。适用项都展开的列为可扩展。新稿或改稿待复核时不沿用旧评分。</p></div></details>'+
- '<div class="toolbar">'+select('direction','方向',D.topics.slice(0,21).map((v,i)=>[i,v[0]]),sel.direction)+
+ '<div class="toolbar">'+select('direction','方向',D.topics.map((v,i)=>[i,v[0]]).filter(([i])=>!i||chapters.some(r=>r.d===i)),sel.direction)+
  select('dimension','维度',[[-1,'全部维度'],...D.criteria.map((t,i)=>[i,t])],sel.dimension)+
  select('score','覆盖情况',[['all','全部情况'],['gap','局部或未见'],...Object.entries(scores)],sel.score)+
  select('priority','补课顺序',[[-1,'全部优先级'],...levels.map((s,i)=>[i,s])],sel.priority)+control('清除筛选','clear')+'</div><div id="matrix"></div>';

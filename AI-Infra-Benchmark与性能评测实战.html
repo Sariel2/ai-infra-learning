@@ -1,0 +1,2549 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>AI Infra Benchmark与性能评测实战 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+
+.lab{background:#f1f7f4;border:1px solid #a5c4b9;border-radius:16px;padding:20px;margin:24px 0;color:#1c3938;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.lab h2{font-size:21px;line-height:1.45;color:#163e3b;border:0;padding:0;margin:0 0 8px}
+.lab p{margin:8px 0;color:#244841;font-size:15px}
+.lab .tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}
+.lab label{font-size:13px;line-height:1.7;display:grid;gap:4px;min-width:0;font-weight:650;flex:auto}
+.lab select,.lab button{font:inherit;font-weight:600;cursor:pointer;padding:7px 11px;min-height:42px;border-radius:8px;border:1px solid #98b4a8;color:#17443c;background:#fff;min-width:0;max-width:100%}
+.lab .advance{background:#006052;color:white;border-color:#006052}
+.lab button:disabled{opacity:.52;cursor:default}
+.lab .readings{padding:12px 16px;color:#ddf5e9;background:#103e3b;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-size:13px;border-radius:10px}
+.lab .readings b{color:white;display:block;font-size:clamp(17px,2vw,22px);line-height:1.6}
+.lab .scroll{margin:12px 0;background:white}
+.lab table{min-width:0;width:100%;font-size:14px;line-height:1.4}
+.lab td,.lab th{min-width:0;padding:9px 8px;text-align:right;white-space:nowrap}
+.lab td:first-child,.lab th:first-child{text-align:left}
+.lab tr.current td{background:#d6ede4;color:#123d36;font-weight:700}
+.lab .tip{border-left:3px solid #ab7341;padding-left:12px;font-size:14px;color:#6c421b}
+.lab input[type=range]{width:100%;accent-color:#076353;cursor:pointer}
+@media(max-width:550px){
+ .lab{padding:13px}.lab label{flex-basis:40%}.lab button{flex:auto}
+ .lab .readings{grid-template-columns:1fr;padding:10px 13px;gap:1px}
+ .lab .readings span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .lab table{font-size:13px}.lab td,.lab th{padding:8px 4px}
+ #training table{font-size:12px}#training :is(th,td){padding:9px 3px}
+}
+
+.lab .tools label{display:flex;flex-direction:column;flex:1 1 7em}
+.lab output{font-size:15px;display:block;line-height:1.8}
+.lab select{max-width:100%;font:inherit;padding:6px;border:1px solid #64958c;
+ background:#fff;border-radius:6px;color:#163e3b}
+.lab .tools label.tick{display:flex;flex-direction:row;gap:8px;align-items:center}
+.lab input[type=checkbox]{accent-color:#076353;width:18px;height:18px;flex-shrink:0}
+.lab .tip{min-height:3.2em}
+.lab .tools :focus-visible{outline:3px solid #b75b15;outline-offset:3px}
+.lab td,.lab th{white-space:normal;overflow-wrap:anywhere}
+
+.compile .tools{align-items:end}
+.compile .tools label{flex:1 1 9rem}
+.compile .tools button{margin-bottom:0;min-height:40px}
+.compile .answer{margin-top:14px}
+.compile .answer strong{display:block;font-size:19px;line-height:1.5;color:#fff;background:#0a524a;padding:12px 14px;border-radius:10px}
+.compile .scroll{margin:12px 0;overflow:auto}
+.compile .scroll table{width:100%;margin:0;min-width:0;font-size:14px}
+.compile .scroll :is(th,td){padding:7px 10px;line-height:1.45;white-space:normal;word-break:normal}
+.compile tbody tr:last-child{color:#064d49;font-weight:600}
+
+header #menu,header a{white-space:nowrap}
+.brand small{font:inherit}
+@media(max-width:600px){.brand small{display:none}}
+.compile .answer td{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-01" class="brand"><span>AI Infra</span> Benchmark<small>与性能评测实战</small></a>
+<a href="12-AI-Infra-Benchmark与性能评测实战/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">12节</span>
+<input id="query" type="search" placeholder="搜索基准、指标或实验" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>同样每秒来五条请求，哪套服务能交付更多</span></a><a href="#unit-02"><b>02</b><span>一张卡能搬多少数据，能算多少次乘加</span></a><a href="#unit-03"><b>03</b><span>一对网口跑得快，十六张卡却等了很久</span></a><a href="#unit-04"><b>04</b><span>存储每秒能读多少，模型多久才能接第一条请求</span></a><a href="#unit-05"><b>05</b><span>一秒交付了多少条按时完成的回答</span></a><a href="#unit-06"><b>06</b><span>同一场一秒钟的停顿，为什么一次只测到一条慢请求</span></a><a href="#unit-07"><b>07</b><span>同一台服务换了压测工具，首词为什么快了400毫秒</span></a><a href="#unit-08"><b>08</b><span>两批请求平均长度完全一样，为什么一批装不下</span></a><a href="#unit-09"><b>09</b><span>两次都答对84题，为什么还要拦下新版</span></a><a href="#unit-10"><b>10</b><span>训练每秒读入两万个位置，模型实际学到了多少</span></a><a href="#unit-11"><b>11</b><span>八卡H200的机时费翻倍，哪种情况下反而更省钱</span></a><a href="#unit-12"><b>12</b><span>输出快了20%，为什么还要暂停上线</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-01" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>可比条件</span><span>第1节 / 共12节</span></div>
+<h1 tabindex="-1">01 同样每秒来五条请求，哪套服务能交付更多</h1><p>晚上九点，客服系统要把一部分流量从八卡A100转到八卡H200。同事给了两条结果。第一套服务成功率98%，第二套100%。假如用户要求半秒内看到第一个字，第二套就够用吗？</p>
+<p>没法从成功率推出等待时间。先把两套机器的名字盖住，用同一份请求清单做四次离线对照。你会看到，即使两边都是100%成功，每秒及时交到用户手里的回答也能相差半条。</p>
+<section class="lab compile" id="try-1">
+<h2>试一试，把最后一条请求拖慢</h2><p>20条成功请求按耗时从小到大排列，前18条各100毫秒，第19条150毫秒。用最近秩法计算两个分位数。全卷交互均为合成练习。</p>
+<div class="tools"><label>最慢一条（毫秒）<select id="tailMs"><option>200</option><option>2000</option><option>5000</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 把这次测试要做的决定写下来</h2>
+<p>Benchmark通常译作基准测试。做法是约定一份工作、运行条件和计分方法，让换机器、换软件或改参数之后的结果有个可以比较的参照。比如用同一批问题比较两种路由策略，看看长请求会不会把后面的短请求堵住。</p>
+<p>实际工作里，下面四种提问可能用到同一个发请求的程序。区别在于调哪一项、看到什么就停。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要回答的问题</th>
+<th scope="col">怎么安排实验</th>
+<th scope="col">交付哪一项结果</th>
+</tr></thead><tbody>
+<tr>
+<td>基准测试，新路由有改善吗</td>
+<td>给两版重放相同的请求与到达时刻</td>
+<td>同负载下逐项差多少，代价在哪里</td>
+</tr>
+<tr>
+<td>负载测试，晚高峰撑得住吗</td>
+<td>复现预计的请求长度、突发和持续时间</td>
+<td>高峰期间首段延迟、失败率和队列变化</td>
+</tr>
+<tr>
+<td>压力测试，越过极限会怎样</td>
+<td>在隔离环境逐档加压，触发事先约定的停止条件就降载</td>
+<td>哪里先出现排队、拒绝或超时，降载后多久恢复</td>
+</tr>
+<tr>
+<td>容量测试，能承诺多少流量</td>
+<td>设好服务目标，在临界区间缩小档距并重复运行</td>
+<td>满足目标且队列不持续增长的最高已验证档位</td>
+</tr>
+</tbody></table></div>
+<p>假设每秒5条的测试通过，下一档每秒8条不通过。可以写“5条这一档已验证，8条这一档未通过”。如果要接每秒6条的业务，需要补测。就连把5和8之间的通过情况当作单调变化，也要小心批处理、缓存命中与调度策略的影响。</p>
+<h2>2 用一条请求钉住四个判断</h2>
+<p>打开<a href="03-经典框架与实战/实验/requests.csv">逐请求样本</a>，看A组的r000。时间从这一轮的共同起点算，单位为毫秒。客户端在0发出请求，30进入服务端队列，30开始调度，130产生第一个结果，180在客户端看见，205收到结尾。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">判断</th>
+<th scope="col">从哪几个字段计算</th>
+<th scope="col">r000</th>
+</tr></thead><tbody>
+<tr>
+<td>先等了多久</td>
+<td>首段到达first减去发送sent</td>
+<td>180毫秒</td>
+</tr>
+<tr>
+<td>其中排队多久</td>
+<td>开始调度scheduled减去入队queued</td>
+<td>0毫秒</td>
+</tr>
+<tr>
+<td>完整回答用了多久</td>
+<td>结束done减去发送sent</td>
+<td>205毫秒</td>
+</tr>
+<tr>
+<td>能记几份达标回答</td>
+<td>状态为ok且首段不晚于500毫秒</td>
+<td>1份</td>
+</tr>
+</tbody></table></div>
+<p>只看首段会误收一部分后面断流的回答。只看完成也会把等了很久的请求算成及时交付。这一节只验交付过程，回答内容是否正确要另做评测。把这项限制写进结果，避免别人把“每秒达标请求数”理解成“每秒答对几道题”。</p>
+<p>样本在同一个模拟时钟里生成，能把各段时刻直接对齐。换到真机，客户端量自己的发送到首段，服务端量自己的队列停留。用请求编号关联两边，先查时钟误差再讨论跨机器的单向耗时。</p>
+<h2>3 按相同输入复算四组结果</h2>
+<figure><button class="zoom" aria-label="放大图片，基准测试中各请求的起止时刻"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/event-timeline-benchmarking-run.png" alt="基准测试中各请求的起止时刻" width="624" height="166" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 基准测试中各请求的起止时刻　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/event-timeline-benchmarking-run.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></figcaption></figure>
+<p>先圈出测试窗口的起点和终点，再看每个请求占多长。请求彼此重叠，算整机吞吐时不能把各自的耗时相加。</p>
+<p>在项目根目录运行<a href="03-经典框架与实战/实验/compare.py">离线对照程序</a>。不连接推理服务。第一行给总表，第二行按副本、输入长度和已缓存长度拆开。</p>
+<pre tabindex="0"><code>python3 -B 03-经典框架与实战/实验/compare.py --target 500
+python3 -B 03-经典框架与实战/实验/compare.py --target 500 --groups
+</code></pre>
+<p>每组20秒，每秒开始时一口气发5条，合计100条。四组里的同一编号拥有相同的输入长度、缓存量、发出时刻和超时预算。A、B、C、D表示四种分配方式，与机型无关。下表可以从文件复算。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">组别</th>
+<th scope="col">各副本收到的请求数</th>
+<th scope="col">成功与超时</th>
+<th scope="col">成功请求首段P95</th>
+<th scope="col">达标数</th>
+<th scope="col">达标请求每秒</th>
+</tr></thead><tbody>
+<tr>
+<td>A</td>
+<td>100</td>
+<td>98与2</td>
+<td>800毫秒</td>
+<td>60</td>
+<td>3.0</td>
+</tr>
+<tr>
+<td>B</td>
+<td>80和20</td>
+<td>98与2</td>
+<td>800毫秒</td>
+<td>60</td>
+<td>3.0</td>
+</tr>
+<tr>
+<td>C</td>
+<td>50和50</td>
+<td>100与0</td>
+<td>550毫秒</td>
+<td>90</td>
+<td>4.5</td>
+</tr>
+<tr>
+<td>D</td>
+<td>50和50</td>
+<td>100与0</td>
+<td>425毫秒</td>
+<td>100</td>
+<td>5.0</td>
+</tr>
+</tbody></table></div>
+<p>先从A算起。100次尝试中有2次超时。98次成功里有38次首段太晚，只剩60次达标。除以整轮20秒得到3次每秒。不要把超时等待从窗口里扣掉。</p>
+<p>再对比C和D。它们的总请求数、成功数，甚至两边副本收到的条数都相同。C把每波的第1、3、5条放在同一侧，排最后的长请求前面有两条短请求。D把第5条交给另一侧，前面只压着一条。把同一编号的排队时间逐项相减，就能检验这条解释。回到<a href="02-知识点/K12.md">调度排查课</a>可继续追查副本与队列。</p>
+<h2>4 P95相同，最慢的一条可以差多少</h2>
+<p>P95是把观测值从小到大排好后，描述靠近95%位置的一个数。本课选最近秩法，把样本数乘0.95后向上取整，按从1开始的位置查表。A组只对98次成功的首段排序，取第94个。若把缺失首段的请求填成零，等于奖励没有返回内容的请求。</p>
+<p>换成20次成功的小样本。前18条都用100毫秒，第19条用150毫秒，只有最后一条不同。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">最慢一条</th>
+<th scope="col">第19个数即P95</th>
+<th scope="col">最近秩P99</th>
+<th scope="col">平均值</th>
+</tr></thead><tbody>
+<tr>
+<td>200毫秒</td>
+<td>150毫秒</td>
+<td>200毫秒</td>
+<td>107.5毫秒</td>
+</tr>
+<tr>
+<td>2000毫秒</td>
+<td>150毫秒</td>
+<td>2000毫秒</td>
+<td>197.5毫秒</td>
+</tr>
+</tbody></table></div>
+<p>最后一位用户多等了1.8秒，P95完全没变。这里P99恰好落在最大值上，重新跑一轮很容易被另一个偶然事件改写。报告同时给样本数、最大值、超时数与多轮结果。某些库会在相邻位置之间插值，例如<a href="https://docs.python.org/zh-cn/3/library/statistics.html#statistics.quantiles">Python统计函数</a>。拿到不同结果先核对算法、单位和入选样本。</p>
+<h2>5 把同一份测试带到两台八卡</h2>
+<p>先问要比较单卡、整机，还是模型服务。两台机器各选一张能放下同一模型的卡，可以比较单卡条件下的服务。换成八卡时，同一个模型可能切在多张卡上，也可能同时部署多份。此时应给整机发送同一份负载，保留各副本实际分到的请求数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阶段</th>
+<th scope="col">要固定的条件</th>
+<th scope="col">要保留的证据</th>
+</tr></thead><tbody>
+<tr>
+<td>准备</td>
+<td>模型版本、分词与聊天模板、精度、输出上限</td>
+<td>样本顺序、实际词元数、预期结果</td>
+</tr>
+<tr>
+<td>预热</td>
+<td>两边重复相同过程，冷启动单独测</td>
+<td>首次编译、缓存是否已填充、频率是否稳定</td>
+</tr>
+<tr>
+<td>测量</td>
+<td>共同的到达计划和计时边界</td>
+<td>计划与实际发送时刻、每条状态、各副本排队</td>
+</tr>
+<tr>
+<td>复测</td>
+<td>先A后H再先H后A，换序并重复</td>
+<td>各轮原值、异常原因、组内差值</td>
+</tr>
+</tbody></table></div>
+<p>只把程序的目标速率设成同一个数，可能还不够。比如发压端同时限制在途请求，服务变慢后，后续请求会被拦在客户端。<a href="https://docs.vllm.ai/en/latest/cli/bench/serve/">vLLM压测参数说明</a>中可以对照<code>--request-rate</code>与<code>--max-concurrency</code>。假如实际少发了两成请求，要把客户端等待单列，别把压力变小说成服务提速。</p>
+<h2>6 练习，调一道验收线再做决定</h2>
+<p>现在要求每秒至少4.5份达标回答，仍观察20秒，首段要求收紧到400毫秒。哪些组过线？按前表直接判断，容易把C组也选进去。</p>
+<pre tabindex="0"><code>python3 -B 03-经典框架与实战/实验/compare.py --target 400
+</code></pre>
+<p>重新读每条首段的到达时间。A和B各剩40条，C剩80条，D剩90条。只有D恰好达到4.5次每秒。D的成功首段P95仍为425毫秒。若另有一条要求是“P95也不得超过400毫秒”，D也过不了。</p>
+<p>最后把决策写全。对这一份合成突发负载，在只检查及时交付数量时选D。若还要承诺P95，本轮没有合格组。两个结论用了完全相同的样本。把要求留到看完数字以后才决定，会让读报告的人无从判断当初要解决的究竟是哪一个问题。</p>
+<footer><span></span><a href="#unit-02">下一节<br><strong>02 一张卡能搬多少数据，能算多少次乘加</strong></a></footer></article>
+<article id="unit-02" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>设备带宽</span><span>第2节 / 共12节</span></div>
+<h1 tabindex="-1">02 一张卡能搬多少数据，能算多少次乘加</h1><p>准备把模型从A100移到H200。听到“新卡带宽更高”，你打算先测一次复制。于是拿到三份报告，写着24GB/s、671GB/s和1342GB/s。后两个数恰好相差一倍。应该拿哪个和模型的速度相比较？</p>
+<p>先拿笔写出数据的起点、终点和计时边界。下面的数字都是教学假设。两台机器的具体板卡、功率限制和互连配置，要通过实际作业另行核对。</p>
+<section class="lab compile" id="try-2">
+<h2>试一试，同一次复制，三个带宽数值</h2><p>把256MiB从一个设备缓冲区复制到同卡另一个缓冲区。按一份净荷和一读一写分别计算。</p>
+<div class="tools"><label>复制耗时（毫秒）<select id="copyMs"><option>0.4</option><option>0.2</option><option>0.8</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先从设备清单挑出测试对象</h2>
+<p>从一台八卡服务器里单独拿到一张测试卡，设备编号可能会重新映射。进程里的0号，只代表这次作业看见的第一张。先核对调度分配和<a href="02-知识点/K03-第一次读八卡服务器.md">八卡盘点方法</a>，确认拿到的是整卡还是切分实例。两边分配不同，第一轮先不要比速度。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">工具或操作</th>
+<th scope="col">能取得的证据</th>
+<th scope="col">还要补什么</th>
+</tr></thead><tbody>
+<tr>
+<td>CUDA Samples里的deviceQuery</td>
+<td>设备是否可见、计算能力、内存属性等</td>
+<td>当前工作负载实际执行速度</td>
+</tr>
+<tr>
+<td>主机内存与一张GPU之间复制</td>
+<td>主机到设备、设备到主机两个方向的传输量</td>
+<td>CPU与设备是否相近，缓冲区是否锁页</td>
+</tr>
+<tr>
+<td>同一张GPU内部复制</td>
+<td>已分配的两个设备缓冲区之间的有效读写量</td>
+<td>缓存命中和实际显存流量</td>
+</tr>
+<tr>
+<td>相邻两张GPU互相复制</td>
+<td>一对设备在给定方法和方向上的传输能力</td>
+<td>八卡一起工作时是否竞争同一条路径</td>
+</tr>
+</tbody></table></div>
+<p>在已有工具的隔离测试作业中，可先运行下列命令。假设可执行文件已加入搜索路径。第一行来自<a href="https://github.com/NVIDIA/cuda-samples">CUDA Samples</a>，后两行来自<a href="https://github.com/NVIDIA/nvbandwidth">独立的带宽工具NVBandwidth</a>。先看第二行列出的测试名称，确认对应项目存在后再单独做第三行。它会实际搬动数据。</p>
+<pre tabindex="0"><code>deviceQuery
+nvbandwidth -l
+nvbandwidth -t host_to_device_memcpy_ce device_to_host_memcpy_ce
+</code></pre>
+<p><code>ce</code>表示采用复制引擎。两项测试的方向相反，保留各自读数。若只测出24GB/s，可能测到的是主机链路的能力。若模型常驻显存，重复生成时权重未必需要再走这一段。要先在时间线上找到同一类传输，才能拿测出的数解释请求。</p>
+<h2>2 三次除法把单位变成可比较的数字</h2>
+<p>另做一道同卡复制题。源数组256MiB，目的数组同样大小。假设一次平均耗时0.4毫秒。先换单位，256MiB等于268435456字节，0.4毫秒等于0.0004秒。把字节数除以秒数得到字节每秒。最后再按所需单位换算。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">想知道什么</th>
+<th scope="col">计入的字节数</th>
+<th scope="col">结果</th>
+</tr></thead><tbody>
+<tr>
+<td>每秒产生多少副本数据</td>
+<td>只计交付的一份</td>
+<td>671.09GB/s</td>
+</tr>
+<tr>
+<td>程序要求的有效读写带宽</td>
+<td>读一份，加上写一份</td>
+<td>1342.18GB/s</td>
+</tr>
+<tr>
+<td>同一笔有效读写用二进制单位表达</td>
+<td>仍然读写各一份，改用2的30次方字节作分母</td>
+<td>1250GiB/s</td>
+</tr>
+</tbody></table></div>
+<p>第二行沿用<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#bandwidth">NVIDIA有效带宽的定义</a>。如果源数据还在缓存里，程序的读请求就有可能在片上完成。反过来，访问零散时，为取得少量有效数据，硬件也可能多搬了几段。要核对高带宽显存HBM究竟服务了多少字节，可按<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/04-用Nsight-Compute读内核.md">Nsight Compute课</a>查看同一内核的分层流量。</p>
+<p>先测一块很小的数组，再逐步增大到明显超过片上缓存，同时轮换多个缓冲区。若速率出现台阶，先核对这两档是否走相同实现、是否计入了分配时间，再用缓存指标检验。仅凭一个转折点还不能断定缓存容量。</p>
+<h2>3 两个矩阵相乘，为什么要写清三个维度</h2>
+<p>把通用矩阵乘法记为GEMM。左边有M行K列，右边有K行N列，每个输出位置都要把K对数相乘再相加。按一次乘加计两次浮点运算的惯例，工作量为<code>2×M×N×K</code>。这里取两个稠密矩阵相乘，不计额外偏置和激活。详细推导见<a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html">NVIDIA矩阵乘法指南</a>。</p>
+<p>两边输入与输出都用BF16，每个元素两字节。取M、N、K均为4096，工作量约1374.39亿次浮点运算。假设只改变实现，量出下面两组中位时间。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">实现</th>
+<th scope="col">用时</th>
+<th scope="col">换算的计算速度</th>
+<th scope="col">相对第一组</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td>1.00毫秒</td>
+<td>137.44TFLOPS</td>
+<td>基线</td>
+</tr>
+<tr>
+<td>乙</td>
+<td>0.80毫秒</td>
+<td>171.80TFLOPS</td>
+<td>耗时减少20%，速度提高25%</td>
+</tr>
+</tbody></table></div>
+<p>为什么两个百分数不同？少用的0.2毫秒除以原来的1毫秒，得到20%。同样的时间里，乙能完成的次数是甲的1÷0.8倍，也就是1.25倍。</p>
+<p>要算峰值利用率，先核实板卡版本和数据通路。如果分母取的是带结构化稀疏条件的峰值，分子却在做稠密BF16，结果就解释不通。输入是BF16也不足以证明这次调用使用了Tensor Core。可以根据<a href="02-知识点/K03-TensorCore怎样算矩阵.md">矩阵指令课</a>辨认指令，再结合内核计数核实。</p>
+<h2>4 为什么生成一个词元时，方阵成绩很难兑现</h2>
+<figure><button class="zoom" aria-label="放大图片，Nsight Compute中的屋顶线与硬件利用率"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2024/06/the-roofline-analysis-graph-in-Nsight-Compute.png" alt="Nsight Compute中的屋顶线与硬件利用率" width="624" height="296" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · Nsight Compute中的屋顶线与硬件利用率　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2024/06/the-roofline-analysis-graph-in-Nsight-Compute.png">看原图</a> · <a href="https://developer.nvidia.com/blog/accelerating-hpc-applications-with-nsight-compute-roofline-analysis/">出处</a></figcaption></figure>
+<p>图上的斜线表示数据供应的限制，水平部分表示算术上限。看点在什么位置之前，先核对每字节的运算数按哪一级存储统计，水平线对应哪种运算精度。</p>
+<p>假设这层的权重是4096×4096，右边权重本身就有32MiB。把输入从4096行改成一行，点积数下降到原来的四千零九十六分之一，这32MiB权重却仍可能要读一遍。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">输入行数</th>
+<th scope="col">输入与输出合计</th>
+<th scope="col">加上一次权重读取</th>
+<th scope="col">每字节对应的浮点运算数</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>16KiB</td>
+<td>32MiB加16KiB</td>
+<td>约1</td>
+</tr>
+<tr>
+<td>512</td>
+<td>8MiB</td>
+<td>40MiB</td>
+<td>409.6</td>
+</tr>
+<tr>
+<td>4096</td>
+<td>64MiB</td>
+<td>96MiB</td>
+<td>约1365.3</td>
+</tr>
+</tbody></table></div>
+<p>这里先假定输入和权重各读一次、输出写一次，忽略工作区和跨调用缓存。运算数除以这三笔字节数叫算术强度。若同一份权重服务许多行输入，搬一次权重就能做更多计算。单行时，把计算单元换得更快，时间也可能主要花在等数据。用<a href="02-知识点/K03-用Roofline找性能上限.md">Roofline练习</a>可进一步估算这两种限制的交点。</p>
+<p>因此要从真实工作里抽形状。请求逐个生成时记这一轮实际凑了多少行，处理长输入时再记一次。保留精度、矩阵布局和连续性。把每档耗时乘以实际调用次数，比挑方阵成绩最好的那一档更有助于估算整步时间。</p>
+<h2>5 给两台八卡做一张逐卡记录表</h2>
+<p>从项目根目录运行<a href="02-知识点/实验/gpu_probe.py">单卡实验</a>。第一行只重放合成计时。它用128MiB复制和1、128、512行矩阵，和上面的256MiB、4096行扩展题有意分开。后两行属于不同机器，在已具备CUDA和PyTorch、各自恰好可见一张已分配整卡时，分别选择对应的一行。</p>
+<pre tabindex="0"><code>python3 -B 02-知识点/实验/gpu_probe.py
+python3 -B 02-知识点/实验/gpu_probe.py --live --expect A100
+python3 -B 02-知识点/实验/gpu_probe.py --live --expect H200
+</code></pre>
+<p>GPU异步执行时，主机函数返回，设备可能还在工作。程序用同一条流上的CUDA事件夹住十次操作，等待终点完成，再除以十。先做五次预热，再保留九组。取的是组内均值的中位数，得不到每次独立调用的P99。每组结束后还会验最后一次输出。具体输入与计时顺序见<a href="02-知识点/K03-测一次显存带宽和矩阵计算.md">单卡测量原课</a>。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">本轮要记什么</th>
+<th scope="col">A100服务器</th>
+<th scope="col">H200服务器</th>
+</tr></thead><tbody>
+<tr>
+<td>设备范围</td>
+<td>同机八张卡分次独立采样</td>
+<td>相同办法，保留作业内匿名卡号</td>
+</tr>
+<tr>
+<td>同一形状比较</td>
+<td>各卡中位与范围，标出慢卡</td>
+<td>同样计算，记录实际内核与版本</td>
+</tr>
+<tr>
+<td>排除条件变化</td>
+<td>复测慢卡并记录功率和其他负载</td>
+<td>核对驱动、频率、温度与功率限制</td>
+</tr>
+</tbody></table></div>
+<p>八张卡单独都快，只证明各自工作时表现正常。整机同时启动八路后，功率、主机线程、主机内存通道或互连可能成为共享限制。这要另开一轮，按共同墙钟窗口统计，不把八次独立峰值相加当作整机成绩。</p>
+<h2>6 练习，矩阵乘法快了，整步能快多少</h2>
+<p>设某次推理的串行关键路径耗时10毫秒，其中三次相同GEMM各用1毫秒。把三次都换成0.8毫秒的实现，其余操作不变。整步能提速25%吗？</p>
+<p>新时间是7+3×0.8=9.4毫秒。耗时减少6%，以单位时间完成次数计，提升约6.38%。若三次运算中有一部分原本和通信重叠，实际省下的时间还可能更少。下一节要把通信从整步里单独拎出来，弄清哪一段真的让请求停下来等。</p>
+<footer><a href="#unit-01">上一节<br><strong>01 同样每秒来五条请求，哪套服务能交付更多</strong></a><a href="#unit-03">下一节<br><strong>03 一对网口跑得快，十六张卡却等了很久</strong></a></footer></article>
+<article id="unit-03" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>通信瓶颈</span><span>第3节 / 共12节</span></div>
+<h1 tabindex="-1">03 一对网口跑得快，十六张卡却等了很久</h1><p>八卡A100和八卡H200一起训练，时间线上有一段很长的AllReduce。网络同事拿出一组单向写入测试，两台机器之间一对网口能跑到180Gb/s。训练同事拿出另一张表，集合通信的总线带宽写着31.46GB/s。把两个数换成相同单位，后者居然比前者更高。哪一份数据出了错？</p>
+<p>先看谁参加了测试，数据经过哪里，最后一列又是怎么算出来的。下面是独立的合成算例，不能据此推断两台机器的真实布线和速度。</p>
+<section class="lab compile" id="try-3">
+<h2>试一试，最后64MiB什么时候到</h2><p>512MiB等分到八条独立链路，同时出发。七条各200Gb/s，最后一条可以调速。忽略协议开销。</p>
+<div class="tools"><label>第八条（Gb/s）<select id="slowRate"><option>100</option><option>200</option><option>50</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 为什么先看一张拓扑表</h2>
+<p>把两张卡想成两间仓库。它们可能通过专用通道直接交换货物，也可能共用走廊。只挑最近的两间测一次，解释不了所有仓库同时出货时谁在排队。</p>
+<p>在已分配的测试环境里，分别查看两台机器的GPU和网卡相对位置。原始设备标识留在本机，对照表只保留作业内的代号。</p>
+<pre tabindex="0"><code>nvidia-smi topo -m
+nvidia-smi topo -mp
+</code></pre>
+<p>按<a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">NVIDIA拓扑命令说明</a>，第一张矩阵可以看到NVLink连接，第二张只看PCIe路径。先找一对GPU，再从各自那一行找到邻近的网卡。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">看到的标记</th>
+<th scope="col">说明什么</th>
+<th scope="col">下一次选哪组对照</th>
+</tr></thead><tbody>
+<tr>
+<td>NV后有数字</td>
+<td>两张卡之间存在聚合的NVLink连接</td>
+<td>先测同机设备间复制，再看集合通信</td>
+</tr>
+<tr>
+<td>PIX或PXB</td>
+<td>PCIe路径穿过的交换桥数量不同</td>
+<td>选一近一远两组，其他条件相同</td>
+</tr>
+<tr>
+<td>PHB或SYS</td>
+<td>经过主机桥，或还需跨NUMA节点互连</td>
+<td>记录CPU绑定和主存放置，分开看读写方向</td>
+</tr>
+</tbody></table></div>
+<p>NVLink连接得再快，跨服务器的数据仍要找到能出机的路径。拓扑表只描述连接关系。要确定应用到底走了哪条路，还要对照实际通信日志与端口计数变化。对齐容器内设备号的方法见<a href="06-智算硬件与系统架构/13-智算网络与高速互连实战/05-从GPU找到物理网口.md">从GPU找到物理网口</a>。</p>
+<h2>2 把一对网口和一对GPU分开测</h2>
+<figure><button class="zoom" aria-label="放大图片，同一节点内集合通信的带宽曲线"><img src="https://developer.nvidia.com/blog/wp-content/uploads/2018/09/IntraNodeBW-625x432.png" alt="同一节点内集合通信的带宽曲线" width="625" height="432" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 同一节点内集合通信的带宽曲线　<a href="https://developer.nvidia.com/blog/wp-content/uploads/2018/09/IntraNodeBW-625x432.png">看原图</a> · <a href="https://developer.nvidia.com/blog/scaling-deep-learning-training-nccl/">出处</a></figcaption></figure>
+<p>先看这张图里比较的是哪些设备和通信条件。把本机实验也按参与卡数、操作和消息大小分开，找出曲线开始趋平的位置。</p>
+<p>先给两端安排已有相同版本工具的独立测试窗口。第一轮只测主机内存之间的RDMA，也就是由网卡直接访问登记好的内存区域。第二轮只把缓冲区换到显存。若第一轮就不稳定，先排查链路和主机路径。</p>
+<p><a href="https://github.com/linux-rdma/perftest">perftest</a>中的<code>ib_write_bw</code>用于看持续写入带宽，<code>ib_write_lat</code>用往返时间的一半估计单向延迟。假设前者给出180Gb/s，除以8得到22.5GB/s。传64MiB的有效负载，按这个速率只算搬运约需2.98毫秒。后者若给出6微秒，只能推得往返约12微秒，无法确定去程和回程各占多少。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">保持消息大小与方向相同</th>
+<th scope="col">合成平均速率</th>
+<th scope="col">下一步要问什么</th>
+</tr></thead><tbody>
+<tr>
+<td>两边主存</td>
+<td>180Gb/s</td>
+<td>交换发起端后是否相近</td>
+</tr>
+<tr>
+<td>两边都选邻近网卡的GPU</td>
+<td>176Gb/s</td>
+<td>使用的缓冲区类型和网卡能否从日志确认</td>
+</tr>
+<tr>
+<td>只把A端换到较远GPU</td>
+<td>96Gb/s</td>
+<td>PCIe路径、共享上游、目标卡负载是否同时变了</td>
+</tr>
+<tr>
+<td>A端换回原卡</td>
+<td>175Gb/s</td>
+<td>重复换位还能复现多大差距</td>
+</tr>
+</tbody></table></div>
+<p>做真机对照时，按<a href="06-智算硬件与系统架构/13-智算网络与高速互连实战/08-实测一对端口的带宽与延迟.md">配对端口实测课</a>分别设置两端物理端口、连接参数和缓冲区。每轮记下工具实际报告的单位、方向、消息大小和平均值。显存注册失败要记为失败。用主存重测得到的数字，不能补进显存这一栏。</p>
+<h2>3 八条路有一条慢，为什么总速率只降一点</h2>
+<p>假定每台机器确有八条独立、同速的出机路径，先忽略协议开销。现在A要向H发送512MiB，平均分给八条路，每条64MiB。下面两条在项目根目录运行的命令只处理<a href="06-智算硬件与系统架构/13-智算网络与高速互连实战/fabric_lab.py">合成链路</a>，不访问网卡。</p>
+<pre tabindex="0"><code>python3 -B 06-智算硬件与系统架构/13-智算网络与高速互连实战/fabric_lab.py --nodes 2 --rate 200 --size 512 --fault none
+python3 -B 06-智算硬件与系统架构/13-智算网络与高速互连实战/fabric_lab.py --nodes 2 --rate 200 --size 512 --fault slow
+</code></pre>
+<p>先找<code>total_gbps</code>，再看<code>fixed_ms</code>。后者取八个分片里最晚到达的那个。每个分片的时间用字节数乘8，除以每秒比特数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">八条路的情况</th>
+<th scope="col">各路速率之和</th>
+<th scope="col">最快的一片</th>
+<th scope="col">全部收到</th>
+</tr></thead><tbody>
+<tr>
+<td>每条200Gb/s</td>
+<td>1600Gb/s</td>
+<td>2.68毫秒</td>
+<td>2.68毫秒</td>
+</tr>
+<tr>
+<td>七条200，末路100Gb/s</td>
+<td>1500Gb/s</td>
+<td>2.68毫秒</td>
+<td>5.37毫秒</td>
+</tr>
+</tbody></table></div>
+<p>加总速率只降6.25%，等分之后的交付时间却翻倍了。先完成的七条路径已经闲下来，最后一片仍在传。若能按速度重新分配，末路只承担512÷15约34.13MiB，理论上约2.86毫秒收齐。这个数字是调整切分的理想参照，实际通信库能否这样分配要另查。</p>
+<h2>4 把卡数和每次通信量一起带进公式</h2>
+<figure><button class="zoom" aria-label="放大图片，增加节点后的NCCL带宽对比"><img src="https://developer.nvidia.com/blog/wp-content/uploads/2018/09/InterNodeBW-625x362.png" alt="增加节点后的NCCL带宽对比" width="625" height="362" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 增加节点后的NCCL带宽对比　<a href="https://developer.nvidia.com/blog/wp-content/uploads/2018/09/InterNodeBW-625x362.png">看原图</a> · <a href="https://developer.nvidia.com/blog/scaling-deep-learning-training-nccl/">出处</a></figcaption></figure>
+<p>把视线从卡内移到跨节点。图中设备与本课不同，它示范如何比较规模变化。读本机结果时还要记录参与通信的网卡、物理路径和并行链路数。</p>
+<p>AllReduce让每个参与进程拿到所有输入的逐元素归约结果。假设每个进程各贡献64MiB数组，先以单个进程的输入大小除以操作耗时，得到算法带宽<code>algbw</code>。再按<a href="https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md">NCCL Tests的AllReduce定义</a>，乘以<code>2×(n−1)/n</code>得到折算总线带宽<code>busbw</code>，n为进程数。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">组规模</th>
+<th scope="col">假设耗时</th>
+<th scope="col">algbw，GB/s</th>
+<th scope="col">系数</th>
+<th scope="col">busbw，GB/s</th>
+</tr></thead><tbody>
+<tr>
+<td>单机八卡</td>
+<td>2毫秒</td>
+<td>33.554</td>
+<td>1.75</td>
+<td>58.720</td>
+</tr>
+<tr>
+<td>双机十六卡</td>
+<td>4毫秒</td>
+<td>16.777</td>
+<td>1.875</td>
+<td>31.457</td>
+</tr>
+</tbody></table></div>
+<p>为什么有这个系数？把数组均分为n块，沿环走n−1步把各块的和算出来，再走n−1步把结果发齐。每步发送一块，发送量相当于输入的<code>2×(n−1)/n</code>倍。这个解释帮助理解换算，实际实现也可能采用树或分层算法。</p>
+<p>回到开头。31.46GB/s由整组耗时和约定系数折算。单向22.5GB/s来自一对物理端口。它们的分子和参与范围都不同。要知道这对口到底为AllReduce传了多少，另取同一时段的发送计数增量，扣除或单列背景流量。接收端再记录同一份数据，不要加两次。</p>
+<h2>5 在两台八卡上逐层加入参与者</h2>
+<p>先用<a href="02-知识点/实验/collective_probe.py">K09测量脚本</a>重放单机样本，再看真正的<a href="https://github.com/NVIDIA/nccl-tests">NCCL Tests</a>命令。两套工具的统计方式不同。第一行看每轮最慢进程用时的分位数，后面各行对照正式迭代的计时结果。</p>
+<pre tabindex="0"><code>python3 -B 02-知识点/实验/collective_probe.py --cards 8 --samples
+</code></pre>
+<p>以下三行会实际占用GPU和网络。假设已分配隔离的测试节点，已有支持两种GPU、启用MPI的测试程序与Open MPI，当前位于测试工具目录。第一行在A、H两台的单机分配里各跑一次。后两行由双机作业的同一个启动端依次执行，每轮核实实际的进程和卡映射。若调度器已启动各进程，改用平台支持的等价布局，避免重复启动。</p>
+<pre tabindex="0"><code>mpirun -np 8 -N 8 ./build/all_reduce_perf -b 8K -e 64M -f 2 -g 1 -w 5 -n 20 -c 1
+mpirun -np 2 -N 1 ./build/all_reduce_perf -b 8K -e 64M -f 2 -g 1 -w 5 -n 20 -c 1
+mpirun -np 16 -N 8 ./build/all_reduce_perf -b 8K -e 64M -f 2 -g 1 -w 5 -n 20 -c 1
+</code></pre>
+<p><code>-np</code>指定总进程数，<code>-N</code>指定每节点进程数，默认每进程一个测试线程，<code>-g 1</code>让每个线程用一张卡。从8KiB到64MiB每次翻倍，每档预热5次、正式20次，另做结果校验。先看错误列，再比较相同大小、相同数据类型和同一原地或非原地列。完整排查步骤见<a href="06-智算硬件与系统架构/13-智算网络与高速互连实战/09-从八条链路到十六卡集合通信.md">十六卡集合通信</a>。</p>
+<h2>6 练习，十六卡的慢出现在哪一步</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">测量结果</th>
+<th scope="col">下一份有用的证据</th>
+</tr></thead><tbody>
+<tr>
+<td>一台单机八卡就慢</td>
+<td>同一机内逐对复制、拓扑与设备错误计数</td>
+</tr>
+<tr>
+<td>单机都正常，双机各一卡慢</td>
+<td>主存和显存的双向对照、网卡选择、传输后端</td>
+</tr>
+<tr>
+<td>各一卡正常，十六卡慢</td>
+<td>多口同跑、进程与网卡映射、各进程到达时刻</td>
+</tr>
+<tr>
+<td>基准测试正常，训练慢</td>
+<td>真实消息尺寸、调用次数、反向计算与通信的重叠</td>
+</tr>
+</tbody></table></div>
+<p>假设一轮训练有十个64MiB梯度桶，每次通信从2毫秒增加到4毫秒。能直接给整步加20毫秒吗？</p>
+<p>若十次全串行、都让后续计算等待，而且其他工作不变，可以这么估。若前九次都完整藏在其余计算里，只有最后一次挡住更新，整步可能只多2毫秒。先查原始时间线，再决定是查网络还是查提前到达的进程在等谁。</p>
+<footer><a href="#unit-02">上一节<br><strong>02 一张卡能搬多少数据，能算多少次乘加</strong></a><a href="#unit-04">下一节<br><strong>04 存储每秒能读多少，模型多久才能接第一条请求</strong></a></footer></article>
+<article id="unit-04" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>加载耗时</span><span>第4节 / 共12节</span></div>
+<h1 tabindex="-1">04 存储每秒能读多少，模型多久才能接第一条请求</h1><p>两台八卡服务器要一起装入一份384GiB的权重。存储团队刚交来一张表，随机读取每秒能完成13万多次操作。有人拿384除以13万，认为不到一秒就能装完。哪里出了问题？</p>
+<p>每次操作读多少字节还没说。即使全都读到了主存，权重也可能仍在等类型转换、重排或设备复制。我们从一个文件的读取开始，把停表的位置一步步移到服务入口。</p>
+<section class="lab compile" id="try-4">
+<h2>试一试，加快读盘能省几秒</h2><p>两机各读192GiB，与初始化同时开始。H200侧每秒读12GiB。两边读完且初始化完成后，再预热3秒。</p>
+<div class="tools"><label>A100侧读取（GiB/s）<select id="readRate"><option>8</option><option>12</option><option>16</option></select></label><label>初始化（秒）<select id="initSec"><option>22</option><option>10</option><option>30</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先看加载器在读什么</h2>
+<p>沿用<a href="10-智算存储与数据基础设施/09-把384GiB权重装进十六张卡.md">十六卡权重布局</a>。A100服务器负责前半段，H200服务器负责后半段，每段在八张卡上切分。两台各需192GiB净权重，每卡24GiB。假设文件中有索引，给出了每块张量的偏移和长度。</p>
+<p>试想一名进程先打开索引，再跳到文件里的某一段，读出几百MiB。另一名进程可能读同一个文件的另一段。单个进程看来连续的读取，到了共享存储上可能交错在一起。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">想解释的等待</th>
+<th scope="col">先造怎样的测试</th>
+<th scope="col">重点读哪一列</th>
+</tr></thead><tbody>
+<tr>
+<td>打开许多小分片很慢</td>
+<td>按原文件数单列打开、查询属性和关闭时间</td>
+<td>每秒能处理几个文件，最慢一批多久</td>
+</tr>
+<tr>
+<td>频繁访问离散位置</td>
+<td>固定小块随机读</td>
+<td>每秒完成次数与高分位延迟</td>
+</tr>
+<tr>
+<td>搬一大段连续权重</td>
+<td>固定大块顺序读</td>
+<td>每秒交付字节数</td>
+</tr>
+<tr>
+<td>只有全机一起启动才慢</td>
+<td>逐步增加同时读取的进程和机器</td>
+<td>同一时间窗口的总吞吐与最晚就绪者</td>
+</tr>
+</tbody></table></div>
+<p>后面用的fio可以绕开模型计算，只留下指定的I/O工作。拿一个文件反复随机读，测不到打开几万个文件的元数据开销。选择基准前，先把真正慢的那段操作说清楚。</p>
+<h2>2 从IOPS、带宽反推同时有多少笔在途</h2>
+<p>IOPS表示每秒完成的输入输出操作数。在块大小固定且每次都完整返回的条件下，带宽等于IOPS乘以每次的字节数。下面三行都是合成读数，一行只包含一种请求大小。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每次读取</th>
+<th scope="col">每秒完成次数</th>
+<th scope="col">每秒交付的数据量</th>
+</tr></thead><tbody>
+<tr>
+<td>4KiB</td>
+<td>131072</td>
+<td>512MiB</td>
+</tr>
+<tr>
+<td>64KiB</td>
+<td>16384</td>
+<td>1024MiB</td>
+</tr>
+<tr>
+<td>1MiB</td>
+<td>4096</td>
+<td>4096MiB</td>
+</tr>
+</tbody></table></div>
+<p>第一行的计算是131072×4096字节，除以1048576得到512MiB。第三行每秒完成次数只有第一行的三十二分之一，交付的数据却是八倍。若目标是给GPU连续送大块权重，只按IOPS排名会选错。</p>
+<p>队列深度常写作QD。假定每次都等上一笔完成才发下一笔，一笔读完平均需要1毫秒，忽略中间间隙，一秒大约能完成1000笔。改成多笔同时在途，设备就有机会让不同请求重叠处理。但增大队列也可能只带来更多排队。</p>
+<p>稳定窗口内，按同一个提交和完成边界统计，平均在途笔数约等于每秒完成次数乘以平均在途秒数。第一行若实际平均在途16笔，平均耗时约为16÷131072秒，即122.07微秒。这里用的是观测到的平均在途量。把命令行指定的最大深度32代入，或者把平均耗时换成P99，推导就不成立。</p>
+<h2>3 用fio做一次只读对照</h2>
+<p>在已分配的Linux测试环境中，进入专用练习目录。假设已有一个实际写满、内容为合成数据的8GiB普通文件<code>bench-read.bin</code>。先核对文件归属、大小与所在挂载，确认已有Flexible I/O Tester且支持libaio。没有这个文件就直接按下一节算例练习。不要指向裸盘、业务文件或线上共享路径。</p>
+<p>下面的Bash代码把四次测试限制在同一个现有文件。读操作也会占用设备带宽，安排在隔离窗口。若无法直接读或工具报告错误，停在失败那一行，保留错误与挂载类型。</p>
+<pre tabindex="0"><code>(
+  set -eu
+  file=./bench-read.bin
+  test -f "$file" &amp;&amp; test ! -L "$file" &amp;&amp; test -r "$file" || exit 1
+  test "$(stat -c %s "$file")" -eq 8589934592
+  findmnt -T "$file" -o FSTYPE
+  fio --version
+  opts=(--readonly --allow_file_create=0 --filename="$file"
+        --ioengine=libaio --direct=1 --invalidate=0 --numjobs=1
+        --time_based --runtime=20 --ramp_time=5 --randrepeat=1)
+  for depth in 1 32
+  do
+    fio --name="small-$depth" "${opts[@]}" --rw=randread --bs=4k --iodepth="$depth"
+    fio --name="large-$depth" "${opts[@]}" --rw=read --bs=1m --iodepth="$depth"
+  done
+)
+</code></pre>
+<p><a href="https://github.com/axboe/fio/blob/master/HOWTO.rst">官方fio手册</a>列出了这些参数的作用。<code>--readonly</code>阻止写入和丢弃操作，<code>--allow_file_create=0</code>禁止缺文件时创建，<code>--invalidate=0</code>关闭主动失效文件缓存的步骤。<code>--direct=1</code>请求直接I/O，不能据此断言设备或远端存储没有缓存。每档预运行5秒后计20秒。固定时长可能重复读取文件，因此要保存实际读量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">报告字段</th>
+<th scope="col">读数之前先核对什么</th>
+</tr></thead><tbody>
+<tr>
+<td>IOPS、BW</td>
+<td>块大小、方向、二进制与十进制单位</td>
+</tr>
+<tr>
+<td>slat、clat、lat</td>
+<td>提交开销、提交到完成、两段合起来各花多久，表头单位可能不同</td>
+</tr>
+<tr>
+<td>clat percentiles</td>
+<td>默认完成延迟分位数，不能拿来代替整次模型请求延迟</td>
+</tr>
+<tr>
+<td>IO depths</td>
+<td>实际深度分布是否达到要求，异步引擎与文件系统是否支持</td>
+</tr>
+<tr>
+<td>err</td>
+<td>非零时停止比较，先查失败阶段与对齐要求</td>
+</tr>
+</tbody></table></div>
+<p>同一行负载先比较深度1和32。若要单独研究块大小，再固定顺序读，分别取4KiB和1MiB。直接拿上面的两条命令比较，会同时改变块大小和访问顺序。</p>
+<h2>4 找到决定十六张卡何时就绪的那一台</h2>
+<p>假设这次直接量到了两台同时读取时，每台每秒交到加载器手中的<strong>有效权重</strong>。两个启动器同时开工，暂时忽略读取之外的工作。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">机器</th>
+<th scope="col">所需净荷</th>
+<th scope="col">并发时有效读速</th>
+<th scope="col">读完用时</th>
+</tr></thead><tbody>
+<tr>
+<td>八卡A100</td>
+<td>192GiB</td>
+<td>8GiB/s</td>
+<td>24秒</td>
+</tr>
+<tr>
+<td>八卡H200</td>
+<td>192GiB</td>
+<td>12GiB/s</td>
+<td>16秒</td>
+</tr>
+</tbody></table></div>
+<p>H端在第16秒读完，A端还有64GiB。两段都齐全要等到第24秒。所以整份模型从开始到读完的有效速度为384÷24=16GiB/s。把8和12直接相加，只能描述两台同时保持该速率的前16秒。</p>
+<p>若这两个速度分别来自单机独占存储的测试，就连24秒也只能写作理想估算。比如共享出口总计只能供给12GiB/s，光读完整份384GiB就至少要32秒。要在两端同时读取时再量一次，观察先结束的一台释放带宽后另一台是否提速。</p>
+<h2>5 比较经过主存与直接读入显存</h2>
+<figure><button class="zoom" aria-label="放大图片，NVMe与GPU之间的中转路径和直接路径"><img src="https://developer.nvidia.com/blog/wp-content/uploads/2019/08/GPUDirect-Fig-1-New.png" alt="NVMe与GPU之间的中转路径和直接路径" width="2397" height="1202" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · NVMe与GPU之间的中转路径和直接路径　<a href="https://developer.nvidia.com/blog/wp-content/uploads/2019/08/GPUDirect-Fig-1-New.png">看原图</a> · <a href="https://developer.nvidia.com/blog/gpudirect-storage/">出处</a></figcaption></figure>
+<p>对照两条路径，找出经过主机内存的那一次中转。若测试只量到主机内存为止，它并没有覆盖权重进入显存的最后一段。</p>
+<p>普通路径把内容先放进主机缓冲区，再复制到GPU。GPUDirect Storage简称GDS，在满足条件的路径上可以让存储设备与显存之间直接传输数据。应用仍要安排文件访问、目标位置和完成等待。上面的fio命令把数据读进主机缓冲区，不能证明加载器使用了GDS。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要比较的环节</th>
+<th scope="col">两条路径都要保留什么</th>
+</tr></thead><tbody>
+<tr>
+<td>读前</td>
+<td>同一份文件、相同偏移与长度、同一目标GPU、相同缓存状态</td>
+</tr>
+<tr>
+<td>传输中</td>
+<td>有效字节数、CPU用量、设备复制记录、实际并发</td>
+</tr>
+<tr>
+<td>读后</td>
+<td>等待目标数据可用，核对内容与张量布局</td>
+</tr>
+<tr>
+<td>服务启动</td>
+<td>记录所有进程就绪、预热完成及首条固定请求通过的时刻</td>
+</tr>
+</tbody></table></div>
+<p>在<a href="10-智算存储与数据基础设施/07-从存储直接读进GPU.md">直接读取课</a>的环境核对之后，用<a href="https://docs.nvidia.com/gpudirect-storage/troubleshooting-guide/user-space-counters-in-gpudirect-storage.html">NVIDIA的cuFile统计说明</a>检查同一进程同一窗口的<code>Read.n</code>、<code>Read.posix</code>与错误计数变化。按请求次数统计时，一次大读和一次小读都算一笔。即使100次读取只有两次走POSIX，也不能据此写98%的字节走了直接路径。还要看实际大小、对齐和执行记录。</p>
+<h2>6 练习，搬运快了八秒，启动能省多少</h2>
+<p>先在项目根目录用<a href="10-智算存储与数据基础设施/load_lab.py">小文件实验</a>练习校验。程序用Python标准库创建临时合成文件并在主存中重组，默认结束时清理。观察<code>payload_bytes</code>与<code>problems</code>。按<a href="10-智算存储与数据基础设施/13-双机加载验收与排障.md">加载验收课</a>还可验证分片重复却字节总数不变的情况。</p>
+<pre tabindex="0"><code>python3 -B 10-智算存储与数据基础设施/load_lab.py
+</code></pre>
+<p>最后回到24秒的算例。假设A端提速到12GiB/s，两边第16秒读完。另有一条与读盘同时开始的初始化任务耗时22秒。两项都完成后，还需串行预热3秒才能对外服务。</p>
+<p>旧流程要等24秒再预热，共27秒。新流程要等初始化结束，再预热，共25秒。存储计时少8秒，用户只早2秒用上服务。若还想缩短启动，下一次先找出初始化的22秒花在了哪里。</p>
+<footer><a href="#unit-03">上一节<br><strong>03 一对网口跑得快，十六张卡却等了很久</strong></a><a href="#unit-05">下一节<br><strong>05 一秒交付了多少条按时完成的回答</strong></a></footer></article>
+<article id="unit-05" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>达标吞吐</span><span>第5节 / 共12节</span></div>
+<h1 tabindex="-1">05 一秒交付了多少条按时完成的回答</h1><p>一轮测试里，最快的请求100毫秒就看到了正文。工程师把它挑出来展示，用户却说这条回答根本不能用。再往后翻，900毫秒时连接断了。</p>
+<p>在后端服务里，我们常在请求结束时打一个耗时。大模型会把一条回答拆成多次推送。想知道用户等了多久，至少要记住什么时候能读到第一段、什么时候读到最后一段、什么时候知道回答已经完整。本节把六次请求留在同一张表里，看看不同指标各自会漏掉什么。</p>
+<section class="lab compile" id="try-5">
+<h2>试一试，筛出按时交付的回答</h2><p>正文里的六条请求都在4秒内结算。E断流，其他五条正常。首段和结束两项都不超过上限才达标。</p>
+<div class="tools"><label>首段上限（毫秒）<select id="firstMs"><option>500</option><option>480</option><option>510</option></select></label><label>结束上限（毫秒）<select id="endMs"><option>2000</option><option>1800</option><option>2100</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 把第一条流拆开</h2>
+<figure><button class="zoom" aria-label="放大图片，一次推理请求的端到端延迟拆分"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/end-to-end-request-latency.png" alt="一次推理请求的端到端延迟拆分" width="1999" height="670" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 一次推理请求的端到端延迟拆分　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/end-to-end-request-latency.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></figcaption></figure>
+<p>沿时间轴找出网络、排队、输入处理和逐步生成。服务端完成最后一次计算时，客户端也许还没读到结束标记。同一张报表只能采用提前约定好的起止点。</p>
+<p>假设客户端使用同一个单调时钟。把发起请求记为0毫秒。A是一道不含隐藏推理的合成短答题，分词器确认一共生成了5个词元。服务采用流式对话协议，正文之外还会发送角色信息、终止原因和流结束标志。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">相对时刻，毫秒</th>
+<th scope="col">客户端读到什么</th>
+<th scope="col">怎么记</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">40</td>
+<td>HTTP响应头</td>
+<td>只记连接已得到响应</td>
+</tr>
+<tr>
+<td class="right">70</td>
+<td>角色字段，正文为空</td>
+<td>还没有可见回答</td>
+</tr>
+<tr>
+<td class="right">300</td>
+<td>正文第1个词元</td>
+<td>第一次出现可见文本</td>
+</tr>
+<tr>
+<td class="right">320</td>
+<td>正文第2个词元</td>
+<td>离上一段20毫秒</td>
+</tr>
+<tr>
+<td class="right">620</td>
+<td>正文第3、4、5个词元一起到</td>
+<td>离上一段300毫秒</td>
+</tr>
+<tr>
+<td class="right">660</td>
+<td>终止原因为<code>stop</code></td>
+<td>核对结束原因</td>
+</tr>
+<tr>
+<td class="right">700</td>
+<td><code>[DONE]</code></td>
+<td>本题的交付结束点</td>
+</tr>
+</tbody></table></div>
+<p><strong>首词延迟TTFT。</strong> 本卷以发出请求到第一份非空白正文为准，A等了300毫秒。响应头只能证明对端开始响应。把70毫秒的空角色事件当成首词，会把等待低估230毫秒。遇到推理模型，先约定是在量推理流的开始，还是用户能见到的答案开头。</p>
+<p><strong>端到端延迟E2E，也写作E2EL。</strong> 如果量到末个内容词元，A用了620毫秒。本卷的短答验收要求确认整条流正常收完，所以另记完整结束耗时700毫秒，用它判断是否达标。这80毫秒可能包含尾部事件或缓冲等待。只存最后一个时刻，事后就难分辨延迟来自生成还是收尾。</p>
+<h2>2 卡顿300毫秒，平均每词却只有80毫秒</h2>
+<figure><button class="zoom" aria-label="放大图片，连续生成词元之间的时间间隔"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/itl-average-time-between-consecutive-token-generations.png" alt="连续生成词元之间的时间间隔" width="1999" height="915" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 连续生成词元之间的时间间隔　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/itl-average-time-between-consecutive-token-generations.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></figcaption></figure>
+<p>先数图上有几个输出，再数中间有几段间隔。如果传输层合并了相邻输出，客户端能看到的间隔还会进一步减少。</p>
+<p>看一遍A的正文，再把三段的到达时间写成300、320、620。第一段已有一个词元，从第一段到最后一段还来了4个。因此平均每个后续输出词元的时间TPOT为<code>(620−300)÷(5−1)=80</code>毫秒。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">想回答的问题</th>
+<th scope="col">本题怎么算</th>
+<th scope="col">A的结果</th>
+</tr></thead><tbody>
+<tr>
+<td>两次内容推送之间等了多久</td>
+<td>按事件时间相减</td>
+<td>20、300毫秒</td>
+</tr>
+<tr>
+<td>最后一次推送如果均摊到新增词元呢</td>
+<td>300毫秒除以3</td>
+<td>100毫秒/词元</td>
+</tr>
+<tr>
+<td>第一词之后平均多久得到一个词元</td>
+<td>首末内容时间差除以后续词元数</td>
+<td>80毫秒/词元</td>
+</tr>
+<tr>
+<td>用户最长一次看不到新内容有多久</td>
+<td>相邻正文推送的最大间隔</td>
+<td>300毫秒</td>
+</tr>
+</tbody></table></div>
+<p>报告里的ITL通常译作相邻词元延迟。需要先看它的每个样本代表什么。<a href="https://docs.nvidia.com/nim/benchmarking/llm/metrics">NVIDIA的指标说明</a>在示例里按请求计算平均间隔，而<a href="02-知识点/K11.md">原有K11课</a>还讨论了相邻事件的采样。流合并时，客户端并不知道第三个和第四个词元各自在GPU上何时产生。把一段300毫秒拆成三个100毫秒可以做均摊，无法还原真实的三个时刻。</p>
+<p>如果第一段就含多个词元，用首段抵达时间去代表第一个词元，还会把早期生成间隔压掉。遇到只输出一个词元的成功请求，本卷仍计入首词和吞吐统计，TPOT留空。它没有第二个词元，谈不上后续间隔。</p>
+<h2>3 先给六次尝试判结果</h2>
+<p>下面是4秒固定窗口内的合成记录，所有终态都在窗口内。每行的两个时间相对该请求各自的起点。成功要求收到有效正文、正常的<code>stop</code>和<code>[DONE]</code>。再要求首段不超过500毫秒、完整结束不超过2000毫秒，三项同时满足才算达标。这只是本题的服务目标，不检查回答的事实质量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">请求</th>
+<th scope="col">首段毫秒</th>
+<th scope="col">结束或断开毫秒</th>
+<th scope="col">成功输出词元</th>
+<th scope="col">结论</th>
+</tr></thead><tbody>
+<tr>
+<td>A</td>
+<td class="right">300</td>
+<td class="right">700</td>
+<td class="right">5</td>
+<td>达标</td>
+</tr>
+<tr>
+<td>B</td>
+<td class="right">500</td>
+<td class="right">2000</td>
+<td class="right">10</td>
+<td>两项刚好达标</td>
+</tr>
+<tr>
+<td>C</td>
+<td class="right">510</td>
+<td class="right">1500</td>
+<td class="right">8</td>
+<td>成功，首段晚</td>
+</tr>
+<tr>
+<td>D</td>
+<td class="right">480</td>
+<td class="right">2100</td>
+<td class="right">12</td>
+<td>成功，收尾晚</td>
+</tr>
+<tr>
+<td>E</td>
+<td class="right">100</td>
+<td class="right">900</td>
+<td class="right">未计</td>
+<td>断流，失败</td>
+</tr>
+<tr>
+<td>F</td>
+<td class="right">200</td>
+<td class="right">400</td>
+<td class="right">1</td>
+<td>达标，TPOT缺失</td>
+</tr>
+</tbody></table></div>
+<p>E在故障排查表里仍有100毫秒的首段记录。把它从成功组剔除后，成功首段依次是200、300、480、500、510毫秒。按最近秩法取P95，五个样本向上取整到第5个，得到510毫秒。本题样本只够练计算，无法据此判断线上长期尾延迟。</p>
+<p>再单独统计两个条件。成功组有四条首段达标，也有四条按时结束，但第一组里包含D，第二组里包含C。<strong>同时满足的只有A、B、F。</strong> 分别统计两个条件的通过率后取较小值，会多算一条。</p>
+<h2>4 同样的四秒，为什么有四种吞吐</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">表头应写清楚什么</th>
+<th scope="col">分子</th>
+<th scope="col">结果</th>
+</tr></thead><tbody>
+<tr>
+<td>发起速率，尝试/秒</td>
+<td>6次实际发起</td>
+<td class="right">1.5</td>
+</tr>
+<tr>
+<td>成功请求吞吐，成功QPS</td>
+<td>5次正常完成</td>
+<td class="right">1.25</td>
+</tr>
+<tr>
+<td>成功输出吞吐，输出TPS</td>
+<td>5+10+8+12+1个词元</td>
+<td class="right">9</td>
+</tr>
+<tr>
+<td>达标请求吞吐，Goodput</td>
+<td>3次同时通过</td>
+<td class="right">0.75</td>
+</tr>
+</tbody></table></div>
+<p>把TPS标成输出词元/秒，别让读者误当成事务/秒。若报告另计输入加输出，把两种吞吐分列。同一秒里多条请求可以同时推进，不能把各自耗时相加当整机观测时长。成功输出如何计数也要说明来源。如果某条成功请求缺少用量字段且无法重算，标出缺失并暂停比较完整的成功输出吞吐。</p>
+<p>A单独算又会得到不同答案。生成阶段按4个后续词元除以0.32秒，约12.5词元/秒。把首段等待和收尾算进去，5个词元除以0.7秒只剩约7.14词元/秒。两者都无法直接预言八张卡在整整一分钟里能完成多少条按时回答。</p>
+<h2>5 从现有实验里找证据</h2>
+<p>在<a href="03-经典框架与实战/实验/stream_bench.py">流式采样程序</a>里，先打开一组逐请求记录，再读汇总。若没有采样文件，可以沿<a href="03-经典框架与实战/README.md">框架共用实验</a>查看合成事件示例。下面这份对应关系能帮助你在八卡A100与八卡H200之间选出同口径字段。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要填的列</th>
+<th scope="col">从哪里取</th>
+<th scope="col">先查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>首段和末段</td>
+<td><code>first_ms</code>、<code>last_ms</code></td>
+<td>是否只看非空白正文</td>
+</tr>
+<tr>
+<td>请求结束耗时</td>
+<td><code>(end_s−start_s)×1000</code></td>
+<td>状态是否正常，计到哪个结束事件</td>
+</tr>
+<tr>
+<td>内容最大间隔</td>
+<td><code>max_gap_ms</code></td>
+<td>有没有两次以上的内容事件</td>
+</tr>
+<tr>
+<td>整组时间</td>
+<td><code>wall_s</code></td>
+<td>它按最早发起到最后结束计时，本节手算采用固定4秒</td>
+</tr>
+</tbody></table></div>
+<p>比较两台机器时，先对齐同一批输入、模型和分词器、并行分组、缓存初态及请求到达计划。若H200的成功首段P95更小，同时超时更多，先查失败请求是否集中在长输入，再决定要不要调度更多流量过去。两边都列出成功数、尝试数、共同达标数与完整时间窗口，缺任一项都先补记录。</p>
+<h2>6 练习，服务只改了收尾</h2>
+<p>假设只把D的完整结束从2100毫秒压到1950毫秒，其余记录不变，四秒窗口也不变。研发说输出速度提升了三分之一。你会给哪一列签字？</p>
+<p>达标数从3变4，每秒达标请求从0.75变1，提升约三分之一。成功输出仍是36个词元，成功输出吞吐仍为9词元/秒。成功首段P95也没动。真正改变的是D赶上了结束期限。</p>
+<p>再把B的收尾改成2001毫秒。D带来的收益被B抵消，汇总又回到每秒0.75条达标请求。比较两个版本时保留同一请求编号，就能查出谁改善了、谁退化了。</p>
+<footer><a href="#unit-04">上一节<br><strong>04 存储每秒能读多少，模型多久才能接第一条请求</strong></a><a href="#unit-06">下一节<br><strong>06 同一场一秒钟的停顿，为什么一次只测到一条慢请求</strong></a></footer></article>
+<article id="unit-06" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>到达过程</span><span>第6节 / 共12节</span></div>
+<h1 tabindex="-1">06 同一场一秒钟的停顿，为什么一次只测到一条慢请求</h1><p>一台服务每秒收到10条新问题，偶尔会停顿一秒。压测报告里偏偏只有第一个请求慢，后面九个都只花了10毫秒。用户说自己也等了大半秒，难道有人把时间记错了？</p>
+<p>先别看GPU占用率。拿一张纸，写下第一个请求没完成时，第二个本该什么时候出发。这个答案决定了压测代表哪一种用户。</p>
+<section class="lab compile" id="try-6">
+<h2>试一试，平均每秒十条，会不会撞在一起</h2><p>假设请求按恒定速率的泊松过程独立到达。预先圈定一个观察窗口，求窗口内出现多条请求的概率。</p>
+<div class="tools"><label>平均每秒到达<select id="arrivalRate"><option>10</option><option>5</option><option>20</option></select></label><label>观察窗口（毫秒）<select id="windowMs"><option>100</option><option>50</option><option>200</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 并发数和每秒请求数控制不同的事</h2>
+<figure><button class="zoom" aria-label="放大图片，并发增加时吞吐和延迟的变化"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/llm-fig-1-png.webp" alt="并发增加时吞吐和延迟的变化" width="876" height="539" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 并发增加时吞吐和延迟的变化　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/llm-fig-1-png.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-inference-benchmarking-how-much-does-your-llm-inference-cost/">出处</a></figcaption></figure>
+<p>沿曲线追踪一次并发提升。当吞吐只多一点、等待却明显增长时，继续加压能找到饱和区，至于线上能用多少，还要回到请求级的延迟约束。</p>
+<p>在餐厅里，让四个固定的客人吃完一份再点下一份，厨房忙时他们会自然放慢点单。换成街上的外卖订单，每分钟还会有人下单，上一位没拿到餐并不会阻止下一位进来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">发压办法</th>
+<th scope="col">下一条由谁触发</th>
+<th scope="col">服务变慢时会看到什么</th>
+<th scope="col">适合回答什么</th>
+</tr></thead><tbody>
+<tr>
+<td>闭环，固定并发</td>
+<td>完成一条就补一条，保持在途数量</td>
+<td>同一批客户发得慢了</td>
+<td>固定数量的活跃会话能用多快</td>
+</tr>
+<tr>
+<td>开环，按时间发起</td>
+<td>预先确定的到达时间</td>
+<td>若能力不足，等待和在途量增加</td>
+<td>外部持续进来这么多请求能不能接住</td>
+</tr>
+<tr>
+<td>按时间计划并限制并发</td>
+<td>到点还要拿到一个空位</td>
+<td>部分请求可能晚发或漏发</td>
+<td>上游有限流时，保护了谁，谁在等</td>
+</tr>
+</tbody></table></div>
+<p>并发4只说明同一时刻最多有4条未完成，无法直接换成4请求/秒。假设持续有4条在途，没有额外思考时间，平均每条0.2秒，稳态每秒约完成20条。平均响应时间变成1秒，就只剩约4条。这里用到稳态关系<code>平均在途数≈实际完成率×平均停留时长</code>。三项的边界要一致。只数GPU执行中的请求，却把网关等待算进时长，结果就对不上。队列持续长大时也别把这个简算当成容量保证。</p>
+<h2>2 把漏掉的九条等待补回时间线</h2>
+<p>下面只设一个先进先出的服务位置，故意让第一条占住它1000毫秒，此后每条只占10毫秒。开放到达计划从0开始，每100毫秒一条，一共十条。假设发压端完全跟得上。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">第几条</th>
+<th scope="col">计划并实际发起</th>
+<th scope="col">能开始处理</th>
+<th scope="col">完成时刻</th>
+<th scope="col">从到达到完成</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">1000</td>
+<td class="right">1000</td>
+</tr>
+<tr>
+<td>2</td>
+<td class="right">100</td>
+<td class="right">1000</td>
+<td class="right">1010</td>
+<td class="right">910</td>
+</tr>
+<tr>
+<td>3</td>
+<td class="right">200</td>
+<td class="right">1010</td>
+<td class="right">1020</td>
+<td class="right">820</td>
+</tr>
+<tr>
+<td>6</td>
+<td class="right">500</td>
+<td class="right">1040</td>
+<td class="right">1050</td>
+<td class="right">550</td>
+</tr>
+<tr>
+<td>10</td>
+<td class="right">900</td>
+<td class="right">1080</td>
+<td class="right">1090</td>
+<td class="right">190</td>
+</tr>
+</tbody></table></div>
+<p>单位都是毫秒。第二条等了900毫秒，再算10毫秒。第三条晚来100毫秒，却只晚结束10毫秒，耗时缩短了90毫秒。十条端到端时间从1000递减到190，平均595毫秒。</p>
+<p>现在让一个闭环客户端发同样多的请求。第一条占住客户端，到1000毫秒才发第二条，随后每10毫秒补一条。十条耗时是1000和九个10，平均109毫秒。两场都是十条，都是1090毫秒结束，吞吐相同，平均延迟却差了五倍多。</p>
+<p>如果要模拟的正是一位等回答再追问的用户，闭环记录完全合理。如果想描述每100毫秒独立到来的外部需求，客户端却在服务停顿时也跟着停，就漏掉了本该遇到排队的请求。这种偏差叫协调遗漏。可对照<a href="https://github.com/giltene/wrk2">wrk2对协调遗漏的解释</a>。只把旧的十条延迟重新排序，找不回从未发出的请求。</p>
+<h2>3 平均每秒十条，为什么也会突然来三条</h2>
+<p>等间隔每100毫秒到一条，观察预先对齐的100毫秒窗口，正好一条。换成独立随机到达，可以用泊松过程构造对照。设平均速率λ为每秒10条，间隔服从均值为0.1秒的指数分布。接下来某个固定100毫秒窗口里的平均条数就是<code>10×0.1=1</code>。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">一个100毫秒窗口</th>
+<th scope="col">怎样算</th>
+<th scope="col">概率约为</th>
+</tr></thead><tbody>
+<tr>
+<td>一条都没有</td>
+<td>e的负一次方</td>
+<td class="right">36.8%</td>
+</tr>
+<tr>
+<td>恰好一条</td>
+<td>1乘e的负一次方</td>
+<td class="right">36.8%</td>
+</tr>
+<tr>
+<td>至少两条</td>
+<td>1减去前两项</td>
+<td class="right">26.4%</td>
+</tr>
+<tr>
+<td>至少三条</td>
+<td>上一项再减去恰好两条的概率</td>
+<td class="right">8.0%</td>
+</tr>
+</tbody></table></div>
+<p>所以平均到达率一样，队列也可能很不同。把下一段当成独立的Python练习。它只生成计划，完全不发请求。记录一次生成的时间序列，两台服务器使用同一份，避免一边碰上更多扎堆请求。</p>
+<pre tabindex="0"><code>from random import Random
+rng = Random(17)
+t = 0.0
+for index in range(10):
+    t += rng.expovariate(10)
+    print(index, round(t * 1000, 2))
+</code></pre>
+<p>这里第一次到达也经过随机等待。十次到达不保证恰好在一秒内完成。若真实请求每天整点成批进来，同一对话还有连续追问，优先保留这些时间关系，再用泊松流作参照。<a href="https://docs.nvidia.com/aiperf/benchmark-modes/load-generator-options-reference">AIPerf负载选项</a>区分固定计划、目标速率和并发模式。</p>
+<h2>4 当发压机自己排起了队</h2>
+<p>一条请求计划100毫秒发出，工作线程到170毫秒才执行。服务接到后运行顺利，610毫秒出现首段，940毫秒收全。把这四个时刻都记下来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要核对的量</th>
+<th scope="col">相减结果</th>
+<th scope="col">它能说明什么</th>
+</tr></thead><tbody>
+<tr>
+<td>发起迟到</td>
+<td class="right">170−100=70毫秒</td>
+<td>计划与实际相差多大</td>
+</tr>
+<tr>
+<td>发出到首段</td>
+<td class="right">610−170=440毫秒</td>
+<td>本卷按实际发起算的TTFT达标</td>
+</tr>
+<tr>
+<td>计划到首段</td>
+<td class="right">610−100=510毫秒</td>
+<td>若需求在计划时已产生，用户可能已等过期限</td>
+</tr>
+<tr>
+<td>发出到收全</td>
+<td class="right">940−170=770毫秒</td>
+<td>服务侧对照所用的完整时长</td>
+</tr>
+</tbody></table></div>
+<p>迟到的70毫秒发生在发送之前。先查发压端的CPU、分词和连接池、线程可用性、并发限制，再判断哪些属于模拟的真实网关等待。不能把它自动算成GPU排队，也不能悄悄删掉它。直接跳过迟到请求时，另列计划数、实际发出数、漏发数。若要描述计划需求的达标比例，分母仍用所有计划请求。</p>
+<p><a href="https://docs.vllm.ai/en/stable/cli/bench/serve/">vLLM的压测选项</a>允许同时设置目标速率和并发上限。把目标写成每秒100条，若最终只发出每秒60条，报告先按实际到达量描述服务表现。要验100条的目标，应先找出另外40条去了哪里。</p>
+<h2>5 在两台八卡上怎样找容量边界</h2>
+<p>先在项目根目录做两次<a href="03-经典框架与实战/实验/arrival_lab.py">离线到达实验</a>，复用<a href="03-经典框架与实战/从单卡读数到八卡服务.md">八卡服务课</a>的16条短答。它另用首段120、完整200毫秒的紧门槛，保留原题条件。</p>
+<pre tabindex="0"><code>python3 -B 03-经典框架与实战/实验/arrival_lab.py --interval-ms 100
+python3 -B 03-经典框架与实战/实验/arrival_lab.py --interval-ms 25
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">合成负载</th>
+<th scope="col">TP2四副本</th>
+<th scope="col">TP4两副本</th>
+<th scope="col">TP8单副本</th>
+</tr></thead><tbody>
+<tr>
+<td>每100毫秒一条，首段P95</td>
+<td class="right">56毫秒</td>
+<td class="right">40毫秒</td>
+<td class="right">32毫秒</td>
+</tr>
+<tr>
+<td>每25毫秒一条，首段P95</td>
+<td class="right">116毫秒</td>
+<td class="right">306毫秒</td>
+<td class="right">857毫秒</td>
+</tr>
+<tr>
+<td>每25毫秒一条，达标数</td>
+<td class="right">16</td>
+<td class="right">6</td>
+<td class="right">2</td>
+</tr>
+</tbody></table></div>
+<p>低负载的第一名，在高负载时排队最久。复算之后，再给八卡A100和八卡H200各做一张实机计划表。固定模型、精度、分片、缓存和输入分布。先测固定并发曲线，找到吞吐增长放缓的附近。再围绕这个区域按相同到达计划逐档复测，用本卷500与2000毫秒的目标重新验。每档单独预热、记录稳态和排空，增加时长复查队列趋势。若服务出错、等待持续上升或已触及约定资源上限，停止加压并保留这档的记录。</p>
+<h2>6 练习，报告声称每秒能接住40条</h2>
+<p>一分钟计划2400条，发压端漏发240条。其余请求中有2052条在这一分钟内正常收完并达标，另外108条到截止时仍未结束。先算三个速率。</p>
+<p>目标40条/秒，实际发起36条/秒，窗口内达标34.2条/秒。那108条仍是在途请求，不能当成已经失败或已经成功。等它们排空，再按各自起止时刻判定结果，补充报告整个请求批次的达标比例。下一轮先解决漏发，保留排空时长，观察在途量是否随时间累积。现在还证明不了持续接住每秒40条。</p>
+<footer><a href="#unit-05">上一节<br><strong>05 一秒交付了多少条按时完成的回答</strong></a><a href="#unit-07">下一节<br><strong>07 同一台服务换了压测工具，首词为什么快了400毫秒</strong></a></footer></article>
+<article id="unit-07" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>工具口径</span><span>第7节 / 共12节</span></div>
+<h1 tabindex="-1">07 同一台服务换了压测工具，首词为什么快了400毫秒</h1><p>一台服务在第200毫秒开始返回推理内容，到第600毫秒才给出第一段最终回答。两份报告都写着TTFT，一份填200，另一份填600。把这两个数放在版本对比表里，读者很容易以为服务升级后提速了。</p>
+<p>这节只换客户端。先让工具向同一个测试服务发送很少的请求，把终点和统计对象对齐。等能解释差异，再把同一把尺带到八卡A100和八卡H200上。</p>
+<section class="lab compile" id="try-7">
+<h2>试一试，读数变快了，用户多看见了几个字</h2><p>10秒生成1000个词元，分成推理和最终回答两类。假定只向用户展示最终回答，两份报告各选一种计数方法。</p>
+<div class="tools"><label>推理词元数<select id="reasoning"><option>400</option><option>0</option><option>800</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 给每个工具留一份版本记录</h2>
+<p>沿用<a href="03-经典框架与实战/README.md">推理框架共用实验</a>的本机独立测试环境。假定已有对话服务、对应的本地分词器和所选发压工具。命令用于查帮助和小批通路验证。工具可能还有预热、探测或重试，8代表指定的测量请求数，不能据此认定服务总共只收到8条。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">客户端</th>
+<th scope="col">本课核对依据</th>
+<th scope="col">先在工具所在环境检查</th>
+</tr></thead><tbody>
+<tr>
+<td>vLLM Bench</td>
+<td>v0.35.0在线服务命令</td>
+<td><code>vllm bench serve --help</code></td>
+</tr>
+<tr>
+<td>SGLang</td>
+<td>v1.0.0源码入口</td>
+<td><code>python3 -m sglang.benchmark.serving --help</code></td>
+</tr>
+<tr>
+<td>AIPerf</td>
+<td>NVIDIA的<code>profile</code>命令参考</td>
+<td><code>aiperf profile --help</code></td>
+</tr>
+<tr>
+<td>GenAI-Perf</td>
+<td>Triton文档的<code>profile</code>模式</td>
+<td><code>genai-perf profile --help</code></td>
+</tr>
+<tr>
+<td>EvalScope</td>
+<td>官方仓库的性能参数表</td>
+<td><code>evalscope perf --help</code></td>
+</tr>
+</tbody></table></div>
+<p>后三套工具的在线文档会更新。用<code>python3 -m pip show aiperf genai-perf evalscope</code>在各自对应的Python环境里核对实际安装版本。记录服务端版本和客户端版本、完整参数和测量日期。若帮助里缺少示例参数，先按手上的版本确认含义，不要删掉参数后沿用原实验名。</p>
+<p>在所选工具的终端中先设置这三个变量。<code>MODEL</code>用服务实际暴露的名称，<code>TOK</code>换成已经备好的同版分词器目录。以下假设本机服务在8000端口，若测原课程的SGLang服务，改为30000。只向隔离的本地实验服务发合成内容，使用独立空目录保留每轮产物。</p>
+<pre tabindex="0"><code>BASE=http://127.0.0.1:8000
+MODEL=Qwen/Qwen2.5-0.5B-Instruct
+TOK=./tokenizer
+</code></pre>
+<h2>2 先让两个框架的客户端走同一条路径</h2>
+<figure><button class="zoom" aria-label="放大图片，AIPerf汇总表里的不同测量单位"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image4-8.webp" alt="AIPerf汇总表里的不同测量单位" width="1999" height="639" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · AIPerf汇总表里的不同测量单位　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image4-8.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/benchmarking-llm-inference-at-scale-with-aiperf/">出处</a></figcaption></figure>
+<p>先看每行的单位和统计对象，再横向读均值与分位数。把整次运行的吞吐和单条响应的时延分开抄，保留产生这些数字的逐请求记录。</p>
+<p><a href="https://docs.vllm.ai/en/v0.35.0/cli/bench/serve/">vLLM v0.35.0参数说明</a>中的<code>serve</code>会访问已经运行的服务。下面显式指定对话适配器和请求路径。两条命令分别控制“怎样组织请求”和“把请求发到哪里”的是<code>--backend</code>和地址选项。</p>
+<pre tabindex="0"><code>vllm bench serve --backend openai-chat \
+  --base-url "$BASE" --endpoint /v1/chat/completions \
+  --model "$MODEL" --tokenizer "$TOK" --dataset-name random \
+  --random-input-len 128 --random-output-len 32 \
+  --num-prompts 8 --max-concurrency 2
+</code></pre>
+<p>再看<a href="https://raw.githubusercontent.com/sgl-project/sglang/v1.0.0/python/sglang/benchmark/serving.py">SGLang v1.0.0的客户端源码</a>。<code>sglang-oai-chat</code>在这个版本会拼接对话路径，只给基础地址。这里选随机编号生成合成输入，允许模型遇到结束标记就停。</p>
+<pre tabindex="0"><code>python3 -m sglang.benchmark.serving --backend sglang-oai-chat \
+  --base-url "$BASE" --model "$MODEL" --tokenizer "$TOK" \
+  --dataset-name random-ids --random-input-len 128 \
+  --random-output-len 32 --random-range-ratio 1 \
+  --num-prompts 8 --max-concurrency 2 --disable-ignore-eos
+</code></pre>
+<p><a href="https://docs.sglang.io/docs/developer_guide/server_traffic">新版SGLang指南</a>给出的入口是<code>python3 -m sglang.benchmark.server_traffic</code>。先用所装版本的帮助确认入口。若报模块不存在，先查版本和执行环境，尚未到排查GPU驱动的阶段。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">看似相同的参数</th>
+<th scope="col">为什么还要查实际值</th>
+</tr></thead><tbody>
+<tr>
+<td>输入128</td>
+<td>随机文本与随机编号不同，解码后再分词、添加模板都能改变长度</td>
+</tr>
+<tr>
+<td>输出32</td>
+<td>允许提前结束时可能只生成几词，若人为忽略结束标记，又改变了生成条件</td>
+</tr>
+<tr>
+<td>并发上限2</td>
+<td>两条可以同时在途，不能推断每秒一定来两条</td>
+</tr>
+<tr>
+<td>8条样本</td>
+<td>够查路径与返回格式，远不足以推断长期P99</td>
+</tr>
+</tbody></table></div>
+<p>仅凭两次随机输入的结果，不能排出两个框架的高低。正式对照时选同一个客户端，使用同一份带编号的合成请求，分别送到两边。先核对每条的模板展开、输入长度和停止条件，最后看时间。</p>
+<h2>3 NVIDIA两套工具的计时差在哪儿</h2>
+<p>AIPerf可以按<a href="https://docs.nvidia.com/aiperf/tutorials/datasets-inputs/synthetic-dataset-generation">合成数据指南</a>描述输入长度分布。下例把输入均值设为128，标准差设为0，输出目标均值设为32。服务实际收到的长度仍须回读。完整选项见<a href="https://docs.nvidia.com/aiperf/reference/command-line-options">命令行参考</a>。</p>
+<pre tabindex="0"><code>aiperf profile --model "$MODEL" --tokenizer "$TOK" \
+  --url "$BASE" --endpoint-type chat --streaming \
+  --synthetic-input-tokens-mean 128 --synthetic-input-tokens-stddev 0 \
+  --output-tokens-mean 32 --request-count 8 --concurrency 2
+</code></pre>
+<p>如果历史报告来自<a href="https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/perf_analyzer/genai-perf/README.html">GenAI-Perf</a>，先按当时版本还原命令。下例使用文档中的对话端点写法。</p>
+<pre tabindex="0"><code>genai-perf profile -m "$MODEL" --tokenizer "$TOK" \
+  --url "$BASE" --endpoint-type chat --streaming \
+  --synthetic-input-tokens-mean 128 --synthetic-input-tokens-stddev 0 \
+  --output-tokens-mean 32 --request-count 8 --concurrency 2
+</code></pre>
+<p>回到开头的独立例子。推理内容放在<code>reasoning_content</code>，最终回答放在<code>content</code>。以下按<a href="https://docs.nvidia.com/aiperf/getting-started/migrating-from-gen-ai-perf">NVIDIA迁移说明</a>列出的处理方式，假定工具能识别这些字段。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">读哪一列</th>
+<th scope="col">停表事件</th>
+<th scope="col">记录值</th>
+</tr></thead><tbody>
+<tr>
+<td>AIPerf的TTFT</td>
+<td>先到的推理词元</td>
+<td class="right">200毫秒</td>
+</tr>
+<tr>
+<td>AIPerf的TTFO</td>
+<td>第一个非推理输出词元</td>
+<td class="right">600毫秒</td>
+</tr>
+<tr>
+<td>GenAI-Perf的TTFT</td>
+<td>第一个非推理输出词元</td>
+<td class="right">600毫秒</td>
+</tr>
+</tbody></table></div>
+<p>按本卷用户看到最终回答的500毫秒门槛，这条没通过。若服务把推理文本和答案塞进同一字段，工具未必能分开。先对照一条合成流的字段和时刻，再选表头。</p>
+<h2>4 用EvalScope检查一条固定问题</h2>
+<p><a href="https://github.com/modelscope/evalscope/blob/main/skills/evalscope/perf-reference.md">EvalScope参数表</a>中，<code>--url</code>给完整端点。下面故意重复同一道题，方便检查响应字段。</p>
+<pre tabindex="0"><code>evalscope perf --api openai --url "$BASE/v1/chat/completions" \
+  --model "$MODEL" --tokenizer-path "$TOK" --stream \
+  --prompt '只用一句话解释什么是缓存。' \
+  --parallel 2 --number 8 --max-tokens 32
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">想改什么</th>
+<th scope="col">先核对哪一项</th>
+</tr></thead><tbody>
+<tr>
+<td>改成两档并发</td>
+<td>默认闭环中<code>--parallel 1 2 --number 8 16</code>逐项配对</td>
+</tr>
+<tr>
+<td>改成独立到达</td>
+<td>先核对该版本是否支持<code>--open-loop</code>，该模式用速率发起，不能依靠<code>--parallel</code>限流</td>
+</tr>
+<tr>
+<td>换成长短混合</td>
+<td>移除固定问题，核对数据集和分词器，检查实际长度</td>
+</tr>
+<tr>
+<td>想知道答案对不对</td>
+<td>另设评分规则和固定题集，性能任务的正常返回只能说明请求完成</td>
+</tr>
+</tbody></table></div>
+<p>具体开环与闭环差别见<a href="https://raw.githubusercontent.com/modelscope/evalscope/main/docs/en/user_guides/stress_test/parameters.md">官方性能参数详表</a>。同题重复容易碰上前缀复用，别把本组直接放进随机请求的性能排名。</p>
+<h2>5 五份结果不一致，先查哪一列</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">排查顺序</th>
+<th scope="col">拿什么对齐</th>
+<th scope="col">常见偏差</th>
+</tr></thead><tbody>
+<tr>
+<td>请求</td>
+<td>同一模型、路径、请求编号、输入词元与上限</td>
+<td>对话模板重复套用</td>
+</tr>
+<tr>
+<td>负载</td>
+<td>实际发出时刻、在途量、预热与缓存状态</td>
+<td>重复输入让后一轮变快</td>
+</tr>
+<tr>
+<td>事件</td>
+<td>首段类型、末正文、结束原因、断流与超时</td>
+<td>空事件或推理词元提前停表</td>
+</tr>
+<tr>
+<td>计数</td>
+<td>服务报告用量、重分词结果、成功样本与时长</td>
+<td>失败被排除，推理词元被计入</td>
+</tr>
+<tr>
+<td>统计</td>
+<td>分位数算法、按请求还是按片段、是否含排空</td>
+<td>同名P95代表不同对象</td>
+</tr>
+</tbody></table></div>
+<p>在八卡A100上先固定一个服务和一个并行布局，挑一条合成问题核对上述五行。再到八卡H200复查相同条件。若客户端与服务器同机，记录客户端CPU和发起迟到，避免把客户端分词过慢当成显卡性能。这里给的是实验步骤，尚无两台机器的实测排名。</p>
+<h2>6 练习，都是每秒一百词吗</h2>
+<p>某份报告在10秒里累计1000个生成词元，其中400个属于推理，600个是最终回答。另一份报告只统计最终回答。两边都完整成功，观测窗口相同。</p>
+<p>前者记录每秒100个生成词元，后者记录每秒60个回答词元。想比较用户读到的内容，就在两边都只计600个。想研究设备为生成做了多少工作，另列推理词元和回答词元。把分子写进表头，这一次差距就解释清楚了。</p>
+<footer><a href="#unit-06">上一节<br><strong>06 同一场一秒钟的停顿，为什么一次只测到一条慢请求</strong></a><a href="#unit-08">下一节<br><strong>08 两批请求平均长度完全一样，为什么一批装不下</strong></a></footer></article>
+<article id="unit-08" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>负载配对</span><span>第8节 / 共12节</span></div>
+<h1 tabindex="-1">08 两批请求平均长度完全一样，为什么一批装不下</h1><p>给八卡A100和八卡H200各发一份测试计划。两份都写着平均输入4608个词元，平均输出576个词元。假设模型和服务允许的单条总长度上限是8704。工程师把两个平均值相加，算出5184，觉得还有足够余量。</p>
+<p>先让他把输入输出按同一个请求编号排回去。两列各自的平均值都没错，问题就出在它们怎么配成一对。</p>
+<section class="lab compile" id="try-8">
+<h2>试一试，输入和输出换个搭档</h2><p>各有一条1024和8192词元的输入，分别配128或1024词元的输出预算。按输入加预算核对总长度，暂不额外添加模板词元。</p>
+<div class="tools"><label>配对方向<select id="pairing"><option>同向</option><option>反向</option></select></label><label>每条总长度上限<select id="maxContext"><option>8704</option><option>8192</option><option>9216</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 把长度放回同一行</h2>
+<p>本题1K为1024个词元。输入长度已经包含系统提示、对话历史和模板，输出指这次预留的最大生成长度。先假定所有请求都要用足预算，暂不考虑提前结束。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">负载</th>
+<th scope="col">请求类别</th>
+<th scope="col">占比</th>
+<th scope="col">输入</th>
+<th scope="col">输出预算</th>
+<th scope="col">单条所需位置</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td>短问题，短回答</td>
+<td class="right">一半</td>
+<td class="right">1024</td>
+<td class="right">128</td>
+<td class="right">1152</td>
+</tr>
+<tr>
+<td>甲</td>
+<td>长材料，长报告</td>
+<td class="right">一半</td>
+<td class="right">8192</td>
+<td class="right">1024</td>
+<td class="right">9216</td>
+</tr>
+<tr>
+<td>乙</td>
+<td>短问题，长报告</td>
+<td class="right">一半</td>
+<td class="right">1024</td>
+<td class="right">1024</td>
+<td class="right">2048</td>
+</tr>
+<tr>
+<td>乙</td>
+<td>长材料，短结论</td>
+<td class="right">一半</td>
+<td class="right">8192</td>
+<td class="right">128</td>
+<td class="right">8320</td>
+</tr>
+</tbody></table></div>
+<p>把甲的输入一列取出来，和乙完全相同。输出一列分别排序后也相同。服务若按输入加最大输出检查总长度，甲有一半超出512个位置，乙全部通过这道检查。若服务选择截短，甲的长请求最多剩512个输出位置。截短后“生成更快”很可能只是少写了半份报告。</p>
+<p>这就是保留联合分布的意义。知道长输入有多少，还要知道它们通常配多长的输出。实际压测同时记录输出预算和最终生成量。若模型自己提前答完，检查结束原因和答案质量。若是服务或客户端截断，把它单独列出来。</p>
+<h2>2 只保留需要的特征，怎样造一批能复测的样本</h2>
+<figure><button class="zoom" aria-label="放大图片，AIPerf生成的输入序列长度分布"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image5-5.webp" alt="AIPerf生成的输入序列长度分布" width="1880" height="880" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · AIPerf生成的输入序列长度分布　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image5-5.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/benchmarking-llm-inference-at-scale-with-aiperf/">出处</a></figcaption></figure>
+<p>横轴是输入长度。仅指定一个平均值时，落在两端的请求可能与线上相差很大。还得逐条配回输出长度，才能知道长输入是否恰好遇到长输出。</p>
+<p>先明确要研究的问题。若目标是长输入把短请求拖慢，至少保留各类请求占比、到达顺序、共享前缀和生成长度。只用平均数生成一批等长问题，根本没有短请求可供观察。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">保留的统计特征</th>
+<th scope="col">怎样生成合成输入</th>
+<th scope="col">怎样确认没有走样</th>
+</tr></thead><tbody>
+<tr>
+<td>输入与输出预算的组合</td>
+<td>按上表一行一行抽取</td>
+<td>用同一分词器复算展开后的输入长度</td>
+</tr>
+<tr>
+<td>长短请求的相对时间</td>
+<td>在固定时间表里穿插两类合成问题</td>
+<td>核对实际到达间隔和每秒各类计数</td>
+</tr>
+<tr>
+<td>公共开头与会话轮次</td>
+<td>使用新写的公共说明和虚构对话</td>
+<td>比较共同前缀词元数与轮次</td>
+</tr>
+<tr>
+<td>输出的实际分布</td>
+<td>按类别设计短答或长答任务</td>
+<td>分开统计提前结束、正常完成和截断</td>
+</tr>
+</tbody></table></div>
+<p>例如把“短问长答”做成要求列出完整检查步骤的合成问题，把“长文短答”设计成从虚构表格里找一个编号。前者更容易把时间花在逐词生成，后者要先处理大量输入。随机词元适合控制计算形状，却不保证模型会生成有意义的解释。性能与效果需要分别保留证据。</p>
+<p>从真实业务提取统计时，先在获准环境里聚合，只带出所需的分桶计数和相对时间特征。不要把原问题、答案、会话标识、请求头和访问凭据塞进实验文件。本课编号是新生成的序号。罕见类别过细时合并区间，并写明这会损失哪些长尾特征。</p>
+<h2>3 一样长的开头，缓存为什么差这么多</h2>
+<p>假设一组请求的开头有2048个相同词元，之后各有1024个独立词元。为便于算数，假定按16个词元一块做完整块的前缀缓存，空缓存起步，没有淘汰。8条请求按顺序依次执行，前一条释放或发布了可复用的缓存，下一条才进来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">路由方式</th>
+<th scope="col">总共要冷算几份公共开头</th>
+<th scope="col">共复用多少输入词元</th>
+<th scope="col">复用占全部输入的比例</th>
+</tr></thead><tbody>
+<tr>
+<td>全部交给同一副本</td>
+<td class="right">1</td>
+<td class="right">7×2048=14336</td>
+<td class="right">约58.3%</td>
+</tr>
+<tr>
+<td>平均轮流交给四个不共享缓存的副本</td>
+<td class="right">4</td>
+<td class="right">4×2048=8192</td>
+<td class="right">约33.3%</td>
+</tr>
+<tr>
+<td>八个独立副本各收到一条</td>
+<td class="right">8</td>
+<td class="right">0</td>
+<td class="right">0%</td>
+</tr>
+</tbody></table></div>
+<p>分母是<code>8×3072=24576</code>，包括独立部分。第一行有七条请求复用了缓存，按请求数算命中率是87.5%，按输入词元算只有58.3%。同一张图上写“命中率”三个字，读者可能完全理解错。</p>
+<p>若在开头第17个词元加入每条不同的追踪号，前16个词元相同，后面即使又有大量相同内容，按<a href="https://docs.vllm.ai/en/stable/features/automatic_prefix_caching/">完整块前缀匹配</a>的简化条件，也只有第一个块能命中。追踪号放到请求元数据里，模型输入保持原样。实际引擎还可能受缓存隔离、块大小、并发重叠和淘汰影响，复用量要读真实计数。指标缺失时标为未知。</p>
+<h2>4 从一个八卡布局换到另一个，哪些条件必须保留</h2>
+<p>给两台服务器分别设计一轮单机对照。先把总卡数固定为8，TP表示一个模型副本使用的张量并行卡数。下面只列每份都能装下且模型允许这样切的情况。实际支持范围还要查<a href="https://docs.vllm.ai/en/stable/serving/parallelism_scaling/">并行配置说明</a>和本地启动记录。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每份用卡</th>
+<th scope="col">八卡能放几份</th>
+<th scope="col">假设整机每秒16条，均匀时每份平均收到</th>
+<th scope="col">重点查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>TP1</td>
+<td class="right">8</td>
+<td class="right">2条/秒</td>
+<td>单卡容量、缓存被拆散的程度</td>
+</tr>
+<tr>
+<td>TP2</td>
+<td class="right">4</td>
+<td class="right">4条/秒</td>
+<td>两卡之间的路径和每份命中</td>
+</tr>
+<tr>
+<td>TP4</td>
+<td class="right">2</td>
+<td class="right">8条/秒</td>
+<td>跨卡等待、分到的长短请求比例</td>
+</tr>
+<tr>
+<td>TP8</td>
+<td class="right">1</td>
+<td class="right">16条/秒</td>
+<td>通信代价和集中排队</td>
+</tr>
+</tbody></table></div>
+<p>先对照同样的卡型和同一份请求表，只换分法。再固定一种两边都能运行的配置，分别放到A100与H200上。第一轮统一精度和后端条件。若另测H200特有的精度路径，把它作为一项完整方案单列，并做效果回归。两台机器如果各用不同的模型、精度和缓存策略，结果只能回答哪套组合更合用。</p>
+<h2>5 不要一开始就把所有档位乘起来</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阶段</th>
+<th scope="col">建议的规划档位</th>
+<th scope="col">何时往下走</th>
+</tr></thead><tbody>
+<tr>
+<td>通路检查</td>
+<td>并发1，短输入，少量请求</td>
+<td>模板、输出计数与结束状态正确</td>
+</tr>
+<tr>
+<td>长度摸底</td>
+<td>输入1K、4K、8K、32K、64K、128K</td>
+<td>逐档确认位置预算、显存余量和支持范围</td>
+</tr>
+<tr>
+<td>固定并发曲线</td>
+<td>1、2、4、8、16、32、64、128、256</td>
+<td>每档核对成功率、尾延迟和发压端余量</td>
+</tr>
+<tr>
+<td>业务混合</td>
+<td>取低负载、拐点附近和可承受高负载，用固定到达表</td>
+<td>多轮能复现，等待没有持续增长</td>
+</tr>
+</tbody></table></div>
+<p>这些是可选实验点。若总长度上限就是128K，输入已经用满128K，生成预算从哪里来？先扣除需要的输出和模板。模型不支持的档位记为不可运行，不能拿自动截断后的数字冒充长上下文结果。碰到内存不足、持续积压、错误增加或资源告警时停止升档，保留失败条件。</p>
+<p>每轮先注明是冷缓存、预热后独立问题，还是预热后共享前缀。对照时轮换先后次序。若上一轮的输入已经把下一轮所需的公共开头留在缓存里，就不能把第二轮的收益都算到新版本上。可沿<a href="03-经典框架与实战/两台八卡的推理实验.md">两台八卡的推理实验</a>先核对两份记录能否直接比较。</p>
+<h2>6 练习，谁在替谁承担等待</h2>
+<p>一轮有100条请求，80条短问，20条长文。修改前短问中72条达标，长文中12条达标。修改后短问全部达标，长文只剩4条达标。两轮窗口均为20秒，每条都正常结束，沿用首段不超过500毫秒、完整结束不超过2000毫秒的条件。</p>
+<p>两轮都交付84条达标回答，每秒4.2条。短问达标率从90%升到100%，长文却从60%降到20%。如果业务要求长文至少一半按时完成，第二版应当停下。下一轮先把长文按输入长度和缓存复用量配对，再对齐它们到达时正在生成的请求数。这样才能分辨是长文自己变重，还是调度让它等得更久。</p>
+<footer><a href="#unit-07">上一节<br><strong>07 同一台服务换了压测工具，首词为什么快了400毫秒</strong></a><a href="#unit-09">下一节<br><strong>09 两次都答对84题，为什么还要拦下新版</strong></a></footer></article>
+<article id="unit-09" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>质量回归</span><span>第9节 / 共12节</span></div>
+<h1 tabindex="-1">09 两次都答对84题，为什么还要拦下新版</h1><p>一套八卡A100上的旧服务准备迁到八卡H200。工程师趁机换了引擎版本和量化格式。新服务更快，在同一批100道题上，两边又都答对了84道。产品同事却挑出好几张以前能识别的工单，新版把里面的编号读错了。</p>
+<p>先拿两份逐题记录按题号做一次连接。这和后端核对两份订单明细是同一个道理。总额相等，还要看看钱进了谁的账户。本节数字均为合成练习，和任何模型的公开分数无关。</p>
+<section class="lab compile" id="try-9">
+<h2>试一试，总分相同，关键题退步了几道</h2><p>100题中两版都对76道，各自另有8道单独答对。旧版的20道关键题全对。改变8道退步题中落在关键组的数量。</p>
+<div class="tools"><label>关键组退步题数<select id="keyMiss"><option>8</option><option>0</option><option>4</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先让两份答卷一一对应</h2>
+<p>每道题都有固定编号。假设两边各有一份完整响应，评分规则预先写好，每道题只记对或错。有20道涉及必须原样保留的编号，归入关键组，其余80道归入普通组。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">题组</th>
+<th scope="col">两版都对</th>
+<th scope="col">仅旧版对</th>
+<th scope="col">仅新版对</th>
+<th scope="col">两版都错</th>
+</tr></thead><tbody>
+<tr>
+<td>关键20题</td>
+<td class="right">12</td>
+<td class="right">8</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>普通80题</td>
+<td class="right">64</td>
+<td class="right">0</td>
+<td class="right">8</td>
+<td class="right">8</td>
+</tr>
+<tr>
+<td>合计100题</td>
+<td class="right">76</td>
+<td class="right">8</td>
+<td class="right">8</td>
+<td class="right">8</td>
+</tr>
+</tbody></table></div>
+<p>旧版得分是76加8，新版也一样。沿着“仅旧版对”这一列往上读，8次退步都出现在关键组。关键组正确率从100%降到了60%。普通组则从80%升到了90%。如果验收约定“编号原样保留，旧版处理正确的关键题不得新增错误”，这次就得停下来。</p>
+<p>还可以算另一个数。100道题里有16道发生了对错转换。它只统计<strong>评分翻转</strong>。两边都错的8题可能给出完全不同的答案。要查输出稳定性，再单独比较原始答案、抽取结果和错误类型。少答一题时保留那一行和失败原因，不能只连接两边都成功的记录。</p>
+<h2>2 给一个问题选对试卷</h2>
+<figure><button class="zoom" aria-label="放大图片，从使用场景和模型类型选择评估方法"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/01/llm-evaluation-flow-use-case-model-metrics.png" alt="从使用场景和模型类型选择评估方法" width="1059" height="1024" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 从使用场景和模型类型选择评估方法　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/01/llm-evaluation-flow-use-case-model-metrics.png">看原图</a> · <a href="https://developer.nvidia.com/blog/mastering-llm-techniques-evaluation/">出处</a></figcaption></figure>
+<p>从任务走到图中的评估分支。给定选项、开放回答和依赖外部证据的回答，需要保留的判分依据各不相同。</p>
+<p>用户问“换成更低的精度，回答会差多少”。先把这句话拆成可以实际打分的任务。下面选用各基准原版的任务形式，进阶版或不同评测框架的结果应单列。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">问题</th>
+<th scope="col">可参考的试卷</th>
+<th scope="col">一条记录怎样判</th>
+<th scope="col">仍需补什么</th>
+</tr></thead><tbody>
+<tr>
+<td>能否分辨多个学科里的正确选项</td>
+<td><a href="https://arxiv.org/abs/2009.03300">MMLU原论文</a>，57项任务</td>
+<td>对照正确选项，汇总正确率</td>
+<td>解释是否可靠、是否会编造依据</td>
+</tr>
+<tr>
+<td>中文专业题理解得怎样</td>
+<td><a href="https://arxiv.org/abs/2305.08322">C-Eval原论文</a>，52个学科</td>
+<td>同一题按统一方法选出一个选项</td>
+<td>中文业务缩写、错别字和真实格式</td>
+</tr>
+<tr>
+<td>能否解多步算术应用题</td>
+<td><a href="https://arxiv.org/abs/2110.14168">GSM8K原论文</a></td>
+<td>按协议提取最终答案再比对</td>
+<td>单位、过程与业务约束是否正确</td>
+</tr>
+<tr>
+<td>生成的函数能否完成要求</td>
+<td><a href="https://arxiv.org/abs/2107.03374">HumanEval原论文</a></td>
+<td>在规定测试下统计通过情况</td>
+<td>未覆盖的边界、性能与安全性</td>
+</tr>
+<tr>
+<td>长文里能否找到证据并完成任务</td>
+<td><a href="https://arxiv.org/abs/2308.14508">LongBench原论文</a></td>
+<td>按各子任务自己的规则计分</td>
+<td>证据位置、长度和服务端截断情况</td>
+</tr>
+</tbody></table></div>
+<p>五张试卷都不能直接回答工单编号的问题。给服务补一组没用于调参的合成工单，故意加入前导零、相似编号和两张工单交错出现的情形。要求按字符串精确比较。数字“97”和字符串“0097”在算术题里也许等价，传给下游检索却会查到不同结果。</p>
+<h2>3 换个评分器，模型没动，分数也会变</h2>
+<p><a href="https://github.com/hendrycks/test/blob/master/evaluate.py">MMLU原始评分程序</a>比较选项的概率。若服务只提供生成文本，便可能改成让模型写一个字母，再从回答里提取。回答“答案为B”是否有效取决于提取规则。用开发集先把规则写清，固定提示中演示例题的数量、顺序和分隔符。不能看完测试输出再为某个版本单独放宽规则。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">一条题目的输出</th>
+<th scope="col">评分器甲</th>
+<th scope="col">评分器乙</th>
+<th scope="col">差异来自哪里</th>
+</tr></thead><tbody>
+<tr>
+<td>“答案为B”，标准项B</td>
+<td>只接受单个字母，失败</td>
+<td>允许固定前缀，通过</td>
+<td>输出格式</td>
+</tr>
+<tr>
+<td>“先有12个，最后剩5个”，标准值5</td>
+<td>取首个数字，失败</td>
+<td>取明确的最终字段，缺少字段也失败</td>
+<td>两边都错，诊断却不同</td>
+</tr>
+<tr>
+<td>“#### 5”，标准值5</td>
+<td>按约定抽取5，通过</td>
+<td>比较整段文本与“5”，失败</td>
+<td>抽取规则</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://github.com/openai/grade-school-math/blob/master/grade_school_math/dataset.py">GSM8K参考代码</a>按四个井号后的数字模式提取答案。要是服务把这段截掉，先标“未找到答案”。翻查生成长度和结束原因，分开统计推理错误和格式错误。这样才能判断该改输出预算还是回查模型。</p>
+<p>再算一次平均分。某学科10题全对，另一学科90题对45道。按题平均是55%，两个学科等权是75%。<a href="https://huggingface.co/datasets/ceval/ceval-exam">C-Eval数据说明</a>区分示例、验证和测试用途。评测记录里要留下用的切分、各科样本数和汇总权重。</p>
+<h2>4 一道题能试几次，长文又读到了哪里</h2>
+<p>代码题常看到<code>pass@k</code>。给一道题生成五份解答，已在合规的隔离评测环境中判出两份通过、三份失败。现在只拿这五个结果练习。等概率抽两份，不放回，至少一份通过的机会有多大？</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">选择的份数</th>
+<th scope="col">全部组合</th>
+<th scope="col">全失败组合</th>
+<th scope="col">至少一份通过的估计</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td class="right">5</td>
+<td class="right">3</td>
+<td class="right">40%</td>
+</tr>
+<tr>
+<td>2</td>
+<td class="right">10</td>
+<td class="right">3</td>
+<td class="right">70%</td>
+</tr>
+<tr>
+<td>4</td>
+<td class="right">5</td>
+<td class="right">0</td>
+<td class="right">100%</td>
+</tr>
+</tbody></table></div>
+<p>抽两份有5×4÷2种组合，全失败只有3×2÷2种。所以估计为1−3÷10。按<a href="https://github.com/openai/human-eval/blob/master/human_eval/evaluation.py">HumanEval评分程序</a>，先按题计算，再跨题取平均。生成五份无法据此报告十次机会的成绩。多次尝试还要算生成成本，并交代线上如何识别通过的解。不要在训练主机上直接运行模型生成的代码。此处只处理既有判分记录。</p>
+<p>长文题另有一种隐藏变量。输入上限一变，靠后的证据可能根本没送到模型。先在固定文档里把唯一证据分别放在开头、中间和末尾，记录实际送入的词元数和截断方向。<a href="https://github.com/THUDM/LongBench/blob/main/LongBench/eval.py">LongBench原版评分实现</a>给部分问答任务用F1，给部分摘要任务用ROUGE。前者可按预测和参考中匹配的词计算精确率与召回率的调和平均，后者关注摘要与参考的文本重合。两者都不能单独证明引用的段落正确。另加一道证据定位题，要求返回段落号并核对。</p>
+<h2>5 在两台服务器上拆开三个同时发生的变化</h2>
+<p>只用同一套获准的测试材料。先列出两台机器都支持的精度与并行度。下面的四轮都使用同一份题目清单，固定模型修订、分词器、解码参数、输出上限、评分器和每题采样次数。某一轮不受支持就留下空缺。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">轮次</th>
+<th scope="col">机器与条件</th>
+<th scope="col">同谁比较</th>
+<th scope="col">能缩小到哪一层</th>
+</tr></thead><tbody>
+<tr>
+<td>甲</td>
+<td>A100，旧引擎，BF16</td>
+<td>自身重跑</td>
+<td>同配置下有多少波动</td>
+</tr>
+<tr>
+<td>乙</td>
+<td>H200，旧引擎，BF16</td>
+<td>甲</td>
+<td>机器和随机器变化的执行后端</td>
+</tr>
+<tr>
+<td>丙</td>
+<td>H200，新引擎，BF16</td>
+<td>乙</td>
+<td>引擎升级与默认行为</td>
+</tr>
+<tr>
+<td>丁</td>
+<td>H200，新引擎，目标量化版</td>
+<td>丙</td>
+<td>量化产物和配套内核</td>
+</tr>
+</tbody></table></div>
+<p>每轮先抽查同一题的实际输入词元，再按“题号、采样序号”核对记录是否齐全。依次比较生成内容、是否截断、抽取结果和评分。若丙才开始退步，先查引擎升级改变的模板、停止条件和内核。若只有高并发退步，低负载复测相同题目，并把超时和断流计入交付失败。回到<a href="02-知识点/K10.md">K10量化课</a>复核量化前后的误差。</p>
+<h2>6 练习，换八道新题能证明什么</h2>
+<p>团队看过那8道退步题后修改提示，重测时全对了。可以交付吗？</p>
+<p>先保留这8道做固定回归，再用没给调参人员看过的同类题做验收。公开榜单的试题或近似改写可能出现在训练数据中，反复对着同一张测试卷调提示也会使成绩偏乐观。按来源与模板家族划分数据，对照训练或微调材料查原文与近似重复。拿不到原始训练集时，标明无法排除重叠。</p>
+<p>若另做8道盲测只对6道，这一组的正确率就是75%。逐题检查错的是编号格式还是指向了另一张工单。即便8道全对，这个小样本也无法保证线上零错误。报告同时交代原回归集、独立留出集和关键组的结果，下一轮再扩大关键组覆盖。</p>
+<footer><a href="#unit-08">上一节<br><strong>08 两批请求平均长度完全一样，为什么一批装不下</strong></a><a href="#unit-10">下一节<br><strong>10 训练每秒读入两万个位置，模型实际学到了多少</strong></a></footer></article>
+<article id="unit-10" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>训练效率</span><span>第10节 / 共12节</span></div>
+<h1 tabindex="-1">10 训练每秒读入两万个位置，模型实际学到了多少</h1><p>一段八卡A100训练日志里，平台报每秒处理20000个词元，数据组报每秒只有18000个，两边都坚持用的是同一个20秒窗口。再看监控，GPU利用率接近100%，训练报告里却写着算力利用率38.46%。</p>
+<p>先把这四个数放回各自的计算过程。拿到批次形状、有效位置计数、窗口时长、模型结构和硬件规格，就能复算两种吞吐和算力利用率。剩下的一个数要回到监控系统查它在统计什么。下面的训练时间、批次、利用率读数均为合成例题，规格取自厂商公开资料。</p>
+<section class="lab compile" id="try-10">
+<h2>试一试，填充和重算各占了多少</h2><p>按八卡A100合计2496 TFLOP/s、80亿稠密参数计算。100次更新含36万个有效词元。补齐到40万个位置用20秒，去填充后用19秒。为分清计数，切换重算时固定用时。</p>
+<div class="tools"><label>张量位置<select id="packing"><option>补齐</option><option>去填充</option></select></label><label>额外前向<select id="replay"><option>完整重算</option><option>不重算</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 跟一条序列走到更新边界</h2>
+<p>这次八张卡分成四个数据并行副本，每个副本用两张卡做张量并行。每路每个微批一条序列，长度补齐到250个位置，累积四个微批再做一次参数更新。八张卡合起来，每次更新实际看了多少条序列？</p>
+<p>两张卡一起处理同一份输入，各负责矩阵的一部分。统计数据时每对卡只记一份。四路各做四条，一共16条。取稳定运行的100次更新，假设每次更新都成功，每条有225个非填充位置，且没有重复样本。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">逐层往上数</th>
+<th scope="col">怎么算</th>
+<th scope="col">结果</th>
+</tr></thead><tbody>
+<tr>
+<td>每次更新的张量位置</td>
+<td>4路×4条×250</td>
+<td class="right">4000</td>
+</tr>
+<tr>
+<td>每次更新的非填充位置</td>
+<td>4路×4条×225</td>
+<td class="right">3600</td>
+</tr>
+<tr>
+<td>整机每秒处理的张量位置</td>
+<td>4000×100÷20</td>
+<td class="right">20000</td>
+</tr>
+<tr>
+<td>整机每秒的有效词元</td>
+<td>3600×100÷20</td>
+<td class="right">18000</td>
+</tr>
+<tr>
+<td>每卡摊到的有效词元每秒</td>
+<td>18000÷8</td>
+<td class="right">2250</td>
+</tr>
+</tbody></table></div>
+<p>最后一行常写成Tokens/s/GPU。它衡量为这份进度占用了多少卡。每卡参与的实际计算依赖并行切分，拿单卡输入张量行数去对照2250，可能完全对不上。</p>
+<p>本题“有效”指非填充位置。遇到只监督答案的微调任务，提示词也参与计算，但不一定贡献直接的预测损失。应再记一列参与损失的标签数。对于下一词元预测，按标签移位和掩码之后的实际值数，不用序列长度直接替代。</p>
+<h2>2 每个词元为什么常估成6N次运算</h2>
+<p>拿一个输入长度为3、输出长度为2的线性层。它有6个权重。算一个输出分量需要沿3个输入做乘加，两个输出共做6次乘加。按一次乘法和一次加法各计一次浮点运算，前向约为12次。</p>
+<p>反向拿到了两个输出分量的梯度，需要把它们传给前面的输入，同时求每个权重的梯度。把这两次矩阵运算也列出来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">计算</th>
+<th scope="col">在求什么</th>
+<th scope="col">按乘加计的运算量</th>
+</tr></thead><tbody>
+<tr>
+<td>前向</td>
+<td>输入乘权重得到输出</td>
+<td class="right">2×6</td>
+</tr>
+<tr>
+<td>反向传给输入</td>
+<td>输出梯度乘转置权重</td>
+<td class="right">2×6</td>
+</tr>
+<tr>
+<td>反向传给权重</td>
+<td>输入与输出梯度形成权重梯度并累加</td>
+<td class="right">2×6</td>
+</tr>
+<tr>
+<td>三项合计</td>
+<td>一次完整的前向和反向</td>
+<td class="right">6×6</td>
+</tr>
+</tbody></table></div>
+<p>把参与这类运算的稠密权重数换成N，得到每词元约6N次浮点运算。这里按矩阵乘法的惯用口径估算，忽略特定边界上省掉的加法。8B表示约80亿，6×80亿是480亿，也就是48 GFLOP。除以时间得到运算速率，单位才带每秒。</p>
+<p>这个近似适合先建立数量级。<a href="https://arxiv.org/pdf/2204.02311">PaLM论文附录B</a>还给出了稠密自注意力的附加项。序列越长，词元两两交互的计算越不能忽略。若只训练适配器，有些权重不求梯度。若使用MoE，一个位置只经过入选专家。直接把总参数量乘6会把许多没做的计算也算进去。</p>
+<h2>3 把模型工作量除以同口径峰值</h2>
+<figure><button class="zoom" aria-label="放大图片，FSDP训练中计算与通信的重叠"><img src="https://pytorch.org/wp-content/uploads/2024/11/overlap_zoomed_out.png" alt="FSDP训练中计算与通信的重叠" width="936" height="424" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · FSDP训练中计算与通信的重叠　<a href="https://pytorch.org/wp-content/uploads/2024/11/overlap_zoomed_out.png">看原图</a> · <a href="https://pytorch.org/blog/maximizing-training/">出处</a></figcaption></figure>
+<p>找出在同一段墙钟时间内同时发生的计算和通信。重叠区间如果算两遍，会把一步耗时估长，算出的利用率也随之偏低。</p>
+<p>模型浮点运算利用率常写作MFU。先用完成一次前反向所需的模型运算量除以整段时间，得到模型运算速率，再除以所有参与设备的理论峰值之和。重算过的前向不在模型必需的那一份里重复记账。</p>
+<p>题设使用BF16稠密矩阵计算。查<a href="https://www.nvidia.com/en-us/data-center/a100/">A100规格表</a>，BF16 Tensor Core一栏单卡取312 TFLOP/s。八卡合计2496 TFLOP/s。表里更高的624带有稀疏条件，不能用来衡量这次稠密训练。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">用什么作为分子</th>
+<th scope="col">每秒模型运算量</th>
+<th scope="col">占八卡理论峰值</th>
+</tr></thead><tbody>
+<tr>
+<td>按完整张量形状，假设填充行也经过全部线性层</td>
+<td class="right">20000×48 GFLOP=960 TFLOP</td>
+<td class="right">960÷2496≈38.46%</td>
+</tr>
+<tr>
+<td>只计非填充位置，衡量有效工作</td>
+<td class="right">18000×48 GFLOP=864 TFLOP</td>
+<td class="right">864÷2496≈34.62%</td>
+</tr>
+</tbody></table></div>
+<p>这里把第一行写成按形状估算的MFU，第二行作为有效工作口径单列。换一份报告若用有效词元计算MFU，就拿第二行和它对照。启用了去填充后，有些层可能只处理真实行，不能继续把补齐的4000个位置全算成执行过的工作。</p>
+<p>换到H200也要重新找分母。<a href="https://www.nvidia.com/en-us/data-center/h200/">H200规格表</a>分SXM与NVL，还给部分Tensor Core数据标出了稀疏条件。假设同一任务只用10秒，模型运算速率翻倍。若同口径整机峰值增长超过两倍，MFU反而会下降。交付时间照样缩短了一半。实际型号和精度对应的稠密峰值还没查清时，先报告吞吐和时长。</p>
+<h2>4 GPU一直忙，为何没多学一条样本</h2>
+<p>为了省显存，可以少保留前向的中间结果，反向要用时再算一遍。假设刚才的每个位置都额外重跑了一遍完整线性层前向。模型所需的6N没变，硬件却为每个位置多做了2N。</p>
+<p>硬件浮点运算利用率常写作HFU。分子按硬件实际做过的运算统计，包含重计算。下面只考虑这三类矩阵运算和额外前向。为了分清计数差异，假设两轮耗时恰好相同。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">重算条件</th>
+<th scope="col">按形状估算的MFU</th>
+<th scope="col">计入重算的HFU估算</th>
+</tr></thead><tbody>
+<tr>
+<td>没有重算</td>
+<td class="right">38.46%</td>
+<td class="right">38.46%</td>
+</tr>
+<tr>
+<td>额外做一遍完整前向</td>
+<td class="right">38.46%</td>
+<td class="right">20000×64÷1000÷2496≈51.28%</td>
+</tr>
+</tbody></table></div>
+<p>两项相差12.82个百分点。真实程序可能只重算部分算子，也可能因省下显存而装得下更大的微批。这时要重新计时，按实际执行的算子估算或用硬件计数器交叉验证。本题的8N与6N之比是4比3，其他重算策略要单独核算。</p>
+<p>再读<a href="07-容器与云原生基础设施/GPU集群可观测性与生产排障/02-GPU性能指标.md">GPU性能指标</a>。如果看的是采样区间里有内核运行的时间比例，搬数据的内核同样可以把时间占满。它回答“忙了多久”。浮点运算利用率问的是同样时间里完成了多少计算。</p>
+<h2>5 从八卡扩到十六卡，参照怎么选</h2>
+<p>假设相同输入形状、相同每卡工作量，H200单机每秒36000个有效词元，两机联合训练每秒42000个。下面三个问题对应三次除法。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">问题</th>
+<th scope="col">算法</th>
+<th scope="col">能得出什么</th>
+</tr></thead><tbody>
+<tr>
+<td>和较快单机相比，联合任务多处理多少</td>
+<td>42000÷36000</td>
+<td>吞吐提高约16.67%</td>
+</tr>
+<tr>
+<td>和两台机器各自工作相比，联合任务用到了多少处理能力</td>
+<td>42000÷(18000+36000)</td>
+<td>达到两机独立吞吐和的77.78%</td>
+</tr>
+<tr>
+<td>A100机内从两卡扩到八卡效果怎样，假设两卡每秒5000个有效词元</td>
+<td>18000÷(4×5000)</td>
+<td>以两卡为起点的扩展效率为90%</td>
+</tr>
+</tbody></table></div>
+<p>第二行是相对独立吞吐之和的比例。异构设备的单机能力不同，按两倍H200做分母会高估可用资源。三行都不能直接说明达到同一验证损失会提前多少。若要保持每次更新用同一批样本，增加数据并行路数后必须重新安排微批和累积次数，再测固定全局批量的时间。</p>
+<h2>6 练习，关掉填充后报表变难看了</h2>
+<p>第二轮把同样的360000个有效词元紧密排列，正确隔离不同序列的注意力与标签。假设消除了全部填充，100次更新用19秒。按同一个6N近似，吞吐和按形状估算的MFU怎么变？</p>
+<p>每秒有效词元约18947，比原来的18000提高约5.26%。按形状估算的MFU变为<code>360000 ÷ 19 × 48 ÷ 1000 ÷ 2496</code>，约36.44%，低于原来的38.46%，却高于原来只计有效工作的34.62%。少做了无效计算。</p>
+<p>真正复测时，先分别在两台八卡机器上固定样本顺序和更新边界。预热后等所有进程就绪，测同一批完整更新，结束时等设备做完并核对最慢进程。保留数据等待、通信、重算和检查点是否进入窗口的说明。若只在跨机时掉速，再按<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/07-从单卡到两台八卡的验收.md">两机扩展课</a>核对最后一轮梯度同步。</p>
+<footer><a href="#unit-09">上一节<br><strong>09 两次都答对84题，为什么还要拦下新版</strong></a><a href="#unit-11">下一节<br><strong>11 八卡H200的机时费翻倍，哪种情况下反而更省钱</strong></a></footer></article>
+<article id="unit-11" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>交付成本</span><span>第11节 / 共12节</span></div>
+<h1 tabindex="-1">11 八卡H200的机时费翻倍，哪种情况下反而更省钱</h1><p>假设八卡A100整机每小时36元，八卡H200每小时72元。第一份报告说，交付相同数量的词元，H200便宜20%。第二份报告说，换用H200，账单会翻倍。财务把两份报告退回来了，要求解释同一台机器怎么会出现两个答案。</p>
+<p>两份报告的价格都按整机算。真正不同的是接下来这一小时，有多少合格输出能交给用户。下面从一张公开成绩表开始，走到一份能自己复算的成本表。课程的机时费、功率和服务速度全是合成数值。</p>
+<section class="lab compile" id="try-11">
+<h2>试一试，同一小时需要交付多少</h2><p>两台八卡机器各独占一小时。A100和H200分别按36元、72元计，达标能力分别为每秒4000、10000个输出词元。超量需求提前分流。</p>
+<div class="tools"><label>每秒需交付的词元<select id="demand"><option>10000</option><option>3000</option><option>6000</option><option>8000</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 一行公开成绩能回答哪个问题</h2>
+<figure><button class="zoom" aria-label="放大图片，在多种部署配置之间寻找帕累托前沿"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/Sample-Pareto-png.webp" alt="在多种部署配置之间寻找帕累托前沿" width="1506" height="899" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 在多种部署配置之间寻找帕累托前沿　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/Sample-Pareto-png.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-inference-benchmarking-how-much-does-your-llm-inference-cost/">出处</a></figcaption></figure>
+<p>先剔除不满足约束的方案，再问某个点能否在不牺牲另一项指标时继续改进。图中的点来自示例，不能用来推算两台服务器的价格。</p>
+<p>假设查到两行公开结果，一行标着Offline，另一行标着Server。即使模型名称相同，也先别把两个数字相除。想象在仓库里拣货。提前知道所有订单，和接单后必须准时交付，各自允许的等待时间和打包方式不同。</p>
+<p><a href="https://github.com/mlcommons/inference_policies/blob/master/inference_rules.adoc">MLCommons推理规则</a>把施加负载的组件称作LoadGen，把接受测试的整套系统称作SUT。沿着这两个角色读测试场景，就能看懂平台究竟在优化什么。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">测试场景</th>
+<th scope="col">请求如何到达</th>
+<th scope="col">主要看什么</th>
+</tr></thead><tbody>
+<tr>
+<td>Offline</td>
+<td>开头把样本集中交给系统</td>
+<td>在规定质量和运行条件下批量处理的速率</td>
+</tr>
+<tr>
+<td>Server</td>
+<td>按泊松过程产生请求，负载会有波动</td>
+<td>满足指定延迟约束时能支持的到达强度</td>
+</tr>
+<tr>
+<td>Single Stream</td>
+<td>前一次完成后再发下一次</td>
+<td>单路逐次请求的延迟表现</td>
+</tr>
+</tbody></table></div>
+<p>不同任务适用的场景不同。对大语言模型还要查看该版本的首词元和后续生成延迟要求、输出长度限制以及吞吐的单位。只拿一个离线词元速率，无法判断在线服务的首字会不会排队。</p>
+<p>换到<a href="https://github.com/mlcommons/training_policies/blob/master/training_rules.adoc">MLPerf训练规则</a>，问题又变成训练多久能达到约定的质量目标。两份训练每秒各做10步和8步，若前者要2000步才达标，后者只需1200步，按匀速简算分别是200秒和150秒。实际还得按对应规则划定起止时刻。上一节的吞吐只能解释其中一部分。</p>
+<h2>2 同一模型名下还要核对什么</h2>
+<p>下载报告前，先给两条成绩各抄一行测试条件。先核对发布轮次和规则版本，再看下面五项。官网仓库会继续更新，复盘历史成绩时要回到提交当时采用的规则。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">核对项</th>
+<th scope="col">为什么会影响结论</th>
+<th scope="col">回查的原始记录</th>
+</tr></thead><tbody>
+<tr>
+<td>分组</td>
+<td>推理Closed要求模型、前后处理符合等价约束。Open允许更大范围的改动，包括重新训练</td>
+<td>分组、精度、校准与模型说明</td>
+</tr>
+<tr>
+<td>测试边界</td>
+<td>推理Network另有网络路径约束。在同一台机器内交给引擎，和经过远端网络送达的时间不同</td>
+<td>负载机位置、服务入口、系统配置</td>
+</tr>
+<tr>
+<td>硬件规模</td>
+<td>“八卡”可能是一台，“64卡”可能用了多台</td>
+<td>节点、每机卡数、互连与主机配置</td>
+</tr>
+<tr>
+<td>质量条件</td>
+<td>两组成绩可能要求保留不同比例的参考质量</td>
+<td>参考分数、评分方法、门槛和实得分</td>
+</tr>
+<tr>
+<td>单位与场景</td>
+<td>请求每秒、样本每秒和输出词元每秒分别在数不同对象</td>
+<td>原列名、场景、输入输出分布</td>
+</tr>
+</tbody></table></div>
+<p>再看一个常见误读。某项规则假设要求保留参考正确率的99%，参考正确率是80%。这时门槛为80%×0.99=79.2%。如果任务另有长度或第二个质量指标，单项达到79.2%也不能认定整体通过。</p>
+<p>自建服务先回答自己的业务问题。可以借用公开规则设计实验，报告里写明哪些条件一致、哪些改动过。用自己的数据、时限和脚本得到的是内部测量，应与公开提交记录分栏展示。</p>
+<h2>3 用完成交付的词元算一遍账</h2>
+<p>本节假设模型版本、分词器、输入输出长度分布与服务质量要求相同。计时从计划发出请求开始，假设客户端按时发出。只有正常完整结束、首段不超过500毫秒、端到端不超过2000毫秒且通过预定答案检查的请求，才把它的可见输出词元计入有效产出。失败重试产生的计算仍计入时长，同一个业务结果只认一次。</p>
+<p>在足够的稳定需求下，各测一个小时。为便于手算，假设窗口内发出的请求均已在窗口结束前结算。价格含同一范围内的整机费用，暂不另加电费。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">设备</th>
+<th scope="col">每小时成本</th>
+<th scope="col">每秒达标输出词元</th>
+<th scope="col">一小时达标输出</th>
+<th scope="col">每百万达标输出词元成本</th>
+</tr></thead><tbody>
+<tr>
+<td>八卡A100</td>
+<td class="right">36元</td>
+<td class="right">4000</td>
+<td class="right">1440万</td>
+<td class="right">2.50元</td>
+</tr>
+<tr>
+<td>八卡H200</td>
+<td class="right">72元</td>
+<td class="right">10000</td>
+<td class="right">3600万</td>
+<td class="right">2.00元</td>
+</tr>
+</tbody></table></div>
+<p>用第一行验算。4000乘3600秒得到14400000个，折合14.4个百万。36除以14.4得到2.50元。第二行贵了一倍，却每小时交付了前者的2.5倍。按每百万计，成本降低<code>(2.50−2.00)÷2.50=20%</code>。</p>
+<p>要是报告还把输入词元也算进分母，长提示的任务会突然显得便宜。比较两版时把输入量、可见输出量、缓存命中和每个合格任务的成本一起留下。更爱写长答案的模型，按词元算可能很便宜，完成同样一张工单却要花更多钱。</p>
+<h2>4 需求不足时，哪边开始占优</h2>
+<p>现在两台机器都要独占整整一小时，不能退租或把空闲时间借给别人。设业务每秒只需要3000个达标输出词元。按题设两边均能准时交付。它们每小时交付相同的1080万个，成本自然相差一倍。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每秒需要交付</th>
+<th scope="col">A100每秒实交</th>
+<th scope="col">H200每秒实交</th>
+<th scope="col">怎样做决定</th>
+</tr></thead><tbody>
+<tr>
+<td>3000</td>
+<td class="right">3000</td>
+<td class="right">3000</td>
+<td>每百万分别约3.33元和6.67元</td>
+</tr>
+<tr>
+<td>6000</td>
+<td class="right">4000</td>
+<td class="right">6000</td>
+<td>A100单机每秒少交2000个。先解决缺口</td>
+</tr>
+<tr>
+<td>8000</td>
+<td class="right">4000</td>
+<td class="right">8000</td>
+<td>两份单机账按已交付量都为每百万2.50元，只有H200单机满足需求</td>
+</tr>
+<tr>
+<td>10000</td>
+<td class="right">4000</td>
+<td class="right">10000</td>
+<td>H200可按每百万2.00元交付。A100单机欠交更多</td>
+</tr>
+</tbody></table></div>
+<p>表里把实交速率简化为需求和能力的较小值，假定超量部分在入场前被分流。若允许队列无限增长，连原来能按时完成的请求也可能变慢。应先测有突发的到达过程，再复算实际达标数。</p>
+<p>需求为3000时，相对于题设达标能力，两机的负载率分别为75%和30%。这个比例只说明交付能力被用了多少，和监控面板上的GPU利用率含义不同。若允许按分钟释放机器，或把剩余资源分给离线任务，就要重新算这项业务实际负担的费用。</p>
+<h2>5 功率高，完成同一份工作用电也多吗</h2>
+<p><a href="https://github.com/mlcommons/inference_policies/blob/master/power_measurement.adoc">MLCommons功耗测量规则</a>强调测量被测系统的总功率。这里借用整机边界，给两台机器分别记录与第三节相同一小时内的平均输入功率。只把八张卡的功率读数相加，会漏掉CPU、内存、风扇等部件。测量范围与设备清单应一同保存。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">设备</th>
+<th scope="col">窗口平均功率</th>
+<th scope="col">一小时用电</th>
+<th scope="col">每百万达标输出用电</th>
+<th scope="col">每焦耳达标输出词元</th>
+</tr></thead><tbody>
+<tr>
+<td>八卡A100</td>
+<td class="right">4千瓦</td>
+<td class="right">4千瓦时</td>
+<td class="right">约0.278千瓦时</td>
+<td class="right">1.00</td>
+</tr>
+<tr>
+<td>八卡H200</td>
+<td class="right">6千瓦</td>
+<td class="right">6千瓦时</td>
+<td class="right">约0.167千瓦时</td>
+<td class="right">约1.67</td>
+</tr>
+</tbody></table></div>
+<p>功率按瓦计算，就是每秒消耗的焦耳数。H200一行用10000除以6000，得到每焦耳约1.67个达标输出词元。若采样间隔不均匀，按每段平均功率乘该段秒数再求和。缺测期间应标明缺口，不能填零。低负载下要重新测功率，不能套用这张表，也不能假定功率和吞吐成正比。</p>
+<h2>6 练习，给第二天的选型会留一张算得回去的表</h2>
+<p>仍按独占一小时计费。业务需要每秒3500个达标输出词元。H200的服务日志写着“生成总量每秒5000个”，其中20%的词元来自超时请求，另有10%来自答案不合格的请求，两组不重叠。A100这次每秒交付3500个，全部达标。应怎样向财务解释？</p>
+<p>先还原H200的交付量。5000×(1−0.2−0.1)=3500。两边都交付1260万个。A100每百万约2.86元，H200约5.71元。这个答案只说明题设下的单位成本。若服务还有请求成功率门槛，必须回查逐请求记录，不能从失败词元比例倒推出失败请求比例。</p>
+<p>实际复测先固定同一批合成到达记录和分词器。第一轮分别找出两机满足相同质量与延迟要求的稳定容量。第二轮给相同的日常负载，并加入高峰窗口。交付时附逐请求结果、计费时段、整机功率采样和未满足的请求量。先筛掉接不住业务的方案，再对剩下的方案比较成本与能效。</p>
+<footer><a href="#unit-10">上一节<br><strong>10 训练每秒读入两万个位置，模型实际学到了多少</strong></a><a href="#unit-12">下一节<br><strong>12 输出快了20%，为什么还要暂停上线</strong></a></footer></article>
+<article id="unit-12" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>版本验收</span><span>第12节 / 共12节</span></div>
+<h1 tabindex="-1">12 输出快了20%，为什么还要暂停上线</h1><p>周一早上，你接到一份版本对比报告。新旧两版的请求成功率都是98%，新版每秒多输出98个词元，首段P95也从650毫秒缩到580毫秒。模型质量组刚回信，两版都答对84道题。现在可以替换服务了吗？</p>
+<p>先打开逐请求记录。你会发现，<strong>用户按时拿到的完整回答少了15份</strong>。再把两张答卷按题号放在一起，有8道原先能答对的关键题做错了。这一章亲手做一次小型的性能回归检查，把判断过程交给下个版本复用。</p>
+<section class="lab compile" id="try-12">
+<h2>试一试，改变验收线，重算两个版本</h2><p>两版各100条，窗口20秒，各有2条超时。按正文的合成记录核对达标请求，只计正常结束且同时满足两个上限的回答。修改阈值仅供分析，正式验收沿用事前约定。</p>
+<div class="tools"><label>首段上限（毫秒）<select id="slaFirst"><option>500</option><option>600</option><option>700</option></select></label><label>结束上限（毫秒）<select id="slaEnd"><option>2000</option><option>2500</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先给一次实验留好身份证明</h2>
+<p>做后端服务时，排查一条请求通常要有请求号。做基准测试还需要一次运行的编号。否则上午用冷缓存得到的首段时间，很容易和下午预热后的吞吐拼进同一行。</p>
+<p>本例只比较服务版本。把两版先后放到同一台机器上。输入请求的顺序、到达计划、模型、提示模板和解码限制固定。允许回答自行结束，所以两版实际生成的长度可能不同。若把八卡A100上跑的旧版和八卡H200上跑的新版直接相比，就分不清是哪一项改变带来了差异。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">保留什么</th>
+<th scope="col">一份合格记录应该能回答什么</th>
+<th scope="col">本例如何缩小问题</th>
+</tr></thead><tbody>
+<tr>
+<td>运行清单</td>
+<td>哪些条件固定，哪一项允许变化</td>
+<td>同一次比较编号，两行分别标记baseline和new</td>
+</tr>
+<tr>
+<td>逐请求记录</td>
+<td>每次尝试由谁发出，是否完成，用户等了多久</td>
+<td>每版100行，编号0至99，失败也占一行</td>
+</tr>
+<tr>
+<td>逐题答案判定</td>
+<td>性能变化是否掩盖了关键任务退步</td>
+<td>两份独立的100题答卷，前20题为关键题</td>
+</tr>
+<tr>
+<td>判定规则</td>
+<td>这次过线指什么，谁采用这套规则</td>
+<td>首段不超过500毫秒，完整结束不超过2000毫秒，同时检查质量</td>
+</tr>
+</tbody></table></div>
+<p>这里的第0号压测请求和第0号质量题没有对应关系，两份表各自按编号跨版本配对。要统计“按时且答对的请求”，需要把同一次请求的回答和判分一一关联，不能把本例的两项比例相乘。</p>
+<h2>2 从三张表生成一份能重算的报告</h2>
+<p>在本节所在目录，用Python 3.9或更新版本运行<a href="12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py">离线回归程序</a>。它不用第三方包，也不发起网络请求。第一条直接计算。第二条创建一份包含三张CSV表的新目录，第三条从文件重新读入。如果目录已经存在，换新名字，程序不会覆盖旧材料。</p>
+<pre tabindex="0"><code>python3 -B benchmark_lab.py
+python3 -B benchmark_lab.py --export benchmark-example
+python3 -B benchmark_lab.py --input benchmark-example
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">文件</th>
+<th scope="col">字段怎样理解</th>
+<th scope="col">先查什么</th>
+</tr></thead><tbody>
+<tr>
+<td><code>runs.csv</code></td>
+<td>run标识比较批次，release区分两个版本。window_ms是完整观测窗口，count与questions是两类预期行数</td>
+<td>模型、硬件、负载标识和窗口须一致</td>
+</tr>
+<tr>
+<td><code>requests.csv</code></td>
+<td>sent_ms从窗口起点计。first_ms和end_ms从单次发起计。input_tokens与output_tokens是词元数</td>
+<td>完整回答记ok。超时、断流、错误和截断分别记timeout、broken、error和truncated</td>
+</tr>
+<tr>
+<td><code>quality.csv</code></td>
+<td>每道题记录是否关键以及是否答对，取0或1</td>
+<td>同题的分组必须一致，关键题名单要提前冻结</td>
+</tr>
+</tbody></table></div>
+<p>找出新版第0、8、23和98号请求。四条就能说明为何要分开看两个时限。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">编号</th>
+<th scope="col">首段耗时</th>
+<th scope="col">总耗时</th>
+<th scope="col">结论</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td class="right">300毫秒</td>
+<td class="right">2300毫秒</td>
+<td>很早看到文字，完整回答迟到</td>
+</tr>
+<tr>
+<td>8</td>
+<td class="right">580毫秒</td>
+<td class="right">1000毫秒</td>
+<td>最后赶上了，首段迟到</td>
+</tr>
+<tr>
+<td>23</td>
+<td class="right">300毫秒</td>
+<td class="right">1000毫秒</td>
+<td>两条都满足</td>
+</tr>
+<tr>
+<td>98</td>
+<td class="right">缺失</td>
+<td class="right">2000毫秒</td>
+<td>超时。即使耗时恰好等于上限，也没有交付</td>
+</tr>
+</tbody></table></div>
+<p>每隔180毫秒发一条，最后一条在第17820毫秒发出，超时结束于第19820毫秒。分母是预先约定的完整20秒。若记录到窗口末还有在途请求，本程序会拒绝把跨窗记录算进这张表。实际平台还可单设排空期，明确区分按发起批次统计的延迟与按完成时刻统计的吞吐。</p>
+<h2>3 三种吞吐，三个不同的结论</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">统计项</th>
+<th scope="col">旧版</th>
+<th scope="col">新版</th>
+</tr></thead><tbody>
+<tr>
+<td>成功数和超时数</td>
+<td class="right">98和2</td>
+<td class="right">98和2</td>
+</tr>
+<tr>
+<td>成功请求每条实际输出</td>
+<td class="right">100词元</td>
+<td class="right">120词元</td>
+</tr>
+<tr>
+<td>成功输出吞吐</td>
+<td class="right">9800÷20=490词元/秒</td>
+<td class="right">11760÷20=588词元/秒</td>
+</tr>
+<tr>
+<td>成功但首段迟到</td>
+<td class="right">8条</td>
+<td class="right">15条</td>
+</tr>
+<tr>
+<td>首段达标但总耗时超限</td>
+<td class="right">0条</td>
+<td class="right">8条</td>
+</tr>
+<tr>
+<td>按时完整交付的请求</td>
+<td class="right">90条</td>
+<td class="right">75条</td>
+</tr>
+<tr>
+<td>达标请求吞吐</td>
+<td class="right">4.5条/秒</td>
+<td class="right">3.75条/秒</td>
+</tr>
+<tr>
+<td>达标请求贡献的输出</td>
+<td class="right">9000词元</td>
+<td class="right">9000词元</td>
+</tr>
+</tbody></table></div>
+<p>新版多出的输出全部可以由每次成功回答多写20个词元解释。仅凭这轮结果，无法证明内核更快。输出更长的原因也值得单查，比如停止条件是否一致、回答是否更啰嗦。可以再按相同输入和固定生成长度做一组诊断，把执行速度与回答长度分开。</p>
+<p>若目标是让更多用户按时拿到回答，新版每秒少交付0.75条，相对降幅约16.7%。若按达标回答里的输出词元结算，两边恰好都为450词元/秒。写“吞吐提升20%”会遗漏这两个业务判断。</p>
+<h2>4 把判定接到自动流程</h2>
+<figure><button class="zoom" aria-label="放大图片，单用户基线与并发负载下的首词延迟分布"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image2-12.webp" alt="单用户基线与并发负载下的首词延迟分布" width="1880" height="880" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 单用户基线与并发负载下的首词延迟分布　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image2-12.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/benchmarking-llm-inference-at-scale-with-aiperf/">出处</a></figcaption></figure>
+<p>看两组分布的中心和右尾。原图改变的是并发。本节要比较版本，因此把到达计划固定，避免把加压的影响误认为版本变化。</p>
+<p>同一组请求可以放宽门槛再算一次，用来解释瓶颈。正式验收仍保留原门槛。下面两条开启自动判断，各自应返回退出码1。可以在终端逐条执行，每次紧接着查看退出码。</p>
+<pre tabindex="0"><code>python3 -B benchmark_lab.py --input benchmark-example --gate
+echo $?
+python3 -B benchmark_lab.py --input benchmark-example --first-ms 600 --end-ms 2500 --gate
+echo $?
+</code></pre>
+<p>第二次旧版还有8条卡在650毫秒，新版98条都满足时间要求。此时报告只剩“关键题退步”。查<code>critical_lost</code>，编号0到7原来都对，现在全错。新版在普通题84到91得到补偿，两版总分仍相同。回到第9章，先查判分、模板、精度与实际答案。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">退出码</th>
+<th scope="col">含义</th>
+<th scope="col">流水线怎么处理</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>开启判定后没有触发本例的拦截条件</td>
+<td>进入多轮复测，暂不自动发布</td>
+</tr>
+<tr>
+<td>1</td>
+<td>数据可读，但出现回归或任一版没有达标请求</td>
+<td>保留原始结果，按reasons查具体样本</td>
+</tr>
+<tr>
+<td>2</td>
+<td>输入缺行、重复、窗口不闭合、命令有误等</td>
+<td>本轮数据不可用，查采集与导出</td>
+</tr>
+</tbody></table></div>
+<p>这套教学规则还会检查成功数和答对总数有无下降。没有<code>--gate</code>时，程序只报告结果，退出码0只表示成功算完。两次运行各有100条，无法用一次P99变化证明长期改善。小幅波动要分多轮检查，避免每次计时抖动都阻断发布。</p>
+<h2>5 把一次离线复算扩展成团队共用的评测平台</h2>
+<p>先从一个真实需要倒推。有人看到看板上周三的P95跳高，希望点开那一点，找到对应的原始请求、版本与负载。若数据库里只存了一个P95，后面再加多少看板也查不到是哪一类请求变慢。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">环节</th>
+<th scope="col">保存与执行</th>
+<th scope="col">出了问题怎么查</th>
+</tr></thead><tbody>
+<tr>
+<td>计划与排队</td>
+<td>按模型、版本、硬件、并行度、负载和重复轮次生成任务，记录配额和超时</td>
+<td>排队时间从服务测量里拆开，超时后保留原尝试</td>
+</tr>
+<tr>
+<td>准备与发压</td>
+<td>核对模型与分词器版本、精度、缓存和预热。记录计划、实发、首段、末段、结束</td>
+<td>发压端先饱和时，本档不能证明服务上限</td>
+</tr>
+<tr>
+<td>结果存储</td>
+<td>运行清单和汇总存表，逐请求事件与评测结果按尝试单独保留，记录文件摘要和解析版本</td>
+<td>拒绝同一尝试覆盖，重试另分编号</td>
+</tr>
+<tr>
+<td>可视化</td>
+<td>横轴画实发速率，分别查看达标吞吐、首段和总耗时分布、失败类型与显存</td>
+<td>按输入长度、输出长度和缓存命中切分，点回异常样本</td>
+</tr>
+<tr>
+<td>回归与复核</td>
+<td>冻结基线和规则，先检查可比性，再核对关键题和性能</td>
+<td>重新解析历史文件时另留报告版本，保留当时判断</td>
+</tr>
+</tbody></table></div>
+<p>本章代码实现其中的本地导入、配对、汇总和判定。任务调度、数据库、看板和线上发布是设计练习。教学清单只有简化字段，换真实记录时还要核实同长度的输入内容和到达顺序一致。可在受控环境按预先生成的合成样本编号核对，不把用户请求正文、机器标识或服务地址放进报告。</p>
+<h2>6 双机验收，先决定下一档该测什么</h2>
+<p>同一模型在A100和H200上各跑旧版、新版。优先采用两边都支持的精度与可容纳的最小并行度。在每台机器内分别跑旧、新，再换成交错顺序，保留每一轮。最后才对比两台机器在同一目标下能承受多少流量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">拿到什么现象</th>
+<th scope="col">下一步只改一个条件</th>
+<th scope="col">如何判断</th>
+</tr></thead><tbody>
+<tr>
+<td>单卡已饱和，首段排队增长</td>
+<td>固定总到达计划，比较可行的TP2、TP4和TP8</td>
+<td>观察每秒达标数，分开看整机和每卡</td>
+</tr>
+<tr>
+<td>长请求混入后短请求变慢</td>
+<td>把短、长分组单跑，再按原比例混合</td>
+<td>查短请求排队和长请求占用缓存的重叠</td>
+</tr>
+<tr>
+<td>新配置只在H200上能用</td>
+<td>先在H200内与共同精度的基线比较</td>
+<td>单列特定硬件优化收益，不把全部差异算到换卡上</td>
+</tr>
+</tbody></table></div>
+<p>交班练习。有人把新版的两条超时删除，重新计算首段P95。结果仍是580毫秒。这个数字能证明数据没有丢吗？</p>
+<p>不能。P95本来就只用成功组。用另一个新目录导出样本，手动删除其中一条超时记录再运行，程序会发现与清单的100条不符。把这项检查放在计算分位数之前，才能防止一次采集失败变成漂亮的报告。</p>
+<footer><a href="#unit-11">上一节<br><strong>11 八卡H200的机时费翻倍，哪种情况下反而更省钱</strong></a><a href="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">复盘<br><strong>十二组性能评测追问</strong></a></footer></article></main>
+<aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
+  document.title = title.textContent + ' · AI Infra Benchmark与性能评测实战';
+  headings = [...current.querySelectorAll('h2')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '节';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+
+;(()=>{
+const val=id=>Number(document.getElementById(id).value);
+const idx=id=>document.getElementById(id).selectedIndex;
+const num=(n,d=2)=>String(Number(n.toFixed(d)));
+const pct=(n,d=2)=>num(n*100,d)+'%';
+const tr=(cells,tag)=>'<tr>'+cells.map(c=>'<'+tag+'>'+c+'</'+tag+'>').join('')+'</tr>';
+const result=(title,head,rows,note)=>'<strong>'+title+'</strong><div class="scroll" tabindex="0">'+
+ '<table><thead>'+tr(head,'th')+'</thead><tbody>'+rows.map(row=>tr(row,'td')).join('')+
+ '</tbody></table></div><p>'+note+'</p>';
+const experiments=[
+ ()=>{
+  const samples=[...Array(18).fill(100),150,val('tailMs')];
+  const rank=p=>Math.ceil(samples.length*p);
+  const row=(p,label)=>[label,rank(p),samples[rank(p)-1]];
+  const mean=samples.reduce((a,b)=>a+b,0)/samples.length;
+  return result('平均'+num(mean)+'毫秒，P95仍是150毫秒',['分位数','从小到大第几条','毫秒'],
+   [row(0.95,'P95'),row(0.99,'P99')],'第20条再慢也排在P95之后。样本只有20条，这里的P99恰好取最大值。');
+ },
+ ()=>{
+  const bytes=256*2**20,s=val('copyMs')/1000,b=bytes/s;
+  return result('有效读写带宽为'+num(2*b/1e9)+' GB/s',['统计范围','MiB','GB/s','GiB/s'],
+   [['交付净荷',256,num(b/1e9),num(b/2**30)],['读加写',512,num(2*b/1e9),num(2*b/2**30)]],
+   'GB按十亿字节换算，GiB按2的30次方换算。读写量由程序语义推算，实际显存流量还受缓存影响。');
+ },
+ ()=>{
+  const r=val('slowRate'),time=x=>64*2**20*8/(x*1e6);
+  return result('八片收齐需要'+num(time(r))+'毫秒',['路径','速率合计（Gb/s）','单片时间（毫秒）'],
+   [['前七条',1400,num(time(200))],['第八条',r,num(time(r))]],
+   '各路额定速率之和为'+(1400+r)+'Gb/s。等分后要等最慢的一片，整批时间是八路都跑满200Gb/s时的'+num(200/r)+'倍。');
+ },
+ ()=>{
+  const a=192/val('readRate'),h=16,init=val('initSec'),wait=Math.max(a,h,init);
+  const jobs=[['A100读盘',a],['H200读盘',h],['初始化',init]];
+  return result('预热结束在第'+num(wait+3)+'秒',['准备工作','完成时刻（秒）','还需等其他任务（秒）'],
+   jobs.map(([s,t])=>[s,num(t),num(wait-t)]),
+   jobs.filter(x=>x[1]===wait).map(x=>x[0]).join('和')+'最后完成。取三个时刻的最大值，再加3秒。');
+ },
+ ()=>{
+  const f=val('firstMs'),e=val('endMs');
+  const req=[['A',300,700],['B',500,2000],['C',510,1500],['D',480,2100],['E',100,900],['F',200,400]];
+  const ok=([name,a,b])=>name!=='E' && a<=f && b<=e;
+  const n=req.filter(ok).length;
+  return result(n+'条达标，每秒'+num(n/4)+'条',['请求','首段（毫秒）','结束或断流（毫秒）','结果'],
+   req.map(r=>[...r,r[0]==='E'?'断流':ok(r)?'达标':r[1]>f?'首段晚':'结束晚']),
+   '成功回答仍有5条，输出36个词元，成功输出吞吐仍为每秒9个词元。');
+ },
+ ()=>{
+  const m=val('arrivalRate')*val('windowMs')/1000,p0=Math.exp(-m),p1=m*p0,p2=p1*m/2;
+  return result('窗口内至少两条的概率为'+pct(1-p0-p1,1),['窗口内到达','概率'],
+   [['没有',pct(p0,1)],['一条',pct(p1,1)],['两条',pct(p2,1)],['至少三条',pct(1-p0-p1-p2,1)]],
+   '平均每窗'+num(m)+'条。用1减去空窗和恰好一条的概率，即得至少两条的概率。各项独立四舍五入。');
+ },
+ ()=>{
+  const n=val('reasoning'),v=1000-n;
+  return result('用户每秒收到'+num(v/10)+'个回答词元',['统计范围','词元数','每秒词元数'],
+   [['全部生成',1000,100],['推理',n,n/10],['最终回答',v,v/10]],
+   '两份报告的分母都是10秒，分子相差'+n+'个词元。要比较可见输出，先把两边都换成最终回答。');
+ },
+ ()=>{
+  const b=idx('pairing')?128:1024,max=val('maxContext'),pairs=[[1024,1152-b],[8192,b]];
+  const longest=Math.max(...pairs.map(([x,y])=>x+y)),bad=pairs.filter(([x,y])=>x+y>max).length;
+  return result('最长'+longest+'个词元，'+bad+'条超出预算',['输入','输出预算','合计','超出上限'],
+   pairs.map(([x,y])=>[x,y,x+y,Math.max(0,x+y-max)]),
+   '两组的输入均值和输出预算均值都相同。两列相加后逐行检查，才能知道哪条装不下。');
+ },
+ ()=>{
+  const n=val('keyMiss'),row=(s,a,b,m)=>[s,pct(a/m),pct(b/m),b-a];
+  return result(n?'总分都是84，关键组从100%降到'+pct((20-n)/20):'总分都是84，关键组仍为100%',['题组','旧版正确率','新版正确率','答对数变化'],
+   [row('关键',20,20-n,20),row('普通',64,64+n,80),row('全部',84,84,100)],
+   '总计16题发生对错转换。其中有'+n+'道关键题由对变错，另有'+(8-n)+'道普通题由对变错。');
+ },
+ ()=>{
+  const packed=idx('packing'),sec=packed?19:20,n=packed?360000:400000,k=idx('replay')?6:8;
+  const row=(name,count,factor)=>[name,num(count/sec),factor+'N',pct(count/sec*8*factor/1000/2496)];
+  return result('每秒有效词元约'+num(360000/sec,0)+'个',['口径','每秒位置数','每位置运算量','占峰值'],
+   [row('形状MFU',n,6),row('有效工作',360000,6),row('HFU估计',n,k)],
+   '模型必需的运算量取6N。计入额外前向时，硬件运算量估为8N。两种估算均忽略额外注意力开销。');
+ },
+ ()=>{
+  const d=val('demand');
+  const row=(s,cap,yuan)=>{const x=Math.min(d,cap);return [s,x,d-x,num(yuan*1e6/(3600*x))]};
+  return result(d<=4000?'两台都能满足需求':'单台A100每秒还缺'+(d-4000)+'个词元',
+   ['机器','每秒实交','每秒欠交','每百万实交成本（元）'],
+   [row('八卡A100',4000,36),row('八卡H200',10000,72)],
+   '先看欠交，再比成本。用整机一小时的费用除以该小时实际交付的百万词元数。');
+ },
+ ()=>{
+  const f=val('slaFirst'),e=val('slaEnd');
+  const summary=(name,words,groups)=>{
+   const n=groups.reduce((a,[size,x,y])=>a+(x<=f && y<=e?size:0),0);
+   return [name,n,num(n/20),98*words/20];
+  };
+  const old=summary('旧版',100,[[90,400,1200],[8,650,1500]]);
+  const next=summary('新版',120,[[75,300,1000],[15,580,1000],[8,300,2300]]);
+  const gap=next[1]-old[1];
+  return result(gap?'新版每秒'+(gap>0?'多':'少')+'交付'+num(Math.abs(gap)/20)+'条达标请求':'两版每秒达标请求数相同',
+   ['版本','达标数','每秒达标请求','每秒成功输出词元'],[old,next],
+   '两版都成功98次。每条成功回答分别输出100和120个词元。达标线会改变请求计数，成功输出词元数保持不变。');
+ }
+];
+document.querySelectorAll('.compile').forEach((panel,i)=>{
+ const refresh=()=>{panel.querySelector('.answer').innerHTML=experiments[i]()};
+ panel.addEventListener('change',refresh);
+ panel.querySelector('button').onclick=()=>{panel.querySelectorAll('select').forEach(s=>s.selectedIndex=0);refresh()};
+ refresh();
+});
+})();
+</script>
+</body></html>
