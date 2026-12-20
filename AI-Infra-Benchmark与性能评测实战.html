@@ -162,13 +162,13 @@ header #menu,header a{white-space:nowrap}
 <a href="12-AI-Infra-Benchmark与性能评测实战/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">面试题</a></div><div id="progress"></div></header>
 <div class="layout">
 <aside id="library">
-<label for="query">课程目录</label><span id="count" aria-live="polite">12节</span>
+<label for="query">课程目录</label><span id="count" aria-live="polite">16节</span>
 <input id="query" type="search" placeholder="搜索基准、指标或实验" aria-label="全文搜索" autocomplete="off">
-<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>同样每秒来五条请求，哪套服务能交付更多</span></a><a href="#unit-02"><b>02</b><span>一张卡能搬多少数据，能算多少次乘加</span></a><a href="#unit-03"><b>03</b><span>一对网口跑得快，十六张卡却等了很久</span></a><a href="#unit-04"><b>04</b><span>存储每秒能读多少，模型多久才能接第一条请求</span></a><a href="#unit-05"><b>05</b><span>一秒交付了多少条按时完成的回答</span></a><a href="#unit-06"><b>06</b><span>同一场一秒钟的停顿，为什么一次只测到一条慢请求</span></a><a href="#unit-07"><b>07</b><span>同一台服务换了压测工具，首词为什么快了400毫秒</span></a><a href="#unit-08"><b>08</b><span>两批请求平均长度完全一样，为什么一批装不下</span></a><a href="#unit-09"><b>09</b><span>两次都答对84题，为什么还要拦下新版</span></a><a href="#unit-10"><b>10</b><span>训练每秒读入两万个位置，模型实际学到了多少</span></a><a href="#unit-11"><b>11</b><span>八卡H200的机时费翻倍，哪种情况下反而更省钱</span></a><a href="#unit-12"><b>12</b><span>输出快了20%，为什么还要暂停上线</span></a></nav>
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>同样每秒来五条请求，哪套服务能交付更多</span></a><a href="#unit-02"><b>02</b><span>一张卡能搬多少数据，能算多少次乘加</span></a><a href="#unit-03"><b>03</b><span>一对网口跑得快，十六张卡却等了很久</span></a><a href="#unit-04"><b>04</b><span>存储每秒能读多少，模型多久才能接第一条请求</span></a><a href="#unit-05"><b>05</b><span>一秒交付了多少条按时完成的回答</span></a><a href="#unit-06"><b>06</b><span>同一场一秒钟的停顿，为什么一次只测到一条慢请求</span></a><a href="#unit-07"><b>07</b><span>同一台服务换了压测工具，首词为什么快了400毫秒</span></a><a href="#unit-08"><b>08</b><span>两批请求平均长度完全一样，为什么一批装不下</span></a><a href="#unit-09"><b>09</b><span>两次都答对84题，为什么还要拦下新版</span></a><a href="#unit-10"><b>10</b><span>训练每秒读入两万个位置，模型实际学到了多少</span></a><a href="#unit-11"><b>11</b><span>八卡H200的机时费翻倍，哪种情况下反而更省钱</span></a><a href="#unit-12"><b>12</b><span>输出快了20%，为什么还要暂停上线</span></a><a href="#unit-13"><b>13</b><span>新版多交付了六条回答，换个顺序还会赢吗</span></a><a href="#unit-14"><b>14</b><span>八对记录里，平均快了多少，波动又有多大</span></a><a href="#unit-15"><b>15</b><span>五种工具都发了四条请求，测到的是同一件事吗</span></a><a href="#unit-16"><b>16</b><span>两台八卡每秒能接20条请求，为什么只敢给8条留故障保障</span></a></nav>
 <p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
 </aside>
 <main><article id="unit-01" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
-<div class="meta"><span>可比条件</span><span>第1节 / 共12节</span></div>
+<div class="meta"><span>可比条件</span><span>第1节 / 共16节</span></div>
 <h1 tabindex="-1">01 同样每秒来五条请求，哪套服务能交付更多</h1><p>晚上九点，客服系统要把一部分流量从八卡A100转到八卡H200。同事给了两条结果。第一套服务成功率98%，第二套100%。假如用户要求半秒内看到第一个字，第二套就够用吗？</p>
 <p>没法从成功率推出等待时间。先把两套机器的名字盖住，用同一份请求清单做四次离线对照。你会看到，即使两边都是100%成功，每秒及时交到用户手里的回答也能相差半条。</p>
 <section class="lab compile" id="try-1">
@@ -345,7 +345,7 @@ python3 -B 03-经典框架与实战/实验/compare.py --target 500 --groups
 <p>最后把决策写全。对这一份合成突发负载，在只检查及时交付数量时选D。若还要承诺P95，本轮没有合格组。两个结论用了完全相同的样本。把要求留到看完数字以后才决定，会让读报告的人无从判断当初要解决的究竟是哪一个问题。</p>
 <footer><span></span><a href="#unit-02">下一节<br><strong>02 一张卡能搬多少数据，能算多少次乘加</strong></a></footer></article>
 <article id="unit-02" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
-<div class="meta"><span>设备带宽</span><span>第2节 / 共12节</span></div>
+<div class="meta"><span>设备带宽</span><span>第2节 / 共16节</span></div>
 <h1 tabindex="-1">02 一张卡能搬多少数据，能算多少次乘加</h1><p>准备把模型从A100移到H200。听到“新卡带宽更高”，你打算先测一次复制。于是拿到三份报告，写着24GB/s、671GB/s和1342GB/s。后两个数恰好相差一倍。应该拿哪个和模型的速度相比较？</p>
 <p>先拿笔写出数据的起点、终点和计时边界。下面的数字都是教学假设。两台机器的具体板卡、功率限制和互连配置，要通过实际作业另行核对。</p>
 <section class="lab compile" id="try-2">
@@ -499,7 +499,7 @@ python3 -B 02-知识点/实验/gpu_probe.py --live --expect H200
 <p>新时间是7+3×0.8=9.4毫秒。耗时减少6%，以单位时间完成次数计，提升约6.38%。若三次运算中有一部分原本和通信重叠，实际省下的时间还可能更少。下一节要把通信从整步里单独拎出来，弄清哪一段真的让请求停下来等。</p>
 <footer><a href="#unit-01">上一节<br><strong>01 同样每秒来五条请求，哪套服务能交付更多</strong></a><a href="#unit-03">下一节<br><strong>03 一对网口跑得快，十六张卡却等了很久</strong></a></footer></article>
 <article id="unit-03" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
-<div class="meta"><span>通信瓶颈</span><span>第3节 / 共12节</span></div>
+<div class="meta"><span>通信瓶颈</span><span>第3节 / 共16节</span></div>
 <h1 tabindex="-1">03 一对网口跑得快，十六张卡却等了很久</h1><p>八卡A100和八卡H200一起训练，时间线上有一段很长的AllReduce。网络同事拿出一组单向写入测试，两台机器之间一对网口能跑到180Gb/s。训练同事拿出另一张表，集合通信的总线带宽写着31.46GB/s。把两个数换成相同单位，后者居然比前者更高。哪一份数据出了错？</p>
 <p>先看谁参加了测试，数据经过哪里，最后一列又是怎么算出来的。下面是独立的合成算例，不能据此推断两台机器的真实布线和速度。</p>
 <section class="lab compile" id="try-3">
@@ -656,7 +656,7 @@ mpirun -np 16 -N 8 ./build/all_reduce_perf -b 8K -e 64M -f 2 -g 1 -w 5 -n 20 -c 
 <p>若十次全串行、都让后续计算等待，而且其他工作不变，可以这么估。若前九次都完整藏在其余计算里，只有最后一次挡住更新，整步可能只多2毫秒。先查原始时间线，再决定是查网络还是查提前到达的进程在等谁。</p>
 <footer><a href="#unit-02">上一节<br><strong>02 一张卡能搬多少数据，能算多少次乘加</strong></a><a href="#unit-04">下一节<br><strong>04 存储每秒能读多少，模型多久才能接第一条请求</strong></a></footer></article>
 <article id="unit-04" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
-<div class="meta"><span>加载耗时</span><span>第4节 / 共12节</span></div>
+<div class="meta"><span>加载耗时</span><span>第4节 / 共16节</span></div>
 <h1 tabindex="-1">04 存储每秒能读多少，模型多久才能接第一条请求</h1><p>两台八卡服务器要一起装入一份384GiB的权重。存储团队刚交来一张表，随机读取每秒能完成13万多次操作。有人拿384除以13万，认为不到一秒就能装完。哪里出了问题？</p>
 <p>每次操作读多少字节还没说。即使全都读到了主存，权重也可能仍在等类型转换、重排或设备复制。我们从一个文件的读取开始，把停表的位置一步步移到服务入口。</p>
 <section class="lab compile" id="try-4">
@@ -822,7 +822,7 @@ mpirun -np 16 -N 8 ./build/all_reduce_perf -b 8K -e 64M -f 2 -g 1 -w 5 -n 20 -c 
 <p>旧流程要等24秒再预热，共27秒。新流程要等初始化结束，再预热，共25秒。存储计时少8秒，用户只早2秒用上服务。若还想缩短启动，下一次先找出初始化的22秒花在了哪里。</p>
 <footer><a href="#unit-03">上一节<br><strong>03 一对网口跑得快，十六张卡却等了很久</strong></a><a href="#unit-05">下一节<br><strong>05 一秒交付了多少条按时完成的回答</strong></a></footer></article>
 <article id="unit-05" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
-<div class="meta"><span>达标吞吐</span><span>第5节 / 共12节</span></div>
+<div class="meta"><span>达标吞吐</span><span>第5节 / 共16节</span></div>
 <h1 tabindex="-1">05 一秒交付了多少条按时完成的回答</h1><p>一轮测试里，最快的请求100毫秒就看到了正文。工程师把它挑出来展示，用户却说这条回答根本不能用。再往后翻，900毫秒时连接断了。</p>
 <p>在后端服务里，我们常在请求结束时打一个耗时。大模型会把一条回答拆成多次推送。想知道用户等了多久，至少要记住什么时候能读到第一段、什么时候读到最后一段、什么时候知道回答已经完整。本节把六次请求留在同一张表里，看看不同指标各自会漏掉什么。</p>
 <section class="lab compile" id="try-5">
@@ -1025,7 +1025,7 @@ mpirun -np 16 -N 8 ./build/all_reduce_perf -b 8K -e 64M -f 2 -g 1 -w 5 -n 20 -c 
 <p>再把B的收尾改成2001毫秒。D带来的收益被B抵消，汇总又回到每秒0.75条达标请求。比较两个版本时保留同一请求编号，就能查出谁改善了、谁退化了。</p>
 <footer><a href="#unit-04">上一节<br><strong>04 存储每秒能读多少，模型多久才能接第一条请求</strong></a><a href="#unit-06">下一节<br><strong>06 同一场一秒钟的停顿，为什么一次只测到一条慢请求</strong></a></footer></article>
 <article id="unit-06" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
-<div class="meta"><span>到达过程</span><span>第6节 / 共12节</span></div>
+<div class="meta"><span>到达过程</span><span>第6节 / 共16节</span></div>
 <h1 tabindex="-1">06 同一场一秒钟的停顿，为什么一次只测到一条慢请求</h1><p>一台服务每秒收到10条新问题，偶尔会停顿一秒。压测报告里偏偏只有第一个请求慢，后面九个都只花了10毫秒。用户说自己也等了大半秒，难道有人把时间记错了？</p>
 <p>先别看GPU占用率。拿一张纸，写下第一个请求没完成时，第二个本该什么时候出发。这个答案决定了压测代表哪一种用户。</p>
 <section class="lab compile" id="try-6">
@@ -1212,7 +1212,7 @@ python3 -B 03-经典框架与实战/实验/arrival_lab.py --interval-ms 25
 <p>目标40条/秒，实际发起36条/秒，窗口内达标34.2条/秒。那108条仍是在途请求，不能当成已经失败或已经成功。等它们排空，再按各自起止时刻判定结果，补充报告整个请求批次的达标比例。下一轮先解决漏发，保留排空时长，观察在途量是否随时间累积。现在还证明不了持续接住每秒40条。</p>
 <footer><a href="#unit-05">上一节<br><strong>05 一秒交付了多少条按时完成的回答</strong></a><a href="#unit-07">下一节<br><strong>07 同一台服务换了压测工具，首词为什么快了400毫秒</strong></a></footer></article>
 <article id="unit-07" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
-<div class="meta"><span>工具口径</span><span>第7节 / 共12节</span></div>
+<div class="meta"><span>工具口径</span><span>第7节 / 共16节</span></div>
 <h1 tabindex="-1">07 同一台服务换了压测工具，首词为什么快了400毫秒</h1><p>一台服务在第200毫秒开始返回推理内容，到第600毫秒才给出第一段最终回答。两份报告都写着TTFT，一份填200，另一份填600。把这两个数放在版本对比表里，读者很容易以为服务升级后提速了。</p>
 <p>这节只换客户端。先让工具向同一个测试服务发送很少的请求，把终点和统计对象对齐。等能解释差异，再把同一把尺带到八卡A100和八卡H200上。</p>
 <section class="lab compile" id="try-7">
@@ -1400,7 +1400,7 @@ TOK=./tokenizer
 <p>前者记录每秒100个生成词元，后者记录每秒60个回答词元。想比较用户读到的内容，就在两边都只计600个。想研究设备为生成做了多少工作，另列推理词元和回答词元。把分子写进表头，这一次差距就解释清楚了。</p>
 <footer><a href="#unit-06">上一节<br><strong>06 同一场一秒钟的停顿，为什么一次只测到一条慢请求</strong></a><a href="#unit-08">下一节<br><strong>08 两批请求平均长度完全一样，为什么一批装不下</strong></a></footer></article>
 <article id="unit-08" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
-<div class="meta"><span>负载配对</span><span>第8节 / 共12节</span></div>
+<div class="meta"><span>负载配对</span><span>第8节 / 共16节</span></div>
 <h1 tabindex="-1">08 两批请求平均长度完全一样，为什么一批装不下</h1><p>给八卡A100和八卡H200各发一份测试计划。两份都写着平均输入4608个词元，平均输出576个词元。假设模型和服务允许的单条总长度上限是8704。工程师把两个平均值相加，算出5184，觉得还有足够余量。</p>
 <p>先让他把输入输出按同一个请求编号排回去。两列各自的平均值都没错，问题就出在它们怎么配成一对。</p>
 <section class="lab compile" id="try-8">
@@ -1580,7 +1580,7 @@ TOK=./tokenizer
 <p>两轮都交付84条达标回答，每秒4.2条。短问达标率从90%升到100%，长文却从60%降到20%。如果业务要求长文至少一半按时完成，第二版应当停下。下一轮先把长文按输入长度和缓存复用量配对，再对齐它们到达时正在生成的请求数。这样才能分辨是长文自己变重，还是调度让它等得更久。</p>
 <footer><a href="#unit-07">上一节<br><strong>07 同一台服务换了压测工具，首词为什么快了400毫秒</strong></a><a href="#unit-09">下一节<br><strong>09 两次都答对84题，为什么还要拦下新版</strong></a></footer></article>
 <article id="unit-09" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
-<div class="meta"><span>质量回归</span><span>第9节 / 共12节</span></div>
+<div class="meta"><span>质量回归</span><span>第9节 / 共16节</span></div>
 <h1 tabindex="-1">09 两次都答对84题，为什么还要拦下新版</h1><p>一套八卡A100上的旧服务准备迁到八卡H200。工程师趁机换了引擎版本和量化格式。新服务更快，在同一批100道题上，两边又都答对了84道。产品同事却挑出好几张以前能识别的工单，新版把里面的编号读错了。</p>
 <p>先拿两份逐题记录按题号做一次连接。这和后端核对两份订单明细是同一个道理。总额相等，还要看看钱进了谁的账户。本节数字均为合成练习，和任何模型的公开分数无关。</p>
 <section class="lab compile" id="try-9">
@@ -1759,7 +1759,7 @@ TOK=./tokenizer
 <p>若另做8道盲测只对6道，这一组的正确率就是75%。逐题检查错的是编号格式还是指向了另一张工单。即便8道全对，这个小样本也无法保证线上零错误。报告同时交代原回归集、独立留出集和关键组的结果，下一轮再扩大关键组覆盖。</p>
 <footer><a href="#unit-08">上一节<br><strong>08 两批请求平均长度完全一样，为什么一批装不下</strong></a><a href="#unit-10">下一节<br><strong>10 训练每秒读入两万个位置，模型实际学到了多少</strong></a></footer></article>
 <article id="unit-10" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
-<div class="meta"><span>训练效率</span><span>第10节 / 共12节</span></div>
+<div class="meta"><span>训练效率</span><span>第10节 / 共16节</span></div>
 <h1 tabindex="-1">10 训练每秒读入两万个位置，模型实际学到了多少</h1><p>一段八卡A100训练日志里，平台报每秒处理20000个词元，数据组报每秒只有18000个，两边都坚持用的是同一个20秒窗口。再看监控，GPU利用率接近100%，训练报告里却写着算力利用率38.46%。</p>
 <p>先把这四个数放回各自的计算过程。拿到批次形状、有效位置计数、窗口时长、模型结构和硬件规格，就能复算两种吞吐和算力利用率。剩下的一个数要回到监控系统查它在统计什么。下面的训练时间、批次、利用率读数均为合成例题，规格取自厂商公开资料。</p>
 <section class="lab compile" id="try-10">
@@ -1906,7 +1906,7 @@ TOK=./tokenizer
 <p>真正复测时，先分别在两台八卡机器上固定样本顺序和更新边界。预热后等所有进程就绪，测同一批完整更新，结束时等设备做完并核对最慢进程。保留数据等待、通信、重算和检查点是否进入窗口的说明。若只在跨机时掉速，再按<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/07-从单卡到两台八卡的验收.md">两机扩展课</a>核对最后一轮梯度同步。</p>
 <footer><a href="#unit-09">上一节<br><strong>09 两次都答对84题，为什么还要拦下新版</strong></a><a href="#unit-11">下一节<br><strong>11 八卡H200的机时费翻倍，哪种情况下反而更省钱</strong></a></footer></article>
 <article id="unit-11" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
-<div class="meta"><span>交付成本</span><span>第11节 / 共12节</span></div>
+<div class="meta"><span>交付成本</span><span>第11节 / 共16节</span></div>
 <h1 tabindex="-1">11 八卡H200的机时费翻倍，哪种情况下反而更省钱</h1><p>假设八卡A100整机每小时36元，八卡H200每小时72元。第一份报告说，交付相同数量的词元，H200便宜20%。第二份报告说，换用H200，账单会翻倍。财务把两份报告退回来了，要求解释同一台机器怎么会出现两个答案。</p>
 <p>两份报告的价格都按整机算。真正不同的是接下来这一小时，有多少合格输出能交给用户。下面从一张公开成绩表开始，走到一份能自己复算的成本表。课程的机时费、功率和服务速度全是合成数值。</p>
 <section class="lab compile" id="try-11">
@@ -2068,7 +2068,7 @@ TOK=./tokenizer
 <p>实际复测先固定同一批合成到达记录和分词器。第一轮分别找出两机满足相同质量与延迟要求的稳定容量。第二轮给相同的日常负载，并加入高峰窗口。交付时附逐请求结果、计费时段、整机功率采样和未满足的请求量。先筛掉接不住业务的方案，再对剩下的方案比较成本与能效。</p>
 <footer><a href="#unit-10">上一节<br><strong>10 训练每秒读入两万个位置，模型实际学到了多少</strong></a><a href="#unit-12">下一节<br><strong>12 输出快了20%，为什么还要暂停上线</strong></a></footer></article>
 <article id="unit-12" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
-<div class="meta"><span>版本验收</span><span>第12节 / 共12节</span></div>
+<div class="meta"><span>版本验收</span><span>第12节 / 共16节</span></div>
 <h1 tabindex="-1">12 输出快了20%，为什么还要暂停上线</h1><p>周一早上，你接到一份版本对比报告。新旧两版的请求成功率都是98%，新版每秒多输出98个词元，首段P95也从650毫秒缩到580毫秒。模型质量组刚回信，两版都答对84道题。现在可以替换服务了吗？</p>
 <p>先打开逐请求记录。你会发现，<strong>用户按时拿到的完整回答少了15份</strong>。再把两张答卷按题号放在一起，有8道原先能答对的关键题做错了。这一章亲手做一次小型的性能回归检查，把判断过程交给下个版本复用。</p>
 <section class="lab compile" id="try-12">
@@ -2304,7 +2304,1016 @@ echo $?
 </tbody></table></div>
 <p>交班练习。有人把新版的两条超时删除，重新计算首段P95。结果仍是580毫秒。这个数字能证明数据没有丢吗？</p>
 <p>不能。P95本来就只用成功组。用另一个新目录导出样本，手动删除其中一条超时记录再运行，程序会发现与清单的100条不符。把这项检查放在计算分位数之前，才能防止一次采集失败变成漂亮的报告。</p>
-<footer><a href="#unit-11">上一节<br><strong>11 八卡H200的机时费翻倍，哪种情况下反而更省钱</strong></a><a href="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">复盘<br><strong>十二组性能评测追问</strong></a></footer></article></main>
+<footer><a href="#unit-11">上一节<br><strong>11 八卡H200的机时费翻倍，哪种情况下反而更省钱</strong></a><a href="#unit-13">下一节<br><strong>13 新版多交付了六条回答，换个顺序还会赢吗</strong></a></footer></article>
+<article id="unit-13" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>同机交替</span><span>第13节 / 共16节</span></div>
+<h1 tabindex="-1">13 新版多交付了六条回答，换个顺序还会赢吗</h1><p>八卡A100上，旧版先跑，20秒按时交付80条。紧接着测新版，交付86条。工程师把新版每秒多交付0.3条写进了报告。第二个时段，另一位同事先跑新版，这次只有76条，随后旧版仍是80条。</p>
+<p>先别选自己更相信的那一轮。两位同事都只改了版本吗？第一次新版接手的是刚刚跑过同一批输入的机器，第二次它是第一个上场的。<strong>要知道多出的六条来自哪儿，得先让两个版本都有机会先跑，也都有机会后跑。</strong></p>
+<section class="lab compile" id="try-13">
+<h2>试一试，换个执行顺序，结论还一样吗</h2><p>A是旧版，B是新版。每行是一对20秒窗口，用新版达标数减旧版。先只看AB，再只看BA，最后把八对一起看。</p>
+<div class="tools"><label>实验机器<select id="pairHost"><option>A100</option><option>H200</option></select></label><label>保留哪些时段<select id="pairOrder"><option>只看AB</option><option>只看BA</option><option>全部八对</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先分清是新版赢了，还是后跑的赢了</h2>
+<p>这是接着<a href="#unit-12">第12章的回归报告</a>做的新实验。换了一组版本和合成记录，两版质量判定相同。每次测量都尝试100条，98条成功、2条超时。请求要正常完整结束，首段不超过500毫秒，总耗时不超过2000毫秒，才算达标。窗口固定20秒。</p>
+<p>本章A代表旧版，B代表新版。A100和H200是两台机器的卡型。为避免读反，先把机器名和执行顺序拆成两列。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">机器</th>
+<th scope="col">时段</th>
+<th scope="col">顺序</th>
+<th scope="col">先跑的达标数</th>
+<th scope="col">后跑的达标数</th>
+<th scope="col">新版减旧版</th>
+</tr></thead><tbody>
+<tr>
+<td>八卡A100</td>
+<td class="right">1</td>
+<td>AB</td>
+<td>旧版80</td>
+<td>新版86</td>
+<td class="right">+6</td>
+</tr>
+<tr>
+<td>八卡A100</td>
+<td class="right">2</td>
+<td>BA</td>
+<td>新版76</td>
+<td>旧版80</td>
+<td class="right">−4</td>
+</tr>
+</tbody></table></div>
+<p>试着给第二行算两次。按后一次减前一次，80−76得到+4，回答的是“第二个上场多交了多少”。按新版减旧版，76−80得到−4，才是我们想知道的版本差异。<strong>换序只改变谁先跑，差值一直用新版减旧版。</strong></p>
+<p>如果八次都是旧版先跑，新版与第二个位置总是一起出现。即使每次都多交六条，也分不开版本本身的变化和后跑带来的好处。哪怕给每轮多发几倍请求，也分不开这两个原因。</p>
+<h2>2 先把同一台机器的相邻两次测量配起来</h2>
+<p>同一台机器早上可能很空，下午共享网络和存储开始繁忙。若把旧版都排在早上，新版都排在下午，两个版本遇到的环境已经不同。一个办法是把“同一台机器的同一时段”当成一个区组。区组里两版各跑一次，分别测量，尽量靠近。先在区组内相减，再把不同区组的差摆在一起。</p>
+<p>在<a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm">NIST的随机区组设计示例</a>里，研究人员把不同处理条件放进同一炉次比较，减少炉次差异的干扰。换成服务测试，若共享链路变慢使这一对的两轮都少交相同数量，做差时这部分就抵消了。若拥塞偏偏在第二轮才开始，这一对仍然会受影响。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">需要固定的东西</th>
+<th scope="col">一对之内怎样做</th>
+<th scope="col">对照时查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>设备与并行布局</td>
+<td>同一台机器、同一组八卡、相同副本数与张量并行度</td>
+<td>两次都实际用到预定的卡和副本</td>
+</tr>
+<tr>
+<td>模型与请求</td>
+<td>保持权重、精度、分词器、对话模板和解码设置</td>
+<td>同编号的输入词元、输出预算及结束原因</td>
+</tr>
+<tr>
+<td>到达计划</td>
+<td>从各自窗口起点重放同一张时刻表</td>
+<td>是否按时发出，是否漏发、重发</td>
+</tr>
+<tr>
+<td>计时与判分</td>
+<td>用同一客户端和同一组门槛</td>
+<td>超时仍有记录，首段与完整结束各判一次</td>
+</tr>
+</tbody></table></div>
+<p><a href="#unit-08">第8章</a>用两列长度说明了配对的重要性。这里同样要留住每条输入配了多少输出预算。若版本改变了实际输出长度，保留差异并解释，不要事后删掉长回答把两边凑齐。</p>
+<h2>3 把八个时段写进运行计划</h2>
+<figure><button class="zoom" aria-label="放大图片，按采集顺序检查测量值的变化"><img src="https://www.itl.nist.gov/div898/handbook/eda/section3/gif/runseq.gif" alt="按采集顺序检查测量值的变化" width="380" height="280" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NIST统计手册原图 · 按采集顺序检查测量值的变化　<a href="https://www.itl.nist.gov/div898/handbook/eda/section3/gif/runseq.gif">看原图</a> · <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda33p.htm">出处</a></figcaption></figure>
+<p>横轴按采集顺序排列，纵轴是NIST示例中的透射率。先看第20到30次的低谷，再看第40次以后的上升。要是把低谷都分给旧版、上升段都分给新版，即使设备本身没有变化，也可能误判。拿到服务数据后，把纵轴换成每轮的按时交付数，保留原始先后顺序。</p>
+<p>每台机器各取八个独立时段，每个时段测一对，一台机器共16次，两台合计32次。先准备四个AB和四个BA，测量前打乱，保存这次抽到的顺序。下表是一种安排。日次与早晚说明怎样排班，正式记录另留实际起止时间。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">日次</th>
+<th scope="col">较早时段</th>
+<th scope="col">较晚时段</th>
+</tr></thead><tbody>
+<tr>
+<td>第一天</td>
+<td>第1对，AB</td>
+<td>第2对，BA</td>
+</tr>
+<tr>
+<td>第二天</td>
+<td>第3对，BA</td>
+<td>第4对，AB</td>
+</tr>
+<tr>
+<td>第三天</td>
+<td>第5对，BA</td>
+<td>第6对，AB</td>
+</tr>
+<tr>
+<td>第四天</td>
+<td>第7对，AB</td>
+<td>第8对，BA</td>
+</tr>
+</tbody></table></div>
+<p>两台机器各自执行这张顺序表。若共用发压机，错开两个测试，避免同一台发压机在比较中途多背一份负载。这里恰好早晚各有两次AB和两次BA。想让今后的计划也满足这个条件，可以在早晚两组里分别把两个AB和两个BA打乱。</p>
+<p>为什么隔天还要再测？同一晚连续跑满16轮，可能刚好都避开了后台任务。把八对分散到能代表日常使用的时段，每对开始前确认上一个时段的积压已经消失。留出间隔也不保证独立。若后台任务一直没结束，要保留跨时段的事件记录，判断这些结果是否受同一件事影响。</p>
+<p><a href="https://github.com/google/benchmark/blob/main/docs/random_interleaving.md">Google Benchmark的随机交错说明</a>讨论了把不同测试的重复轮次交错执行。本题借用这个思路，最小的一次运行是整个20秒窗口。不能把100条请求轮流发给新旧两版充当这次实验，那样每个版本遇到的到达过程和排队情况都会变。</p>
+<h2>4 给两次测量准备相同的起点</h2>
+<p>假设旧版先读了100条有共同开头的请求，后一次直接沿用能访问这些前缀的缓存。后跑的版本可能少做了不少预填充。调换顺序能让这个迹象露出来。要解释原因，还得把每轮开始时的状态查清楚。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阶段</th>
+<th scope="col">在隔离测试环境里做什么</th>
+<th scope="col">从哪份记录判断是否可比</th>
+</tr></thead><tbody>
+<tr>
+<td>重置</td>
+<td>等上一轮请求结算，确认队列清空，按预定方法恢复测试实例的初始缓存状态</td>
+<td>在途数、待处理数、已用缓存块或可核实的重建记录</td>
+</tr>
+<tr>
+<td>预热</td>
+<td>两版各自跑同一份预热序列，覆盖正式请求用到的形状</td>
+<td>首次编译、图捕获、频率与温度变化</td>
+</tr>
+<tr>
+<td>测量</td>
+<td>预热完成后另起20秒窗口，重放正式请求</td>
+<td>实际发出时间、成功与超时、请求所在副本</td>
+</tr>
+<tr>
+<td>收尾</td>
+<td>保留本次原始记录和异常事件，再为另一版从头准备</td>
+<td>运行编号、起止时刻、状态摘要与重试关系</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://github.com/google/benchmark/blob/main/docs/user_guide.md">预热的作用</a>是把准备阶段的影响与要测的稳定阶段分开。先用试跑确定预热流程和就绪条件，正式实验不根据哪一版成绩好临时延长。测热服务但不希望命中正式题的前缀，可以用同形状、不同开头的预热材料。若问题本来就是首次访问要等多久，另外安排冷启动实验，把首次加载和编译时间算回来。</p>
+<p>这里有个容易忽略的细节。推理进程退出时，进程自己持有的显存可能已经释放，主机内存里读过的权重文件却还在，远端的前缀缓存也可能继续可用。若只凭进程重启成功就认定一切都恢复了，第二次仍可能占便宜。试跑时列出每层状态由谁持有，能隔离的给两次运行分开，无法控制的记下观测值和限制。别为了做一次比较清空其他服务的缓存。</p>
+<h2>5 逐对读完，再按谁先跑分开看</h2>
+<p>在本模块目录运行<a href="12-AI-Infra-Benchmark与性能评测实战/paired_lab.py">配对实验程序</a>。第一条直接计算。第二条把合成材料写入新目录，第三条从同一目录复算。已有同名目录时，后两条一起换成新的目录名。</p>
+<pre tabindex="0"><code>python3 -B paired_lab.py
+python3 -B paired_lab.py --export paired-example
+python3 -B paired_lab.py --input paired-example
+</code></pre>
+<p>打开<code>plan.csv</code>，先查机器、对号和顺序，再进<code>a100-01</code>这样的子目录。教学材料约定<code>runs.csv</code>按运行顺序排列，旧版写作<code>baseline</code>，新版写作<code>new</code>。按<code>requests.csv</code>逐条复算达标数，用<code>quality.csv</code>核对两版逐题结果。</p>
+<p>以A100的第1对为例。每隔180毫秒发出一条请求。两版成功回答的总耗时都是1200毫秒，差异出在首段。旧版有80条在400毫秒时收到首段，其余18条要等650毫秒。新版把及时收到首段的回答增加到86条。两边都还有2条超时，合计各100条。表中旧版在A100每次80条，在H200每次90条。这是为了方便手算，实际测量两列都可能波动。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">对号</th>
+<th scope="col">顺序</th>
+<th scope="col">A100新版</th>
+<th scope="col">A100差值</th>
+<th scope="col">H200新版</th>
+<th scope="col">H200差值</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">1</td>
+<td>AB</td>
+<td class="right">86</td>
+<td class="right">+6</td>
+<td class="right">96</td>
+<td class="right">+6</td>
+</tr>
+<tr>
+<td class="right">2</td>
+<td>BA</td>
+<td class="right">76</td>
+<td class="right">−4</td>
+<td class="right">94</td>
+<td class="right">+4</td>
+</tr>
+<tr>
+<td class="right">3</td>
+<td>BA</td>
+<td class="right">77</td>
+<td class="right">−3</td>
+<td class="right">97</td>
+<td class="right">+7</td>
+</tr>
+<tr>
+<td class="right">4</td>
+<td>AB</td>
+<td class="right">85</td>
+<td class="right">+5</td>
+<td class="right">93</td>
+<td class="right">+3</td>
+</tr>
+<tr>
+<td class="right">5</td>
+<td>BA</td>
+<td class="right">75</td>
+<td class="right">−5</td>
+<td class="right">95</td>
+<td class="right">+5</td>
+</tr>
+<tr>
+<td class="right">6</td>
+<td>AB</td>
+<td class="right">87</td>
+<td class="right">+7</td>
+<td class="right">97</td>
+<td class="right">+7</td>
+</tr>
+<tr>
+<td class="right">7</td>
+<td>AB</td>
+<td class="right">86</td>
+<td class="right">+6</td>
+<td class="right">94</td>
+<td class="right">+4</td>
+</tr>
+<tr>
+<td class="right">8</td>
+<td>BA</td>
+<td class="right">76</td>
+<td class="right">−4</td>
+<td class="right">94</td>
+<td class="right">+4</td>
+</tr>
+</tbody></table></div>
+<p>圈出第1、4、6、7对。A100的AB组共多交24条，平均每轮多6条。剩下的BA组共少交16条，平均少4条。混起来平均多1条，即每秒多0.05条。若只看最后一个数，会漏掉换个顺序就从赢变输的现象。</p>
+<p>H200两组分别多交20条，各自平均多5条，即每秒多0.25条。两组均值相同，仍要保留每一对的波动。A100出现的反转也不能单凭这张表归因于缓存。先对照两次开场时的命中、频率和后台活动，再针对一个原因做复测。</p>
+<h2>6 练习，1600次尝试可以当成1600次独立实验吗</h2>
+<p>一台机器跑了16轮，每轮100条。同一轮的请求共享队列、缓存和批处理，一条长请求就可能拖慢后面好几条。要研究换版本能否稳定改善每轮交付，手里只有八个时段给出的八个配对差值。若几个时段恰好经历同一场持续拥塞，连这八个差值的独立性也要重新检查。</p>
+<p>交班时有人说，第5对的A100成绩太差，删掉后正好可以少查一个异常。先拿出运行前的计划。只要实验按规定完成，结果再差也要保留。若发现发压机漏发或另一版没按计划预热，留下原始记录和具体原因，把整对标为不可比，按事先约定的补测规则重做。不能只补表现差的一边。</p>
+<p>最后从计划出发，逐行去找两次运行的原始记录。如果只统计结果目录里已有的文件，整个时段缺失时也可能察觉不到。核对每台是否都有八个不同对号，每对是否各有一份A和B，顺序是否与实际起止时间一致。两轮的请求时刻都相对各自窗口起点记录，单看请求明细的行序推不出谁先启动。</p>
+<p>离线表格能重算结果，无法证明现场真的按顺序重置过缓存。下一章再拿这八个差值判断，多交的回答和各次波动相比有多大。</p>
+<footer><a href="#unit-12">上一节<br><strong>12 输出快了20%，为什么还要暂停上线</strong></a><a href="#unit-14">下一节<br><strong>14 八对记录里，平均快了多少，波动又有多大</strong></a></footer></article>
+<article id="unit-14" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>多轮波动</span><span>第14节 / 共16节</span></div>
+<h1 tabindex="-1">14 八对记录里，平均快了多少，波动又有多大</h1><p>在<a href="#unit-13">上一章</a>，新版在A100上先赢了一轮，又输了一轮。现在八个时段跑完了。平均每20秒多交付一条回答。如果你负责安排下一轮整机测试，会把两台机器一起排进去吗？</p>
+<p>先把标准写在纸上。本次练习只考虑按时交付的完整请求，要求新版<strong>平均每秒至少多交付0.15条，且估计区间的下界严格超过0.15</strong>。相当于希望每20秒的平均增量有把握超过3条。门槛是这次练习预先约定的收益要求。真实项目要根据换版成本、流量和服务目标另定。</p>
+<section class="lab compile" id="try-14">
+<h2>试一试，哪台机器值得再做容量复测</h2><p>每台机器各有八个差值。查自由度7，取双侧95%的临界值2.365。收益下界要严格超过预先约定的门槛，换序后还得保持方向一致。本题假定质量与成功数相同。</p>
+<div class="tools"><label>实验机器<select id="intervalHost"><option>H200</option><option>A100</option></select></label><label>最低收益（条/秒）<select id="gainFloor"><option>0.15</option><option>0.20</option><option>0</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先核对第一个数从哪来</h2>
+<p>沿用相同的500毫秒首段和2000毫秒整段时限。进到本章所在目录，保留<a href="12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py">第12章的单轮程序</a>，用Python 3.9或更新版本运行<a href="12-AI-Infra-Benchmark与性能评测实战/paired_lab.py">八对复测程序</a>。已有同名目录时直接读入，导出命令只接受新目录。</p>
+<pre tabindex="0"><code>python3 -B paired_lab.py --export paired-example
+python3 -B paired_lab.py --input paired-example --gate
+echo $?
+</code></pre>
+<p>先看<code>plan.csv</code>里的第一行数据。<code>a100-01</code>标记A100的第一个时段，AB表示先测旧版再测新版。这个子目录里有第12章的三张表。还可以单独运行<code>python3 -B benchmark_lab.py --input paired-example/a100-01</code>，核对两版的<code>pass_count</code>。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">先数什么</th>
+<th scope="col">旧版A</th>
+<th scope="col">新版B</th>
+</tr></thead><tbody>
+<tr>
+<td>98条成功请求中，首段400毫秒、整段1200毫秒</td>
+<td class="right">80</td>
+<td class="right">86</td>
+</tr>
+<tr>
+<td>正常结束，但首段650毫秒</td>
+<td class="right">18</td>
+<td class="right">12</td>
+</tr>
+<tr>
+<td>没有完整交付的超时</td>
+<td class="right">2</td>
+<td class="right">2</td>
+</tr>
+<tr>
+<td>尝试总数</td>
+<td class="right">100</td>
+<td class="right">100</td>
+</tr>
+<tr>
+<td>每秒按时交付数</td>
+<td class="right">80÷20=4</td>
+<td class="right">86÷20=4.3</td>
+</tr>
+</tbody></table></div>
+<p>第一个差值是4.3−4=0.30条/秒。一对包含两段20秒，分母为什么不用40？每个版本各自占用了20秒。我们先算两个速率，再相减。除以40回答的是每占用一秒测试机换来了多少额外交付，已经换了问题。</p>
+<h2>2 算八个差值，再讨论误差</h2>
+<p>下面的数字都是教学样本。两台机器分别做同机对照。差值的单位统一为条/秒，正号表示新版交付更多。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时段</th>
+<th scope="col">顺序</th>
+<th scope="col">A100旧→新达标数</th>
+<th scope="col">A100差值</th>
+<th scope="col">H200旧→新达标数</th>
+<th scope="col">H200差值</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>AB</td>
+<td>80→86</td>
+<td class="right">+0.30</td>
+<td>90→96</td>
+<td class="right">+0.30</td>
+</tr>
+<tr>
+<td>2</td>
+<td>BA</td>
+<td>80→76</td>
+<td class="right">−0.20</td>
+<td>90→94</td>
+<td class="right">+0.20</td>
+</tr>
+<tr>
+<td>3</td>
+<td>BA</td>
+<td>80→77</td>
+<td class="right">−0.15</td>
+<td>90→97</td>
+<td class="right">+0.35</td>
+</tr>
+<tr>
+<td>4</td>
+<td>AB</td>
+<td>80→85</td>
+<td class="right">+0.25</td>
+<td>90→93</td>
+<td class="right">+0.15</td>
+</tr>
+<tr>
+<td>5</td>
+<td>BA</td>
+<td>80→75</td>
+<td class="right">−0.25</td>
+<td>90→95</td>
+<td class="right">+0.25</td>
+</tr>
+<tr>
+<td>6</td>
+<td>AB</td>
+<td>80→87</td>
+<td class="right">+0.35</td>
+<td>90→97</td>
+<td class="right">+0.35</td>
+</tr>
+<tr>
+<td>7</td>
+<td>AB</td>
+<td>80→86</td>
+<td class="right">+0.30</td>
+<td>90→94</td>
+<td class="right">+0.20</td>
+</tr>
+<tr>
+<td>8</td>
+<td>BA</td>
+<td>80→76</td>
+<td class="right">−0.20</td>
+<td>90→94</td>
+<td class="right">+0.20</td>
+</tr>
+</tbody></table></div>
+<p>A100这一列加起来是0.40，除以8得到0.05。按照执行顺序拆开，AB四对平均+0.30，BA四对平均−0.20。它把两个方向相反的结果揉进了同一个平均数。先查预热、时间段和缓存，再决定是否能把这八对看成同一种实验的重复。</p>
+<p>H200这一列加起来是2，平均0.25。两组顺序分别平均0.25。接下来可以问，如果重新选八个时段，这个均值会有多大变化？先用现有的差值估计。</p>
+<h2>3 从一次偏差算到均值的标准误</h2>
+<p>盯住H200的第一行。0.30比均值0.25高0.05。第二行恰好低0.05。直接相加会抵消，平方后各贡献0.0025。把八行都这样算一遍。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">差值</th>
+<th scope="col">出现次数</th>
+<th scope="col">离均值多远</th>
+<th scope="col">偏差平方合计</th>
+</tr></thead><tbody>
+<tr>
+<td>0.15</td>
+<td class="right">1</td>
+<td class="right">0.10</td>
+<td class="right">0.0100</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td class="right">3</td>
+<td class="right">0.05</td>
+<td class="right">0.0075</td>
+</tr>
+<tr>
+<td>0.25</td>
+<td class="right">1</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td class="right">1</td>
+<td class="right">0.05</td>
+<td class="right">0.0025</td>
+</tr>
+<tr>
+<td>0.35</td>
+<td class="right">2</td>
+<td class="right">0.10</td>
+<td class="right">0.0200</td>
+</tr>
+<tr>
+<td>合计</td>
+<td class="right">8</td>
+<td class="right">—</td>
+<td class="right">0.0400</td>
+</tr>
+</tbody></table></div>
+<p>平方和要除以7。八个偏差相加必须是零，知道前七个就知道最后一个。由于均值也是用这组样本估出来的，估计方差时剩下七个自由度。先除再开平方，得到<strong>样本标准差</strong>，约为0.07559条/秒。它描述单个时段的差值有多分散。</p>
+<p>八次独立、同方差的差值相加，方差相加。求平均还要除以8，方差随之除以8的平方。最后取平方根，均值的典型波动约为单对标准差除以√8，得到<strong>标准误</strong>0.02673条/秒。它描述八对均值的估计精度。若八次都被同一场持续拥塞拖累，上述独立假设就值得怀疑。</p>
+<h2>4 给平均收益画出一个数值范围</h2>
+<p><a href="https://www.itl.nist.gov/div898/handbook/prc/section3/prc311.htm">配对比较</a>给出每个时段的差，接下来只需估计一列差值的均值。标准差靠样本估计，且本例只有八对，用<a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm">均值的t区间</a>。在<a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3672.htm">t分布表</a>找自由度7这一行，双侧95%在每端留2.5%，查0.975列，得到2.365。</p>
+<p>用均值减去和加上2.365倍标准误。H200的半宽约0.0632，所以结果约为每秒多交付0.187到0.313条。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">机器</th>
+<th scope="col">平均差</th>
+<th scope="col">样本标准差</th>
+<th scope="col">标准误</th>
+<th scope="col">按公式得到的95%区间，条/秒</th>
+</tr></thead><tbody>
+<tr>
+<td>八卡A100</td>
+<td class="right">0.050</td>
+<td class="right">0.26992</td>
+<td class="right">0.09543</td>
+<td>−0.176到+0.276</td>
+</tr>
+<tr>
+<td>八卡H200</td>
+<td class="right">0.250</td>
+<td class="right">0.07559</td>
+<td class="right">0.02673</td>
+<td>+0.187到+0.313</td>
+</tr>
+</tbody></table></div>
+<p>95%描述这种做法的长期表现。在假设成立时，反复独立抽取八对、用同一办法构造区间，长期约有95%的区间会包含真实平均差。读者无法据此承诺下一轮一定落在这个区间里。例如H200的第4对只有0.15，低于均值区间的下界，两者并不矛盾。</p>
+<h2>5 什么时候先停下，别急着解释区间</h2>
+<figure><button class="zoom" aria-label="放大图片，用正态概率图观察样本偏离直线的程度"><img src="https://www.itl.nist.gov/div898/handbook/eda/gif/normprpl.gif" alt="用正态概率图观察样本偏离直线的程度" width="380" height="280" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NIST统计手册原图 · 用正态概率图观察样本偏离直线的程度　<a href="https://www.itl.nist.gov/div898/handbook/eda/gif/normprpl.gif">看原图</a> · <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda33l.htm">出处</a></figcaption></figure>
+<p>读横轴，它标出理想正态样本从小到大通常会落在什么位置。纵轴放实际排好序的样本值。图中大部分点沿直线排列，两端稍有偏离。这是NIST的示范数据。对于本题，要放上去的是八个配对差值。点太少时，即使看着挺直，也不能由此断定分布正常。</p>
+<p>小样本t区间依赖各对差值独立、来自相同的近似正态分布。以下情况需要先回去查原始记录。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">看到什么</th>
+<th scope="col">为什么会影响判断</th>
+<th scope="col">下一步查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>按执行顺序分成两团</td>
+<td>后跑的版本可能承接了缓存或额外负载</td>
+<td>按AB和BA分别看首段和队列，统一起始条件后重做</td>
+</tr>
+<tr>
+<td>连续多个时段都在下降</td>
+<td>不同对可能共享同一个外部干扰</td>
+<td>对齐温度、频率、队列、共享链路时间线</td>
+</tr>
+<tr>
+<td>一个时段特别慢</td>
+<td>它可能恰好是业务要保护的尾部场景</td>
+<td>检查原始状态，保留有效慢样本，按计划扩大独立时段数</td>
+</tr>
+<tr>
+<td>八个差值一模一样</td>
+<td>读数取整或重复回放可能制造零波动</td>
+<td>核对计时精度、各轮原始记录和采样范围</td>
+</tr>
+</tbody></table></div>
+<p>A100的顺序反转已经是调查信号。表中区间供练习复算，不能用来为忽略顺序差异辩护。把两台机器合并成16对还会混入硬件差异。若同时筛很多模型、档位或指标，再挑表现最好的一条报告，单个区间的95%也无法覆盖整套筛选过程。</p>
+<h2>6 练习，平均收益过了线，为什么还要复核</h2>
+<p>先按约定的0.15读报告。A100暂停复核。H200下界约0.187，超过0.15，且两种顺序都为正，可以排进容量复测。<code>--gate</code>要求两台都过，所以整个命令返回1。脚本另外检查质量、成功数和零交付。本例两版答卷相同。若某一对出现第12章那样的关键题退步，即使平均速度提高也会拦住验收。</p>
+<p>现在假设另一个团队给出了更高的收益要求。保留原报告，另跑下面这条命令，看看哪项结论变了。</p>
+<pre tabindex="0"><code>python3 -B paired_lab.py --input paired-example --minimum 0.20 --gate
+</code></pre>
+<p>H200均值0.25仍然高于0.20，下界却只有约0.187。现有证据不足以满足这项更高的要求。若希望减少波动影响，可以预先计划更多独立时段，再按新的样本数重算自由度和临界值。不可每加一对就查一次，刚过线便停。这个小程序只接受约定的八对，少一对、顺序错误或输入缺行时返回2，需先查记录。</p>
+<p>两台机器同一次测量的客户端也可能采用不同的停表时刻。<a href="#unit-15">下一章</a>把两份报告拆回具体的流式事件，查清到底是谁在什么时候收到了什么。</p>
+<footer><a href="#unit-13">上一节<br><strong>13 新版多交付了六条回答，换个顺序还会赢吗</strong></a><a href="#unit-15">下一节<br><strong>15 五种工具都发了四条请求，测到的是同一件事吗</strong></a></footer></article>
+<article id="unit-15" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>请求对账</span><span>第15节 / 共16节</span></div>
+<h1 tabindex="-1">15 五种工具都发了四条请求，测到的是同一件事吗</h1><p><a href="#unit-07">第7章</a>留下了一笔400毫秒的差账。一个客户端在第200毫秒记下首词，另一个等到第600毫秒。有人提议把每条记录都加400毫秒，这样两份报告就能对上。</p>
+<p>先找一条没有推理片段的回答试试。它在第500毫秒直接给出答案，两边原本都记500，修正后反而差了400。要查清差异，得拿到每条请求的身份、发出时刻和收到的事件，按同一条规则重算。</p>
+<section class="lab compile" id="try-15">
+<h2>试一试，同一条响应，换个停表时刻</h2><p>四秒内发出四条请求。改动首段的计时终点，观察达标数变化。整段上限固定2000毫秒，C超时。正式验收用首段可见答案。</p>
+<div class="tools"><label>首段计到哪里<select id="firstEvent"><option>可见答案</option><option>含推理的首段文字</option><option>首个完整SSE事件</option></select></label><label>首段上限（毫秒）<select id="traceLimit"><option>500</option><option>200</option><option>600</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先把四条请求认出来</h2>
+<p>假设今天轮流测试五个客户端。每轮4秒，从各自计时器的零点出发，按计划发出下面四条合成请求。你可以把它们想成四道排好出场顺序的题。样本标签同时指向题目版本、提示模板和生成参数，换了输出长度上限也要换标签。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">编号</th>
+<th scope="col">样本标签</th>
+<th scope="col">计划发出时刻</th>
+<th scope="col">最终状态</th>
+<th scope="col">结束时刻</th>
+</tr></thead><tbody>
+<tr>
+<td>A</td>
+<td>math-v1</td>
+<td>0毫秒</td>
+<td>正常</td>
+<td>900毫秒</td>
+</tr>
+<tr>
+<td>B</td>
+<td>list-v1</td>
+<td>400毫秒</td>
+<td>正常</td>
+<td>2400毫秒</td>
+</tr>
+<tr>
+<td>C</td>
+<td>story-v1</td>
+<td>800毫秒</td>
+<td>超时</td>
+<td>3300毫秒</td>
+</tr>
+<tr>
+<td>D</td>
+<td>qa-v1</td>
+<td>1200毫秒</td>
+<td>正常</td>
+<td>2700毫秒</td>
+</tr>
+</tbody></table></div>
+<p>按完成顺序写日志，会先看到A、B，接着是D，最后才轮到C。如果按行号把它和发送清单拼起来，就会把D的正常回答错记给C。更棘手的是，五份日志都丢掉C时，彼此还能完美对齐。<strong>先逐份对照发送前保存的四行计划，再按编号横向比较。</strong></p>
+<p>实际实验要给每轮一个独立编号，记录客户端的请求号和计划编号之间的对应关系。若B重试一次，保留B的两次尝试和各自的结局，另算用户最终收到的回答。本练习每题只发一次，每种工具各跑一轮，预热和探测另记。五轮合计应有20条记录。</p>
+<p>怎么确认五次发出的B真的一样？拿两次合成输入做一次分词。假设原始问题都是10个词元，一个客户端自动补了6个模板词元，另一个把已经套过模板的内容再包了一遍，一共22个。看起来是同一道题，模型处理的却是16和22两个长度。核对模板展开后的词元序列、停止条件与最大输出长度，确认一致再共用标签。把B这个编号留在请求元数据里，直接写进问题也可能改变分词结果。</p>
+<h2>2 把A的流式响应慢放一遍</h2>
+<figure><button class="zoom" aria-label="放大图片，首个词元生成之前的处理过程"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/time-to-first-token-process.png" alt="首个词元生成之前的处理过程" width="1999" height="646" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 首个词元生成之前的处理过程　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/time-to-first-token-process.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></figcaption></figure>
+<p>沿着图里的分词、预填充和解码找到右侧第一个输出词元。图示到这里就结束了。这个词元何时被封进流式事件、有没有出现在答案字段，要继续看下面的客户端时间表。</p>
+<p>客户端通过服务器发送事件（SSE）接收一段段消息。网络一次读取可能只拿到半条消息，也可能拿到好几条。等解析器拼出一条完整的数据事件，才知道里面装的是角色、推理片段还是回答。本章把第一条完整数据事件简称为首包，计时不取HTTP响应头或第一个网络字节。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从实际发出起经过</th>
+<th scope="col">A的客户端观察到了什么</th>
+<th scope="col">可以回答什么问题</th>
+</tr></thead><tbody>
+<tr>
+<td>70毫秒</td>
+<td>首个事件只有助手角色</td>
+<td>客户端收到第一条流式消息了吗</td>
+</tr>
+<tr>
+<td>200毫秒</td>
+<td>出现独立标记的推理片段</td>
+<td>模型已有内容传回来了吗</td>
+</tr>
+<tr>
+<td>600毫秒</td>
+<td>回答字段第一次出现非空白正文</td>
+<td>只展示最终回答的界面何时有字可显示</td>
+</tr>
+<tr>
+<td>820毫秒</td>
+<td>收到<code>finish_reason=stop</code></td>
+<td>模型正常结束生成了吗</td>
+</tr>
+<tr>
+<td>900毫秒</td>
+<td>收到<code>[DONE]</code></td>
+<td>约定的完整结束标志到了吗</td>
+</tr>
+</tbody></table></div>
+<p>因此A有三个可核对的首段时间，分别是70、200和600毫秒。业务要求500毫秒内能读到答案，用户实际多等了100毫秒。最后80毫秒也不能抹掉，模型说完时客户端还在等流结束。这里观察到的是可供显示的文本，离手机真正绘制出来还隔着客户端处理。</p>
+<p><a href="https://docs.nvidia.com/aiperf/getting-started/migrating-from-gen-ai-perf">NVIDIA的迁移说明</a>解释了一个具体差别。对于能明确区分推理与回答的响应，AIPerf的TTFT可以计入推理片段，TTFO关注首个非推理输出，后者才适合与GenAI-Perf的TTFT对读。若服务把两段混在同一文本字段，又没有可信的边界标记，只有一个200毫秒的汇总值，600毫秒就无从还原。</p>
+<h2>3 拿到五份文件，先找哪一列</h2>
+<p>假设报告里有一列首词延迟，B一边写0.5，一边写500。先核实单位和起点，0.5秒等于500毫秒。再检查这两项是否都属于B。下表列的是查阅原始证据的入口，前两项固定源码版本，后三项使用官方在线说明，实操时要另存本机版本和参数帮助。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">客户端与依据</th>
+<th scope="col">在哪里取证</th>
+<th scope="col">拿B做的第一项检查</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/vllm/benchmarks/serve.py">vLLM Bench v0.35.0</a></td>
+<td><code>--save-result --save-detailed</code>保留明细</td>
+<td>找到<code>start_times</code>和<code>ttfts</code>，核对索引怎样对应发送清单，先查失败项是否占位</td>
+</tr>
+<tr>
+<td><a href="https://raw.githubusercontent.com/sgl-project/sglang/v1.0.0/python/sglang/benchmark/serving.py">SGLang v1.0.0</a></td>
+<td><code>--output-file</code>指定文件，<code>--output-details</code>打开详情</td>
+<td>先选对运行记录，再展开内部数组。一行JSONL可能是一整轮</td>
+</tr>
+<tr>
+<td><a href="https://docs.nvidia.com/aiperf/reference/command-line-options">AIPerf</a></td>
+<td><code>--export-level records</code>保留逐请求指标</td>
+<td>查B的TTFT与TTFO是否都有值，缺项不能填0</td>
+</tr>
+<tr>
+<td><a href="https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/perf_analyzer/genai-perf/README.html">GenAI-Perf</a></td>
+<td><code>--profile-export-file</code>指定Performance Analyzer导出文件</td>
+<td>把请求记录、响应时刻与汇总报告分开，确认能否辨认正文事件</td>
+</tr>
+<tr>
+<td><a href="https://raw.githubusercontent.com/modelscope/evalscope/main/docs/en/user_guides/stress_test/parameters.md">EvalScope</a></td>
+<td><code>--outputs-dir</code>定位结果，核对实际SQLite表结构</td>
+<td><code>--db-commit-interval</code>涉及缓冲写入，进程中断时对照发送清单检查缺行</td>
+</tr>
+</tbody></table></div>
+<p>保留原始指标名、数值、单位及对应文件位置，再单独记下换算出的毫秒值。若工具只给三条成功记录和一个失败总数，仍然不知道失败的是哪道题。下一轮可在发起请求和解析流式事件的客户端代码里，用同一只单调时钟记录编号、事件类型和时刻。只记必要的元数据，无需保存推理或回答正文。网关发出响应的时间也不能直接代替客户端收到响应的时间。</p>
+<h2>4 用B和C检验计时起点与超时规则</h2>
+<p><a href="12-AI-Infra-Benchmark与性能评测实战/trace_audit.py">离线程序</a>采用统一的教学格式，JSONL每行一个对象。下例是B的完整记录。所有以<code>_ms</code>结尾的输入值都是<strong>本轮零点以来的整数毫秒数</strong>。未观察到的可选事件写<code>null</code>，保留字段。</p>
+<pre tabindex="0"><code>{"tool":"vllm","id":"B","sample":"list-v1","planned_ms":400,"sent_ms":400,"packet_ms":450,"reason_ms":null,"visible_ms":900,"stop_ms":2360,"done_ms":2400,"status":"ok","end_ms":2400}
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从哪两个时刻相减</th>
+<th scope="col">B</th>
+<th scope="col">C</th>
+<th scope="col">含义</th>
+</tr></thead><tbody>
+<tr>
+<td>实发减计划</td>
+<td>400−400＝0</td>
+<td>800−800＝0</td>
+<td>客户端按时发出</td>
+</tr>
+<tr>
+<td>首包减实发</td>
+<td>450−400＝50</td>
+<td>845−800＝45</td>
+<td>第一条消息很快到达</td>
+</tr>
+<tr>
+<td>可见正文减实发</td>
+<td>900−400＝500</td>
+<td>1000−800＝200</td>
+<td>两条都满足首段目标</td>
+</tr>
+<tr>
+<td>终态减实发</td>
+<td>2400−400＝2000</td>
+<td>3300−800＝2500</td>
+<td>B压线完成，C在客户端超时</td>
+</tr>
+</tbody></table></div>
+<p>本例只处理约定的文本流。推理片段可省，若有则先于或与正文同时抵达。正常结束要求有正文、有正常停止事件、随后收到结束标志，<code>done_ms</code>等于<code>end_ms</code>。超时则要求从实发到终态正好2500毫秒且没收到结束标志，哪怕一个事件都没到，也要为该编号保留一行。</p>
+<p>为什么目标是2000毫秒，却等到2500才报超时？前者用于评估体验，后者决定客户端何时放弃。若一条请求在2100毫秒正常收齐，仍要记成功，只是超过了交付目标。若只看到断流，找不到客户端超时记录，就保留“原因未知”，不要强行改成超时喂给程序。</p>
+<p>再让B晚发25毫秒，正文到达时刻变为920毫秒。从实际发出到正文只等了920−425＝495毫秒，按本章口径达标。从原定的400毫秒开始算，用户却等了520毫秒。两者相差的25毫秒正是客户端积压的时间。报告会把它单列为<code>lag_ms</code>。如果目标是衡量用户从排队开始的等待，就要同时查看这部分，把起点写进结论。</p>
+<h2>5 亲手复算，再让一条记录晚1毫秒</h2>
+<p>在本章目录用Python 3.9或更新版本运行。第一条直接出报告，第二条改变首段上限，后两条演示导出和重新读取。若文件已存在，换一个新文件名，先确认导出成功再读取。</p>
+<pre tabindex="0"><code>python3 -B trace_audit.py
+python3 -B trace_audit.py --first-ms 600
+(set -C &amp;&amp; python3 -B trace_audit.py --example &gt; audit-demo.jsonl)
+python3 -B trace_audit.py --input audit-demo.jsonl
+</code></pre>
+<p>内置练习把同一批事件复制给五个工具标签，目的在于验证算法。每轮都要求正常结束且耗时不超过2000毫秒，再换三个首段条件试算。表中时间都是相对实发的延迟。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">编号</th>
+<th scope="col">首包</th>
+<th scope="col">推理或正文中先到的一段</th>
+<th scope="col">首个可见答案</th>
+<th scope="col">500毫秒内拿到答案且按时完整交付</th>
+</tr></thead><tbody>
+<tr>
+<td>A</td>
+<td>70</td>
+<td>200</td>
+<td>600</td>
+<td>否，正文晚了</td>
+</tr>
+<tr>
+<td>B</td>
+<td>50</td>
+<td>500</td>
+<td>500</td>
+<td>是，两个边界都算</td>
+</tr>
+<tr>
+<td>C</td>
+<td>45</td>
+<td>200</td>
+<td>200</td>
+<td>否，超时</td>
+</tr>
+<tr>
+<td>D</td>
+<td>60</td>
+<td>300</td>
+<td>300</td>
+<td>是，1500毫秒完成</td>
+</tr>
+</tbody></table></div>
+<p>展开每个工具的<code>counts</code>，按首包算有3条，按首个带内容的片段算也有3条，按可见答案算只有2条。正式Goodput是每轮2÷4＝0.5请求/秒。把上限放宽到600毫秒才会纳入A，变为0.75请求/秒。五轮都在回答同一道实验问题，不能把五份成绩加成一台机器的吞吐。</p>
+<p><strong>练习</strong>　只把<code>vllm</code>标签下B的<code>visible_ms</code>从900改成901，再按默认上限读入。哪几列会变化？</p>
+<p><strong>答案</strong>　B没有推理片段，所以<code>any_text</code>和<code>visible</code>一起从500变成501。查看<code>differences</code>里的B，再到<code>by_tool</code>找出变化的那一份。只有这份的可见达标数降到1，Goodput变为0.25请求/秒。首包、正常完成数和总耗时都没变。</p>
+<h2>6 故意弄坏一份记录，看结论还能不能用</h2>
+<p>运行<code>python3 -B trace_audit.py --fault duplicate</code>。内存里仍有20条记录，程序会指出B重复，退出码为2，不再计算吞吐。把最后一个参数换成下表其他值，每次只破坏一处。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">参数</th>
+<th scope="col">故意做的改动</th>
+<th scope="col">为什么暂停比较</th>
+</tr></thead><tbody>
+<tr>
+<td><code>missing</code></td>
+<td>删掉第一轮的C</td>
+<td>漏记超时会让成功率从3/4变成3/3</td>
+</tr>
+<tr>
+<td><code>duplicate</code></td>
+<td>拿B覆盖C</td>
+<td>相同行数仍可掩盖一次失败</td>
+</tr>
+<tr>
+<td><code>identity</code></td>
+<td>给A贴上B的样本标签</td>
+<td>同一个编号对上了两道题</td>
+</tr>
+<tr>
+<td><code>late</code></td>
+<td>A在第26毫秒才发出</td>
+<td>本练习只允许晚0至25毫秒，发起节奏已变</td>
+</tr>
+<tr>
+<td><code>reversed</code></td>
+<td>A正文改到150毫秒，推理仍在200</td>
+<td>不符合本例约定的事件顺序</td>
+</tr>
+<tr>
+<td><code>overrun</code></td>
+<td>D的结束标志落到4001毫秒</td>
+<td>超过固定观察窗，不能一边漏算时间一边计入交付</td>
+</tr>
+</tbody></table></div>
+<p>程序退出码为0只表示能复算。它无法仅凭标签证明实际发出的词元相同，也不解析五种工具的原生文件。现实中出现限长、取消、重试或跨窗请求，应保留原始状态，先扩展分类与统计规则。不要为了通过检查而丢掉这些行。</p>
+<p>移到八卡A100和八卡H200时，先在同一台机器上固定模型、张量并行度、缓存初态和到达计划，每次只换客户端。查清差异后，挑同一客户端分别在两台机器上复测。四条请求足以发现边界错误，拿来判断哪台机器的尾延迟更低还远远不够。将正式采样的成功、超时与缺失逐一核实后，再沿用<a href="#unit-12">第12章</a>的回归方法。这里的四秒数据均为合成样例，没有连入服务器或实际发压。</p>
+<footer><a href="#unit-14">上一节<br><strong>14 八对记录里，平均快了多少，波动又有多大</strong></a><a href="#unit-16">下一节<br><strong>16 两台八卡每秒能接20条请求，为什么只敢给8条留故障保障</strong></a></footer></article>
+<article id="unit-16" data-quiz="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">
+<div class="meta"><span>灰度回退</span><span>第16节 / 共16节</span></div>
+<h1 tabindex="-1">16 两台八卡每秒能接20条请求，为什么只敢给8条留故障保障</h1><p>周五要换推理服务的版本。白天每秒进来16条请求，八卡A100和八卡H200一起跑，很轻松。值班同事准备先把H200下线，等新版本就绪再切回来。照这个安排，接下来几分钟有多少请求会挤到A100？</p>
+<p>要回答它，得先弄清一台机器独立工作时能接多少，再看另一台离开后谁来接手。本章用合成数据排一次发布计划。你可以用纸笔复算，表中的速率、显存和延迟都没有在这两台服务器上实测。</p>
+<section class="lab compile" id="try-16">
+<h2>试一试，一台退出后，还能接多少</h2><p>先按正文十二行复测记录筛出每机两轮都通过的档位。预留一部分容量后，再切换在线机器，看每秒有多少请求需要限流或分流。均为合成算例。</p>
+<div class="tools"><label>到达量（条/秒）<select id="offered"><option>16</option><option>8</option><option>12</option><option>20</option><option>22</option></select></label><label>预留比例（%）<select id="reserve"><option>20</option><option>0</option><option>40</option></select></label><label>仍能服务的机器<select id="online"><option>两台都在</option><option>只剩A100</option><option>只剩H200</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先确认任意一台都能独立回答</h2>
+<p>假设两台机器各有一份完整模型，每份用机内八卡做张量并行。请求进到其中一台，就能在那里算完。如果模型沿流水线切成前后两段，A100只存前半段，H200只存后半段，停一台会让整条流水线中断。后文的分流办法就用不上了。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">检查项</th>
+<th scope="col">本题给出的条件</th>
+<th scope="col">换成真实服务器要查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>模型与版本</td>
+<td>两台都跑同一稳定版，模板、精度和停止条件一致</td>
+<td>核对权重和配置，逐台单独完成短、长请求并验收答案</td>
+</tr>
+<tr>
+<td>单卡显存</td>
+<td>假设最忙的一卡有16GiB权重、8GiB运行开销、6GiB键值缓存，再留4GiB</td>
+<td>合计34GiB。核对每卡可用量、加载峰值和并发运行峰值，避免重复计入同一块预留显存</td>
+</tr>
+<tr>
+<td>请求长度</td>
+<td>每5条中4条输入1024、最多输出128个词元，1条输入4096、最多输出64个词元</td>
+<td>最长需4160个位置。查上下文上限，再查缓存能否放下同时在算的请求</td>
+</tr>
+</tbody></table></div>
+<p>显存能装下权重，只能说明值得继续测。并发上升后，多条回答会同时占用缓存。一条长输入还在处理，下一条短输入已经来了。沿用<a href="#unit-08">第8章的长度配对方法</a>，固定每轮样本顺序和前缀复用条件，保留实际生成长度与结束原因。长回答被截掉，即使很快，也记失败。</p>
+<h2>2 按时发出下一条，别等上一条算完</h2>
+<figure><button class="zoom" aria-label="放大图片，同一目标到达率下请求的实际发出时刻"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image6-2.webp" alt="同一目标到达率下请求的实际发出时刻" width="1880" height="920" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 同一目标到达率下请求的实际发出时刻　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image6-2.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/benchmarking-llm-inference-at-scale-with-aiperf/">出处</a></figcaption></figure>
+<p>横轴是从第一条请求开始经过的秒数，纵轴是累计发出的请求数。灰线按每秒10条匀速上升，蓝线记录实际发送。蓝线到第200条用了20.7秒。即使目标速率相同，某一秒内也可能有好几条挤到一起。先查实际发出时刻，才能解释服务端某一分钟突然多出的排队。</p>
+<p><a href="#unit-14">第14章</a>在同一台机器的低负载下比较两个版本。这次固定一个版本，另起一组更高的到达率。A100依次试每秒8、10、12条，H200试12、15、18条。各做两轮，第二轮重新建立相同的起始条件。每档先用相同样本预热，排完预热请求后，连续测三个60秒窗口，窗与窗之间不停发。换档前先排空。</p>
+<p>以每秒10条为例，第0、100、200毫秒各发一条，以此类推。第1条即使要等两秒，第2条也得按时出发。若客户端等到有空闲连接才发下一条，服务越慢，它送去的压力反倒越小。</p>
+<p><a href="https://docs.vllm.ai/en/latest/cli/bench/serve/">vLLM压测参数说明</a>里，单设<code>--request-rate</code>时默认按泊松过程生成到达时刻，<code>--max-concurrency</code>还可能压低实际发送速率。本题直接按等间隔时刻表发。实测要对照计划与实发时间，漏发、挤成一批补发或缺少最终状态，都要重测该轮。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">提前写下的条件</th>
+<th scope="col">本题怎样判</th>
+</tr></thead><tbody>
+<tr>
+<td>成功率</td>
+<td>每窗完整成功数÷该窗发起数至少99%。关闭自动重试，拒绝、超时、断流和截断都占分母</td>
+</tr>
+<tr>
+<td>按时完整交付率</td>
+<td>同一条请求成功，首段不超过500毫秒，完整结束不超过2000毫秒。两段都从发起计时。每窗达标数÷发起数至少95%</td>
+</tr>
+<tr>
+<td>队列</td>
+<td>起点和三个窗末各记一次等待数。连续三次严格增大就判该轮失败</td>
+</tr>
+<tr>
+<td>排空</td>
+<td>第180秒停发，3秒内等待和运行都要归零，客户端收到所有最终状态。超时仍追查服务端有没有遗留计算</td>
+</tr>
+</tbody></table></div>
+<p>本题按<strong>发起时刻</strong>归组。第59.9秒发出、第61秒返回，仍归第一窗。到窗末先保留记录，等结局确定再算。最后的排空期没有新流量，单记耗时。<a href="#unit-12">第12章的离线程序</a>要求整批在观测期内结束，不能把这里的每个60秒片段直接当成一批交给它。</p>
+<h2>3 从十二行记录里挑出经得住复测的档位</h2>
+<p>下表每行是一轮。成功数和达标数从左到右对应三个窗口，等待数多记了起点。先遮住下节的答案，找出哪两轮不能通过。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">整机</th>
+<th scope="col">每秒发起</th>
+<th scope="col">轮次</th>
+<th scope="col">每窗发起</th>
+<th scope="col">三窗成功数</th>
+<th scope="col">三窗达标数</th>
+<th scope="col">四次等待数</th>
+<th scope="col">排空秒数</th>
+</tr></thead><tbody>
+<tr>
+<td>A100</td>
+<td class="right">8</td>
+<td>甲</td>
+<td class="right">480</td>
+<td>480/479/480</td>
+<td>472/469/470</td>
+<td>0/1/0/0</td>
+<td class="right">1.1</td>
+</tr>
+<tr>
+<td>A100</td>
+<td class="right">8</td>
+<td>乙</td>
+<td class="right">480</td>
+<td>479/480/478</td>
+<td>468/470/466</td>
+<td>0/0/1/0</td>
+<td class="right">1.3</td>
+</tr>
+<tr>
+<td>A100</td>
+<td class="right">10</td>
+<td>甲</td>
+<td class="right">600</td>
+<td>598/597/596</td>
+<td>581/576/578</td>
+<td>0/1/0/1</td>
+<td class="right">1.7</td>
+</tr>
+<tr>
+<td>A100</td>
+<td class="right">10</td>
+<td>乙</td>
+<td class="right">600</td>
+<td>596/594/598</td>
+<td>574/570/576</td>
+<td>0/2/1/1</td>
+<td class="right">1.9</td>
+</tr>
+<tr>
+<td>A100</td>
+<td class="right">12</td>
+<td>甲</td>
+<td class="right">720</td>
+<td>717/715/716</td>
+<td>696/690/687</td>
+<td>0/2/1/2</td>
+<td class="right">2.1</td>
+</tr>
+<tr>
+<td>A100</td>
+<td class="right">12</td>
+<td>乙</td>
+<td class="right">720</td>
+<td>718/714/712</td>
+<td>695/680/690</td>
+<td>0/2/2/1</td>
+<td class="right">2.3</td>
+</tr>
+<tr>
+<td>H200</td>
+<td class="right">12</td>
+<td>甲</td>
+<td class="right">720</td>
+<td>720/719/718</td>
+<td>708/705/704</td>
+<td>0/0/1/0</td>
+<td class="right">1.2</td>
+</tr>
+<tr>
+<td>H200</td>
+<td class="right">12</td>
+<td>乙</td>
+<td class="right">720</td>
+<td>719/717/718</td>
+<td>702/703/701</td>
+<td>0/1/0/1</td>
+<td class="right">1.4</td>
+</tr>
+<tr>
+<td>H200</td>
+<td class="right">15</td>
+<td>甲</td>
+<td class="right">900</td>
+<td>896/895/894</td>
+<td>870/867/868</td>
+<td>0/2/1/2</td>
+<td class="right">1.8</td>
+</tr>
+<tr>
+<td>H200</td>
+<td class="right">15</td>
+<td>乙</td>
+<td class="right">900</td>
+<td>894/893/891</td>
+<td>862/860/855</td>
+<td>0/1/1/0</td>
+<td class="right">1.9</td>
+</tr>
+<tr>
+<td>H200</td>
+<td class="right">18</td>
+<td>甲</td>
+<td class="right">1080</td>
+<td>1077/1075/1073</td>
+<td>1048/1040/1034</td>
+<td>0/3/1/3</td>
+<td class="right">2.5</td>
+</tr>
+<tr>
+<td>H200</td>
+<td class="right">18</td>
+<td>乙</td>
+<td class="right">1080</td>
+<td>1078/1076/1071</td>
+<td>1041/1039/1028</td>
+<td>0/2/4/6</td>
+<td class="right">3.4</td>
+</tr>
+</tbody></table></div>
+<p>先算A100每秒12条的乙轮。每窗720条，成功至少要720×99%=712.8条，向上取整得713条。达标至少要684条。第二窗714条成功，其中22条首段晚，16条整段晚，有4条两头都晚。用714−22−16+4=680条，差4条。第三窗又少了1条成功。</p>
+<p>把三窗合并会怎样？2144÷2160约为99.26%，2065÷2160约为95.60%，两项都过线。第一窗多交付的回答，把后两窗的问题藏了起来。</p>
+<h2>4 用户还没抱怨，为什么要盯排队</h2>
+<p>H200每秒18条的乙轮，成功至少要1070条，达标至少要1026条。最差一窗还有1071条成功、1028条达标。可每过一分钟就多两条在等，停发后还花了3.4秒才清完。再发十分钟会怎样？这四个点不足以外推，已经足够触发本题约定的停止条件。</p>
+<p><a href="https://docs.vllm.ai/en/stable/usage/metrics/">vLLM服务指标</a>把等待中的请求和进入执行批次的请求分开计数。执行批次满了，新增工作可能先堆在网关。应分别查看网关和引擎，沿请求号核对，别把网关仍在等响应的请求再加到引擎队列上。表里假设网关不排队，列的是引擎等待数。真实监控要看窗内曲线，整分钟恰好采到低点也会漏掉拥塞。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">机器</th>
+<th scope="col">只看甲轮会选</th>
+<th scope="col">两轮每窗和排队检查都通过的最高档</th>
+<th scope="col">该档最差一窗按时交付</th>
+</tr></thead><tbody>
+<tr>
+<td>八卡A100</td>
+<td class="right">12条/秒</td>
+<td class="right">10条/秒</td>
+<td class="right">570÷60=9.5条/秒</td>
+</tr>
+<tr>
+<td>八卡H200</td>
+<td class="right">18条/秒</td>
+<td class="right">15条/秒</td>
+<td class="right">855÷60=14.25条/秒</td>
+</tr>
+</tbody></table></div>
+<p>10和15是这组条件下验证过的<strong>到达率</strong>。右栏按发起批次折算每秒达标数。拿去做<a href="#unit-11">第11章的交付成本</a>时，用实际达标量结算。要缩小档位间的空白，可补测11、16和17条/秒，再换时段、延长持续时间、回放突发流量。两轮都过也推不出一整天的可靠性。</p>
+<p>还有一种容易误读的结果。假如A100每秒10条时失败，12条反倒通过，能改填12吗？先保留两份异常记录，只认从最低档开始连续通过的8条。再打乱档位顺序复测，核对预热、前缀命中和实际输出长度。即使恰好在12条时更容易凑成高效的批次，真实流量回落到10条时，用户照样可能遇到问题。</p>
+<h2>5 把预留量和故障缺口分开算</h2>
+<p>约定平时和故障时都留20%余量。A100计划上限为10×0.8=8条/秒，H200为15×0.8=12条/秒。两台都在时，先取需求和20中的较小值，再按2比3分。小数表示一段时间内的平均速率，6.4条/秒可以在10秒内分给A100共64条。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每秒需求</th>
+<th scope="col">在线机器</th>
+<th scope="col">A100接收</th>
+<th scope="col">H200接收</th>
+<th scope="col">每秒需限流或另行安排</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">16</td>
+<td>两台</td>
+<td class="right">6.4</td>
+<td class="right">9.6</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td class="right">16</td>
+<td>只剩H200</td>
+<td class="right">0</td>
+<td class="right">12</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td class="right">16</td>
+<td>只剩A100</td>
+<td class="right">8</td>
+<td class="right">0</td>
+<td class="right">8</td>
+</tr>
+<tr>
+<td class="right">20</td>
+<td>两台</td>
+<td class="right">8</td>
+<td class="right">12</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td class="right">22</td>
+<td>两台</td>
+<td class="right">8</td>
+<td class="right">12</td>
+<td class="right">2</td>
+</tr>
+</tbody></table></div>
+<p><strong>任意一台离开后仍有位置接收的上限是每秒8条</strong>，取两台单机计划上限中较小的一个。可以优先保留至多8条核心请求，其余按事先约定限流或转异步。只把多出的8条每秒塞进队列，一分钟就积了480条。</p>
+<p>自己换个条件。每秒仍来16条，改留40%余量，两台都在，还能全接吗？A100上限降到6条，H200降到9条，两台一起也少了1条。若业务要求任一台故障后每秒仍接8条核心请求，剩下A100时还差2条。增大余量会压低可承诺的接收量。</p>
+<p>这是接收预算。故障瞬间已在生成的回答仍可能断流。两台共用网关或存储时，单机成绩相加也可能偏高。先让两台同时按目标比例回放，再演练摘掉一台，检查切换耗时、重试和丢失的请求，才能评估对用户的承诺。</p>
+<h2>6 把一次灰度放在能退回去的时段</h2>
+<p>回到周五。每秒16条时不能直接摘H200。改选已确认每秒只有6条的时段，先验证旧版A100能独立承接这批流量。保留旧镜像、权重、配置和路由记录。每台八卡只容一份服务，H200要先停接新请求、等旧请求完成，再换版本。新版先在隔离流量下复测容量和关键题，确认通过才接用户请求。</p>
+<p><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Kubernetes的灰度部署说明</a>介绍了按版本分开部署的办法。这里还需要入口按权重分流，逐窗核对实际落到各版本的请求数。两个副本各一个，不能据此推断新版只会收到10%。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阶段</th>
+<th scope="col">H200新版占比</th>
+<th scope="col">A100旧版每秒接收</th>
+<th scope="col">H200新版每秒接收</th>
+<th scope="col">进入下一步前检查</th>
+</tr></thead><tbody>
+<tr>
+<td>切出H200</td>
+<td class="right">0%</td>
+<td class="right">6</td>
+<td class="right">0</td>
+<td>旧请求全部结束，新版预热并通过独立检查</td>
+</tr>
+<tr>
+<td>小范围验证</td>
+<td class="right">10%</td>
+<td class="right">5.4</td>
+<td class="right">0.6</td>
+<td>分版本检查成功、双限、排队和关键回答</td>
+</tr>
+<tr>
+<td>扩大观察</td>
+<td class="right">25%</td>
+<td class="right">4.5</td>
+<td class="right">1.5</td>
+<td>再看长短请求占比与各类延迟</td>
+</tr>
+<tr>
+<td>恢复计划比例</td>
+<td class="right">60%</td>
+<td class="right">2.4</td>
+<td class="right">3.6</td>
+<td>验证新版H200可独接6条/秒，再安排A100升级</td>
+</tr>
+</tbody></table></div>
+<p>每级先观察两个连续10分钟窗口，按各版本实发数分别检查99%和95%两条线，样本不足就延长观察。假如第一级分流恰好命中10%，新版10分钟收到360条，至少要357条成功、342条达标。现在355条成功、343条达标，继续放量吗？</p>
+<p><strong>立即停止扩大，撤回新版流量。</strong> 成功数少了2条。若出现关键回答错误、持续积压或显存耗尽，也要提前停。把新请求切回A100，复查入口确实不再往H200发新请求。给已开始的流式回答留出排空时间，单列中断请求，避免自动重发已经输出一半的回答。</p>
+<p>排空时怎么知道可以停进程了？<a href="https://kubernetes.io/docs/concepts/workloads/pods/probes/">Kubernetes就绪探针</a>能帮助入口判断一个实例能否接流量。它看不到客户端是否收齐了上一条长回答。先看新请求计数停止增加，再核对等待数、运行数和入口仍保持的流式连接。超过约定的等待期限，记录未结束的请求和最终处置，不能直接填零。</p>
+<p>最后恢复H200旧版，核对配置、就绪状态和试答结果，小流量复查后再恢复原比例。确认两台的队列回落、成功率和达标率恢复，记下首次异常、停止分流和恢复时间。新旧版本这时跑在不同硬件上，异常足以让发布暂停。究竟是哪项改动引起，还要回同一台H200重放同一批请求。</p>
+<footer><a href="#unit-15">上一节<br><strong>15 五种工具都发了四条请求，测到的是同一件事吗</strong></a><a href="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">复盘<br><strong>十六组性能评测追问</strong></a></footer></article></main>
 <aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
 </div>
 <dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
@@ -2447,6 +3456,17 @@ const tr=(cells,tag)=>'<tr>'+cells.map(c=>'<'+tag+'>'+c+'</'+tag+'>').join('')+'
 const result=(title,head,rows,note)=>'<strong>'+title+'</strong><div class="scroll" tabindex="0">'+
  '<table><thead>'+tr(head,'th')+'</thead><tbody>'+rows.map(row=>tr(row,'td')).join('')+
  '</tbody></table></div><p>'+note+'</p>';
+const orders=['AB','BA','BA','AB','BA','AB','AB','BA'];
+const gains=[[6,-4,-3,5,-5,7,6,-4],[6,4,7,3,5,7,4,4]];
+const average=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const capacityRuns=[["A100", 8, [480, 479, 480], [472, 469, 470], [0, 1, 0, 0], 1.1], ["A100", 8, [479, 480, 478], [468, 470, 466], [0, 0, 1, 0], 1.3], ["A100", 10, [598, 597, 596], [581, 576, 578], [0, 1, 0, 1], 1.7], ["A100", 10, [596, 594, 598], [574, 570, 576], [0, 2, 1, 1], 1.9], ["A100", 12, [717, 715, 716], [696, 690, 687], [0, 2, 1, 2], 2.1], ["A100", 12, [718, 714, 712], [695, 680, 690], [0, 2, 2, 1], 2.3], ["H200", 12, [720, 719, 718], [708, 705, 704], [0, 0, 1, 0], 1.2], ["H200", 12, [719, 717, 718], [702, 703, 701], [0, 1, 0, 1], 1.4], ["H200", 15, [896, 895, 894], [870, 867, 868], [0, 2, 1, 2], 1.8], ["H200", 15, [894, 893, 891], [862, 860, 855], [0, 1, 1, 0], 1.9], ["H200", 18, [1077, 1075, 1073], [1048, 1040, 1034], [0, 3, 1, 3], 2.5], ["H200", 18, [1078, 1076, 1071], [1041, 1039, 1028], [0, 2, 4, 6], 3.4]];
+const capacity=host=>{
+ const attempts=capacityRuns.filter(r=>r[0]===host);
+ const pass=([_,rate,ok,good,waiting,drain])=>
+  ok.every(n=>n*100>=rate*60*99)&&good.every(n=>n*100>=rate*60*95)&&
+  waiting.some((n,i)=>i>0&&n<=waiting[i-1])&&drain<=3;
+ return Math.max(...attempts.map(r=>r[1]).filter(rate=>attempts.filter(r=>r[1]===rate).every(pass)));
+};
 const experiments=[
  ()=>{
   const samples=[...Array(18).fill(100),150,val('tailMs')];
@@ -2536,6 +3556,43 @@ const experiments=[
   return result(gap?'新版每秒'+(gap>0?'多':'少')+'交付'+num(Math.abs(gap)/20)+'条达标请求':'两版每秒达标请求数相同',
    ['版本','达标数','每秒达标请求','每秒成功输出词元'],[old,next],
    '两版都成功98次。每条成功回答分别输出100和120个词元。达标线会改变请求计数，成功输出词元数保持不变。');
+ },
+ ()=>{
+  const h=idx('pairHost'),filter=idx('pairOrder'),base=h?90:80;
+  const rows=gains[h].map((d,i)=>[i+1,orders[i],base,base+d,d])
+    .filter(r=>filter===2||r[1]===['AB','BA'][filter]);
+  const value=average(rows.map(r=>r[4]))/20;
+  return result('新版平均每秒'+(value<0?'少':'多')+'交付'+num(Math.abs(value))+'条',
+   ['时段','顺序','旧版','新版','差值'],rows,
+   h?'两组顺序的平均差都为正，还要核对波动。':'先后顺序会改变差值的正负。混在一起算会遮住这条线索。');
+ },
+ ()=>{
+  const a=gains[1-idx('intervalHost')].map(d=>d/20),m=average(a);
+  const sd=Math.sqrt(a.reduce((s,d)=>s+(d-m)**2,0)/7),se=sd/Math.sqrt(8);
+  const low=m-2.365*se,high=m+2.365*se;
+  const split=['AB','BA'].map(o=>average(a.filter((d,i)=>orders[i]===o)));
+  const flip=split[0]*split[1]<=0;
+  return result(flip?'换序后反转，先查起始条件':low>val('gainFloor')?'进入容量复测':'下界未过线，先复核',
+   ['统计量','条/秒'],[['平均差',num(m,3)],['样本标准差',num(sd,5)],['均值标准误',num(se,5)],
+   ['区间下界',num(low,4)],['区间上界',num(high,4)]],
+   'AB平均差为'+num(split[0])+'，BA为'+num(split[1])+'。区间估计平均收益，单次运行仍可落在范围外。');
+ },
+ ()=>{
+  const k=idx('firstEvent'),limit=val('traceLimit');
+  const rows=[['A',600,200,70,900],['B',500,500,50,2000],['C',200,200,45,2500],['D',300,300,60,1500]]
+   .map(r=>[r[0],r[1+k],r[4],r[0]==='C'?'超时':r[1+k]<=limit&&r[4]<=2000?'达标':'迟到']);
+  const n=rows.filter(r=>r[3]==='达标').length;
+  return result(n+'条达标，每秒'+num(n/4)+'条',['请求','首段（毫秒）','结束（毫秒）','结果'],rows,
+   k?'这是诊断口径。首个事件或推理内容可能早于用户看见的答案。':'按可见内容验收，时间恰好等于上限也算达标。');
+ },
+ ()=>{
+  const d=val('offered'),factor=1-val('reserve')/100,h=idx('online');
+  const a=capacity('A100')*factor,b=capacity('H200')*factor;
+  const x=h===2?0:a,y=h===1?0:b,n=Math.min(d,x+y),part=n*x/(x+y);
+  return result(n<d?'每秒需另行处理'+num(d-n)+'条':'本档请求都能接下',
+   ['机器','在线上限（条/秒）','接收（条/秒）'],
+   [['A100',num(x),num(part)],['H200',num(y),num(n-part)],['合计',num(x+y),num(n)]],
+   '若要求任意单机故障时仍能全接，流量上限为每秒'+num(Math.min(a,b))+'条。按相同预留比例计算。');
  }
 ];
 document.querySelectorAll('.compile').forEach((panel,i)=>{

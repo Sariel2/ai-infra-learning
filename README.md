@@ -12,13 +12,14 @@
 
 ## AI Infra Benchmark与性能评测实战
 
-两版各发100次请求，成功率相同，新版每秒多输出20%的词元，按时交付的回答却少了15条。从[十二章交互实验](AI-Infra-Benchmark与性能评测实战.html#unit-01)或[评测总纲](12-AI-Infra-Benchmark与性能评测实战/README.md)进入，用[离线程序](12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py)复核报告，再练[十二组面试追问](05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md)。
+两版各发100次请求，成功率相同，新版每秒多输出20%的词元，按时交付的回答却少了15条。从[十六章交互实验](AI-Infra-Benchmark与性能评测实战.html#unit-01)或[评测总纲](12-AI-Infra-Benchmark与性能评测实战/README.md)进入，用[离线程序](12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py)复核报告，再练[十六组面试追问](05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md)。
 
 |想查什么|从哪章开始|
 |---|---|
 |两台八卡差在哪儿|先定[对照条件](12-AI-Infra-Benchmark与性能评测实战/01-怎样设计可信的基准测试.md)，分别测[算力与显存](12-AI-Infra-Benchmark与性能评测实战/02-GPU算力与显存带宽.md)、[链路和集合通信](12-AI-Infra-Benchmark与性能评测实战/03-从单链路到集合通信.md)、[存储与加载](12-AI-Infra-Benchmark与性能评测实战/04-存储与模型加载.md)。|
 |用户究竟等了多久|拆开[流式延迟](12-AI-Infra-Benchmark与性能评测实战/05-读懂流式推理指标.md)和[到达率](12-AI-Infra-Benchmark与性能评测实战/06-并发和到达率.md)，核对[五种工具](12-AI-Infra-Benchmark与性能评测实战/07-用五种工具交叉验证.md)，再按[实际负载](12-AI-Infra-Benchmark与性能评测实战/08-让压测负载贴近业务.md)配对长短请求。|
 |值不值得换版本|分开看[模型效果](12-AI-Infra-Benchmark与性能评测实战/09-模型效果与质量回归.md)、[训练效率](12-AI-Infra-Benchmark与性能评测实战/10-训练吞吐和算力利用率.md)和[单位成本](12-AI-Infra-Benchmark与性能评测实战/11-行业标准与单位成本.md)，交付[可复算的回归报告](12-AI-Infra-Benchmark与性能评测实战/12-从原始记录到回归报告.md)。|
+|换个时段还成立吗|做[同机交替](12-AI-Infra-Benchmark与性能评测实战/13-同机交替与配对实验.md)和[八对复测](12-AI-Infra-Benchmark与性能评测实战/14-用八对记录判断波动.md)，按编号核对[五种工具](12-AI-Infra-Benchmark与性能评测实战/15-五种工具的逐请求对账.md)，计算[灰度与回退](12-AI-Infra-Benchmark与性能评测实战/16-从容量复测到灰度回退.md)的容量缺口。|
 
 ## 推理性能优化
 
