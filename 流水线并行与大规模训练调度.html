@@ -1,0 +1,1989 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>流水线并行与大规模训练调度 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+
+.lab{background:#f1f7f4;border:1px solid #a5c4b9;border-radius:16px;padding:20px;margin:24px 0;color:#1c3938;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.lab h2{font-size:21px;line-height:1.45;color:#163e3b;border:0;padding:0;margin:0 0 8px}
+.lab p{margin:8px 0;color:#244841;font-size:15px}
+.lab .tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}
+.lab label{font-size:13px;line-height:1.7;display:grid;gap:4px;min-width:0;font-weight:650;flex:auto}
+.lab select,.lab button{font:inherit;font-weight:600;cursor:pointer;padding:7px 11px;min-height:42px;border-radius:8px;border:1px solid #98b4a8;color:#17443c;background:#fff;min-width:0;max-width:100%}
+.lab .advance{background:#006052;color:white;border-color:#006052}
+.lab button:disabled{opacity:.52;cursor:default}
+.lab .readings{padding:12px 16px;color:#ddf5e9;background:#103e3b;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-size:13px;border-radius:10px}
+.lab .readings b{color:white;display:block;font-size:clamp(17px,2vw,22px);line-height:1.6}
+.lab .scroll{margin:12px 0;background:white}
+.lab table{min-width:0;width:100%;font-size:14px;line-height:1.4}
+.lab td,.lab th{min-width:0;padding:9px 8px;text-align:right;white-space:nowrap}
+.lab td:first-child,.lab th:first-child{text-align:left}
+.lab tr.current td{background:#d6ede4;color:#123d36;font-weight:700}
+.lab .tip{border-left:3px solid #ab7341;padding-left:12px;font-size:14px;color:#6c421b}
+.lab input[type=range]{width:100%;accent-color:#076353;cursor:pointer}
+@media(max-width:550px){
+ .lab{padding:13px}.lab label{flex-basis:40%}.lab button{flex:auto}
+ .lab .readings{grid-template-columns:1fr;padding:10px 13px;gap:1px}
+ .lab .readings span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .lab table{font-size:13px}.lab td,.lab th{padding:8px 4px}
+ #training table{font-size:12px}#training :is(th,td){padding:9px 3px}
+}
+
+.lab .tools label{display:flex;flex-direction:column;flex:1 1 7em}
+.lab output{font-size:15px;display:block;line-height:1.8}
+.lab select{max-width:100%;font:inherit;padding:6px;border:1px solid #64958c;
+ background:#fff;border-radius:6px;color:#163e3b}
+.lab .tools label.tick{display:flex;flex-direction:row;gap:8px;align-items:center}
+.lab input[type=checkbox]{accent-color:#076353;width:18px;height:18px;flex-shrink:0}
+.lab .tip{min-height:3.2em}
+.lab .tools :focus-visible{outline:3px solid #b75b15;outline-offset:3px}
+.lab td,.lab th{white-space:normal;overflow-wrap:anywhere}
+
+.compile .tools{align-items:end}
+.compile .tools label{flex:1 1 9rem}
+.compile .tools button{margin-bottom:0;min-height:40px}
+.compile .answer{margin-top:14px}
+.compile .answer strong{display:block;font-size:19px;line-height:1.5;color:#fff;background:#0a524a;padding:12px 14px;border-radius:10px}
+.compile .scroll{margin:12px 0;overflow:auto}
+.compile .scroll table{width:100%;margin:0;min-width:0;font-size:14px}
+.compile .scroll :is(th,td){padding:7px 10px;line-height:1.45;white-space:normal;word-break:normal}
+.compile tbody tr:last-child{color:#064d49;font-weight:600}
+
+header #menu,header a{white-space:nowrap}
+.brand small{font:inherit}
+@media(max-width:520px){.brand small{display:none}}
+.compile summary{cursor:pointer;color:#075c51;font-weight:600}
+.compile details .scroll{max-height:25rem}
+.compile details th{position:sticky;top:0}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-01" class="brand"><span>AI Infra</span> 流水线并行<small>与大规模训练调度</small></a>
+<a href="11-机器学习与深度学习基础/流水线并行与大规模训练调度/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/流水线并行与大规模训练调度追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">8节</span>
+<input id="query" type="search" placeholder="搜索微批、并行组或时序" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>一次更新用八条序列，为什么每次只送两条</span></a><a href="#unit-02"><b>02</b><span>两段各算24毫秒，GPipe为什么用30毫秒</span></a><a href="#unit-03"><b>03</b><span>用1F1B提前做反向，省下的是什么</span></a><a href="#unit-04"><b>04</b><span>把模型切成四块，两段流水线怎样交错执行</span></a><a href="#unit-05"><b>05</b><span>每个微批少存四分之三，为什么有一段没省下显存</span></a><a href="#unit-06"><b>06</b><span>两台八卡机器各拿12层，为什么后半段一直等</span></a><a href="#unit-07"><b>07</b><span>进程3什么时候找进程1，什么时候找7和11</span></a><a href="#unit-08"><b>08</b><span>接收等了三毫秒，网络究竟用了多久</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-01" data-quiz="05-面试题收集/流水线并行与大规模训练调度追问.md">
+<div class="meta"><span>切分与归一化</span><span>第1节 / 共8节</span></div>
+<h1 tabindex="-1">01 一次更新用八条序列，为什么每次只送两条</h1><p>把24层模型的前12层放在一台八卡A100服务器，后12层放在另一台八卡H200服务器。第一台算完一整批再发过去，第二台才能开始。等第二台把梯度送回来，第一台才能接着做反向。明明两台都参与训练，却经常只有一台在干活。</p>
+<p>试着只把前两条序列交给第一台。等它们穿过第12层，第二台就能接手。此时第一台可以去算第3、4条。这次改动把等待变成了可用的时间，但也提出了三个问题。两台机器交接什么？先回来的梯度存在哪儿？参数何时才能改？</p>
+<section class="lab compile" id="try-1">
+<h2>试一试，最后一个微批只有一半位置算分</h2><p>四批各有1024个位置，某个参数在各批有效位置上的平均梯度为2、4、6、8。前三批全部有效。八组推演采用合成数据，可以独立调整。</p>
+<div class="tools"><label>末批有效位置数<select id="valid"><option>512</option><option>1024</option><option>256</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 沿着一条序列走完24层</h2>
+<p>先把每台机器合起来看成一个能完成一段计算的整体。把连续层划给不同阶段，上一段的输出供下一段使用，叫作流水线并行，英文是Pipeline Parallelism，常写作PP。这里有两个阶段，记作S0和S1。直到要排查段内通信时，才进一步拆开看八张卡。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">阶段</th>
+<th scope="col">放在哪里</th>
+<th scope="col">前向要做什么</th>
+<th scope="col">反向还要做什么</th>
+</tr></thead><tbody>
+<tr>
+<td>S0</td>
+<td>八卡A100</td>
+<td>从输入得到词向量，经过第1至12层</td>
+<td>接收边界梯度，计算本段参数梯度</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>八卡H200</td>
+<td>从第13层算到第24层，再算预测与损失</td>
+<td>计算本段参数梯度，求出对第12层输出的梯度</td>
+</tr>
+</tbody></table></div>
+<p>假设模型没有跨段共享的权重。记第12层的输出为h，S1拿到h后算出损失L。S0怎样知道该改哪个参数？它需要知道h里的每个数变一点，L会怎样变化。S1反向算出的<code>∂L/∂h</code>正好回答这个问题。S0把它作为反向的起点，继续用本段前向保存的中间值求导。</p>
+<p>损失本身只有一个数，把它传给S0无法恢复这一整组变化率。反过来，S0也不必把前12层的所有中间值都传到另一台机器。看<a href="https://docs.pytorch.org/tutorials/intermediate/pipelining_tutorial.html">PyTorch流水线入门教程</a>时，可以先分清哪几层属于当前阶段，再追它在边界收发哪些张量。</p>
+<h2>2 同一批样本经过两段，究竟要数几次</h2>
+<p>本例一次参数更新使用8条序列。每条有512个有效预测位置，已经对齐输入与标签，不再额外减一。把8条沿样本维分成4份，每份称为一个微批。每条序列的上下文保持完整。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">微批编号</th>
+<th scope="col">原始序列编号</th>
+<th scope="col">有效词元数</th>
+<th scope="col">在第一台经过</th>
+<th scope="col">在第二台经过</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>0、1</td>
+<td>1024</td>
+<td>第1至12层</td>
+<td>第13至24层</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2、3</td>
+<td>1024</td>
+<td>第1至12层</td>
+<td>第13至24层</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4、5</td>
+<td>1024</td>
+<td>第1至12层</td>
+<td>第13至24层</td>
+</tr>
+<tr>
+<td>3</td>
+<td>6、7</td>
+<td>1024</td>
+<td>第1至12层</td>
+<td>第13至24层</td>
+</tr>
+</tbody></table></div>
+<p>读一行就能看出，两台处理的是相同的序列。这里数据并行副本数DP为1，只有一条从输入走到损失的完整流水线。每次更新的序列数是<code>1×4×2=8</code>，有效词元数是<code>8×512=4096</code>。乘上阶段数会把同一条序列算两次，乘上段内卡数也会重复。</p>
+<p>如果改成两条完整的数据并行流水线，每条分别吃进8条不同的序列，再一起更新，才得到16条。账本上的关键区别在于哪几张卡拿到了新的样本。</p>
+<h2>3 跨机搬一趟要传多少</h2>
+<figure><button class="zoom" aria-label="放大图片，流水线边界上的激活、梯度和副本归约"><img src="https://docs.pytorch.org/devlogs/images/distributed/pp_traffic_kinds.png" alt="流水线边界上的激活、梯度和副本归约" width="1568" height="545" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · 流水线边界上的激活、梯度和副本归约　<a href="https://docs.pytorch.org/devlogs/images/distributed/pp_traffic_kinds.png">看原图</a> · <a href="https://docs.pytorch.org/devlogs/distributed/2026-12-16-closing-the-gaps-in-pytorch-pipeline-parallelism/">出处</a></figcaption></figure>
+<p>原图画了三段。先只看中央的阶段1。蓝线把前向结果送到下一段，棕线带回对这个结果的梯度。下方紫线说明同一段还有另一种工作，和其他副本合并参数梯度。两段的入门题暂时只有一条流水线，不做紫线这项。</p>
+<p>设隐藏宽度为4096。微批0有两条序列，第12层为其中每个位置留下4096个数。用BF16传输，每个数占2字节。先假定边界只传一份完整、未分片的隐藏张量，梯度与之同宽同精度。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从什么范围数</th>
+<th scope="col">计算方法</th>
+<th scope="col">有效载荷</th>
+</tr></thead><tbody>
+<tr>
+<td>一个位置</td>
+<td>4096×2字节</td>
+<td>8KiB</td>
+</tr>
+<tr>
+<td>一条序列</td>
+<td>512×8KiB</td>
+<td>4MiB</td>
+</tr>
+<tr>
+<td>一个微批的前向</td>
+<td>2×4MiB</td>
+<td>8MiB</td>
+</tr>
+<tr>
+<td>一次更新，A100发往H200</td>
+<td>4个微批的隐藏张量</td>
+<td>32MiB</td>
+</tr>
+<tr>
+<td>一次更新，H200发回A100</td>
+<td>4个微批的边界梯度</td>
+<td>32MiB</td>
+</tr>
+</tbody></table></div>
+<p>两向相加共64MiB。发送端和接收端各自都会记录同一条消息，合并两份报告时只计一次。这里没算标签、掩码、协议、额外副本和段内通信。真实框架可能把张量按多个进程切片，也可能在并行组中复制。要知道每个端口走了多少字节，得先拿到分片和进程对应关系。</p>
+<p>现在把微批从2条改成1条。每次只传4MiB，但要传8次，前向仍是32MiB。总字节相同，更频繁的收发会多付启动开销。微批大小不能只按单次消息的大小来选。</p>
+<h2>4 梯度回来了，能马上更新吗</h2>
+<p>假设微批0已经完成反向，微批1还在使用本轮开始时的参数。如果立刻更新，微批2可能用新权重做前向。这样收集到的四份梯度分别针对不同权重，和原来8条一起训练的目标就不一致了。</p>
+<p>本课采用同步更新。一次更新内每个微批看到同一版参数。各段将梯度累积到本地参数对应的缓冲区，在本轮所有反向与必要同步完成后，优化器统一前进一步。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时间点</th>
+<th scope="col">保留什么</th>
+<th scope="col">能清掉什么</th>
+</tr></thead><tbody>
+<tr>
+<td>开始新一轮</td>
+<td>当前参数与优化器状态</td>
+<td>上轮已用过的参数梯度</td>
+</tr>
+<tr>
+<td>微批0完成本段反向</td>
+<td>参数梯度中的第一份贡献</td>
+<td>本段只为微批0反向保存的值</td>
+</tr>
+<tr>
+<td>微批1至3陆续完成</td>
+<td>累加后的梯度</td>
+<td>各自已用完的前向记录</td>
+</tr>
+<tr>
+<td>整轮梯度齐备</td>
+<td>合并后的更新方向</td>
+<td>等优化器用完，才轮到清梯度</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.pytorch.org/docs/2.9/generated/torch.autograd.backward.html">PyTorch的反向传播说明</a>解释了叶张量为何会累积梯度。每个微批都把梯度清零，会只剩最后一份。跨轮一直不清，又会把上一轮的贡献带进来。这两种错误都可能让训练继续跑。</p>
+<h2>5 四个平均数能直接加起来吗</h2>
+<p>设一个参数在四个微批上，各自按有效词元取平均后的梯度为2、4、6、8。每批恰好1024个位置，完整更新应得到<code>(2+4+6+8)÷4=5</code>。直接累加会得到20。如果损失和调度器各除一次4，又会得到1.25。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">做法</th>
+<th scope="col">最后得到什么</th>
+<th scope="col">与全批目标一致吗</th>
+</tr></thead><tbody>
+<tr>
+<td>每批取均值，四份相加</td>
+<td>20</td>
+<td>放大4倍</td>
+</tr>
+<tr>
+<td>每批取均值，四份相加后除以4</td>
+<td>5</td>
+<td>一致</td>
+</tr>
+<tr>
+<td>每批取均值再除以4，调度器又除以4</td>
+<td>1.25</td>
+<td>缩小到四分之一</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.pytorch.org/docs/2.9/distributed.pipelining.html">PyTorch 2.9流水线调度文档</a>列出的<code>ScheduleGPipe</code>和<code>Schedule1F1B</code>默认启用<code>scale_grads</code>，会按微批数缩放梯度。读训练程序时，把损失函数、调度器和数据并行归约中的除法分别写出来，再看总共除过几次。</p>
+<p>这里要求损失可按词元相加，样本之间没有依赖全批统计的计算。验证时先固定参数和输入，关闭随机失活等干扰。即便目标相同，浮点累加顺序变化也可能带来微小误差。</p>
+<h2>6 一半标签被忽略，哪一步开始算错了</h2>
+<p><strong>练习。</strong> 保留每个微批的输入形状，最后一批只有512个位置参与损失，前面三批仍各有1024个有效位置。各批平均梯度仍为2、4、6、8。还能用5作为更新方向吗？最后一次跨机发送会不会自动缩成4MiB？</p>
+<p><strong>核对。</strong> 这次一共3584个有效位置。先把四份均值还原为和，再除以总数，结果为<code>(2×1024+4×1024+6×1024+8×512)÷3584=32÷7</code>，约4.5714。直接平均四批，会让最后一批的每个有效位置得到过高的权重。</p>
+<p>一种便于排查的做法是每批计算损失之和，统一除以本轮有效位置总数，确认调度器不再额外除以微批数。若某个微批有效数为零，避免先算这一批的均值。输入形状没变，边界仍按完整张量发8MiB。忽略损失里的位置不会自动把传输张量压紧。</p>
+<p>至此我们知道每份工作该交给谁，什么时候能释放，最后该算几次更新。下一节把四份工作放到同一条时间线上，找出第一台服务器和第二台服务器各自在等谁。</p>
+<footer><span></span><a href="#unit-02">下一节<br><strong>02 两段各算24毫秒，GPipe为什么用30毫秒</strong></a></footer></article>
+<article id="unit-02" data-quiz="05-面试题收集/流水线并行与大规模训练调度追问.md">
+<div class="meta"><span>气泡与吞吐</span><span>第2节 / 共8节</span></div>
+<h1 tabindex="-1">02 两段各算24毫秒，GPipe为什么用30毫秒</h1><p>八卡A100和八卡H200各用了24毫秒做计算。有人把两段相加，报了48毫秒。也有人说两台可以同时开工，应该只要24毫秒。拿到一份从0走到30毫秒的记录，怎样知道另外6毫秒花在了哪里？</p>
+<p>这一节采用GPipe的先前向、后反向调度。先手排两段，再改微批数。只要能指出每个动作在等谁，换成更多阶段也能推下去。</p>
+<section class="lab compile" id="try-2">
+<h2>试一试，微批更多，整步是快还是慢</h2><p>两段等速，微批有两条序列时前向2毫秒、反向4毫秒。每条长512，假设计算耗时随条数成正比，不计通信与更新。</p>
+<div class="tools"><label>微批数<select id="batches"><option>4</option><option>2</option><option>8</option></select></label><label>固定哪一项<select id="policy"><option>总共8条序列</option><option>每批2条序列</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 规定一只时钟和两条依赖</h2>
+<p>沿用24层、每段12层的练习。S0在A100上，S1在H200上。刻意假设两段处理同一个微批都用2毫秒做前向、4毫秒做反向。这样能单独观察调度的影响。具体机器的每层时间要另测，第六节再处理两边速度不同的问题。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">记号</th>
+<th scope="col">含义</th>
+<th scope="col">开始之前需要什么</th>
+</tr></thead><tbody>
+<tr>
+<td>F0</td>
+<td>本段对微批0做前向</td>
+<td>S0需要输入，S1需要S0交来的隐藏张量</td>
+</tr>
+<tr>
+<td>B0</td>
+<td>本段对微批0做反向</td>
+<td>S1需要相应的损失，S0需要S1交来的边界梯度</td>
+</tr>
+<tr>
+<td>F1、B1等</td>
+<td>同一段处理其他微批</td>
+<td>按各自编号查输入、保存值与梯度</td>
+</tr>
+</tbody></table></div>
+<p>还要看本段的计算资源是否已经空出来。假定每段同一时刻只运行一个操作，前一项结束的瞬间可以开始下一项。边界张量仍有8MiB，为了手算，先把传输耗时设为零。计时从第一段开始前向，直到最后一次反向结束，不含取数据、优化器更新和额外同步。</p>
+<p><a href="https://arxiv.org/pdf/1811.06965">GPipe原论文</a>介绍了把一批样本切小后在多段间流水处理、累积梯度再同步更新的做法。这里选前向0到3，反向3到0。编号逆序是为了追踪刚算完的微批。<a href="https://github.com/pytorch/pytorch/blob/v2.9.0/torch/distributed/pipelining/schedules.py#L666-L709">PyTorch v2.9.0调度源码</a>里的<code>ScheduleGPipe</code>按编号递增做反向。比较时要先确认编号规则。只要按本题等时假设、两段反向顺序一致并逐批配对，两种顺序的总时长一样。</p>
+<h2>2 先排前向，第二段何时能接到第一批</h2>
+<figure><button class="zoom" aria-label="放大图片，先做完整轮前向的GPipe时间线"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2021/03/Pipeline_schedule-1.png" alt="先做完整轮前向的GPipe时间线" width="1893" height="560" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 先做完整轮前向的GPipe时间线　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2021/03/Pipeline_schedule-1.png">看原图</a> · <a href="https://developer.nvidia.com/blog/scaling-language-model-training-to-a-trillion-parameters-using-megatron/">出处</a></figcaption></figure>
+<p>沿一行从左到右读。蓝格做前向，绿格做反向，灰格是没有执行这两类计算的时间。原图是四段、第一轮八个微批，并按编号从小到大做反向。下面为练习逆序依赖，改用两段四个微批，先反传最后一个微批。</p>
+<p>微批0进入S0，经过12层，时钟来到第2毫秒。S1现在能算F0，S0同时能算F1。后面的每次交接都要确认上一段交付的时刻，以及本段做完上一项工作的时刻。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时间区间，单位毫秒</th>
+<th scope="col">S0</th>
+<th scope="col">S1</th>
+<th scope="col">区间结束时发生什么</th>
+</tr></thead><tbody>
+<tr>
+<td>0至2</td>
+<td>F0</td>
+<td>等输入</td>
+<td>第一个隐藏张量到达S1</td>
+</tr>
+<tr>
+<td>2至4</td>
+<td>F1</td>
+<td>F0</td>
+<td>微批0已有损失</td>
+</tr>
+<tr>
+<td>4至6</td>
+<td>F2</td>
+<td>F1</td>
+<td>微批1已有损失</td>
+</tr>
+<tr>
+<td>6至8</td>
+<td>F3</td>
+<td>F2</td>
+<td>S0送出最后一份输入</td>
+</tr>
+<tr>
+<td>8至10</td>
+<td>等反向</td>
+<td>F3</td>
+<td>四个微批前向全部结束</td>
+</tr>
+</tbody></table></div>
+<p>微批0第4毫秒就有了损失，为什么不当场反向？此时S1还要接着做微批1、2、3的前向。GPipe把这批前向排在所有反向之前，于是微批0留在显存里的记录还得再等一会儿。</p>
+<p>看一眼第8毫秒的S0。4个微批都已经前向完成，却没有任何一个完成反向。即使每份输出都已发出，本段的反向计算仍要用到相应的保存值。</p>
+<h2>3 顺着梯度往回排，别漏掉最后一段</h2>
+<p>第10毫秒，S1先对微批3做反向。算满4毫秒后，第一份边界梯度才到达S0。此时S0正好开始B3，S1可以继续B2。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时间区间，单位毫秒</th>
+<th scope="col">S0</th>
+<th scope="col">S1</th>
+<th scope="col">区间结束时谁完成了整条反向</th>
+</tr></thead><tbody>
+<tr>
+<td>10至14</td>
+<td>等第一份梯度</td>
+<td>B3</td>
+<td>还没有</td>
+</tr>
+<tr>
+<td>14至18</td>
+<td>B3</td>
+<td>B2</td>
+<td>微批3</td>
+</tr>
+<tr>
+<td>18至22</td>
+<td>B2</td>
+<td>B1</td>
+<td>微批2</td>
+</tr>
+<tr>
+<td>22至26</td>
+<td>B1</td>
+<td>B0</td>
+<td>微批1</td>
+</tr>
+<tr>
+<td>26至30</td>
+<td>B0</td>
+<td>等S0结束</td>
+<td>微批0</td>
+</tr>
+</tbody></table></div>
+<p>第26毫秒，末段已经算完自己的全部梯度，首段却刚拿到微批0的边界梯度。只在末段按计时器，会漏掉最后4毫秒。按这张表，四个微批在同一版参数上都走完的时刻是第30毫秒。</p>
+<p>原先的48毫秒来自把两台机器的忙碌时间堆在一起。两边同时计算了18毫秒，这部分被算了两次。减掉它，正好得到30毫秒。24毫秒给出每个阶段都不休息时的理想下界，真实的先后依赖会留下空档。</p>
+<h2>4 气泡到底占20%还是25%</h2>
+<p>流水线有些时段没有可执行的本段任务，设备只能等。由流水线填充、排空等调度依赖造成的这类空档称为气泡。S0从第8等到第14毫秒。S1在开头等2毫秒，在结尾等4毫秒。按同一个观察窗口看，每段各空6毫秒。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">想回答的问题</th>
+<th scope="col">算式</th>
+<th scope="col">本例结果</th>
+</tr></thead><tbody>
+<tr>
+<td>每段实际在计算多长时间</td>
+<td>4×(2+4)</td>
+<td>24毫秒</td>
+</tr>
+<tr>
+<td>观察窗口里有多少比例空闲</td>
+<td>6÷30</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>相对理想忙碌时间，多等了多少</td>
+<td>6÷24</td>
+<td>25%</td>
+</tr>
+<tr>
+<td>两段合起来有多少时间在算</td>
+<td>48÷(2×30)</td>
+<td>80%</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://arxiv.org/pdf/2104.04473">Megatron-LM训练论文</a>用理想计算时间作分母。读到另一个报告写20%时，先问它除的是24还是30。这里的80%描述排程中有任务的时间比例，不能据此断言GPU计算单元达到了峰值算力的80%。</p>
+<p>推广到P个等速阶段、M个微批，每段每批前向用F，反向用B。第一个微批前向穿过P段要PF，后面每多一个微批只多F。反向同理。两程相加，时间是<code>(M+P−1)×(F+B)</code>。扣掉<code>M×(F+B)</code>的忙碌时间，剩下<code>(P−1)×(F+B)</code>。这个推导要求两程分别均衡、收发没有额外阻塞。</p>
+<h2>5 微批变多，先问总工作量有没有变</h2>
+<p>把微批数从4改成8，有两种完全不同的做法。下面仍假设每个微批固定长度，按序列数成比例估算计算时间，暂不加任何固定启动开销。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">实验</th>
+<th scope="col">每批序列数</th>
+<th scope="col">微批数</th>
+<th scope="col">每段每批前向加反向</th>
+<th scope="col">总时长</th>
+<th scope="col">有效词元每毫秒</th>
+</tr></thead><tbody>
+<tr>
+<td>原方案</td>
+<td>2</td>
+<td>4</td>
+<td>6毫秒</td>
+<td>30毫秒</td>
+<td>约136.53</td>
+</tr>
+<tr>
+<td>同样的8条切得更细</td>
+<td>1</td>
+<td>8</td>
+<td>3毫秒</td>
+<td>27毫秒</td>
+<td>约151.70</td>
+</tr>
+<tr>
+<td>每批仍是2条，总数增至16条</td>
+<td>2</td>
+<td>8</td>
+<td>6毫秒</td>
+<td>54毫秒</td>
+<td>约151.70</td>
+</tr>
+</tbody></table></div>
+<p>后两行气泡占比都降到约11.11%，吞吐也一样。但第三行一次更新处理了两倍的词元，更新频率变了。若目标是让同一批数据更快完成，应该看第二行。</p>
+<p>做跨设备数量的扩展实验时也要标明口径。强扩展固定总工作量，看增加资源能把完成时间缩短多少。弱扩展保持每份资源承担的工作量大致相同，随资源数增加总量，看耗时能否维持。上表没有改变设备数，单独改变微批数还不能证明扩展效率。</p>
+<h2>6 同一批切细了却更慢，从哪里查</h2>
+<p><strong>练习。</strong> 换一份合成记录，仍按第二行的方式切分。每段处理一条序列的前向加反向需要3.6毫秒。先假设各段仍然等速且没有额外通信等待。能否跑赢原来的30毫秒？要快过原方案，单批时间需要低到什么程度？</p>
+<p><strong>核对。</strong> 8个微批总共需要9份时间，<code>9×3.6=32.4</code>毫秒。想快过30毫秒，每段每批的前反向之和必须小于<code>30÷9</code>，约3.333毫秒。气泡占比确实变小，所有计算段合起来却更长了。</p>
+<p>先在每台机器上分别重放一条和两条序列，比较同一层的计算时间。再核对每次交接时接收者已经等了多久。小矩阵效率下降、启动次数增加、某一段变慢，都能让线性估算失效。还有个没有解决的问题，若微批数继续增加，第一段要替多少批保留反向需要的值？下一节换一种顺序再数。</p>
+<footer><a href="#unit-01">上一节<br><strong>01 一次更新用八条序列，为什么每次只送两条</strong></a><a href="#unit-03">下一节<br><strong>03 用1F1B提前做反向，省下的是什么</strong></a></footer></article>
+<article id="unit-03" data-quiz="05-面试题收集/流水线并行与大规模训练调度追问.md">
+<div class="meta"><span>预热与排空</span><span>第3节 / 共8节</span></div>
+<h1 tabindex="-1">03 用1F1B提前做反向，省下的是什么</h1><p>GPipe排程里，S1在第4毫秒就算完了微批0的损失，却先去算另外三批前向。等到第22毫秒，才轮到微批0开始反向。如果让它马上反向，S0就能早点拿到梯度。但排在后面的微批1又该怎么办？</p>
+<p>先把结果放在桌上。还是八卡A100做S0，八卡H200做S1，四个微批走完依旧需要30毫秒。S0同时为反向保留的微批从最多4个降到2个，S1降到1个。这三个数字都能从下面两份时间表逐行读出来。</p>
+<section class="lab compile" id="try-3">
+<h2>试一试，停在某一毫秒，数手里还有几份激活</h2><p>四个微批，每批前向2毫秒、反向4毫秒。时刻正好落在边界时，先记完上一项，再读下一项。前向结束计入一份，反向结束释放。</p>
+<div class="tools"><label>时刻（毫秒）<select id="clock"><option>8</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 交替发生在同一个阶段</h2>
+<p>一个前向接一个反向，英文是One Forward One Backward，简称1F1B。这里的一前一后描述一个阶段在稳定工作时的顺序。它们可以处理不同编号的微批。一个微批依然要先经过两段前向，再沿原路做完两段反向。</p>
+<p>想象S0刚做完F0。它要做B0，必须等S1先做完F0和B0。若S0坚持把这一批全部做完再碰下一批，后面6毫秒都要干等。于是S0先把微批1的前向算好。再试着站在S1的位置想，它已经处在模型末端，一拿到损失就能对当前微批做反向，无需等下一段。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">读排程时的问题</th>
+<th scope="col">S0</th>
+<th scope="col">S1</th>
+</tr></thead><tbody>
+<tr>
+<td>最早能向谁要到反向输入</td>
+<td>等S1给出边界梯度</td>
+<td>本段算出损失即可</td>
+</tr>
+<tr>
+<td>第一次反向前已经做了哪些前向</td>
+<td>F0、F1</td>
+<td>F0</td>
+</tr>
+<tr>
+<td>后续前向从哪个编号接上</td>
+<td>F2</td>
+<td>F1</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.pytorch.org/docs/2.9/distributed.pipelining.html">PyTorch的调度说明</a>把交替限定在稳定阶段。实际程序还要处理开头没有梯度、结尾没有新输入的时刻。本节沿用同步更新，任何一次B结束都只把梯度加进缓冲，所有微批仍使用本轮开始时的权重。</p>
+<h2>2 先排末段，找出四份梯度何时可用</h2>
+<figure><button class="zoom" aria-label="放大图片，非交错1F1B的预热、交替和排空"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2021/03/Pipeline_schedule_1F1B-1.png" alt="非交错1F1B的预热、交替和排空" width="1893" height="560" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 非交错1F1B的预热、交替和排空　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2021/03/Pipeline_schedule_1F1B-1.png">看原图</a> · <a href="https://developer.nvidia.com/blog/scaling-language-model-training-to-a-trillion-parameters-using-megatron/">出处</a></figcaption></figure>
+<p>从最下面一行往上看。末段做完第一份前向就能反传，越靠前的段越要等。这张图有四个物理段，第一行在第一个绿色格前已经做了四次前向。换成本文两段，第一行相应变成两次。</p>
+<p>假定微批一到就可以计算，每段同一时间只算一个动作。前向每次2毫秒，反向每次4毫秒。仍将通信时间设为零。先根据S1想做的顺序列出阶段表，再到S0检验输入能不能赶上。时间都从本轮第一次前向启动算起。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">微批</th>
+<th scope="col">S1最迟需要输入的时刻</th>
+<th scope="col">S1前向区间</th>
+<th scope="col">S1反向区间</th>
+<th scope="col">交回梯度的时刻</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>2</td>
+<td>2至4</td>
+<td>4至8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>1</td>
+<td>8</td>
+<td>8至10</td>
+<td>10至14</td>
+<td>14</td>
+</tr>
+<tr>
+<td>2</td>
+<td>14</td>
+<td>14至16</td>
+<td>16至20</td>
+<td>20</td>
+</tr>
+<tr>
+<td>3</td>
+<td>20</td>
+<td>20至22</td>
+<td>22至26</td>
+<td>26</td>
+</tr>
+</tbody></table></div>
+<p>S1在第4毫秒面前有两个选择。微批1的隐藏张量已经到达，微批0也已经可以反向。这次它先做B0，把微批1留到第8毫秒。S0收到的第一份梯度提前到了第8毫秒，比上一节的第14毫秒早了6毫秒。</p>
+<p>这里也能看出，收到的数据和已经完成前向的微批要分开记账。即使S1还没有启动F1，提前送达的边界张量也可能占着接收缓冲区。后面数的反向记录不含这种排队的输入。</p>
+<h2>3 回到首段，补上两处空闲</h2>
+<p>现在把上表最后一列抄在手边。每次准备做反向，先核对两个时刻。一是本段什么时候空出来，二是相应梯度什么时候到。取较晚的那个作为开始时刻。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻，单位毫秒</th>
+<th scope="col">S0做什么</th>
+<th scope="col">动作结束时还在等反向完成的微批</th>
+</tr></thead><tbody>
+<tr>
+<td>0至2</td>
+<td>F0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2至4</td>
+<td>F1</td>
+<td>0、1</td>
+</tr>
+<tr>
+<td>4至8</td>
+<td>等微批0的梯度</td>
+<td>0、1</td>
+</tr>
+<tr>
+<td>8至12</td>
+<td>B0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>12至14</td>
+<td>F2</td>
+<td>1、2</td>
+</tr>
+<tr>
+<td>14至18</td>
+<td>B1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>18至20</td>
+<td>F3</td>
+<td>2、3</td>
+</tr>
+<tr>
+<td>20至24</td>
+<td>B2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>24至26</td>
+<td>等微批3的梯度</td>
+<td>3</td>
+</tr>
+<tr>
+<td>26至30</td>
+<td>B3</td>
+<td>无</td>
+</tr>
+</tbody></table></div>
+<p>再从这张表找出四次前向结束的时刻，分别为2、4、14、20。对照S1需要输入的2、8、14、20，没有一批迟到。两张表描述的是同一次能实际排出来的计算。</p>
+<p>第4毫秒为什么不继续做F2？输入确实已经在手里。如果现在就算，S0会同时为三批保留前向记录。这里选用的调度让第一份反向先回来，再开下一批。代价是第4至第8毫秒留下空档。判断它值不值得，要看允许占多少显存，以及新的F2提前做完以后，S1有没有空接。</p>
+<h2>4 从代码里找出预热、稳定和排空</h2>
+<p>预热在这里指第一份反向开始前，先送进流水线的工作。做基准测试时丢弃前几轮样本也叫预热，两件事要分开。即使系统已经运行一小时，每次按同步方式重新填充流水线时，仍要经历本节说的预热。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">手算时怎样分段</th>
+<th scope="col">S0的顺序</th>
+<th scope="col">S1的顺序</th>
+</tr></thead><tbody>
+<tr>
+<td>预热，先送前向</td>
+<td>F0、F1</td>
+<td>F0</td>
+</tr>
+<tr>
+<td>反向腾出位置，再送新前向</td>
+<td>B0、F2、B1、F3</td>
+<td>B0、F1、B1、F2、B2、F3</td>
+</tr>
+<tr>
+<td>没有新输入，排空剩余反向</td>
+<td>B2、B3</td>
+<td>B3</td>
+</tr>
+</tbody></table></div>
+<p>这张表按第一次反向与最后一次前向划界，各段独立分组。同行的动作不要求在同一时刻起步。程序也可能把表里最后一行的首个反向写在交替循环末尾。</p>
+<p>打开<a href="https://github.com/pytorch/pytorch/blob/v2.9.0/torch/distributed/pipelining/schedules.py#L748-L865">PyTorch v2.9.0的Schedule1F1B</a>，可以先跟踪前向和反向各自的微批编号。代码先执行若干前向，再进入反向在前的交替循环，还会把一组发送和接收放在一起提交。于是日志中传输操作出现的位置，可能晚于这份数据的计算结束时刻。要核对的是每个接收能否匹配对应的发送，以及消费数据之前有没有等它完成。</p>
+<h2>5 一份前向记录占多久</h2>
+<p>每段每完成一个前向，给相应微批记一笔。直到这一段的反向算完，才把它划掉。按这个口径，S0的微批0从第2毫秒留到第12毫秒，微批1从第4毫秒留到第18毫秒。第4至12毫秒这两笔同时存在。B0尚在进行时，微批0也要算在内。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">同一组条件</th>
+<th scope="col">S0峰值</th>
+<th scope="col">S1峰值</th>
+<th scope="col">从开始前向到反向全部完成</th>
+</tr></thead><tbody>
+<tr>
+<td>GPipe，4个微批</td>
+<td>4份</td>
+<td>4份</td>
+<td>30毫秒</td>
+</tr>
+<tr>
+<td>1F1B，4个微批</td>
+<td>2份</td>
+<td>1份</td>
+<td>30毫秒</td>
+</tr>
+<tr>
+<td>1F1B，8个同样大小的微批</td>
+<td>2份</td>
+<td>1份</td>
+<td>54毫秒</td>
+</tr>
+</tbody></table></div>
+<p>第三行按每微批仍有两条序列来算，更新使用的数据翻倍。继续交替时，S0每完成一批反向才再开一批前向，所以不会随着微批数量一直积压。这正是<a href="https://arxiv.org/pdf/2104.04473">Megatron-LM训练论文第2.2节</a>比较两种调度时关心的在途微批。</p>
+<p>沿用第五节的合成假设，每段每卡每个微批为反向保留96MiB。GPipe两段每卡的这项峰值均为384MiB，改用1F1B后分别为192和96MiB。第一节算出的8MiB只代表一次交接的隐藏张量，段内12层保存的激活另算。权重、梯度、工作区和收发缓冲也会占用显存。</p>
+<h2>6 少存了三批，为什么整步还要30毫秒</h2>
+<p>看S1的记录。从第2毫秒接到第一批，到第26毫秒送走最后一份梯度，它连续做了24毫秒的工作。两种排法都已经让这段时间没有空档。最早从S0到达S1仍要2毫秒，最后一份梯度送回S0后仍要4毫秒。于是<code>2+24+4=30</code>毫秒。先后顺序改变了，决定结束时间的这三项都没变。</p>
+<p><strong>练习。</strong> 在这份1F1B排程里，只让S0的F1从2毫秒缩到1毫秒，整步能省多少？如果只把最后的B3在S0上的计算从4毫秒缩到3毫秒呢？</p>
+<p><strong>核对。</strong> 第一种情况下，微批1的输入从第4毫秒提前到第3毫秒，S1要到第8毫秒才肯接着算，S0也得等到第8毫秒才有梯度。整步仍是30毫秒。第二种情况下，S0最后一个反向仍在第26毫秒启动，第29毫秒就能结束，整步省下1毫秒。</p>
+<p>若目标是缩短开头和结尾的空档，可以继续把每个物理阶段切成更小的模型块。下一节先看第一份输出能提前多少，再检查它要多跨几次机器。</p>
+<footer><a href="#unit-02">上一节<br><strong>02 两段各算24毫秒，GPipe为什么用30毫秒</strong></a><a href="#unit-04">下一节<br><strong>04 把模型切成四块，两段流水线怎样交错执行</strong></a></footer></article>
+<article id="unit-04" data-quiz="05-面试题收集/流水线并行与大规模训练调度追问.md">
+<div class="meta"><span>交错调度</span><span>第4节 / 共8节</span></div>
+<h1 tabindex="-1">04 把模型切成四块，两段流水线怎样交错执行</h1><p>上节的第一段做完两次前向，从第4毫秒等到第8毫秒。能不能在这段时间里给它安排别的工作？有一个办法是把原来连续的12层分成两块。第一段把前6层交出去之后，稍等一会儿，还能接回这份数据的第13层。</p>
+<p>先把收益和代价写在纸的两边。计算变得更容易穿插，同一份激活却要多次经过两台机器之间的链路。本节把两边都算出来。</p>
+<section class="lab compile" id="try-4">
+<h2>试一试，把交错省下的时间与跨段次数放在一起</h2><p>每批两条序列。交错时每段拆成两块，每块前向1毫秒、反向2毫秒。每次发送8MiB。传输只推迟接收端，不模拟排队。</p>
+<div class="tools"><label>微批数<select id="groups"><option>4</option><option>8</option></select></label><label>每次传输（毫秒）<select id="latency"><option>0</option><option>0.5</option><option>1</option><option>2</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 两台机器为什么能有四个阶段</h2>
+<p>前面用S0表示A100侧的计算资源，S1表示H200侧。这里依旧假设两边每层一样快。物理上只有两处可以同时计算，每一处各保存两块参数。把一个物理段先后负责的两块模型称为两个虚拟阶段。每块有独立的输入、输出和反向依赖。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">按模型顺序的块号</th>
+<th scope="col">层号</th>
+<th scope="col">执行位置</th>
+<th scope="col">本地第几块</th>
+<th scope="col">前向结果交给谁</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>1至6</td>
+<td>S0</td>
+<td>第一块</td>
+<td>S1的块1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>7至12</td>
+<td>S1</td>
+<td>第一块</td>
+<td>S0的块2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>13至18</td>
+<td>S0</td>
+<td>第二块</td>
+<td>S1的块3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>19至24</td>
+<td>S1</td>
+<td>第二块</td>
+<td>在末端计算损失</td>
+</tr>
+</tbody></table></div>
+<p>只看微批0。它从A100出发，经过H200，回到A100，再交给H200。反向沿同一条路倒着走。原来两台机器各算12层，现在各自仍算12层。若计算时间随层数线性变化，每块前向1毫秒、反向2毫秒。同一台上两块都想运行时，还得排队。</p>
+<p>读<a href="https://arxiv.org/pdf/2104.04473">原始论文的交错调度</a>时留意两个数量。流水线并行度表示物理段数，每个物理段承担多少个模型块另算。把它们相乘得到四个逻辑阶段，不能用四台设备的吞吐来估算。</p>
+<h2>2 第一个反向到来前，先做几次前向</h2>
+<figure><button class="zoom" aria-label="放大图片，每个物理段处理两块模型时的交错顺序"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2021/03/interleaved_1F1B_schedule-1.png" alt="每个物理段处理两块模型时的交错顺序" width="1891" height="870" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 每个物理段处理两块模型时的交错顺序　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2021/03/interleaved_1F1B_schedule-1.png">看原图</a> · <a href="https://developer.nvidia.com/blog/scaling-language-model-training-to-a-trillion-parameters-using-megatron/">出处</a></figcaption></figure>
+<p>对照上下两排图。下图同一行里出现两种深浅的蓝色，表示同一设备先后处理不同的模型块。找两个编号相同、颜色深浅不同的格子，跟踪这份微批什么时候回到原设备。原图是四个物理段，本文只排两段。</p>
+<p>约定<code>F2.0</code>表示块2收到微批0后做前向，<code>B2.0</code>表示同一块、同一微批的反向。点前是块号，点后是微批号。用这个写法，<code>F0.2</code>和<code>F2.0</code>就不会弄混。</p>
+<p>采用<a href="https://github.com/NVIDIA/Megatron-LM/blob/core_v0.12.0/megatron/core/pipeline_parallel/schedules.py#L523-L611">Megatron-LM固定版本的调度顺序</a>的一种配置。每组两个微批，先给第一块排组内的两次前向，再给第二块排同一组，做完这组再排下一组。排反向队列时把本地块的顺序倒过来，组内的微批顺序不变。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">设备</th>
+<th scope="col">排好的前向队列</th>
+<th scope="col">排好的反向队列</th>
+</tr></thead><tbody>
+<tr>
+<td>S0</td>
+<td>0.0、0.1、2.0、2.1、0.2、0.3、2.2、2.3</td>
+<td>2.0、2.1、0.0、0.1、2.2、2.3、0.2、0.3</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>1.0、1.1、3.0、3.1、1.2、1.3、3.2、3.3</td>
+<td>3.0、3.1、1.0、1.1、3.2、3.3、1.2、1.3</td>
+</tr>
+</tbody></table></div>
+<p>这里预热只统计正式交替之前单独取出的前向。S0先取4个，S1先取2个。为什么前面那一段多两个？微批还要往下游走，再把反向轮到的梯度传回来。该配置的预热数取<code>2×下游物理段数+(每段块数−1)×组内微批数</code>，且最多取完全部前向。</p>
+<p>预热后每轮再取一次前向、一次反向，直到前向耗尽，最后清掉反向队列。因此在第一次反向之前，实际做过的前向分别为5次和3次。若有人看到代码里的4和2就直接用来算峰值，恰好各少算一份。</p>
+<h2>3 手排前八毫秒</h2>
+<p>固定队列以后，开始时间取两个时刻中较晚的一个。一个是上一个本地动作的结束，另一个是这次需要的输入到达。先假设传输不花时间，也不允许后面的动作插队。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">毫秒区间</th>
+<th scope="col">S0</th>
+<th scope="col">S1</th>
+<th scope="col">推进的依赖</th>
+</tr></thead><tbody>
+<tr>
+<td>0至1</td>
+<td>F0.0</td>
+<td>等待</td>
+<td>微批0还没到第二台</td>
+</tr>
+<tr>
+<td>1至2</td>
+<td>F0.1</td>
+<td>F1.0</td>
+<td>S1算完后，微批0可以回到S0</td>
+</tr>
+<tr>
+<td>2至3</td>
+<td>F2.0</td>
+<td>F1.1</td>
+<td>第一次进入本地第二块</td>
+</tr>
+<tr>
+<td>3至4</td>
+<td>F2.1</td>
+<td>F3.0</td>
+<td>微批0到达模型末端</td>
+</tr>
+<tr>
+<td>4至5</td>
+<td>F0.2</td>
+<td>B3.0的前半段</td>
+<td>第三个微批进入，末端开始回传</td>
+</tr>
+<tr>
+<td>5至6</td>
+<td>等待B2.0的输入</td>
+<td>B3.0的后半段</td>
+<td>块3的梯度还没准备好</td>
+</tr>
+<tr>
+<td>6至7</td>
+<td>B2.0的前半段</td>
+<td>F3.1</td>
+<td>S0开始第一次反向</td>
+</tr>
+<tr>
+<td>7至8</td>
+<td>B2.0的后半段</td>
+<td>B3.1的前半段</td>
+<td>微批0可以继续反传给块1</td>
+</tr>
+</tbody></table></div>
+<p>为什么第5毫秒S0不先算F0.3？它确实有输入，但这份排程要在F0.2之后做B2.0。允许越过等待项就会得到另一份调度，峰值和收发顺序也要一起检查。复现时先把队列固定，才能解释同样的计算量为何排出不同时间。</p>
+<h2>4 最后一次反向什么时候结束</h2>
+<p>沿微批3看尾部。把下面几个结束时刻和程序中对应的动作逐个对照。别因为末段的损失已经算出，就停止计时。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">动作</th>
+<th scope="col">发生在哪一边</th>
+<th scope="col">开始到结束，毫秒</th>
+<th scope="col">为什么到这时才能开始</th>
+</tr></thead><tbody>
+<tr>
+<td>F3.3</td>
+<td>S1</td>
+<td>18至19</td>
+<td>前面还有B3.2</td>
+</tr>
+<tr>
+<td>B3.3</td>
+<td>S1</td>
+<td>19至21</td>
+<td>末块已有损失的梯度</td>
+</tr>
+<tr>
+<td>B2.3</td>
+<td>S0</td>
+<td>21至23</td>
+<td>收到B3.3的结果</td>
+</tr>
+<tr>
+<td>B1.3</td>
+<td>S1</td>
+<td>23至25</td>
+<td>本地B1.2与下游B2.3都已完成</td>
+</tr>
+<tr>
+<td>B0.3</td>
+<td>S0</td>
+<td>25至27</td>
+<td>最后一份输入梯度回到首块</td>
+</tr>
+</tbody></table></div>
+<p>每个物理段仍做<code>4×2×(1+2)=24</code>毫秒计算。27毫秒的窗口里，每段只有3毫秒没做这两类计算。上一课是30毫秒，减少的3毫秒来自更紧凑的排列。按相同词元数计算，窗口缩短10%，吞吐上升约11.1%。这两个百分比分母不同。</p>
+<p>再看激活。若每块每批为反向保存48MiB，按前向完成时增加一份、反向结束时释放一份，S0与S1峰值分别为5份和3份，即240和144MiB。普通1F1B按每段每批96MiB算，峰值为192和96MiB。交错在这道题里快了，却需要更多暂存空间。</p>
+<h2>5 多出来的两道边界值多少钱</h2>
+<figure><button class="zoom" aria-label="放大图片，不同批量下两种调度的单卡计算吞吐"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2021/03/Throughput_GPU_3-1.png" alt="不同批量下两种调度的单卡计算吞吐" width="1933" height="1125" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 不同批量下两种调度的单卡计算吞吐　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2021/03/Throughput_GPU_3-1.png">看原图</a> · <a href="https://developer.nvidia.com/blog/scaling-language-model-training-to-a-trillion-parameters-using-megatron/">出处</a></figcaption></figure>
+<p>蓝色和红色的差距随着横轴变化。要读的是同一批量下两条曲线的差，纵轴的单位是每卡计算吞吐。不能把两条线的高度直接当成下面两台机器的训练时间。</p>
+<p>一份8MiB的边界张量，原来每个微批前向经过一次、反向一次。现在前向跨三次，反向也跨三次。四个微批合计从8条消息、64MiB变为24条消息、192MiB。只按发送端计两向总和，避免把接收再算一遍。</p>
+<p>把每次传输的固定耗时加在生产者结束与消费者就绪之间。假设传输可并发，不会排队，不额外占用计算资源。重新排每项的开始时间，不能简单地往27毫秒上加24次延迟。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">一次单向传输</th>
+<th scope="col">GPipe</th>
+<th scope="col">1F1B</th>
+<th scope="col">交错1F1B</th>
+</tr></thead><tbody>
+<tr>
+<td>0毫秒</td>
+<td>30</td>
+<td>30</td>
+<td>27</td>
+</tr>
+<tr>
+<td>0.5毫秒</td>
+<td>31</td>
+<td>32</td>
+<td>30</td>
+</tr>
+<tr>
+<td>1毫秒</td>
+<td>32</td>
+<td>34</td>
+<td>33</td>
+</tr>
+<tr>
+<td>2毫秒</td>
+<td>34</td>
+<td>38</td>
+<td>42</td>
+</tr>
+</tbody></table></div>
+<p>单位均为毫秒。单次1毫秒时，交错仍比普通1F1B少1毫秒，却比GPipe多1毫秒。如果显存容纳不下GPipe的四份激活，最快的一列仍可能无法采用。先过显存约束，再比较窗口长度。</p>
+<h2>6 用重放程序查一条依赖</h2>
+<p>在本目录运行<a href="11-机器学习与深度学习基础/流水线并行与大规模训练调度/pipeline_lab.py">流水线重放程序</a>。程序固定每微批两条序列。第三条把总输入翻倍，用它观察相同微批大小下的调度，不用它证明同一批训练完成得更快。</p>
+<pre tabindex="0"><code>python3 pipeline_lab.py
+python3 pipeline_lab.py --link-ms 1
+python3 pipeline_lab.py --microbatches 8
+</code></pre>
+<p><strong>练习。</strong> 两份输出里都找S0的B2.0。零延迟时它等到第6毫秒。单次延迟升到1毫秒时，沿F0.0、F1.0、F2.0、F3.0、B3.0这条路径重新计算。哪几次传输一定在它开始之前发生？</p>
+<p><strong>核对。</strong> 四次前向各1毫秒，中间有三次传输，末块前向在第7毫秒结束。B3.0还要2毫秒，再花1毫秒把梯度送回，B2.0最早在第10毫秒开始。此时S0自己的上一项也已完成。第一次反向比原来晚4毫秒，最终窗口却延长6毫秒，说明后续还有其他暴露的等待。</p>
+<p><a href="https://docs.pytorch.org/docs/2.9/distributed.pipelining.html">PyTorch流水线调度说明</a>列出了多种处理本地多阶段的次序。拿到一份实际记录时，先核对微批分组、同一设备上不同块的优先级、收发能否重叠。这里的时刻表仅适用于已经写明的队列。</p>
+<footer><a href="#unit-03">上一节<br><strong>03 用1F1B提前做反向，省下的是什么</strong></a><a href="#unit-05">下一节<br><strong>05 每个微批少存四分之三，为什么有一段没省下显存</strong></a></footer></article>
+<article id="unit-05" data-quiz="05-面试题收集/流水线并行与大规模训练调度追问.md">
+<div class="meta"><span>重算与存活</span><span>第5节 / 共8节</span></div>
+<h1 tabindex="-1">05 每个微批少存四分之三，为什么有一段没省下显存</h1><p>把24层模型分给两台机器，八卡A100上的S0负责前12层，八卡H200上的S1负责后12层。一位同事把每张卡为一个微批保留的激活从96MiB压到了24MiB。用1F1B重排一遍，S0的激活峰值从192MiB降到120MiB，S1却仍是96MiB。</p>
+<p>先不调参数。拿两张纸，一张记还有几个微批欠着反向，另一张记此时正在算哪一批。到反向真正开始的那一刻，把两张纸上的数字放在一起。</p>
+<section class="lab compile" id="try-5">
+<h2>试一试，反向开始时，哪一段还需要额外空间</h2><p>四个微批，每份激活96MiB。启用重算的段每份只留24MiB，开始反向时用72MiB重建一份，耗时再加1毫秒。忽略传输。</p>
+<div class="tools"><label>调度与重算范围<select id="plan"><option>1F1B不重算</option><option>1F1B只重算S0</option><option>1F1B两段重算</option><option>GPipe不重算</option><option>GPipe两段重算</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 一行已经发给下游，为什么本地还得留着</h2>
+<figure><button class="zoom" aria-label="放大图片，前向接收与反向接收的存活区间"><img src="https://docs.pytorch.org/devlogs/images/distributed/pp_recv_lifetimes.png" alt="前向接收与反向接收的存活区间" width="1568" height="637" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · 前向接收与反向接收的存活区间　<a href="https://docs.pytorch.org/devlogs/images/distributed/pp_recv_lifetimes.png">看原图</a> · <a href="https://docs.pytorch.org/devlogs/distributed/2026-12-16-closing-the-gaps-in-pytorch-pipeline-parallelism/">出处</a></figcaption></figure>
+<p>蓝色的前向输入已被接收，通信对象可以放弃引用，但自动微分可能仍要保存它。橙色的输出梯度较晚才到。图底的灰条展示了提前为所有微批安排接收区的另一种做法。</p>
+<p>先只看前段中的一次矩阵乘法。输入是X，权重是W，输出是Y。下游把损失对Y的梯度交回来，记作dY。此时要算权重梯度，就需要拿当时的输入做乘法，得到<code>dW=Xᵀ×dY</code>。输出发送完的那一刻，dY还在下游几十个算子之外。</p>
+<p>一个微批有两条各512个词元的序列，每个位置4096个BF16数。过两段边界的那份激活有<code>2×512×4096×2=8388608</code>字节，即8MiB。段内各层为反向保存的输入、中间值可能比它大得多。算一次跨机传输了多少字节，回答不了其中一张卡还要留下多少东西。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">本节的合成条件</th>
+<th scope="col">如何计数</th>
+</tr></thead><tbody>
+<tr>
+<td>一次更新</td>
+<td>8条序列，4个微批，共4096个有效词元，沿一条流水线走</td>
+</tr>
+<tr>
+<td>每个物理段</td>
+<td>每个微批前向2毫秒，反向4毫秒，先忽略通信耗时</td>
+</tr>
+<tr>
+<td>普通版</td>
+<td>每卡每个微批保留96MiB，直到本段该批反向结束</td>
+</tr>
+<tr>
+<td>重算版</td>
+<td>每卡每个微批只留24MiB，重建中间结果时再占72MiB，处理完该批就归还这72MiB</td>
+</tr>
+</tbody></table></div>
+<p>表里最后两行是为讨论时序给出的每卡假设。真实值取决于段内切分、精度和算子实现。8MiB是逻辑消息大小，若边界张量与保存的输入共用存储，不能把同一份存储再加一次。</p>
+<h2>2 留下哪些值，才能从中间重新开始</h2>
+<figure><button class="zoom" aria-label="放大图片，保存中间结果与启用激活检查点的对照"><img src="https://pytorch.org/wp-content/uploads/2025/03/fg5.png" alt="保存中间结果与启用激活检查点的对照" width="1600" height="662" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · 保存中间结果与启用激活检查点的对照　<a href="https://pytorch.org/wp-content/uploads/2025/03/fg5.png">看原图</a> · <a href="https://pytorch.org/blog/activation-checkpointing-techniques/">出处</a></figcaption></figure>
+<p>左侧三条红箭头指向要留给反向的值。右侧只留了一处入口，反向再算出中间结果。图中的张量个数帮助理解做法，具体能释放多少字节取决于张量大小。</p>
+<p>想象把12层分成三小段，每小段4层。前向走完第4层后，只要有这小段开头的输入、相同的权重和相同的计算，就有办法再算出第2层末尾的值。反向从最后一小段开始，需要哪一段的中间结果，就从那一段的入口开始补算。</p>
+<p>这样保留下来的入口叫激活检查点。它在这一步里帮反向重建张量。机器掉电后恢复训练，需要另外保存模型参数、优化器和数据进度，无法靠这些入口续跑。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">普通版保留什么</th>
+<th scope="col">重算版保留什么</th>
+</tr></thead><tbody>
+<tr>
+<td>做完本段前向</td>
+<td>反向会读到的中间值</td>
+<td>重建所需的入口与状态</td>
+</tr>
+<tr>
+<td>等下游回传</td>
+<td>每批96MiB一直在</td>
+<td>每批24MiB一直在</td>
+</tr>
+<tr>
+<td>开始处理某批的反向</td>
+<td>直接读保存值</td>
+<td>被选中重算的操作再执行，当前批临时增加72MiB</td>
+</tr>
+<tr>
+<td>这批反向结束</td>
+<td>释放该批的保存值</td>
+<td>释放该批的入口和临时结果</td>
+</tr>
+</tbody></table></div>
+<p>三小段只是帮助理解重建顺序，24MiB与72MiB由题目给出。在<a href="https://pytorch.org/blog/activation-checkpointing-techniques/">PyTorch的激活检查点示例</a>中，还可以选择保留昂贵矩阵乘法的结果，只重算某些便宜操作。每次决定保留什么，都要同时问两件事。这个值会存多久？把它重新算出来要占用哪一段时间？</p>
+<p>举例说，门控前馈层先做两次大矩阵乘法，再把一支的激活与另一支逐元素相乘。假设两次矩阵乘法的输出都还在，重建乘积只要读两份输入，做逐元素运算。若连这两个输出也丢弃，反向便可能重跑两次矩阵乘法。再多省一份张量，代价可能突然增加很多。</p>
+<h2>3 把两个微批摆到同一张卡上</h2>
+<p>回到普通的两段1F1B。S0先算微批0和1，再等微批0的梯度。两段都开重算，约定每个反向开始时先花1毫秒重建，随后用4毫秒做原来的反向。每张卡一次只处理一个前向或反向。表中只跟踪为反向保存的值和重建工作区，未单列普通前向与反向的其他临时空间。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察S0的时刻</th>
+<th scope="col">还没有完成反向的已保存微批</th>
+<th scope="col">保存量</th>
+<th scope="col">重建工作区</th>
+<th scope="col">合计</th>
+</tr></thead><tbody>
+<tr>
+<td>第2毫秒，前向0结束</td>
+<td>0</td>
+<td class="right">24MiB</td>
+<td class="right">0</td>
+<td class="right">24MiB</td>
+</tr>
+<tr>
+<td>第4毫秒，前向1结束</td>
+<td>0、1</td>
+<td class="right">48MiB</td>
+<td class="right">0</td>
+<td class="right">48MiB</td>
+</tr>
+<tr>
+<td>第9毫秒，开始重建微批0</td>
+<td>0、1</td>
+<td class="right">48MiB</td>
+<td class="right">72MiB</td>
+<td class="right">120MiB</td>
+</tr>
+<tr>
+<td>第14毫秒，反向0完成</td>
+<td>1</td>
+<td class="right">24MiB</td>
+<td class="right">0</td>
+<td class="right">24MiB</td>
+</tr>
+<tr>
+<td>第16毫秒，前向2结束，开始重建微批1</td>
+<td>1、2</td>
+<td class="right">48MiB</td>
+<td class="right">72MiB</td>
+<td class="right">120MiB</td>
+</tr>
+</tbody></table></div>
+<p>为什么到第9毫秒才轮到S0重建？S1在第2毫秒拿到微批0，做2毫秒前向，再用1毫秒重建和4毫秒反向。梯度到达时，S0还得替微批1留着24MiB。算峰值时，不能提前把微批0的入口删掉，也不能给还在等候的微批1多列一份工作区。</p>
+<h2>4 比较四种安排，找出没有收益的那张卡</h2>
+<p>让N表示某段反向开始时同时保留的微批数。普通版占<code>96×N</code>MiB，重算版高点占<code>24×N+72</code>MiB。相减得到<code>72×(N−1)</code>MiB。先用这个式子预测N等于1时会怎样。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">调度</th>
+<th scope="col">段</th>
+<th scope="col">最大N</th>
+<th scope="col">普通版峰值</th>
+<th scope="col">重算后峰值</th>
+<th scope="col">节省</th>
+</tr></thead><tbody>
+<tr>
+<td>GPipe</td>
+<td>S0</td>
+<td class="right">4</td>
+<td class="right">384MiB</td>
+<td class="right">168MiB</td>
+<td class="right">216MiB</td>
+</tr>
+<tr>
+<td>GPipe</td>
+<td>S1</td>
+<td class="right">4</td>
+<td class="right">384MiB</td>
+<td class="right">168MiB</td>
+<td class="right">216MiB</td>
+</tr>
+<tr>
+<td>1F1B</td>
+<td>S0</td>
+<td class="right">2</td>
+<td class="right">192MiB</td>
+<td class="right">120MiB</td>
+<td class="right">72MiB</td>
+</tr>
+<tr>
+<td>1F1B</td>
+<td>S1</td>
+<td class="right">1</td>
+<td class="right">96MiB</td>
+<td class="right">96MiB</td>
+<td class="right">0</td>
+</tr>
+</tbody></table></div>
+<p>S1在1F1B下每做完一批前向，立刻处理这批反向。它好不容易省下的72MiB，重建时又全部用回来了。S0还背着另一批待处理的激活，能省的恰好是那一批的72MiB。</p>
+<p>这也解释了为什么不能把两项优化的百分比相乘。调度先改变同时在场的微批数，重算再改变这些微批共用多大工作区。如果让两批同时重建，或把其他工作区挪到同一时刻，公式就要重写。</p>
+<p>换一张预算表试试。假设某卡给这些激活留出144MiB，普通版最多同时留一批。重算版先划出72MiB给重建，剩余72MiB恰好能保留三批入口。因此1F1B下两段都有机会放下，GPipe下四批仍然会超限。如果实际跟踪发现还需要32MiB收发暂存，且它与重建同时出现，留给入口的就只剩40MiB。重新算一次，连S0的两批都放不下了。</p>
+<h2>5 少存一份，要多等多久</h2>
+<p>两段等速、无通信开销时，原题的一步是<code>(4+1)×(2+4)=30</code>毫秒。两段都重算后，每批每段的反向变成5毫秒，同样的GPipe或两段1F1B排下来，变成<code>(4+1)×(2+5)=35</code>毫秒。全组执行了八次额外计算，有些同时发生，整步增加5毫秒。</p>
+<p><strong>练习。</strong> 如果1F1B下只有S0超出激活预算，保留S0重算，关掉S1重算。微批0的梯度能提前到达多少？整步能省几毫秒？</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">微批</th>
+<th scope="col">S0前向区间</th>
+<th scope="col">S1前向接反向的区间</th>
+<th scope="col">S0重建接反向的区间</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>0至2</td>
+<td>2至8</td>
+<td>8至13</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2至4</td>
+<td>8至14</td>
+<td>15至20</td>
+</tr>
+<tr>
+<td>2</td>
+<td>13至15</td>
+<td>15至21</td>
+<td>22至27</td>
+</tr>
+<tr>
+<td>3</td>
+<td>20至22</td>
+<td>22至28</td>
+<td>28至33</td>
+</tr>
+</tbody></table></div>
+<p>单位是毫秒。微批0的梯度由第9毫秒提前到第8毫秒。微批1的梯度在第14毫秒已到，但S0还在做前向2，得等到第15毫秒。最后一个微批在第33毫秒结束，比双端重算早2毫秒，表内两段峰值仍是120和96MiB。两段不再等速时，重新排一次依赖比直接套等速公式可靠。</p>
+<h2>6 重跑一次前向，怎样知道没有算错</h2>
+<p>若前向碰到Dropout，重建时抽到了不同的随机掩码，反向就会沿另一条计算路径走。即使输出看起来正常，参数梯度也可能已经改变。还有一种错误更隐蔽，前向里顺手更新了一个全局计数器，重建时又更新一次，后续微批便读到了不同状态。</p>
+<p><a href="https://docs.pytorch.org/docs/2.9/checkpoint.html">PyTorch 2.9的检查点说明</a>建议显式指定<code>use_reentrant=False</code>。这种实现可以在取齐反向所需张量后提前停止重建。默认随机状态保护覆盖CPU和推断出的一种其他设备类型，若函数内部再把张量移到此前未涉及的设备，不能指望它自动保证重放一致。</p>
+<p>先在同一张卡上固定输入、参数、随机状态与精度，分别运行普通版和重算版，逐层比较输出和参数梯度。再回到两段流水线，先查每段在途微批数，再读峰值时仍存活的张量。若重算范围跨过专家派发，还要确认是否重复发送了激活。<a href="https://docs.nvidia.com/megatron/0.21.0/moe">Megatron Core的细粒度重计算</a>可以把范围缩到某个子模块。</p>
+<p>最后对照<a href="https://docs.pytorch.org/docs/2.9/torch_cuda_memory.html">PyTorch显存快照</a>。部分NCCL分配不会出现在这个视图里。让每个进程分别记录峰值，找出两台机器上各自峰值最高的那张卡，保留当时的微批编号、层号和阶段。只凭表里的120MiB，无法判断完整模型能否装进一张卡。</p>
+<footer><a href="#unit-04">上一节<br><strong>04 把模型切成四块，两段流水线怎样交错执行</strong></a><a href="#unit-06">下一节<br><strong>06 两台八卡机器各拿12层，为什么后半段一直等</strong></a></footer></article>
+<article id="unit-06" data-quiz="05-面试题收集/流水线并行与大规模训练调度追问.md">
+<div class="meta"><span>异构切层</span><span>第6节 / 共8节</span></div>
+<h1 tabindex="-1">06 两台八卡机器各拿12层，为什么后半段一直等</h1><p>模型有24个Transformer层。一台八卡A100负责前段，一台八卡H200负责后段。把层数平分，看起来谁也没多拿。可是在一份训练记录里，后段已经反传完了第二个微批，隔了好几毫秒才等到第三个。此时应该先检查网络，还是先挪动切分点？</p>
+<p>从这一节起，放下前面的等速假设。我们先给两台机器各一份合成的分层计时，再用上一节学到的显存限制筛选摆法。所有耗时只用于演算。换一个模型、精度、微批形状或机内并行方案，就要重新测量。</p>
+<section class="lab compile" id="try-6">
+<h2>试一试，同样24层，换一处分界</h2><p>四批，每批两条序列。A100段每层前向0.2毫秒，H200段每层0.1毫秒，反向各为前向的两倍。三种调度使用相同的层数和传输时延。</p>
+<div class="tools"><label>A100段层数<select id="layers"><option>12</option><option>6</option><option>8</option><option>10</option><option>14</option></select></label><label>每次传输（毫秒）<select id="delay"><option>0</option><option>0.5</option><option>1</option><option>2</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 一层的成本应该在哪里量</h2>
+<p>沿用4个微批，每批2条长度512的序列。先令机内并行布局固定，S0和S1各由一台机器上的八张卡合作。观察的是这组卡完成一层、能把结果交给下一层的时间。某张卡提前完成局部矩阵乘，其他卡尚未完成归约，下一层仍然不能按完整结果继续。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">合成记录，每微批每层</th>
+<th scope="col">前向</th>
+<th scope="col">反向</th>
+<th scope="col">前反向合计</th>
+</tr></thead><tbody>
+<tr>
+<td>A100侧S0</td>
+<td>0.2毫秒</td>
+<td>0.4毫秒</td>
+<td>0.6毫秒</td>
+</tr>
+<tr>
+<td>H200侧S1</td>
+<td>0.1毫秒</td>
+<td>0.2毫秒</td>
+<td>0.3毫秒</td>
+</tr>
+</tbody></table></div>
+<p>这张表假设24层的形状完全相同，已包含每层自身的机内通信。段间交接单算。暂不计输入嵌入、输出投影、优化器、额外重计算与副本梯度同步。给现有模型填这张表时，先按<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/02-用Nsight-Systems找空隙.md">训练时间线</a>核对事件范围。若末段还要算巨大的词表投影，单独列出来，不能把它平均摊给第一段。</p>
+<h2>2 找到第一处空等</h2>
+<p>先让每台机器负责12层，单次跨段传输时间暂为零。S0前向一次用2.4毫秒，反向4.8毫秒。S1分别用1.2与2.4毫秒。采用普通1F1B，跟踪第二台机器在前半程做什么。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时间，毫秒</th>
+<th scope="col">S1做什么</th>
+<th scope="col">下一步的条件</th>
+</tr></thead><tbody>
+<tr>
+<td>0至2.4</td>
+<td>等待第一批</td>
+<td>S0需要先做F0</td>
+</tr>
+<tr>
+<td>2.4至6.0</td>
+<td>微批0的前向和反向</td>
+<td>微批1的输入已经在4.8准备好</td>
+</tr>
+<tr>
+<td>6.0至9.6</td>
+<td>微批1的前向和反向</td>
+<td>下一批还没到</td>
+</tr>
+<tr>
+<td>9.6至13.2</td>
+<td>等微批2</td>
+<td>S0从6.0到10.8做B0，再用2.4做F2</td>
+</tr>
+<tr>
+<td>13.2至16.8</td>
+<td>微批2的前向和反向</td>
+<td>再次等S0</td>
+</tr>
+<tr>
+<td>16.8至20.4</td>
+<td>等微批3</td>
+<td>S0在第20.4毫秒完成F3</td>
+</tr>
+<tr>
+<td>20.4至24.0</td>
+<td>微批3的前向和反向</td>
+<td>尚有S0的反向待完成</td>
+</tr>
+</tbody></table></div>
+<p>在9.6至13.2这3.6毫秒里，S0还没有算完要发的激活。把链路换得再快，数据也不会提前生成。S1在24毫秒结束，S0还要到30毫秒才完成最后一个反向。只读末段的结束时刻，会把这次更新的前反向窗口少算6毫秒。</p>
+<h2>3 从每层成本反推切分点</h2>
+<p>设S0放k层，S1放余下的24−k层。普通流水线中，前k层连在一起，后面一段也连续。要让每微批给两边造成的计算负担相近，先解<code>0.6k=0.3(24−k)</code>，算得k为8。也就是S0放8层，S1放16层，各自处理一个微批总计4.8毫秒。</p>
+<p>四个微批时，哪怕没有任何等待，较忙的一边也至少要连算四份。这个下限可以筛掉一些明显不合适的摆法。再按操作顺序排一次，才知道填充、排空与等待占去多少。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">A侧与H侧层数</th>
+<th scope="col">单批A侧与H侧计算，毫秒</th>
+<th scope="col">四批计算下限</th>
+<th scope="col">GPipe</th>
+<th scope="col">1F1B</th>
+<th scope="col">交错1F1B</th>
+</tr></thead><tbody>
+<tr>
+<td>6与18</td>
+<td>3.6与5.4</td>
+<td>21.6</td>
+<td>25.2</td>
+<td>25.2</td>
+<td>23.4</td>
+</tr>
+<tr>
+<td>8与16</td>
+<td>4.8与4.8</td>
+<td>19.2</td>
+<td>24</td>
+<td>24</td>
+<td>21.6</td>
+</tr>
+<tr>
+<td>10与14</td>
+<td>6与4.2</td>
+<td>24</td>
+<td>28.2</td>
+<td>26.4</td>
+<td>24.1</td>
+</tr>
+<tr>
+<td>12与12</td>
+<td>7.2与3.6</td>
+<td>28.8</td>
+<td>32.4</td>
+<td>30</td>
+<td>28.8</td>
+</tr>
+<tr>
+<td>14与10</td>
+<td>8.4与3</td>
+<td>33.6</td>
+<td>36.6</td>
+<td>33.8</td>
+<td>33.6</td>
+</tr>
+</tbody></table></div>
+<p>右边三列也都是毫秒。交错布局的8与16表示A侧共8层、H侧共16层。按模型顺序依次分4、8、4、8层，不能直接把普通流水线的前8层权重当成同一张分配表。这里让每台持有的两块等厚，因此重放只列偶数切分。普通流水线没有这个通用限制。</p>
+<p>取8与16这行。普通1F1B的计算下限是19.2毫秒，整段24毫秒，多出4.8毫秒。若按原来的12与12，计算下限28.8毫秒，实际30毫秒，只多1.2毫秒。<strong>离自己的下限更近，依然可能完成得更晚。</strong> 不同摆法连计算工作分给了谁都发生了变化。</p>
+<h2>4 为什么算出8层还不能直接换</h2>
+<p>真实层的成本可能不同。遇到混合专家层，路由倾斜会拉长某一批的专家计算。遇到长上下文注意力，耗时还会随实际序列长度变化。对每个切分点，应把留在S0的层按它们在A端的实测值求和，把剩余层按H端的实测值求和。不能拿A端的总时间减掉一个前缀，当成H端的耗时。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要检查的限制</th>
+<th scope="col">它可能怎样改变决定</th>
+</tr></thead><tbody>
+<tr>
+<td>H侧只能放14层</td>
+<td>先排除H侧16层与18层。上表其余选项里普通1F1B的10与14用时最短</td>
+</tr>
+<tr>
+<td>末段额外要做1.8毫秒的输出投影和对应反向</td>
+<td>先解<code>0.6k=0.3(24−k)+1.8</code>，初始平衡点移到10层，再按实际前反向时间排程</td>
+</tr>
+<tr>
+<td>有共享的输入与输出权重</td>
+<td>若放到不同阶段，需要核对共享方式、梯度归约与更新后参数一致性</td>
+</tr>
+<tr>
+<td>切分后必须启用激活重计算</td>
+<td>在发生重算的那一段增加反向时间，重新排出依赖和峰值</td>
+</tr>
+</tbody></table></div>
+<p>显存也要按层重估。第五节的96MiB是给12层段设置的一种每批保存量。若勉强用线性比例估算，8层段为64MiB，16层段为128MiB。1F1B的两段峰值先按两份与一份算，恰好都是128MiB。这只算激活，H侧多放的权重、梯度和优化器状态仍然要占空间。最后用设备分配记录核对。</p>
+<h2>5 把跨机链路放回时刻表</h2>
+<figure><button class="zoom" aria-label="放大图片，流水线边界的重复传输与分片传输"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2021/03/Scatter-gather_comm_optimization-1.png" alt="流水线边界的重复传输与分片传输" width="1747" height="512" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 流水线边界的重复传输与分片传输　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2021/03/Scatter-gather_comm_optimization-1.png">看原图</a> · <a href="https://developer.nvidia.com/blog/scaling-language-model-training-to-a-trillion-parameters-using-megatron/">出处</a></figcaption></figure>
+<p>左边两条跨段路径各带一整份相同的红色数据。右边各发送一部分，接收方按后续计算的要求在机内凑齐。这样少占用跨机链路，却增加机内配合。计时要包括接收方能真正消费输入之前的等待。</p>
+<p>先维持普通边界每批8MiB、两边各自可以异步发送的约定。把一次交接耗时放在上游完成与下游可见之间。下表固定8与16层，数值都是同一批四个微批的前反向窗口。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">一次交接</th>
+<th scope="col">GPipe</th>
+<th scope="col">1F1B</th>
+<th scope="col">交错1F1B</th>
+</tr></thead><tbody>
+<tr>
+<td>0毫秒</td>
+<td>24</td>
+<td>24</td>
+<td>21.6</td>
+</tr>
+<tr>
+<td>0.5毫秒</td>
+<td>25</td>
+<td>26</td>
+<td>24.6</td>
+</tr>
+<tr>
+<td>1毫秒</td>
+<td>26</td>
+<td>28</td>
+<td>28</td>
+</tr>
+<tr>
+<td>2毫秒</td>
+<td>28</td>
+<td>32</td>
+<td>37.6</td>
+</tr>
+</tbody></table></div>
+<p>为什么单次交接1毫秒时普通1F1B增加4毫秒，而不是8毫秒？传微批0时S0还可以算微批1。对每个接收方取本地空闲和输入可见中较晚的时刻。有的延迟落在上一项工作之内，有的恰好卡住下一项。切层前后重新排过，再判断哪一类更常见。</p>
+<p><a href="https://developer.nvidia.com/blog/scaling-language-model-training-to-a-trillion-parameters-using-megatron/">NVIDIA在Megatron中的通信优化</a>利用了张量在不同设备上的布局。使用分片前要先确认各卡持有的是重复值还是不同位置。如果本来就各有不同的一片，再把它当作完整副本截取一次，就会漏数据。</p>
+<h2>6 给切层方案写一个可以推翻的预测</h2>
+<p>在本目录运行<a href="11-机器学习与深度学习基础/流水线并行与大规模训练调度/pipeline_lab.py">离线重放</a>。不带<code>--split</code>时两段各12层、每批每段前向2毫秒。显式传<code>--split 12</code>会启用本节的异构耗时。两次层数相同，速度假设不同。</p>
+<pre tabindex="0"><code>python3 pipeline_lab.py --split 12
+python3 pipeline_lab.py --split 8
+python3 pipeline_lab.py --split 8 --link-ms 1
+</code></pre>
+<p>先看<code>1F1B</code>行。三个窗口依次为30、24、28毫秒。然后对照S1的F1.2，也就是块1对微批2的前向。第一次它要等到13.2毫秒。第二次从11.2毫秒开始，紧接着上一次反向。第三次输入到达变晚，开始时间推到了14.2毫秒。</p>
+<p>如果实际移动四层后，第二台机器仍然大段空闲，先拿同一微批核对发送端何时算完。若数据已经准备好，才转向传输和接收排队。若前向本身没提早，就查移动的是哪些层、重算是否增多以及最慢的那张卡。下一节给所有进程加上编号，避免把不同数据副本的记录接在一起。</p>
+<footer><a href="#unit-05">上一节<br><strong>05 每个微批少存四分之三，为什么有一段没省下显存</strong></a><a href="#unit-07">下一节<br><strong>07 进程3什么时候找进程1，什么时候找7和11</strong></a></footer></article>
+<article id="unit-07" data-quiz="05-面试题收集/流水线并行与大规模训练调度追问.md">
+<div class="meta"><span>并行分组</span><span>第7节 / 共8节</span></div>
+<h1 tabindex="-1">07 进程3什么时候找进程1，什么时候找7和11</h1><p>从一份十六卡训练记录里截出三行。进程3先把一部分词元交给1，稍后把一块激活交给11，到了更新前又和7交换梯度。这三次通信能不能合并成一次？</p>
+<p>只看三条消息都是BF16，很难回答。先给每张卡登记四件事。它算哪几层，保存哪一套专家，负责其中哪几位专家，又存着矩阵的哪一片。再跟一行输入走完全程。</p>
+<section class="lab compile" id="try-7">
+<h2>试一试，找出这个进程的五组同伴</h2><p>两段各八卡。全局进程号为8p+4d+2e+t，四个坐标各取0或1，依次表示流水线段、专家副本、专家并行、张量切片。表中包含本人。</p>
+<div class="tools"><label>全局进程号<select id="rank"><option>6</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先算清本次更新究竟用了多少样本</h2>
+<figure><button class="zoom" aria-label="放大图片，张量并行与流水线并行的两种切法"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2021/03/Pipeline_MP-1.png" alt="张量并行与流水线并行的两种切法" width="1914" height="527" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 张量并行与流水线并行的两种切法　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2021/03/Pipeline_MP-1.png">看原图</a> · <a href="https://developer.nvidia.com/blog/scaling-language-model-training-to-a-trillion-parameters-using-megatron/">出处</a></figcaption></figure>
+<p>两个蓝色大框沿层的方向分开，框里的绿色虚线再把一个层的矩阵运算拆开。先分清这两种切法，再在纸上增加副本和专家归属。原图只用四张卡。</p>
+<p>这次换一道题。前六节沿一条流水线，每批两条序列，四个微批共8条。现在仍有24层，两段各12层，前段S0在八卡A100上，后段S1在八卡H200上。每段里相邻两张卡共同处理同一条序列，八张卡一共能处理四路不同输入。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">计数范围</th>
+<th scope="col">每个微批的序列数</th>
+<th scope="col">四个微批的有效词元数</th>
+</tr></thead><tbody>
+<tr>
+<td>同一对卡合起来</td>
+<td class="right">1</td>
+<td class="right">1×4×512=2048</td>
+</tr>
+<tr>
+<td>四路不同输入合起来</td>
+<td class="right">4</td>
+<td class="right">4×4×512=8192</td>
+</tr>
+<tr>
+<td>这些输入再经过后12层</td>
+<td class="right">仍为4</td>
+<td class="right">仍为8192</td>
+</tr>
+</tbody></table></div>
+<p>本题每条512个位置全部有效，一次更新看16条序列。头尾两段完成同一批样本的不同层。两卡各算一部分通道，仍在处理同一条样本。经过任意一个选两位专家的MoE层，这8192个位置产生16384份专家任务，计算平均损失时仍按8192个位置计。</p>
+<p>先从稠密层看，流水线并行PP为2，张量并行TP为2，数据并行DP为4。检查卡数，<code>2×2×4=16</code>。要让专家也分布到不同卡，卡从哪里来？</p>
+<h2>2 四路输入怎样分成两套专家</h2>
+<p>借用<a href="11-机器学习与深度学习基础/MoE专家并行与分布式训练系统/06-并行组怎样划分.md">上一卷的分组方法</a>。上一卷末尾的排布例子把段内四对卡分给四组不同专家，每组只放一次。现在把四对卡按两对一套分开。每套共同拥有一层的16个专家，前一对持有专家0到7，后一对持有专家8到15。另一套放相同参数，处理不同输入。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">坐标</th>
+<th scope="col">取值</th>
+<th scope="col">固定其余坐标，只改变这一项会怎样</th>
+</tr></thead><tbody>
+<tr>
+<td>p，流水段</td>
+<td>0或1</td>
+<td>换到另一台机器，计算另一段层</td>
+</tr>
+<tr>
+<td>d，专家副本</td>
+<td>0或1</td>
+<td>换到另一套相同专家，换一路输入</td>
+</tr>
+<tr>
+<td>e，专家分组</td>
+<td>0或1</td>
+<td>在本套中换到另外八位专家，也换一路输入</td>
+</tr>
+<tr>
+<td>t，张量切片</td>
+<td>0或1</td>
+<td>同一层、同一批输入，合作计算不同的矩阵切片</td>
+</tr>
+</tbody></table></div>
+<p>按<code>rank=8p+4d+2e+t</code>编全局进程号。每张卡一个进程，前段从0到7，后段从8到15。把同段的d与e合在一起，正好得到稠密层的四路输入。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">d、e</th>
+<th scope="col">前段进程对</th>
+<th scope="col">后段进程对</th>
+<th scope="col">这两段各自的本层专家号</th>
+</tr></thead><tbody>
+<tr>
+<td>0、0</td>
+<td>0与1</td>
+<td>8与9</td>
+<td>0至7</td>
+</tr>
+<tr>
+<td>0、1</td>
+<td>2与3</td>
+<td>10与11</td>
+<td>8至15</td>
+</tr>
+<tr>
+<td>1、0</td>
+<td>4与5</td>
+<td>12与13</td>
+<td>0至7</td>
+</tr>
+<tr>
+<td>1、1</td>
+<td>6与7</td>
+<td>14与15</td>
+<td>8至15</td>
+</tr>
+</tbody></table></div>
+<p>按专家层重新数，<code>PP 2×专家TP 2×专家并行EP 2×专家副本2=16</code>。这里稠密DP的4已经拆成2和2。若再乘一次4，就把分给四路输入的同一批卡重复计算了。<a href="https://docs.nvidia.com/megatron/0.21.0/moe">Megatron Core的MoE并行说明</a>把注意力与专家层的布局分开列出。上表是本课指定的映射，不能仅凭启动时写了相同的并行度就断定进程顺序也一致。</p>
+<h2>3 给进程3列一张通信名单</h2>
+<p>进程3的坐标是<code>p=0、d=0、e=1、t=1</code>。它位于前段第一套专家的后一对卡上，保存专家8到15的第1号切片。先在纸上写出3的坐标，每次只改允许变化的几位，再看下表。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要完成的工作</th>
+<th scope="col">可变化的坐标</th>
+<th scope="col">组内全局进程号</th>
+<th scope="col">交换什么</th>
+</tr></thead><tbody>
+<tr>
+<td>张量并行TP</td>
+<td>t</td>
+<td>2、3</td>
+<td>共同算一块矩阵需要的输入或部分结果</td>
+</tr>
+<tr>
+<td>专家并行EP</td>
+<td>e</td>
+<td>1、3</td>
+<td>不同专家要处理的激活，随后回收结果</td>
+</tr>
+<tr>
+<td>稠密参数的数据并行</td>
+<td>d和e</td>
+<td>1、3、5、7</td>
+<td>同一稠密权重切片的梯度</td>
+</tr>
+<tr>
+<td>专家参数的数据并行</td>
+<td>d</td>
+<td>3、7</td>
+<td>同层同专家同切片的参数梯度</td>
+</tr>
+<tr>
+<td>流水线并行PP</td>
+<td>p</td>
+<td>3、11</td>
+<td>两段交界处的激活与对应梯度</td>
+</tr>
+</tbody></table></div>
+<p>用专家8的门控投影做一次核验。把4096×8192的矩阵沿输出通道均分，进程2存前4096列，进程3存后4096列。进程7与3保存相同层的后4096列。尽管2和3的矩阵形状完全一样，相同下标代表的通道却不同，把这两个切片的参数梯度平均会更新错位置。</p>
+<p>再看3和11。它们负责的专家编号范围相同，切片编号也相同，但一个在前12层，一个在后12层。若两层都叫专家8，核对参数身份时仍须把层号写出来。</p>
+<h2>4 跟着位置300穿过两位专家</h2>
+<p>这里选择一种具体实现。<a href="https://docs.nvidia.com/megatron/0.21.0/parallelism-guide">Megatron Core 0.21.0的并行指南</a>要求同时使用TP和EP时启用序列并行。把一条序列按位置从0开始编号。在按序列切分的边界上，进程2暂存位置0至255，进程3暂存256至511。序列并行复用了这对卡，没有增加新的数据副本。</p>
+<p>假设前段某一层，位置300选中专家3和8。在派发入口，它的完整隐藏向量恰好在进程3。对照<a href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/core/transformer/moe/token_dispatcher.py">Megatron的All-to-All派发实现</a>，先按专家组派发，再在张量组内收集输入，可以按下面的次序追踪。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">动作</th>
+<th scope="col">专家3这份</th>
+<th scope="col">专家8这份</th>
+</tr></thead><tbody>
+<tr>
+<td>按目的专家派发</td>
+<td>从3发给1</td>
+<td>留在3</td>
+</tr>
+<tr>
+<td>让两个切片都拿到输入</td>
+<td>0和1在张量组内收集</td>
+<td>2和3在张量组内收集</td>
+</tr>
+<tr>
+<td>算专家输出</td>
+<td>0与1各算一部分通道</td>
+<td>2与3各算一部分通道</td>
+</tr>
+<tr>
+<td>把部分和归约并切回原来的行</td>
+<td>这一行的完整结果落在1</td>
+<td>这一行的完整结果落在3</td>
+</tr>
+<tr>
+<td>沿原路回收</td>
+<td>从1回到3</td>
+<td>留在3</td>
+</tr>
+</tbody></table></div>
+<p>原位置把两份结果按路由权重合成一行。相同形状的两次相加意义不同。张量组把同一专家不同通道的贡献合起来，回收时才是在合并不同专家的答案。实际框架可以把加权移到更早的算子里，核对时要避免再乘一次权重。</p>
+<h2>5 跨机发送的是哪一块，梯度又怎么回来</h2>
+<p>当前微批走完前12层，假设流水边界仍按序列切分，隐藏宽度4096，激活和对应梯度都是BF16。进程3把位置256到511的结果送给11，进程2把另一半送给10。按下表只统计发送端有效字节。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">范围</th>
+<th scope="col">前向从A100到H200</th>
+<th scope="col">反向从H200到A100</th>
+</tr></thead><tbody>
+<tr>
+<td>一对跨机进程，每个微批</td>
+<td class="right">256×4096×2字节，即2MiB</td>
+<td class="right">2MiB</td>
+</tr>
+<tr>
+<td>一条完整序列，两对跨机进程</td>
+<td class="right">4MiB</td>
+<td class="right">4MiB</td>
+</tr>
+<tr>
+<td>四路输入，一个微批</td>
+<td class="right">16MiB</td>
+<td class="right">16MiB</td>
+</tr>
+<tr>
+<td>四个微批，一次更新</td>
+<td class="right">64MiB</td>
+<td class="right">64MiB</td>
+</tr>
+</tbody></table></div>
+<p>后段反向到达切分点时，进程11把损失对这份输入的梯度送回3，前段据此继续反向。走到位置300所在的专家层，输出梯度又要按那次路由分给两位专家。更新前，专家8后半列的参数梯度由3与7归约，稠密投影同一切片的梯度却要由1、3、5、7共同归约。</p>
+<p>如果流水边界改成两张卡都发送完整序列，同一条样本就会在链路上出现两次。<a href="https://docs.pytorch.org/docs/2.9/distributed.pipelining.html">PyTorch流水线文档</a>解释了收发缓冲对形状与数据类型的要求。先看传输处实际张量，再解释字节差。这里忽略标签、路由元数据和协议开销。</p>
+<h2>6 换一个编号独立验算</h2>
+<p><strong>练习。</strong> 进程14负责哪些专家？它给谁发送流水线梯度，找谁合并专家参数梯度？如果两套副本对某个专家参数的未归一化梯度之和分别是48和80，全局按有效词元取平均，最终梯度是多少？</p>
+<p><strong>核对。</strong> 从14减去8和4，还剩2，得到<code>p=1、d=1、e=1、t=0</code>。它与15合算后段本层的专家8到15，与12做专家派发，把边界梯度发给6。只改副本坐标，14减4得到10。专家参数梯度在10和14之间合并。若换成稠密投影的同号切片，组内成员是8、10、12、14。</p>
+<p>两套副本已各自汇集两路输入、四个微批的贡献。没有选中这个专家的词元贡献零。最终梯度是<code>(48+80)÷8192=0.015625</code>。若每路先除以2048，专家端再把收到的两路相加，最后只在两个副本间求平均，就会得到0.03125，正好多一倍。先核对损失分母、累积缩放和归约方式，再决定要不要补除法。给所有梯度统一再除以2，反而可能把原本正确的稠密层改错。</p>
+<footer><a href="#unit-06">上一节<br><strong>06 两台八卡机器各拿12层，为什么后半段一直等</strong></a><a href="#unit-08">下一节<br><strong>08 接收等了三毫秒，网络究竟用了多久</strong></a></footer></article>
+<article id="unit-08" data-quiz="05-面试题收集/流水线并行与大规模训练调度追问.md">
+<div class="meta"><span>追查等待</span><span>第8节 / 共8节</span></div>
+<h1 tabindex="-1">08 接收等了三毫秒，网络究竟用了多久</h1><p>一份排查记录写着“S1接收微批2耗时3毫秒，请检查跨机带宽”。同一份记录还显示，S0在接收发起两毫秒后才算完这份激活。即使有一条瞬间就能把数据送到对面的链路，这次接收也不可能立即返回。</p>
+<p>本节用四个时刻拆开这三毫秒，再用一个故意分错权重的训练实验检查调整调度后有没有改变学习结果。先沿用两段单流水线，最后再回到十六个进程。例题里的时刻都是局部观察窗口的相对时间，与前面整步时刻表独立。</p>
+<section class="lab compile" id="try-8">
+<h2>试一试，接收调用变长，数据在路上多久</h2><p>三个时间共用一个时钟，单位毫秒。接收缓冲一就绪就发起接收。发送方和接收方都就绪后才开始传输，完成即可使用。</p>
+<div class="tools"><label>生产者就绪<select id="producer"><option>8</option><option>9</option><option>11</option></select></label><label>接收端就绪<select id="receiver"><option>6</option><option>8</option><option>10</option></select></label><label>传输用时<select id="wire"><option>1</option><option>2</option><option>4</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先确认看的是同一条消息</h2>
+<figure><button class="zoom" aria-label="放大图片，两个流水线进程在Perfetto中的计算和收发记录"><img src="https://docs.pytorch.org/devlogs/images/distributed/pp_cudagraph_trace_annotations.png" alt="两个流水线进程在Perfetto中的计算和收发记录" width="1881" height="1004" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · 两个流水线进程在Perfetto中的计算和收发记录　<a href="https://docs.pytorch.org/devlogs/images/distributed/pp_cudagraph_trace_annotations.png">看原图</a> · <a href="https://docs.pytorch.org/devlogs/distributed/2026-12-16-closing-the-gaps-in-pytorch-pipeline-parallelism/">出处</a></figcaption></figure>
+<p>放大看上半部分的紫色计算标记和下面的绿色接收标记，再到下半部分找同一份工作。两条色带在同一时刻出现，不代表接收已经阻塞了计算。还要查第一处使用接收结果的操作。</p>
+<p>一条流水线上可以同时有多个微批。交错时，同一台机器还会两次参与同一个微批的前向。只按“发生时间接近”配对，完全有可能把第一次出机和第二次回机拼在一起。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要对的字段</th>
+<th scope="col">本次举例</th>
+<th scope="col">缺少它容易误认什么</th>
+</tr></thead><tbody>
+<tr>
+<td>训练更新号和微批号</td>
+<td>同一次更新的微批2</td>
+<td>前一步排空时的反向和下一步的预热</td>
+</tr>
+<tr>
+<td>流水线切分点与方向</td>
+<td>第一、第二块之间的前向</td>
+<td>相同形状的反向梯度</td>
+</tr>
+<tr>
+<td>发送、接收进程</td>
+<td>哪两个全局进程直接配对</td>
+<td>另一条数据副本的消息</td>
+</tr>
+<tr>
+<td>张量形状、类型与分片区间</td>
+<td>BF16，明确是完整激活还是一段位置</td>
+<td>两个大小相同、内容不同的切片</td>
+</tr>
+<tr>
+<td>同一对进程内的通信次序</td>
+<td>第几次发、第几次收</td>
+<td>把预先提交的接收当成当前计算的输出</td>
+</tr>
+</tbody></table></div>
+<p>在<a href="https://docs.pytorch.org/devlogs/distributed/2026-12-16-closing-the-gaps-in-pytorch-pipeline-parallelism/">PyTorch的流水线追踪实例</a>里，还能看到归约与收发出现在不同轨道。实际排查可以先选一个微批、一个边界和一个方向，再去定位这份数据第一次被下游内核读取的事件。不要一开始就把整个窗口里所有通信耗时相加。</p>
+<h2>2 把三毫秒拆成两笔</h2>
+<p>定义四个时刻。发送侧的激活已可读记为P，接收侧已交付可写缓冲并具备接收条件记为R，数据可被下游使用记为D，消费者实际开始计算记为C。假设时钟已经校准，传输等双方都准备好才开始，不分块，暂不考虑排队。传输本身记作L。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">记录</th>
+<th scope="col">时刻，毫秒</th>
+<th scope="col">读数的含义</th>
+</tr></thead><tbody>
+<tr>
+<td>R</td>
+<td>6</td>
+<td>接收端已准备好</td>
+</tr>
+<tr>
+<td>P</td>
+<td>8</td>
+<td>上游算完并可交付</td>
+</tr>
+<tr>
+<td>D</td>
+<td>9</td>
+<td>按题设传输1毫秒后到达</td>
+</tr>
+<tr>
+<td>C</td>
+<td>11</td>
+<td>下游上一项工作刚好结束，开始消费</td>
+</tr>
+</tbody></table></div>
+<p>接收跨度是<code>D−R=3</code>毫秒。其中<code>max(P,R)−R=2</code>毫秒在等上游，剩下1毫秒才是题设中的传输。结果到齐后又等了<code>C−D=2</code>毫秒。这段等待属于下游计算安排。若把传输缩短到0.5毫秒，数据在8.5毫秒就到，消费者仍得等到11毫秒才能开始。</p>
+<p>真实记录里的<code>D−max(P,R)</code>还可能包含提交排队、运行时处理和通知延迟。CPU函数返回只说明主机代码走到了哪里。先确认这几个时刻对应的设备事件，再判断哪一段可以归因于网络。两机各有时钟，校时误差与待解释的差值同量级时，先在各自机器上比较同一时钟的持续时间。</p>
+<h2>3 用三次小改动检验猜测</h2>
+<p>在本节实验里，每次恢复题设再改一个数字。先预测到达时刻，再比较接收跨度。第三行尤其容易把人带偏。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">只改这一项</th>
+<th scope="col">P</th>
+<th scope="col">R</th>
+<th scope="col">L</th>
+<th scope="col">到达D</th>
+<th scope="col">接收跨度</th>
+</tr></thead><tbody>
+<tr>
+<td>基线</td>
+<td>8</td>
+<td>6</td>
+<td>1</td>
+<td>9</td>
+<td>3</td>
+</tr>
+<tr>
+<td>上游多算3毫秒</td>
+<td>11</td>
+<td>6</td>
+<td>1</td>
+<td>12</td>
+<td>6</td>
+</tr>
+<tr>
+<td>接收端到第10毫秒才准备好</td>
+<td>8</td>
+<td>10</td>
+<td>1</td>
+<td>11</td>
+<td>1</td>
+</tr>
+<tr>
+<td>传输多用3毫秒</td>
+<td>8</td>
+<td>6</td>
+<td>4</td>
+<td>12</td>
+<td>6</td>
+</tr>
+</tbody></table></div>
+<p>第二行和第四行的接收跨度都是6毫秒。前者查上游的最后一项工作，后者查传输。第三行的接收耗时变短了，数据反而晚到2毫秒。把接收操作向后移可以让监控更好看，只有消费者和最终更新确实提前，才能叫训练提速。</p>
+<p>假设本地计算资源仍在第11毫秒空闲，四行的消费者最早开始时间依次为11、12、11、12。写成式子是<code>C=max(D,本地可用时刻,其他输入就绪时刻)</code>。继续沿后续依赖找最后一个变化的事件，就能知道这1毫秒有没有传到整步末尾。</p>
+<h2>4 哪里能等，哪里必须等</h2>
+<figure><button class="zoom" aria-label="放大图片，前向发送与反向发送的等待位置"><img src="https://docs.pytorch.org/devlogs/images/distributed/pp_send_wait_placement.png" alt="前向发送与反向发送的等待位置" width="1568" height="740" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · 前向发送与反向发送的等待位置　<a href="https://docs.pytorch.org/devlogs/images/distributed/pp_send_wait_placement.png">看原图</a> · <a href="https://docs.pytorch.org/devlogs/distributed/2026-12-16-closing-the-gaps-in-pytorch-pipeline-parallelism/">出处</a></figcaption></figure>
+<p>上半图的输出梯度能返回，说明下游已经消费过前向激活。下半图的输入梯度向上游发出后，没有下一条天然的回信。发送缓冲区什么时候可以复用，要看通信完成和运行时的依赖安排。</p>
+<p>一条异步发送返回后，计算可以继续。可如果紧接着把同一块缓冲区写成下一个微批，前一条消息可能还在读旧数据。反过来，发完立即等待，虽容易保证顺序，却可能堵住本来能和发送并行的计算。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">异常</th>
+<th scope="col">第一轮只取什么证据</th>
+<th scope="col">下一次如何区分原因</th>
+</tr></thead><tbody>
+<tr>
+<td>收发时间长，发送侧也晚</td>
+<td>上游同一微批前向的最后一层及路由行数</td>
+<td>固定形状与入选集合，比较相同层的执行时间</td>
+</tr>
+<tr>
+<td>输入早已就绪，接收迟迟没有提交</td>
+<td>接收侧上一个计算或缓冲区的最后使用事件</td>
+<td>只在离线重放中换一份独立缓冲，观察是否仍晚</td>
+</tr>
+<tr>
+<td>通信段变多，整步没有提前</td>
+<td>同步等待与第一次消费之间还隔了哪些工作</td>
+<td>沿实际阻塞更新的路径查重叠，复测未开启采集的整步</td>
+</tr>
+<tr>
+<td>部分进程一直没有下一项记录</td>
+<td>第一条错误、最后成功的动作、两端预期的下一条消息</td>
+<td>逐对核对先后、形状、元素数量、数据类型和分组</td>
+</tr>
+<tr>
+<td>仅交错后偶发结果错误</td>
+<td>块号、原微批号与缓冲区复用时刻</td>
+<td>保留同一参数和数据，比较逐块输出与梯度首次分叉的位置</td>
+</tr>
+</tbody></table></div>
+<p>查<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/p2p.html">NCCL点对点收发约定</a>时，把两端的操作并排列出。两个方向互相依赖时，还要核对需要一起推进的操作有没有按实现要求分组。不要把超时阈值当成根因，也不要在尚有运行中作业时随意重启服务。</p>
+<h2>5 速度没有问题，梯度也相同吗</h2>
+<p>回到本目录，用已有的PyTorch环境运行<a href="11-机器学习与深度学习基础/流水线并行与大规模训练调度/pipeline_grad.py">CPU梯度对照</a>。这个实验把模型缩到两个矩阵，避免显存与通信影响判断。</p>
+<pre tabindex="0"><code>python3 pipeline_grad.py
+</code></pre>
+<p>S0把两列输入乘第一块权重，再做tanh。S1拿到三列隐藏值，乘第二块权重得到预测。总共八行，每两行组成一批。掩码只保留2、1、2、1个有效位置。先让完整计算图一次完成前向和反向，保存边界及两侧权重的梯度作为参考。</p>
+<p>再模拟两段独立的计算图。S1用收到的数值重新开始求导，把损失对这块输入的梯度交回S0。S0必须拿同一微批保存的张量继续反传。微批间只累加梯度，试验间清空梯度。分别按GPipe和1F1B的依赖顺序执行。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">本机CPU双精度示例</th>
+<th scope="col">损失</th>
+<th scope="col">与完整计算图相比</th>
+</tr></thead><tbody>
+<tr>
+<td>完整批次</td>
+<td>0.995997935982</td>
+<td>以六个有效位置的误差平方和除以6</td>
+</tr>
+<tr>
+<td>分段GPipe</td>
+<td>0.995997935982</td>
+<td>边界梯度最大绝对差为0</td>
+</tr>
+<tr>
+<td>分段1F1B</td>
+<td>0.995997935982</td>
+<td>边界梯度最大绝对差为0</td>
+</tr>
+<tr>
+<td>故意把四个微批的均值等权平均</td>
+<td>1.309462980064</td>
+<td>两侧的参数梯度都发生了变化</td>
+</tr>
+</tbody></table></div>
+<p>正确路径两侧参数梯度最大绝对差约为<code>1.11×10⁻¹⁶</code>。错误路径里，一个只含一个有效位置的微批独占四分之一权重，一个含两个有效位置的微批也只占四分之一。于是前者每个位置的权重是后者的两倍。</p>
+<p>这份结果来自PyTorch 1.12.1的CPU运算，不调用流水线运行时。手工安排动作能验证切分点的求导和损失分母，不能证明多进程收发正确。换成BF16或更大的模型，先按相同精度的参考实现确定合理容差。</p>
+<h2>6 两台机器怎样做可复查的验收</h2>
+<p>把前六节的单流水线例子和第七节的四路输入分成两张实验单。前者全局4096个有效词元，后者8192个。若直接把两张表的用时相除，连分母都没有对齐。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">验证范围</th>
+<th scope="col">固定什么</th>
+<th scope="col">应留下什么</th>
+<th scope="col">当前证据</th>
+</tr></thead><tbody>
+<tr>
+<td>CPU单进程</td>
+<td>矩阵、输入、掩码和更新前权重</td>
+<td>损失、边界梯度和两个参数梯度</td>
+<td>上表可复现</td>
+</tr>
+<tr>
+<td>两机分别单机八卡</td>
+<td>微批形状、机内并行方案、各层精度</td>
+<td>逐层前向和反向耗时、重计算峰值</td>
+<td>待测</td>
+</tr>
+<tr>
+<td>两机一条流水线</td>
+<td>同一更新的有效数据和初始参数</td>
+<td>跨段收发、在途份数、最晚完成的反向</td>
+<td>待测</td>
+</tr>
+<tr>
+<td>十六卡组合并行</td>
+<td>同一组全局样本、专家映射与梯度分母</td>
+<td>每组成员、每向字节、归约后梯度和更新结果</td>
+<td>待测</td>
+</tr>
+</tbody></table></div>
+<p>最后关掉详细采集，先预热，再对照多次完整更新。计时包含这一轮依赖的梯度同步和优化器更新。按整个窗口的有效词元总数除以墙钟时间报告吞吐，另列单步中位数、较慢步骤和峰值显存。若只证明接收跨度缩短，就把结论停在接收这一项。能否让下一步提前开始，还要看最后一条依赖。</p>
+<footer><a href="#unit-07">上一节<br><strong>07 进程3什么时候找进程1，什么时候找7和11</strong></a><a href="05-面试题收集/流水线并行与大规模训练调度追问.md">复盘<br><strong>八组流水线调度追问</strong></a></footer></article></main>
+<aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
+  document.title = title.textContent + ' · 流水线并行与大规模训练调度';
+  headings = [...current.querySelectorAll('h2')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '节';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+
+;(()=>{
+const data={"cases":{"4/0":{"summary":[[30.0,4,32,4,4],[30.0,4,32,2,1],[27.0,12,96,5,3]],"trace":[[["F",0,0,0.0,1.0],["F",0,1,1.0,2.0],["F",2,0,2.0,3.0],["F",2,1,3.0,4.0],["F",0,2,4.0,5.0],["B",2,0,6.0,8.0],["F",0,3,8.0,9.0],["B",2,1,9.0,11.0],["F",2,2,11.0,12.0],["B",0,0,12.0,14.0],["F",2,3,14.0,15.0],["B",0,1,15.0,17.0],["B",2,2,18.0,20.0],["B",2,3,21.0,23.0],["B",0,2,23.0,25.0],["B",0,3,25.0,27.0]],[["F",1,0,1.0,2.0],["F",1,1,2.0,3.0],["F",3,0,3.0,4.0],["B",3,0,4.0,6.0],["F",3,1,6.0,7.0],["B",3,1,7.0,9.0],["F",1,2,9.0,10.0],["B",1,0,10.0,12.0],["F",1,3,12.0,13.0],["B",1,1,13.0,15.0],["F",3,2,15.0,16.0],["B",3,2,16.0,18.0],["F",3,3,18.0,19.0],["B",3,3,19.0,21.0],["B",1,2,21.0,23.0],["B",1,3,23.0,25.0]]]},"4/0.5":{"summary":[[31.0,4,32,4,4],[32.0,4,32,2,1],[30.0,12,96,5,3]],"trace":[[["F",0,0,0.0,1.0],["F",0,1,1.0,2.0],["F",2,0,3.0,4.0],["F",2,1,4.0,5.0],["F",0,2,5.0,6.0],["B",2,0,8.0,10.0],["F",0,3,10.0,11.0],["B",2,1,11.0,13.0],["F",2,2,13.0,14.0],["B",0,0,14.0,16.0],["F",2,3,16.0,17.0],["B",0,1,17.0,19.0],["B",2,2,20.0,22.0],["B",2,3,23.0,25.0],["B",0,2,25.0,27.0],["B",0,3,28.0,30.0]],[["F",1,0,1.5,2.5],["F",1,1,2.5,3.5],["F",3,0,4.5,5.5],["B",3,0,5.5,7.5],["F",3,1,7.5,8.5],["B",3,1,8.5,10.5],["F",1,2,10.5,11.5],["B",1,0,11.5,13.5],["F",1,3,13.5,14.5],["B",1,1,14.5,16.5],["F",3,2,16.5,17.5],["B",3,2,17.5,19.5],["F",3,3,19.5,20.5],["B",3,3,20.5,22.5],["B",1,2,22.5,24.5],["B",1,3,25.5,27.5]]]},"4/1":{"summary":[[32.0,4,32,4,4],[34.0,4,32,2,1],[33.0,12,96,5,3]],"trace":[[["F",0,0,0.0,1.0],["F",0,1,1.0,2.0],["F",2,0,4.0,5.0],["F",2,1,5.0,6.0],["F",0,2,6.0,7.0],["B",2,0,10.0,12.0],["F",0,3,12.0,13.0],["B",2,1,13.0,15.0],["F",2,2,15.0,16.0],["B",0,0,16.0,18.0],["F",2,3,18.0,19.0],["B",0,1,19.0,21.0],["B",2,2,22.0,24.0],["B",2,3,25.0,27.0],["B",0,2,28.0,30.0],["B",0,3,31.0,33.0]],[["F",1,0,2.0,3.0],["F",1,1,3.0,4.0],["F",3,0,6.0,7.0],["B",3,0,7.0,9.0],["F",3,1,9.0,10.0],["B",3,1,10.0,12.0],["F",1,2,12.0,13.0],["B",1,0,13.0,15.0],["F",1,3,15.0,16.0],["B",1,1,16.0,18.0],["F",3,2,18.0,19.0],["B",3,2,19.0,21.0],["F",3,3,21.0,22.0],["B",3,3,22.0,24.0],["B",1,2,25.0,27.0],["B",1,3,28.0,30.0]]]},"4/2":{"summary":[[34.0,4,32,4,4],[38.0,4,32,2,1],[42.0,12,96,5,3]],"trace":[[["F",0,0,0.0,1.0],["F",0,1,1.0,2.0],["F",2,0,6.0,7.0],["F",2,1,7.0,8.0],["F",0,2,8.0,9.0],["B",2,0,14.0,16.0],["F",0,3,16.0,17.0],["B",2,1,17.0,19.0],["F",2,2,19.0,20.0],["B",0,0,22.0,24.0],["F",2,3,24.0,25.0],["B",0,1,25.0,27.0],["B",2,2,28.0,30.0],["B",2,3,32.0,34.0],["B",0,2,36.0,38.0],["B",0,3,40.0,42.0]],[["F",1,0,3.0,4.0],["F",1,1,4.0,5.0],["F",3,0,9.0,10.0],["B",3,0,10.0,12.0],["F",3,1,12.0,13.0],["B",3,1,13.0,15.0],["F",1,2,15.0,16.0],["B",1,0,18.0,20.0],["F",1,3,20.0,21.0],["B",1,1,21.0,23.0],["F",3,2,23.0,24.0],["B",3,2,24.0,26.0],["F",3,3,27.0,28.0],["B",3,3,28.0,30.0],["B",1,2,32.0,34.0],["B",1,3,36.0,38.0]]]},"8/0":{"summary":[[54.0,8,64,8,8],[54.0,8,64,2,1],[51.0,24,192,5,3]],"trace":[[["F",0,0,0.0,1.0],["F",0,1,1.0,2.0],["F",2,0,2.0,3.0],["F",2,1,3.0,4.0],["F",0,2,4.0,5.0],["B",2,0,6.0,8.0],["F",0,3,8.0,9.0],["B",2,1,9.0,11.0],["F",2,2,11.0,12.0],["B",0,0,12.0,14.0],["F",2,3,14.0,15.0],["B",0,1,15.0,17.0],["F",0,4,17.0,18.0],["B",2,2,18.0,20.0],["F",0,5,20.0,21.0],["B",2,3,21.0,23.0],["F",2,4,23.0,24.0],["B",0,2,24.0,26.0],["F",2,5,26.0,27.0],["B",0,3,27.0,29.0],["F",0,6,29.0,30.0],["B",2,4,30.0,32.0],["F",0,7,32.0,33.0],["B",2,5,33.0,35.0],["F",2,6,35.0,36.0],["B",0,4,36.0,38.0],["F",2,7,38.0,39.0],["B",0,5,39.0,41.0],["B",2,6,42.0,44.0],["B",2,7,45.0,47.0],["B",0,6,47.0,49.0],["B",0,7,49.0,51.0]],[["F",1,0,1.0,2.0],["F",1,1,2.0,3.0],["F",3,0,3.0,4.0],["B",3,0,4.0,6.0],["F",3,1,6.0,7.0],["B",3,1,7.0,9.0],["F",1,2,9.0,10.0],["B",1,0,10.0,12.0],["F",1,3,12.0,13.0],["B",1,1,13.0,15.0],["F",3,2,15.0,16.0],["B",3,2,16.0,18.0],["F",3,3,18.0,19.0],["B",3,3,19.0,21.0],["F",1,4,21.0,22.0],["B",1,2,22.0,24.0],["F",1,5,24.0,25.0],["B",1,3,25.0,27.0],["F",3,4,27.0,28.0],["B",3,4,28.0,30.0],["F",3,5,30.0,31.0],["B",3,5,31.0,33.0],["F",1,6,33.0,34.0],["B",1,4,34.0,36.0],["F",1,7,36.0,37.0],["B",1,5,37.0,39.0],["F",3,6,39.0,40.0],["B",3,6,40.0,42.0],["F",3,7,42.0,43.0],["B",3,7,43.0,45.0],["B",1,6,45.0,47.0],["B",1,7,47.0,49.0]]]},"8/0.5":{"summary":[[55.0,8,64,8,8],[58.0,8,64,2,1],[54.0,24,192,5,3]],"trace":[[["F",0,0,0.0,1.0],["F",0,1,1.0,2.0],["F",2,0,3.0,4.0],["F",2,1,4.0,5.0],["F",0,2,5.0,6.0],["B",2,0,8.0,10.0],["F",0,3,10.0,11.0],["B",2,1,11.0,13.0],["F",2,2,13.0,14.0],["B",0,0,14.0,16.0],["F",2,3,16.0,17.0],["B",0,1,17.0,19.0],["F",0,4,19.0,20.0],["B",2,2,20.0,22.0],["F",0,5,22.0,23.0],["B",2,3,23.0,25.0],["F",2,4,25.0,26.0],["B",0,2,26.0,28.0],["F",2,5,28.0,29.0],["B",0,3,29.0,31.0],["F",0,6,31.0,32.0],["B",2,4,32.0,34.0],["F",0,7,34.0,35.0],["B",2,5,35.0,37.0],["F",2,6,37.0,38.0],["B",0,4,38.0,40.0],["F",2,7,40.0,41.0],["B",0,5,41.0,43.0],["B",2,6,44.0,46.0],["B",2,7,47.0,49.0],["B",0,6,49.0,51.0],["B",0,7,52.0,54.0]],[["F",1,0,1.5,2.5],["F",1,1,2.5,3.5],["F",3,0,4.5,5.5],["B",3,0,5.5,7.5],["F",3,1,7.5,8.5],["B",3,1,8.5,10.5],["F",1,2,10.5,11.5],["B",1,0,11.5,13.5],["F",1,3,13.5,14.5],["B",1,1,14.5,16.5],["F",3,2,16.5,17.5],["B",3,2,17.5,19.5],["F",3,3,19.5,20.5],["B",3,3,20.5,22.5],["F",1,4,22.5,23.5],["B",1,2,23.5,25.5],["F",1,5,25.5,26.5],["B",1,3,26.5,28.5],["F",3,4,28.5,29.5],["B",3,4,29.5,31.5],["F",3,5,31.5,32.5],["B",3,5,32.5,34.5],["F",1,6,34.5,35.5],["B",1,4,35.5,37.5],["F",1,7,37.5,38.5],["B",1,5,38.5,40.5],["F",3,6,40.5,41.5],["B",3,6,41.5,43.5],["F",3,7,43.5,44.5],["B",3,7,44.5,46.5],["B",1,6,46.5,48.5],["B",1,7,49.5,51.5]]]},"8/1":{"summary":[[56.0,8,64,8,8],[62.0,8,64,2,1],[57.0,24,192,5,3]],"trace":[[["F",0,0,0.0,1.0],["F",0,1,1.0,2.0],["F",2,0,4.0,5.0],["F",2,1,5.0,6.0],["F",0,2,6.0,7.0],["B",2,0,10.0,12.0],["F",0,3,12.0,13.0],["B",2,1,13.0,15.0],["F",2,2,15.0,16.0],["B",0,0,16.0,18.0],["F",2,3,18.0,19.0],["B",0,1,19.0,21.0],["F",0,4,21.0,22.0],["B",2,2,22.0,24.0],["F",0,5,24.0,25.0],["B",2,3,25.0,27.0],["F",2,4,27.0,28.0],["B",0,2,28.0,30.0],["F",2,5,30.0,31.0],["B",0,3,31.0,33.0],["F",0,6,33.0,34.0],["B",2,4,34.0,36.0],["F",0,7,36.0,37.0],["B",2,5,37.0,39.0],["F",2,6,39.0,40.0],["B",0,4,40.0,42.0],["F",2,7,42.0,43.0],["B",0,5,43.0,45.0],["B",2,6,46.0,48.0],["B",2,7,49.0,51.0],["B",0,6,52.0,54.0],["B",0,7,55.0,57.0]],[["F",1,0,2.0,3.0],["F",1,1,3.0,4.0],["F",3,0,6.0,7.0],["B",3,0,7.0,9.0],["F",3,1,9.0,10.0],["B",3,1,10.0,12.0],["F",1,2,12.0,13.0],["B",1,0,13.0,15.0],["F",1,3,15.0,16.0],["B",1,1,16.0,18.0],["F",3,2,18.0,19.0],["B",3,2,19.0,21.0],["F",3,3,21.0,22.0],["B",3,3,22.0,24.0],["F",1,4,24.0,25.0],["B",1,2,25.0,27.0],["F",1,5,27.0,28.0],["B",1,3,28.0,30.0],["F",3,4,30.0,31.0],["B",3,4,31.0,33.0],["F",3,5,33.0,34.0],["B",3,5,34.0,36.0],["F",1,6,36.0,37.0],["B",1,4,37.0,39.0],["F",1,7,39.0,40.0],["B",1,5,40.0,42.0],["F",3,6,42.0,43.0],["B",3,6,43.0,45.0],["F",3,7,45.0,46.0],["B",3,7,46.0,48.0],["B",1,6,49.0,51.0],["B",1,7,52.0,54.0]]]},"8/2":{"summary":[[58.0,8,64,8,8],[70.0,8,64,2,1],[71.0,24,192,5,3]],"trace":[[["F",0,0,0.0,1.0],["F",0,1,1.0,2.0],["F",2,0,6.0,7.0],["F",2,1,7.0,8.0],["F",0,2,8.0,9.0],["B",2,0,14.0,16.0],["F",0,3,16.0,17.0],["B",2,1,17.0,19.0],["F",2,2,19.0,20.0],["B",0,0,22.0,24.0],["F",2,3,24.0,25.0],["B",0,1,25.0,27.0],["F",0,4,27.0,28.0],["B",2,2,28.0,30.0],["F",0,5,30.0,31.0],["B",2,3,32.0,34.0],["F",2,4,34.0,35.0],["B",0,2,36.0,38.0],["F",2,5,38.0,39.0],["B",0,3,40.0,42.0],["F",0,6,42.0,43.0],["B",2,4,43.0,45.0],["F",0,7,45.0,46.0],["B",2,5,46.0,48.0],["F",2,6,48.0,49.0],["B",0,4,51.0,53.0],["F",2,7,53.0,54.0],["B",0,5,54.0,56.0],["B",2,6,57.0,59.0],["B",2,7,61.0,63.0],["B",0,6,65.0,67.0],["B",0,7,69.0,71.0]],[["F",1,0,3.0,4.0],["F",1,1,4.0,5.0],["F",3,0,9.0,10.0],["B",3,0,10.0,12.0],["F",3,1,12.0,13.0],["B",3,1,13.0,15.0],["F",1,2,15.0,16.0],["B",1,0,18.0,20.0],["F",1,3,20.0,21.0],["B",1,1,21.0,23.0],["F",3,2,23.0,24.0],["B",3,2,24.0,26.0],["F",3,3,27.0,28.0],["B",3,3,28.0,30.0],["F",1,4,30.0,31.0],["B",1,2,32.0,34.0],["F",1,5,34.0,35.0],["B",1,3,36.0,38.0],["F",3,4,38.0,39.0],["B",3,4,39.0,41.0],["F",3,5,41.0,42.0],["B",3,5,42.0,44.0],["F",1,6,45.0,46.0],["B",1,4,47.0,49.0],["F",1,7,49.0,50.0],["B",1,5,50.0,52.0],["F",3,6,52.0,53.0],["B",3,6,53.0,55.0],["F",3,7,56.0,57.0],["B",3,7,57.0,59.0],["B",1,6,61.0,63.0],["B",1,7,65.0,67.0]]]}},"cuts":{"12/0":[32.4,30.0,28.8],"12/0.5":[33.4,31.0,29.6],"12/1":[34.4,32.8,32.4],"12/2":[36.4,36.8,39.8],"6/0":[25.2,25.2,23.4],"6/0.5":[26.2,26.2,25.5],"6/1":[27.2,27.4,28.5],"6/2":[29.2,31.4,36.5],"8/0":[24.0,24.0,21.6],"8/0.5":[25.0,26.0,24.6],"8/1":[26.0,28.0,28.0],"8/2":[28.0,32.0,37.6],"10/0":[28.2,26.4,24.1],"10/0.5":[29.2,28.4,26.2],"10/1":[30.2,30.4,29.3],"10/2":[32.2,34.4,38.7],"14/0":[36.6,33.8,33.6],"14/0.5":[37.6,34.8,33.7],"14/1":[38.6,35.8,35.6],"14/2":[40.6,39.2,41.6]},"base":[[[["F",0,0,0.0,2.0],["F",0,1,2.0,4.0],["F",0,2,4.0,6.0],["F",0,3,6.0,8.0],["B",0,3,14.0,18.0],["B",0,2,18.0,22.0],["B",0,1,22.0,26.0],["B",0,0,26.0,30.0]],[["F",1,0,2.0,4.0],["F",1,1,4.0,6.0],["F",1,2,6.0,8.0],["F",1,3,8.0,10.0],["B",1,3,10.0,14.0],["B",1,2,14.0,18.0],["B",1,1,18.0,22.0],["B",1,0,22.0,26.0]]],[[["F",0,0,0.0,2.0],["F",0,1,2.0,4.0],["B",0,0,8.0,12.0],["F",0,2,12.0,14.0],["B",0,1,14.0,18.0],["F",0,3,18.0,20.0],["B",0,2,20.0,24.0],["B",0,3,26.0,30.0]],[["F",1,0,2.0,4.0],["B",1,0,4.0,8.0],["F",1,1,8.0,10.0],["B",1,1,10.0,14.0],["F",1,2,14.0,16.0],["B",1,2,16.0,20.0],["F",1,3,20.0,22.0],["B",1,3,22.0,26.0]]]]};
+const val=id=>Number(document.getElementById(id).value);
+const idx=id=>document.getElementById(id).selectedIndex;
+const num=n=>String(Number(n.toFixed(4)));
+const ms=n=>num(n)+' ms',mib=n=>num(n)+' MiB';
+const names=['GPipe','1F1B','交错1F1B'];
+function table(head,rows){
+ const tr=(cells,tag)=>'<tr>'+cells.map(c=>'<'+tag+'>'+c+'</'+tag+'>').join('')+'</tr>';
+ return '<div class="scroll" tabindex="0"><table><thead>'+tr(head,'th')+
+   '</thead><tbody>'+rows.map(row=>tr(row,'td')).join('')+'</tbody></table></div>';
+}
+const result=(title,head,rows,note)=>'<strong>'+title+'</strong>'+table(head,rows)+'<p>'+note+'</p>';
+const fastest=ts=>names.filter((s,i)=>ts[i]===Math.min(...ts)).join('与')+'用时最短，'+ms(Math.min(...ts));
+const experiments=[
+ ()=>{
+  const n=val('valid'),total=3072+n,weighted=(1024*(2+4+6)+8*n)/total;
+  return result(total+'个有效位置，平均梯度'+num(weighted),['微批','有效位置','平均梯度','梯度和'],
+   [2,4,6,8].map((g,i)=>[i,i===3?n:1024,g,g*(i===3?n:1024)]),
+   '直接平均四个数得到5。'+(n===1024?'每一批的有效数都一样，两种算法相同。':
+   '末批平均梯度最大，直接平均会把它的权重抬高，结果偏大'+num(5-weighted)+'。'));
+ },
+ ()=>{
+  const m=val('batches'),b=idx('policy')?2:8/m,work=3*b*m,idle=3*b,total=work+idle;
+  return result(m*b+'条序列，整步'+ms(total),['每批条数','单段忙碌','单段空闲','空闲占整步'],
+   [[b,ms(work),ms(idle),num(idle*100/total)+'%']],
+   '吞吐约'+num(512*m*b*1000/total)+'词元/秒。'+(idx('policy')?
+   '微批大小固定，增加批数也增加了本次更新的数据量。':'总量固定，每批切小后单批耗时也变短。真实小批次的效率需要另测。'));
+ },
+ ()=>{
+  const now=val('clock'),rows=[];
+  data.base.forEach((lines,i)=>lines.forEach((line,s)=>{
+   let count=0,op=now>=line[line.length-1][4]?'已完成':'空闲';
+   for(const [kind,block,m,a,b] of line){
+    if(now>=b)count+=kind==='F'?1:-1;
+    if(now>=a && now<b)op=(kind==='F'?'前向':'反向')+m;
+   }
+   rows.push([names[i],'S'+s,op,count]);
+  }));
+  return result('第'+now+'毫秒的两条流水线',['安排','段','正在处理','保留份数'],rows,
+   '操作后的数字为微批号。试试第8和第12毫秒。开始反向时，那一批的保存值仍然在场。');
+ },
+ ()=>{
+  const {summary,trace}=data.cases[val('groups')+'/'+val('latency')];
+  const report=result(fastest(summary.map(a=>a[0])),['安排','耗时','单向消息数','单向载荷','峰值S0 / S1'],
+   summary.map(([t,n,size,a,b],i)=>[names[i],ms(t),n,mib(size),a+' / '+b]),
+   '两向消息数相等，合计要乘二。峰值按块计份数，交错的一块只有普通一段的一半层数。');
+  const row=([op,b,m,a,z])=>[op+b+'.'+m,a+'至'+z];
+  return report+'<details><summary>展开两段的交错时刻表</summary><p>F表示前向，B表示反向。点前是块号，点后是微批号。左右按各自执行次序排列，同一行的起点可能不同。</p>'+
+   table(['S0','区间（毫秒）','S1','区间（毫秒）'],trace[0].map((e,j)=>[...row(e),...row(trace[1][j])]))+'</details>';
+ },
+ ()=>{
+  const choice=idx('plan'),peak=choice<3?[2,1]:[4,4],step=[30,33,35,30,35][choice];
+  const rows=peak.map((n,i)=>{
+   const active=choice===2||choice===4||(choice===1&&i===0);
+   const saved=n*(active?24:96),extra=active?72:0;
+   return ['S'+i,n,mib(saved),mib(extra),mib(saved+extra)];
+  });
+  return result('最后一次反向在'+ms(step)+'结束',['段','保留份数','保存量','重建','峰值'],rows,
+   '只计本题激活和重建工作区。1F1B的S1一次只留一份，省下的72MiB在重建时又用回来了。');
+ },
+ ()=>{
+  const k=val('layers'),ts=data.cuts[k+'/'+val('delay')];
+  return result(fastest(ts),['A100层数','H200层数',...names],
+   [[k,24-k,...ts.map(ms)]],'每微批每段合计计算时间为A端'+ms(0.6*k)+'、H端'+ms(0.3*(24-k))+
+   '。先对照两个单段耗时，再看跨段传输是否改变了调度排名。');
+ },
+ ()=>{
+  const r=val('rank'),p=r>>3,d=(r>>2)&1,e=(r>>1)&1,t=r&1;
+  const peers=mask=>Array.from({length:16},(_,i)=>i).filter(j=>((r^j)&~mask)===0).join('、');
+  return result('进程'+r+'的坐标为('+[p,d,e,t].join(', ')+')',['组','改变的坐标','全局进程号'],
+   [['张量并行','t',peers(1)],['流水线并行','p',peers(8)],['专家并行','e',peers(2)],
+    ['稠密数据并行','d和e',peers(6)],['专家副本','d',peers(4)]],
+   '同一段的稠密参数有四份，专家参数的同一切片只有两份。不要把不同专家的梯度相加。');
+ },
+ ()=>{
+  const ready=val('producer'),receive=val('receiver'),wire=val('wire');
+  const start=Math.max(ready,receive),arrival=start+wire,wait=start-receive;
+  return result('接收端第'+arrival+'毫秒拿到结果',['传输开始','接收端等发送方','传输','发起接收到完成'],
+   [[ms(start),ms(wait),ms(wire),ms(arrival-receive)]],
+   '接收端暴露的等待加传输为'+ms(wait+wire)+'。'+(receive>ready?
+   '发送方先就绪，等了'+ms(receive-ready)+'。接收调用的跨度看不到这段时间。':'让接收端再提前，可能只会拉长它的等待。'));
+ }
+];
+document.querySelectorAll('.compile').forEach((panel,i)=>{
+ const refresh=()=>{panel.querySelector('.answer').innerHTML=experiments[i]()};
+ panel.addEventListener('change',refresh);
+ panel.querySelector('button').onclick=()=>{panel.querySelectorAll('select').forEach(s=>s.selectedIndex=0);refresh()};
+ refresh();
+});
+})();
+</script>
+</body></html>
