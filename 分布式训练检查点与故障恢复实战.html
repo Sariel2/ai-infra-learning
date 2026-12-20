@@ -1,0 +1,1727 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>分布式训练检查点与故障恢复实战 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+
+.lab{background:#f1f7f4;border:1px solid #a5c4b9;border-radius:16px;padding:20px;margin:24px 0;color:#1c3938;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.lab h2{font-size:21px;line-height:1.45;color:#163e3b;border:0;padding:0;margin:0 0 8px}
+.lab p{margin:8px 0;color:#244841;font-size:15px}
+.lab .tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}
+.lab label{font-size:13px;line-height:1.7;display:grid;gap:4px;min-width:0;font-weight:650;flex:auto}
+.lab select,.lab button{font:inherit;font-weight:600;cursor:pointer;padding:7px 11px;min-height:42px;border-radius:8px;border:1px solid #98b4a8;color:#17443c;background:#fff;min-width:0;max-width:100%}
+.lab .advance{background:#006052;color:white;border-color:#006052}
+.lab button:disabled{opacity:.52;cursor:default}
+.lab .readings{padding:12px 16px;color:#ddf5e9;background:#103e3b;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-size:13px;border-radius:10px}
+.lab .readings b{color:white;display:block;font-size:clamp(17px,2vw,22px);line-height:1.6}
+.lab .scroll{margin:12px 0;background:white}
+.lab table{min-width:0;width:100%;font-size:14px;line-height:1.4}
+.lab td,.lab th{min-width:0;padding:9px 8px;text-align:right;white-space:nowrap}
+.lab td:first-child,.lab th:first-child{text-align:left}
+.lab tr.current td{background:#d6ede4;color:#123d36;font-weight:700}
+.lab .tip{border-left:3px solid #ab7341;padding-left:12px;font-size:14px;color:#6c421b}
+.lab input[type=range]{width:100%;accent-color:#076353;cursor:pointer}
+@media(max-width:550px){
+ .lab{padding:13px}.lab label{flex-basis:40%}.lab button{flex:auto}
+ .lab .readings{grid-template-columns:1fr;padding:10px 13px;gap:1px}
+ .lab .readings span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .lab table{font-size:13px}.lab td,.lab th{padding:8px 4px}
+ #training table{font-size:12px}#training :is(th,td){padding:9px 3px}
+}
+
+.lab .tools label{display:flex;flex-direction:column;flex:1 1 7em}
+.lab output{font-size:15px;display:block;line-height:1.8}
+.lab select{max-width:100%;font:inherit;padding:6px;border:1px solid #64958c;
+ background:#fff;border-radius:6px;color:#163e3b}
+.lab .tools label.tick{display:flex;flex-direction:row;gap:8px;align-items:center}
+.lab input[type=checkbox]{accent-color:#076353;width:18px;height:18px;flex-shrink:0}
+.lab .tip{min-height:3.2em}
+.lab .tools :focus-visible{outline:3px solid #b75b15;outline-offset:3px}
+.lab td,.lab th{white-space:normal;overflow-wrap:anywhere}
+
+.compile .tools{align-items:end}
+.compile .tools label{flex:1 1 9rem}
+.compile .tools button{margin-bottom:0;min-height:40px}
+.compile .answer{margin-top:14px}
+.compile .answer strong{display:block;font-size:19px;line-height:1.5;color:#fff;background:#0a524a;padding:12px 14px;border-radius:10px}
+.compile .scroll{margin:12px 0;overflow:auto}
+.compile .scroll table{width:100%;margin:0;min-width:0;font-size:14px}
+.compile .scroll :is(th,td){padding:7px 10px;line-height:1.45;white-space:normal;word-break:normal}
+.compile tbody tr:last-child{color:#064d49;font-weight:600}
+
+header #menu,header a{white-space:nowrap}
+.brand small{font:inherit}
+@media(max-width:520px){.brand small{display:none}}
+.compile .answer td{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-01" class="brand"><span>AI Infra</span> 分布式训练<small>检查点与故障恢复实战</small></a>
+<a href="11-机器学习与深度学习基础/分布式训练检查点与故障恢复实战/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/分布式训练检查点与故障恢复实战追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">8节</span>
+<input id="query" type="search" placeholder="搜索分片、游标或训练状态" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>从19200、19208和19232里选一个起点</span></a><a href="#unit-02"><b>02</b><span>权重一模一样，为什么下一步就走偏了</span></a><a href="#unit-03"><b>03</b><span>两份都写着1200的检查点，能拼在一起用吗</span></a><a href="#unit-04"><b>04</b><span>旧进程5保存的六个数，恢复后应该交给谁</span></a><a href="#unit-05"><b>05</b><span>H200上原来的八个进程，为什么不能直接继续训练</span></a><a href="#unit-06"><b>06</b><span>加载器已经取到19231，为什么还要从19200开始</span></a><a href="#unit-07"><b>07</b><span>损失更低的那份作业，为什么反而不能接着跑</span></a><a href="#unit-08"><b>08</b><span>两台八卡停了一台，怎样证明剩下的八卡能接手</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-01" data-quiz="05-面试题收集/分布式训练检查点与故障恢复实战追问.md">
+<div class="meta"><span>更新边界</span><span>第1节 / 共8节</span></div>
+<h1 tabindex="-1">01 从19200、19208和19232里选一个起点</h1><p>八卡A100服务器失去联系。另一台八卡H200还在，能查到最近三条记录。检查点说下一条样本是19200，训练进程刚算完19207，数据加载器说下次从19232开始读。</p>
+<p>把这三个数字交给三个值班同事，可能会得到三种恢复方案。十分钟后，三份作业的损失曲线也许都在往下走。哪一份漏了数据，哪一份把算过的内容又算了一遍？先从模型的一个参数看起。</p>
+<section class="lab compile" id="try-1">
+<h2>试一试，从哪一条重新开始</h2><p>前1200次更新已经提交，每次16条。下一次只算了8条，数据加载器已预取到19231。梯度随故障丢失。选一个恢复起点。</p>
+<div class="tools"><label>下一条样本<select id="cursor"><option>19200</option><option>19208</option><option>19232</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 样本走到哪一步才会改变参数</h2>
+<p>假设模型只有一个待训练参数，当前值为10。四个微批对这个参数的平均梯度依次是2、4、6、8，每批的有效位置一样多。我们约定先把四批的梯度求平均，最后用学习率0.1做一次普通梯度下降。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">发生了什么</th>
+<th scope="col">梯度和</th>
+<th scope="col">参数值</th>
+</tr></thead><tbody>
+<tr>
+<td>前两批都做完反向</td>
+<td class="right">6</td>
+<td class="right">10</td>
+</tr>
+<tr>
+<td>后两批也做完反向</td>
+<td class="right">20</td>
+<td class="right">10</td>
+</tr>
+<tr>
+<td>求平均后按梯度5更新</td>
+<td class="right">清理前可读到本轮梯度</td>
+<td class="right">9.5</td>
+</tr>
+</tbody></table></div>
+<p>现在把故障放在第一行之后。进程退出，存在显存里的6随即丢失。若从后一半接着算，只剩6和8，按两批平均得到7，更新后参数会变成9.3。若沿用四批的分母，又会变成9.65。两种结果都偏了，因为后两批无法补出前两批的贡献。</p>
+<p>这个例子里，<strong>算出梯度后还要把梯度用到参数上，重启时还得能找回更新后的参数</strong>。训练检查点把能继续计算的一组状态一起保存下来。我们先学习最容易核对的一种做法，在完整更新的边界保存。</p>
+<h2>2 十六张卡一次更新用了多少条数据</h2>
+<p>回到<a href="11-机器学习与深度学习基础/流水线并行与大规模训练调度/07-十六张卡的并行组.md">十六卡并行组</a>。24层模型分成两段，前12层在A100，后12层在H200。沿一条输入路径看，两张卡共同计算一个层，算完一段再把中间结果交给下一段。这样一条序列在两台机器上经过四张卡，样本数仍然只算一条。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从哪里数</th>
+<th scope="col">本题配置</th>
+<th scope="col">会不会多出不同的样本</th>
+</tr></thead><tbody>
+<tr>
+<td>流水线并行PP</td>
+<td>2段</td>
+<td>同一批输入依次走过两段</td>
+</tr>
+<tr>
+<td>张量并行TP</td>
+<td>每组2张卡</td>
+<td>同一层的不同切片共同处理这批输入</td>
+</tr>
+<tr>
+<td>稠密层数据并行DP</td>
+<td>4路</td>
+<td>每路每个微批各拿1条新序列</td>
+</tr>
+<tr>
+<td>梯度累积</td>
+<td>4个微批</td>
+<td>每路依次处理4条，最后一起更新</td>
+</tr>
+</tbody></table></div>
+<p>每次更新用<code>4路×1条×4批=16条</code>。一条有512个有效位置，合起来8192个。部分层把同一个位置送给两位专家，只是多了计算任务。这个位置在主损失里仍只算一次。</p>
+<p>样本按训练顺序从0编号。本例没有补样、丢尾、跳步和重复采样。成功更新1200次，刚好用掉19200条，从0到19199。检查点记下的19200指向下一条。若数据经过打乱，这个数字表示排列中的位置，不能直接去原始文件找同号记录。</p>
+<h2>3 把故障前最后几秒展开</h2>
+<figure><button class="zoom" aria-label="放大图片，训练中断前后的两次运行"><img src="https://pytorch.org/wp-content/uploads/2026/04/unnamed-9-1.png" alt="训练中断前后的两次运行" width="2048" height="583" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · 训练中断前后的两次运行　<a href="https://pytorch.org/wp-content/uploads/2026/04/unnamed-9-1.png">看原图</a> · <a href="https://pytorch.org/blog/optimizing-effective-training-time-for-metas-internal-recommendation-ranking-workloads/">出处</a></figcaption></figure>
+<p>先读图中的两段标着effective training的区域之间经历了什么。中断前做过的工作有一部分得重来，重启又花了一段时间。把这两笔时间分开记，才能判断该缩短保存间隔，还是加快作业启动。</p>
+<p>本节把四条数据路径的记录整理到一起。横着看是同一个微批各路取到的样本，竖着看是某一路拿到的先后顺序。只算两段都完成反向的微批。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">第1201次更新</th>
+<th scope="col">第0路</th>
+<th scope="col">第1路</th>
+<th scope="col">第2路</th>
+<th scope="col">第3路</th>
+<th scope="col">故障时已完成反向</th>
+</tr></thead><tbody>
+<tr>
+<td>微批0</td>
+<td class="right">19200</td>
+<td class="right">19201</td>
+<td class="right">19202</td>
+<td class="right">19203</td>
+<td>是</td>
+</tr>
+<tr>
+<td>微批1</td>
+<td class="right">19204</td>
+<td class="right">19205</td>
+<td class="right">19206</td>
+<td class="right">19207</td>
+<td>是</td>
+</tr>
+<tr>
+<td>微批2</td>
+<td class="right">19208</td>
+<td class="right">19209</td>
+<td class="right">19210</td>
+<td class="right">19211</td>
+<td>否</td>
+</tr>
+<tr>
+<td>微批3</td>
+<td class="right">19212</td>
+<td class="right">19213</td>
+<td class="right">19214</td>
+<td class="right">19215</td>
+<td>否</td>
+</tr>
+</tbody></table></div>
+<p>假设加载器已提前拿到了排在19231及以前的数据，19232是下一待取位置。<a href="https://docs.pytorch.org/docs/2.15/data.html">PyTorch的DataLoader说明</a>里，<code>prefetch_factor</code>控制每个加载进程提前准备多少批。提前准备能让GPU少等数据，却也意味着文件读到的位置可能远远领先于反向计算。本题的19232来自合并后的取数记录，不能只靠一个预取参数反推。</p>
+<p>到中断时，8条做完了反向，另外24条已取出但尚未完成反向。流水线上即使已有一部分前向在执行，第1201次更新也还没有发生。</p>
+<h2>4 如果从另两个数字开始，会漏掉谁</h2>
+<p>H200后半段上可能还留着局部梯度。用它无法还原A100前12层的梯度。本例既没有保存半步梯度，也没有保留在途激活和各路未完成的通信。恢复时两段都回到第1200次更新后的同一份检查点，清空未完成的计算。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">恢复时第一条</th>
+<th scope="col">重新凑齐16条的范围</th>
+<th scope="col">漏掉哪些位置</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">19200</td>
+<td>19200至19215</td>
+<td>没有遗漏，前8条需要重算</td>
+</tr>
+<tr>
+<td class="right">19208</td>
+<td>19208至19223</td>
+<td>19200至19207，共8条</td>
+</tr>
+<tr>
+<td class="right">19232</td>
+<td>19232至19247</td>
+<td>19200至19231，共32条</td>
+</tr>
+</tbody></table></div>
+<p>若从19200开始，同时把幸存进程的半步梯度也留在累积区，前8条就可能在后半段贡献两次，在前半段只贡献一次。这种错误很难从样本列表看出来。核对输入后还要看恢复时各段的梯度缓冲是否干净。</p>
+<h2>5 八张卡怎样重新凑齐同一批</h2>
+<p>现在只剩H200。先假设模型和训练状态能放得下，两段各用四张卡，每段内部依旧两张卡合算一条序列。于是每段只有两路不同输入。按原来的四批做更新，就只能用8条序列。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要核对的量</th>
+<th scope="col">故障前十六卡</th>
+<th scope="col">恢复后八卡</th>
+</tr></thead><tbody>
+<tr>
+<td>每个微批的不同序列数</td>
+<td class="right">4</td>
+<td class="right">2</td>
+</tr>
+<tr>
+<td>累积微批数</td>
+<td class="right">4</td>
+<td class="right">8</td>
+</tr>
+<tr>
+<td>一次更新的有效位置数</td>
+<td class="right">8192</td>
+<td class="right">8192</td>
+</tr>
+<tr>
+<td>从19200开始时最后一个微批</td>
+<td class="right">19212至19215</td>
+<td class="right">19214至19215</td>
+</tr>
+</tbody></table></div>
+<p>八卡上的微批0先取19200、19201，微批1接着取19202、19203。把八个微批连起来，刚好读完原来四个微批的内容。这里的编号从头排起。把旧作业的“微批2”原样写回新作业，就连它应该对应哪条数据都变了。</p>
+<h2>6 遮住答案，给下一班留一条记录</h2>
+<p>试着回答两个问题。第一次恢复后，训练循环又做了八次反向，能否把下次恢复位置写成19216？假如这次还发现了梯度溢出，又该怎么记？</p>
+<p>先查优化器有没有成功更新，再查这份新状态是否已有完整的提交记录。即便第1201次更新已经在内存里生效，只要最近可用的检查点仍在1200，下次故障就还得从那一代的19200重放。</p>
+<p>若开启动态损失缩放，出现无穷大或非数时，优化器可能跳过本次更新。按<a href="https://docs.pytorch.org/docs/2.16/notes/amp_examples.html">PyTorch的梯度累积示例</a>，要在有效批次的边界判断。若训练策略规定跳过这批数据，数据位置可以前移，成功更新数却不变。若规定降低缩放后重试，同一批还要重新取出。两种策略都要单独记录数据位置、更新次数和缩放状态。</p>
+<p>本题没有溢出。把三条原始记录收成一句可复核的话就够了。<strong>第1200次更新的检查点已提交，第1201次完成两批后中断。八卡从19200起取16条，分八批重算，更新前不沿用旧梯度。</strong></p>
+<footer><span></span><a href="#unit-02">下一节<br><strong>02 权重一模一样，为什么下一步就走偏了</strong></a></footer></article>
+<article id="unit-02" data-quiz="05-面试题收集/分布式训练检查点与故障恢复实战追问.md">
+<div class="meta"><span>训练状态</span><span>第2节 / 共8节</span></div>
+<h1 tabindex="-1">02 权重一模一样，为什么下一步就走偏了</h1><p>两份作业都从19200读起。固定同一组输入，暂时关掉随机操作。模型输出相同，损失相同，反向后梯度也相同。两边各调用一次优化器，原本相等的参数却变成了不同的值。</p>
+<p>先把两台服务器放到一边。一个参数、两次更新就能在纸上复现这个问题。算完再回头看一份上百GB的检查点，里面究竟哪些数字不能少。</p>
+<section class="lab compile" id="try-2">
+<h2>试一试，只补回步数，能找回历史吗</h2><p>第一次更新后，参数是0.9，两项历史值m与v分别为1和2。下一次梯度为−1，两个衰减系数都取0.5，学习率0.1。忽略分母中的极小量。</p>
+<div class="tools"><label>如何处理优化器<select id="adam"><option>完整恢复</option><option>重置Adam</option><option>仅保留步数</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 优化器留着什么记忆</h2>
+<p>假设我们只问当前梯度，正数就让参数减小，负数就让参数增大。碰到一个正负来回变的梯度，参数也容易跟着往返。Adam除了看当下的梯度，还保存了两个随训练变化的量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每个参数要配什么</th>
+<th scope="col">保存的值怎么来</th>
+<th scope="col">它影响什么</th>
+</tr></thead><tbody>
+<tr>
+<td>一阶矩m</td>
+<td>对过去的梯度做加权平均，越近的占比越大</td>
+<td>连续同向的梯度会累积，反向的会抵消</td>
+</tr>
+<tr>
+<td>二阶矩v</td>
+<td>用类似的方法平均梯度的平方</td>
+<td>梯度正负都能贡献大小，平方根用来调整更新幅度</td>
+</tr>
+<tr>
+<td>计数t</td>
+<td>这个参数已经参与了多少次Adam更新</td>
+<td>最初两项都从零起算，需按已更新次数校正偏差</td>
+</tr>
+</tbody></table></div>
+<p>先把两个衰减系数都设成0.5，方便口算。这是教学取值，查<a href="https://docs.pytorch.org/docs/2.16/generated/torch.optim.Adam.html">PyTorch的Adam公式和默认设置</a>时，会看到两个系数通常不同。这里不使用权重衰减，学习率固定0.1。</p>
+<p>每次拿到梯度g，算<code>m新=(m旧+g)/2</code>，再算<code>v新=(v旧+g²)/2</code>。接着把计数加一，两项分别除以<code>1−0.5ᵗ</code>得到校正值。为什么要除？第一次梯度有一半权重被初始的零分走了。若以后梯度总是相同，第二次零还占四分之一。这一步正好把那部分影响去掉。</p>
+<h2>2 让两份作业从同一个0.9出发</h2>
+<p>初始参数是1，两个矩都为0。第一次梯度为2，算出m为1、v为2。除以0.5，校正后分别是2和4。参数减去<code>0.1×2/√4</code>，得到0.9。本例各步的分母都远离零，为方便手算忽略防止除零的极小项。</p>
+<p>就在这时保存。第二次梯度变成−1。一份作业把优化器一起恢复，另一份只恢复参数0.9，再新建Adam。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">第二次拿到梯度−1</th>
+<th scope="col">接着原来的优化器</th>
+<th scope="col">新建优化器</th>
+</tr></thead><tbody>
+<tr>
+<td>进入计算前的m、v、t</td>
+<td class="right">1、2、1</td>
+<td class="right">0、0、0</td>
+</tr>
+<tr>
+<td>更新后的m</td>
+<td class="right">0</td>
+<td class="right">−0.5</td>
+</tr>
+<tr>
+<td>更新后的v</td>
+<td class="right">1.5</td>
+<td class="right">0.5</td>
+</tr>
+<tr>
+<td>此时的t</td>
+<td class="right">2</td>
+<td class="right">1</td>
+</tr>
+<tr>
+<td>校正后的m、v</td>
+<td class="right">0、2</td>
+<td class="right">−1、1</td>
+</tr>
+<tr>
+<td>这次更新后的参数</td>
+<td class="right">0.9</td>
+<td class="right">1.0</td>
+</tr>
+</tbody></table></div>
+<p>左边保留的正向历史恰好抵消了新梯度。右边只看到了−1，便把参数增大0.1。<strong>在更新之前量损失，两份作业都能通过检查。</strong> 要知道优化器有没有接上，得比较更新后的参数和两个矩。</p>
+<p>再试一遍，只把右边的计数改成与左边相同，两个矩仍从零起。新的校正值变成−2/3和2/3，参数约为0.98165。补对步数也找不回已经丢失的历史。</p>
+<h2>3 给一块权重找到它自己的两个矩</h2>
+<figure><button class="zoom" aria-label="放大图片，一次训练迭代中的显存分配记录"><img src="https://docs.pytorch.org/tutorials/_images/snapshot.jpg" alt="一次训练迭代中的显存分配记录" width="2956" height="1152" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · 一次训练迭代中的显存分配记录　<a href="https://docs.pytorch.org/tutorials/_images/snapshot.jpg">看原图</a> · <a href="https://docs.pytorch.org/tutorials/intermediate/optimizer_step_in_backward_tutorial.html">出处</a></figcaption></figure>
+<p>沿横轴观察训练中反复出现的峰和跨迭代保留的部分。峰值里包括只在计算过程中需要的临时量。要判定某块长期占用的内存究竟对应一个权重还是Adam的历史，还得回到分配记录和状态字典逐项核对。</p>
+<p>回到十六卡。A100前段有一块投影权重，H200后段也有一块同形状的投影权重。恢复后两块可能都要落到同一台机器。加载器读到了两份维度相同的m，怎样知道哪份给谁？</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">核对顺序</th>
+<th scope="col">假设要恢复的那一块</th>
+<th scope="col">少了这项会怎样</th>
+</tr></thead><tbody>
+<tr>
+<td>模型路径</td>
+<td>前段某一层、专家8、门控投影权重</td>
+<td>同一专家号在其他层也会出现</td>
+</tr>
+<tr>
+<td>全局坐标</td>
+<td>整个矩阵在输出通道上的后半片</td>
+<td>前半片和后半片长度一样</td>
+</tr>
+<tr>
+<td>状态种类</td>
+<td>参数、<code>exp_avg</code>、<code>exp_avg_sq</code></td>
+<td>两个矩维度相同，意义不同</td>
+</tr>
+<tr>
+<td>更新规则</td>
+<td>对应参数组、学习率、衰减设置和计数</td>
+<td>计算开始后才会显出差别</td>
+</tr>
+</tbody></table></div>
+<p>普通PyTorch优化器的状态字典用参数标识关联各项。按默认加载方式，保存的参数组顺序与新建组的顺序很重要。即使保存了名字，也别假设加载时一定会自动按名字重排。改变分片时，先按稳定的模型路径和全局坐标建立映射，再给新进程分配状态。</p>
+<p>还要给稀疏更新留一个例外。某个专家的参数本轮没有梯度，若优化器跳过该参数，它自己的计数可能落后于全局更新数。给它补一个值为零的梯度，优化器却可能继续衰减已有的矩。检查时应当分清“没有梯度”和“梯度为零”。</p>
+<h2>4 第1201次更新应该用哪个学习率</h2>
+<p>假设训练计划规定，前1200次成功更新用0.001，从第1201次起用0.0005。调度器在每次成功更新后设好下次的值。现在你在第1200次更新的日志里看到0.001，检查点的优化器里却写着0.0005。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">查看时刻</th>
+<th scope="col">当时应该读到什么</th>
+</tr></thead><tbody>
+<tr>
+<td>第1200次更新前</td>
+<td>优化器这次采用0.001</td>
+</tr>
+<tr>
+<td>第1200次成功，调度器已推进</td>
+<td>下一次采用0.0005</td>
+</tr>
+<tr>
+<td>恢复完毕，尚未执行第1201次</td>
+<td>各参数组应与保存时对应，本例仍为0.0005</td>
+</tr>
+</tbody></table></div>
+<p>这三个读数并不矛盾。日志若只写一个<code>lr</code>，要查清它取自更新之前还是之后。按PyTorch的Adam加载说明，先建好优化器和调度器，再恢复调度器状态与优化器状态，避免新建调度器改写已加载的学习率。恢复后先读取参数组里的实际值。为了确认调度器还活着而多调用一次<code>step()</code>，可能把计划向前推了一次。</p>
+<p>如果原计划按有效词元数衰减，就得把累计有效词元一起恢复。这里凑满16条只更新一次，八卡上的八个微批也只跨过一个更新边界。</p>
+<h2>5 半精度训练为什么还要管缩放</h2>
+<p>FP16能表达的很小的数有限。一种做法是先把损失乘以较大的倍数，让反向中的小梯度有机会保留下来，到优化器更新前再除回去。这个倍数可以随运行情况改变。</p>
+<p>做个小实验。两批对同一参数的真实梯度各为1。若第一批放大8倍，第二批放大4倍，累加后得到12。最后统一除以4得到3，除以8得到1.5，都还原不出正确的和2。因此做梯度累积时，同一有效批次应保持缩放一致。</p>
+<p>若训练启用了<code>GradScaler</code>，按<a href="https://docs.pytorch.org/tutorials/recipes/recipes/amp_recipe.html">PyTorch混合精度保存示例</a>把它的状态一起保存，选在本轮<code>update()</code>之后、下一轮开始之前。除了当前倍数，连续多少次未溢出也可能影响下一次调整。使用BF16且没有启用缩放器时，记录实际配置即可。</p>
+<h2>6 用第一次出现差异的位置缩小排查范围</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">最先发现差异的地方</th>
+<th scope="col">先对照什么</th>
+</tr></thead><tbody>
+<tr>
+<td>输入还没进模型</td>
+<td>数据版本、样本位置、打包余量、随机变换</td>
+</tr>
+<tr>
+<td>同一输入的第一次前向</td>
+<td>模型权重、持久缓冲区、训练模式及随机状态</td>
+</tr>
+<tr>
+<td>前向相同，梯度不同</td>
+<td>有没有残留梯度，损失分母、累积和归约是否一致</td>
+</tr>
+<tr>
+<td>梯度相同，更新结果不同</td>
+<td>参数与两个矩的对应关系、计数、学习率、缩放和跳步决定</td>
+</tr>
+</tbody></table></div>
+<p><strong>练习。</strong> 第1200次更新后已经清空梯度，仍需把四个微批的梯度都写进检查点吗？在本例里可以省掉。它们的作用已反映在参数与优化器状态中。若坚持在半步恢复，就要额外保留各段已积累的梯度、当前微批位置、归一化与缩放状态，还要处理流水线上未结束的工作。只给模型和优化器各加一个微批序号，无法还原这段计算。</p>
+<footer><a href="#unit-01">上一节<br><strong>01 从19200、19208和19232里选一个起点</strong></a><a href="#unit-03">下一节<br><strong>03 两份都写着1200的检查点，能拼在一起用吗</strong></a></footer></article>
+<article id="unit-03" data-quiz="05-面试题收集/分布式训练检查点与故障恢复实战追问.md">
+<div class="meta"><span>提交检查</span><span>第3节 / 共8节</span></div>
+<h1 tabindex="-1">03 两份都写着1200的检查点，能拼在一起用吗</h1><p>共享存储里有一份第1200次更新后的检查点。值班同事数了一下，前12层和后12层的权重都在，优化器和数据进度也在。再仔细看，前段来自第一次写入，后段来自另一次重试。两次用的目录不同，文件上的更新号却一模一样。</p>
+<p>如果A100已经离线，只有这台H200能工作，该怎么判断哪些文件能用？本节从接手训练的进程往回查。关于各进程怎样把分片写出去，可以回看<a href="10-智算存储与数据基础设施/11-分布式检查点怎样落盘.md">存储课的检查点落盘过程</a>。</p>
+<section class="lab compile" id="try-3">
+<h2>试一试，这一批分片能读吗</h2><p>单独看一次保存尝试。清单要求四个逻辑分片随同一代提交，恢复方还要逐片核对。假设其余训练状态均已核实。</p>
+<div class="tools"><label>存储端的记录<select id="snapshot"><option>正常</option><option>缺片</option><option>混入另一次尝试</option><option>未提交</option><option>校验失败</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先问这份记录是谁留下的</h2>
+<p>对后端工程师来说，请求超时是个熟悉的问题。调用方迟迟没收到回复，服务端也许还没做完，也许已经写入成功，只是回复在路上丢了。检查点也会遇到这种情况。训练程序开始保存，协调进程发布记录，监控页面再展示结果，三处看到的时间可能相差几秒。</p>
+<p>先在同一个训练任务里给每次写入单独编号。本例用甲和乙区分对同一步的两次保存，编号只给排查用。每次都写到自己的位置。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从哪里看到1200</th>
+<th scope="col">现在可以确认什么</th>
+<th scope="col">还缺哪份证据</th>
+</tr></thead><tbody>
+<tr>
+<td>训练日志</td>
+<td>训练循环走到这个编号</td>
+<td>哪些进程已更新，是否出现过跳步</td>
+</tr>
+<tr>
+<td>保存请求</td>
+<td>程序要求留下这一刻的状态</td>
+<td>是否已把源数据完整复制出来</td>
+</tr>
+<tr>
+<td>分片文件名</td>
+<td>有写入者给产物起了这个名字</td>
+<td>文件内容属于哪次保存，能否全部读出</td>
+</tr>
+<tr>
+<td>应用提交记录</td>
+<td>协调者认可了某次保存的清单</td>
+<td>当前接手的机器能否按清单还原全部状态</td>
+</tr>
+</tbody></table></div>
+<p>本课约定每份提交记录都能查到训练任务、更新号、写入编号和清单。先沿这条记录找文件，避免在目录里逐个挑修改时间最晚的那份。甲和乙即使共用同一个更新号，也可能有不同的数据游标或随机状态。</p>
+<h2>2 训练什么时候可以改写原张量</h2>
+<figure><button class="zoom" aria-label="放大图片，检查点从GPU转入主机时的两种内存路径"><img src="https://pytorch.org/wp-content/uploads/2025/09/8.jpg" alt="检查点从GPU转入主机时的两种内存路径" width="512" height="297" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · 检查点从GPU转入主机时的两种内存路径　<a href="https://pytorch.org/wp-content/uploads/2025/09/8.jpg">看原图</a> · <a href="https://pytorch.org/blog/distributed-checkpoint-efficient-checkpointing-in-large-scale-jobs/">出处</a></figcaption></figure>
+<p>图中两条路径都经过主机上的页锁定内存。右边省去主机内存间的一次中转。即使GPU的数据已经复制出来，也只能说明有了暂存副本。图里没有展示新进程从持久存储读回成功的证据。</p>
+<p>假设第1200次更新结束，前段有两个参数，值为3和5。后台线程拿到了这两个参数的引用，先复制了3。训练线程赶在后台复制第二个参数前，把原值更新成了4和7。后台最终保存的是3和7。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">读取时刻</th>
+<th scope="col">第一个参数</th>
+<th scope="col">第二个参数</th>
+</tr></thead><tbody>
+<tr>
+<td>原本想保存的状态</td>
+<td class="right">3</td>
+<td class="right">5</td>
+</tr>
+<tr>
+<td>下一次更新后的状态</td>
+<td class="right">4</td>
+<td class="right">7</td>
+</tr>
+<tr>
+<td>读到一半被改写的副本</td>
+<td class="right">3</td>
+<td class="right">7</td>
+</tr>
+</tbody></table></div>
+<p>最后一行有两个数，类型、长度都正确。哪怕按已经写出的文件逐字节回读，也只会发现自己成功保存了3和7。问题发生在写盘之前。</p>
+<p>要解决这个问题，先让参与进程对齐更新边界，保证同一期间被复制的源状态保持不变。后台取得能独立存活的副本后，训练才可以改写相应的原数据。这个过程叫暂存。常见做法是把显存内容复制到主机内存，给写入线程使用。</p>
+<p>还要检查下一次前向会不会修改要保存的缓冲区。若会，等到下次优化器更新前才确认复制完成就晚了。加载器可能更早地推进游标，应用应在选定的更新边界留下一份独立记录。</p>
+<h2>3 哪一种完成信号能让H200接手</h2>
+<p>查<a href="https://docs.pytorch.org/docs/2.15/distributed.checkpoint.html">PyTorch分布式检查点接口</a>时，会看到分布式检查点常写作DCP。采用支持异步暂存的返回形式时，程序能分别等待两件事。下面列出一次合成记录，时间从决定保存起算。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">经过时间</th>
+<th scope="col">收到的结果</th>
+<th scope="col">此刻A100离线会怎样</th>
+</tr></thead><tbody>
+<tr>
+<td>0.2秒</td>
+<td>A100这一侧的<code>staging_completion</code>成功</td>
+<td>本地暂存副本仍可能一起丢失</td>
+</tr>
+<tr>
+<td>3.4秒</td>
+<td>DCP保存完成，<code>upload_completion</code>成功</td>
+<td>要确认存储在节点失效时仍可读，还要查应用另存的状态</td>
+</tr>
+<tr>
+<td>3.8秒</td>
+<td>独立保存的数据进度和随机状态也已写完</td>
+<td>尚需把这些文件与同一次DCP保存绑定</td>
+</tr>
+<tr>
+<td>4.0秒</td>
+<td>清单通过约定校验，提交记录已发布</td>
+<td>H200可以按这份记录取回文件并试恢复</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.pytorch.org/tutorials/recipes/distributed_async_checkpoint_recipe.html">异步保存教程</a>展示了如何分别等待这两个结果。若所用接口只返回一个Future，就按该接口的完成约定检查返回结果和异常。看到后台任务结束也要确认它成功返回。</p>
+<p>假设本例在0.2秒时两台机器都已完成暂存，训练也可以继续计算。此时距发布仍有3.8秒。即使上传成功，若写入的是A100本机独有的磁盘，A100离线后H200也未必能读到。判断持久化够不够，要把故障条件一起写清楚。</p>
+<h2>4 试着识破一份看起来齐全的目录</h2>
+<p>暂时离开主例，做一次故意缺件的练习。写入计划把必需内容归成四组，方便在纸上核对。每一组都可能涉及多个文件。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">必需内容</th>
+<th scope="col">写入甲</th>
+<th scope="col">写入乙</th>
+</tr></thead><tbody>
+<tr>
+<td>前段模型与优化器</td>
+<td>完整</td>
+<td>少一块优化器状态</td>
+</tr>
+<tr>
+<td>后段模型与优化器</td>
+<td>少一块权重</td>
+<td>完整</td>
+</tr>
+<tr>
+<td>数据与随机状态</td>
+<td>齐全</td>
+<td>齐全</td>
+</tr>
+<tr>
+<td>各自对应的完整提交记录</td>
+<td>无</td>
+<td>无</td>
+</tr>
+</tbody></table></div>
+<p>若把两列合并，似乎每一行都能找到完整的一份。问题在于没有一份被认可的清单证明它们来自同一个冻结时刻。尤其当乙是作业重启后再次走到1200时，前后两段未必来自同一条训练轨迹。</p>
+<p>本例的自动恢复程序应拒绝两份，保留现场，去查上一份已提交且验证通过的检查点。若系统本来就支持复用旧分片，则以新清单里明确登记的来源、范围和内容校验为准。读端不能凭形状和文件名临时替换。</p>
+<h2>5 换成真正的主例，重试比原件更新</h2>
+<p>现在回到A100失联的题目。第1200次更新的甲已成功提交，确认消息超时，随后又有一次写入乙。故障发生在第1201次更新只完成两个微批时。H200从独立共享存储读到了以下结果。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">接手进程要核对的事实</th>
+<th scope="col">发现</th>
+<th scope="col">判断</th>
+</tr></thead><tbody>
+<tr>
+<td>最近发布记录指向谁</td>
+<td>第1200次更新，写入甲</td>
+<td>固定读甲的清单</td>
+</tr>
+<tr>
+<td>乙的目录时间更新</td>
+<td>有一些文件，没有完整提交</td>
+<td>保留排查，不替换甲</td>
+</tr>
+<tr>
+<td>甲的模型与优化器</td>
+<td>前后两段的必需范围都有对应对象，能按记录核对并读取</td>
+<td>允许按新布局分配</td>
+</tr>
+<tr>
+<td>甲的数据与随机状态</td>
+<td>来自同一写入，下一条为19200</td>
+<td>以此重建输入状态</td>
+</tr>
+</tbody></table></div>
+<p>假如接管程序重试期间，发布指针又发生变化，各进程也要继续读取已经选定的同一份清单。若某个进程固定在甲，另一个每次打开文件都重新查“最新”，它们可能在一次恢复里加载到不同版本。先让所有参与进程核对选中记录的身份，再开始各自的加载。</p>
+<h2>6 有提交记录，可是读到一半失败了</h2>
+<p><strong>练习。</strong> H200能打开甲的清单，后段也能加载，前段某个专家的一阶矩却一直读取失败。可以先把那一片置零，等A100恢复再补回来吗？</p>
+<p>先判断失败是暂时读不到，还是对象确实缺失。按同一份清单重新核对访问位置、对象版本、长度与内容校验。若有经过验证的等价副本，可以按既定读取规则切换。若始终缺一块，就停下这次加载，重新选取一份完整的旧检查点，并把所有已经装入的状态一起回退。</p>
+<p>只要用清零后的矩更新过一次参数，即使以后补回原来的矩，那次更新也已经改变了后续计算。若要保留原训练语义，宁可从更早的完整状态重算。若没有这样的版本，就应该明确报告无法续训。</p>
+<p>到这里能确认的是H200拿到了一份可用于试恢复的完整输入。要让八个新进程接手十六个旧进程的工作，下一步还得查明每个参数及其优化器状态应该放到哪张卡上。</p>
+<footer><a href="#unit-02">上一节<br><strong>02 权重一模一样，为什么下一步就走偏了</strong></a><a href="#unit-04">下一节<br><strong>04 旧进程5保存的六个数，恢复后应该交给谁</strong></a></footer></article>
+<article id="unit-04" data-quiz="05-面试题收集/分布式训练检查点与故障恢复实战追问.md">
+<div class="meta"><span>重分片</span><span>第4节 / 共8节</span></div>
+<h1 tabindex="-1">04 旧进程5保存的六个数，恢复后应该交给谁</h1><p>八卡A100掉线了。原先跑后12层的八卡H200现在要接下整套模型。恢复程序在共享存储里找到了旧进程5写下的六个数。新作业也有进程5，可以原样交给它吗？</p>
+<p>先在纸上圈出这六个数属于哪一层、哪块矩阵、哪一段通道。旧进程5在前12层工作，新进程5却已经去了后12层。我们用24个元素重放一次分片变化，找出真正应该接收它们的进程。</p>
+<section class="lab compile" id="try-4">
+<h2>试一试，找回一个位置的值</h2><p>只看前段某层的第1号张量切片，位置从0数起。用w、m、v依次代表权重、一阶矩和二阶矩。数值用来标记位置，来自分片实验。</p>
+<div class="tools"><label>状态<select id="field"><option>w</option><option>m</option><option>v</option></select></label><label>切片内位置<select id="offset"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 把两次切分分开看</h2>
+<p>取前段某层注意力的输出投影。把教学用的小矩阵按行分成两个张量并行切片，每片形状为4×6。只看第1号切片，也就是后四行。为便于手算，按行依次给这24个位置编号，首行是0至5，末行是18至23。编号只在这个切片里有效。</p>
+<p>现在引入<a href="02-知识点/K13-FSDP怎样收放参数.md">全分片数据并行</a>。本题假设在数据并行组内，连权重和Adam的两份矩都按相同的逻辑区间分片。平时每个进程只常驻一部分，计算到这一层时，组内进程可以临时收齐这块张量。保存时则记录各自负责的部分。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">切分依据</th>
+<th scope="col">这次恢复前后</th>
+<th scope="col">决定了什么</th>
+</tr></thead><tbody>
+<tr>
+<td>流水段p</td>
+<td>仍取0</td>
+<td>要找的是前12层里的那层</td>
+</tr>
+<tr>
+<td>张量切片t</td>
+<td>仍取1</td>
+<td>要找的是同一投影的后四行</td>
+</tr>
+<tr>
+<td>稠密数据并行组</td>
+<td>四个进程缩成两个</td>
+<td>每个进程常驻的部分由一行变成两行</td>
+</tr>
+</tbody></table></div>
+<p>这样的分法便于看清逻辑。实际格式可能保留完整权重，只切优化器状态，也可能把多个参数打包进同一个缓冲区。先看所用框架的元数据，不能从进程数直接推断分片轴。</p>
+<h2>2 从目标反推要读的旧片</h2>
+<figure><button class="zoom" aria-label="放大图片，保存时两片，加载时分给四张卡"><img src="https://pytorch.org/wp-content/uploads/2024/06/fg5.png" alt="保存时两片，加载时分给四张卡" width="1504" height="770" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · 保存时两片，加载时分给四张卡　<a href="https://pytorch.org/wp-content/uploads/2024/06/fg5.png">看原图</a> · <a href="https://pytorch.org/blog/training-moes/">出处</a></figcaption></figure>
+<p>在存储课看到的这张图里，每份旧片流向两张新卡。本题把方向换过来。选中一个目标区间，看看必须从多少份旧片各取哪几个元素，再去找这些元素对应的优化器状态。</p>
+<p>沿用<a href="11-机器学习与深度学习基础/流水线并行与大规模训练调度/07-十六张卡的并行组.md">十六卡的坐标约定</a>。固定前段和第1号张量切片，旧组成员是1、3、5、7。缩容后这一组只剩新进程1、3。表里的区间包含左端，不含右端，所以<code>[6,12)</code>正好有六个元素。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">原进程</th>
+<th scope="col">原位置区间</th>
+<th scope="col">目标进程</th>
+<th scope="col">放到目标缓冲区哪里</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>[0,6)</td>
+<td>新1</td>
+<td>前六格</td>
+</tr>
+<tr>
+<td>3</td>
+<td>[6,12)</td>
+<td>新1</td>
+<td>后六格</td>
+</tr>
+<tr>
+<td>5</td>
+<td>[12,18)</td>
+<td>新3</td>
+<td>前六格</td>
+</tr>
+<tr>
+<td>7</td>
+<td>[18,24)</td>
+<td>新3</td>
+<td>后六格</td>
+</tr>
+</tbody></table></div>
+<p>拿新进程3试一次。它负责<code>[12,24)</code>。把旧片的左端与12取较大值，右端与24取较小值。右端大于左端时，两片才有交集。旧进程3那片恰好在12结束，交集长度为零。旧进程5那片从12开始，全部在目标区间里。</p>
+<p>再用位置16验算。它过去在进程5的本地下标是<code>16−12=4</code>，现在在进程3的本地下标也是4。换成位置20，旧进程7的下标是2，新进程3的下标却是8。两次下标相同只是碰巧。每次都要分别减去源片起点和目标片起点。</p>
+<h2>3 同一个位置有三份数字</h2>
+<p>给每个位置贴上容易认的数值。位置i上的权重写i，一阶矩写100+i，二阶矩写200+i。这里只用来抓错位，三列都没有训练统计意义。若误把一阶矩的两片读反，权重检查完全正常，错误要等优化器第一次使用历史梯度才暴露。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">检查位置</th>
+<th scope="col">权重</th>
+<th scope="col">一阶矩</th>
+<th scope="col">二阶矩</th>
+<th scope="col">新进程3的本地下标</th>
+</tr></thead><tbody>
+<tr>
+<td>12</td>
+<td class="right">12</td>
+<td class="right">112</td>
+<td class="right">212</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>17</td>
+<td class="right">17</td>
+<td class="right">117</td>
+<td class="right">217</td>
+<td class="right">5</td>
+</tr>
+<tr>
+<td>18</td>
+<td class="right">18</td>
+<td class="right">118</td>
+<td class="right">218</td>
+<td class="right">6</td>
+</tr>
+<tr>
+<td>23</td>
+<td class="right">23</td>
+<td class="right">123</td>
+<td class="right">223</td>
+<td class="right">11</td>
+</tr>
+</tbody></table></div>
+<p>假定这块参数每次都参与更新，已更新1200次。把两片装到一起后，它的计数依然是1200。两个文件中的计数相同，可以按格式取一份。若计数不同，先追查分片来源。若某些参数曾被冻结或没有梯度，还得分别核对该参数本身的历史。</p>
+<p>假定权重用BF16、矩用FP32，新进程3接到12个权重和24个矩元素，逻辑数据量是<code>12×2+24×4=120</code>字节。若另有FP32主权重，还要加48字节。读取器可能要解码整个存储块，实际读取的字节数可以大得多。</p>
+<h2>4 PyTorch怎样知道从哪儿读</h2>
+<p><a href="https://docs.pytorch.org/docs/2.15/distributed.checkpoint.html">PyTorch分布式检查点文档</a>把这件事放在加载阶段处理。加载前，应用已按目标布局建好模型，准备好优化器和承接状态的张量。加载规划器结合目标片与检查点元数据，生成各进程的读取计划。先把以下四件事写清楚，就可以独立检查一条计划。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要核实的字段</th>
+<th scope="col">本题举例</th>
+<th scope="col">填错后的表现</th>
+</tr></thead><tbody>
+<tr>
+<td>逻辑名称</td>
+<td>具体层的输出投影和它的一阶矩</td>
+<td>读到形状相同的另一层</td>
+</tr>
+<tr>
+<td>全局形状与切分轴</td>
+<td>原矩阵8×6，固定后四行</td>
+<td>把前四行也当成本片</td>
+</tr>
+<tr>
+<td>源位置、目标位置与长度</td>
+<td>旧7的六个元素写入新3的后六格</td>
+<td>有的格子写两遍，有的没填上</td>
+</tr>
+<tr>
+<td>类型和布局</td>
+<td>矩用FP32，按行展开</td>
+<td>长度相同也可能把行列读反</td>
+</tr>
+</tbody></table></div>
+<p>实际矩阵可以保留多维坐标。若存的是整个8×6矩阵，后四行首个元素的全局行号是4。不能把本节为后四行单独编的0号位置直接当成整块矩阵的起点。</p>
+<p><a href="https://docs.pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html">PyTorch的DCP示例</a>演示了如何组织模型和优化器状态。常用的<code>get_state_dict</code>与<code>set_state_dict</code>能在支持的组合中按完整参数名关联状态。直接使用<a href="https://docs.pytorch.org/docs/2.15/generated/torch.optim.Optimizer.state_dict.html">普通优化器的状态字典</a>时，加载会按参数组中的顺序配对。交换两块同形状参数的位置，就可能配错历史。</p>
+<h2>5 遇到缺片，先定位出错的那一层</h2>
+<p>在两机都可用的演练中，先从16卡固定版本导出一小块参数和两份矩的逻辑位置表。另起隔离的八卡恢复作业，从同一版本读取，对照表中每个位置。下面四种情况都应在继续训练前查明。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">看到什么</th>
+<th scope="col">优先检查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>新进程3缺少六格一阶矩</td>
+<td>旧5保存的对应区间是否可读，有无同代有效副本</td>
+</tr>
+<tr>
+<td>十二格全写了，但位置12变成118</td>
+<td>两份一阶矩的目标偏移是否交换</td>
+</tr>
+<tr>
+<td>计数显示1200，某片却来自1199</td>
+<td>逐片对照版本清单和内容校验值</td>
+</tr>
+<tr>
+<td>某个进程一直等其他进程</td>
+<td>核对加载组成员、参与顺序和各进程提供的键集合</td>
+</tr>
+</tbody></table></div>
+<p>PyTorch 2.15的<code>dcp.load</code>要求同次调用的参与进程提供一致的键。若前后流水段持有不同层，需采用框架支持的分组、键映射或专门的加载实现。还要验证框架版本、专家参数布局和优化器格式。仅凭DCP能重分片，推不出任意两套训练程序存出的文件都兼容。</p>
+<h2>6 只看元素总数，能抓住这次错误吗</h2>
+<p><strong>练习。</strong> 新进程3读到了两份各六个元素的一阶矩，两份都来自旧5。长度检查会通过吗？怎样在不收齐整个模型的情况下发现它？</p>
+<p><strong>核对。</strong> 两份相加恰好十二格，长度检查会通过。把读到的逻辑区间按左端排序，第一份到18结束，第二份却又从12开始。区间重叠，末尾<code>[18,24)</code>缺失。要求每个目标位置由一个选定的可信来源填一次，再对照内容校验值，才能同时发现缺片、重复和损坏。即使存储里保留了多份冗余副本，也只选一份参与此次拼接。</p>
+<footer><a href="#unit-03">上一节<br><strong>03 两份都写着1200的检查点，能拼在一起用吗</strong></a><a href="#unit-05">下一节<br><strong>05 H200上原来的八个进程，为什么不能直接继续训练</strong></a></footer></article>
+<article id="unit-05" data-quiz="05-面试题收集/分布式训练检查点与故障恢复实战追问.md">
+<div class="meta"><span>缩容接管</span><span>第5节 / 共8节</span></div>
+<h1 tabindex="-1">05 H200上原来的八个进程，为什么不能直接继续训练</h1><p>前段八卡A100失联，后段八卡H200还在等激活。有人提议把全局进程数改成8，沿用剩余进程的显存，从下一批开始算。</p>
+<p>先问一个具体问题。输入的第一个词元要过第1层，哪张卡能算它？旧H200进程只持有后12层。即使它们的显存都完好，前半个模型仍得从检查点装回来。</p>
+<section class="lab compile" id="try-5">
+<h2>试一试，同一张卡要向哪些旧进程取数</h2><p>按4p+2e+t选新进程。p是流水段，e区分两组专家，t是张量切片号。沿用全分片题设，稠密和专家参数各自按旧副本顺序均分。</p>
+<div class="tools"><label>新进程号<select id="rank"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 要减掉的是哪八个位置</h2>
+<p>回到<a href="11-机器学习与深度学习基础/流水线并行与大规模训练调度/07-十六张卡的并行组.md">流水线的并行组</a>。每个进程的工作由四个坐标决定。p表示前后段，d表示第几套专家，e表示一套中的哪半组专家，t表示矩阵的哪块切片。原来每项都能取0或1。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">计数方式</th>
+<th scope="col">原来两台八卡</th>
+<th scope="col">只用一台八卡</th>
+</tr></thead><tbody>
+<tr>
+<td>稠密层</td>
+<td>2段×2个张量切片×4路数据</td>
+<td>2段×2个张量切片×2路数据</td>
+</tr>
+<tr>
+<td>专家层</td>
+<td>2段×2个张量切片×2组专家×2套副本</td>
+<td>2段×2个张量切片×2组专家×1套副本</td>
+</tr>
+<tr>
+<td>全局进程号</td>
+<td>8p+4d+2e+t</td>
+<td>4p+2e+t</td>
+</tr>
+</tbody></table></div>
+<p>这次令d只取0。每段仍有12层，每个专家层仍有16位专家，每块矩阵仍由两张卡合作。少掉的是一套处理不同输入的副本。如果直接删去第二组专家，原来交给专家8至15的词元就失去了对应的权重。</p>
+<p><a href="https://docs.nvidia.com/megatron/0.21.0/moe">NVIDIA的MoE并行说明</a>区分了稠密层和专家层的并行布局。本章固定两类层的张量并行度都为2，并沿用上卷的序列并行。真实框架可能以另一顺序编号，先核对运行时给出的成员表。</p>
+<h2>2 给H200上的八个新进程分工</h2>
+<figure><button class="zoom" aria-label="放大图片，训练进程启动时的设备初始化、建组与取数"><img src="https://pytorch.org/wp-content/uploads/2026/04/unnamed-7-1.png" alt="训练进程启动时的设备初始化、建组与取数" width="2048" height="280" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · 训练进程启动时的设备初始化、建组与取数　<a href="https://pytorch.org/wp-content/uploads/2026/04/unnamed-7-1.png">看原图</a> · <a href="https://pytorch.org/blog/optimizing-effective-training-time-for-metas-internal-recommendation-ranking-workloads/">出处</a></figcaption></figure>
+<p>图左侧先出现设备与进程组，右侧才出现首批数据。这是一种训练器的启动次序。若沿用旧的十六进程分组，进程可能还在等其余成员加入，根本没走到读取第一批样本。</p>
+<p>把新号写成三个二进制位，从左到右依次是p、e、t。为便于看出数据流，把共同计算同一条序列的两个进程放在一行。表中层号从1开始，进程、专家和切片编号从0开始。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">新进程对</th>
+<th scope="col">负责的层</th>
+<th scope="col">本组专家</th>
+<th scope="col">流水线另一端</th>
+</tr></thead><tbody>
+<tr>
+<td>0、1</td>
+<td>1至12</td>
+<td>0至7</td>
+<td>4、5</td>
+</tr>
+<tr>
+<td>2、3</td>
+<td>1至12</td>
+<td>8至15</td>
+<td>6、7</td>
+</tr>
+<tr>
+<td>4、5</td>
+<td>13至24</td>
+<td>0至7</td>
+<td>0、1</td>
+</tr>
+<tr>
+<td>6、7</td>
+<td>13至24</td>
+<td>8至15</td>
+<td>2、3</td>
+</tr>
+</tbody></table></div>
+<p>以新进程3为例，二进制是011，负责前段、专家8至15和第1号张量切片。它找2一起做矩阵乘，找1交换专家输入，把前段输出发给7。稠密参数同切片的两个进程是1和3。对专家8的同一切片，这次只有3自己持有。把1也拉来做专家副本间的梯度平均，会把不同专家的结果混在一起。</p>
+<p>原来的7号也在前段，新7号却在后段。<a href="https://docs.pytorch.org/docs/2.15/elastic/run.html">torchrun的重启说明</a>提醒，重启后全局进程号可能变化。恢复时应当由新进程组决定每张卡的职责。应用再按职责申请对应的状态，不能沿用旧进程号绑定的文件列表。</p>
+<h2>3 同一张新卡需要读两种不同的旧分片</h2>
+<p>下面都看同一前段层、同一张量切片。沿用上一节的全分片假设。稠密参数沿四路数据分片，专家参数只沿持有同一专家的两套副本分片。为方便比较，各取24个元素。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">新进程3想要的内容</th>
+<th scope="col">旧作业中谁共同保管</th>
+<th scope="col">恢复时该读哪些</th>
+</tr></thead><tbody>
+<tr>
+<td>稠密投影的常驻部分</td>
+<td>1、3、5、7各六个</td>
+<td>从5、7读后十二个</td>
+</tr>
+<tr>
+<td>专家8投影的常驻部分</td>
+<td>3、7各十二个</td>
+<td>从3、7读全部二十四个</td>
+</tr>
+<tr>
+<td>专家0的投影</td>
+<td>1、5各十二个</td>
+<td>交给新1，不放进新3</td>
+</tr>
+</tbody></table></div>
+<p>原作业有两套专家，计算时两套都能使用同一个专家。但采用全分片后，平时可能各自只保管一半参数。新布局只需一套专家，仍要用两份旧分片才能凑齐。若旧格式保存了两份完整、相同的专家权重，则选取同一代的一份完整副本就足够了。</p>
+<p>再看数据。原来每路每个微批处理一条序列，四路累积四次得到16条。现在只剩两路，累积次数要变成8。每条512个有效位置，每次更新仍有8192个位置。若沿用四次累积，优化器看完4096个位置就会更新一次，连按更新次数推进的学习率也会更早变化。</p>
+<h2>4 文件能装进去，第一次反向装得下吗</h2>
+<p>用一组假设数做预算。两机时，最重的一张卡有16GiB稠密常驻状态、8GiB专家常驻状态。假设这些状态都能均匀全分片，两段同样重，其他占用已在下方的临时用量和预留中计算。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">占用来源</th>
+<th scope="col">单机恢复后每卡</th>
+<th scope="col">推算依据</th>
+</tr></thead><tbody>
+<tr>
+<td>稠密常驻状态</td>
+<td class="right">32GiB</td>
+<td>数据分片从4份变2份</td>
+</tr>
+<tr>
+<td>专家常驻状态</td>
+<td class="right">16GiB</td>
+<td>同一专家的分片从2份变1份</td>
+</tr>
+<tr>
+<td>加载时临时空间</td>
+<td class="right">8GiB</td>
+<td>读取缓冲和格式转换的同时在用量</td>
+</tr>
+<tr>
+<td>训练时临时空间</td>
+<td class="right">22GiB</td>
+<td>一次训练峰值时的激活、梯度、参数收集和通信工作区</td>
+</tr>
+<tr>
+<td>额外预留</td>
+<td class="right">6GiB</td>
+<td>本题给运行时与用量波动留出的预算</td>
+</tr>
+</tbody></table></div>
+<p>先读完、释放临时缓冲，再开训。加载峰值是48+8=56GiB，训练峰值是48+22=70GiB。按这组假设，单卡至少要有<code>max(56,70)+6=76GiB</code>可分配预算。若加载缓冲一直活到训练峰值，需要84GiB。两种安排的差距来自两块内存是否同时在用。</p>
+<p>这组数并非A100或H200实测。若稠密权重在每个副本上都完整保留，只有一部分状态会翻倍。最后一段还可能多出词表投影和损失计算。实际应逐卡列账，用最吃紧的那一张判断作业能否恢复。八张卡的总剩余量不能借给某个放不下临时张量的进程。</p>
+<h2>5 如果留下的是A100，结论会变吗</h2>
+<p>掉线方向改变时，重新核对共享存储能否读到两段的文件。若所谓共享目录实际落在失联节点的本地盘，哪怕版本清单还在，也得先找到可读且通过核对的完整副本。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">隔离演练</th>
+<th scope="col">先看哪里</th>
+<th scope="col">继续前要拿到的结果</th>
+</tr></thead><tbody>
+<tr>
+<td>A100失联，H200接管</td>
+<td>前12层能否从存储找回</td>
+<td>新0至3的前段状态完整，新4至7也回到同一版本</td>
+</tr>
+<tr>
+<td>H200失联，A100接管</td>
+<td>后12层、输出层和这台机器的单卡预算</td>
+<td>新4至7有完整后段，最小可用预算覆盖预测峰值</td>
+</tr>
+<tr>
+<td>两台恢复，再扩到十六卡</td>
+<td>先固定八卡最新已提交的一代</td>
+<td>从同一代展开分片，累积改回四次，按新成员表重新验算</td>
+</tr>
+</tbody></table></div>
+<p>例如演练记录给出的可分配预算分别是100GiB和68GiB。前者能进入下一轮小规模验证，后者虽然装得下56GiB的加载峰值，却低于76GiB的训练预算。遇到这种情况，先核对能否提前释放缓冲、降低激活占用或等待足够的资源。别把实际卡型、空闲显存和其他作业占用混成同一个数字。</p>
+<h2>6 追查一条发错目的地的消息</h2>
+<p><strong>练习。</strong> 重启后，新进程3仍尝试把前段输出发给11。有人把目的地改成7，服务可以继续推进，又把3和7设成同一专家的梯度归约组。两处改动都合理吗？</p>
+<p><strong>核对。</strong> 新作业只有0至7号进程。将3的流水段位从0改到1，得到7，这对成员承担前向输出和返回梯度。继续把它们当专家副本就错了。它们分别负责前后两段，层号不同。现在每个专家切片只有一个副本，原有两个成员之间的专家副本归约已不再需要。仍要验证专家派发、张量并行、稠密梯度通信及全局损失缩放。能收到消息只验证了目的地存在。</p>
+<footer><a href="#unit-04">上一节<br><strong>04 旧进程5保存的六个数，恢复后应该交给谁</strong></a><a href="#unit-06">下一节<br><strong>06 加载器已经取到19231，为什么还要从19200开始</strong></a></footer></article>
+<article id="unit-06" data-quiz="05-面试题收集/分布式训练检查点与故障恢复实战追问.md">
+<div class="meta"><span>样本重放</span><span>第6节 / 共8节</span></div>
+<h1 tabindex="-1">06 加载器已经取到19231，为什么还要从19200开始</h1><p>训练中断时，日志上有三个看似可信的位置。保存成功的检查点写着19200，训练进程已经处理完19207，负责取数据的进程连19231也读完了。重启时如果沿用最后一个读数，数据管道接得很顺，模型却会永远漏掉32条样本。</p>
+<p>这节课先把样本换成连续的序号。我们要找出恢复后的八张卡分别拿到哪些序号，再看同一条样本转交另一张卡以后，原本该使用的随机数去了哪里。</p>
+<section class="lab compile" id="try-6">
+<h2>试一试，同一条样本在第几个微批</h2><p>每微批每路一条。微批和输入路都从0编号。先填满当前微批的各路，再分配下一批。旧作业四路，新作业两路。</p>
+<div class="tools"><label>样本序号<select id="sample"><option>19200</option><option>19201</option><option>19202</option><option>19203</option><option>19204</option><option>19205</option><option>19206</option><option>19207</option><option>19208</option><option>19209</option><option>19210</option><option>19211</option><option>19212</option><option>19213</option><option>19214</option><option>19215</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 哪个位置能和权重一起恢复</h2>
+<p>本例每次更新恰好16条序列，没有跳步、补齐或丢尾。序号从0开始。1200次更新覆盖<code>1200×16=19200</code>条，最后一个已计入这些更新的位置是19199。下面三项都用“下一条”来表示，避免把当前项和下一项差一位。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">谁记录了进度</th>
+<th scope="col">下一条</th>
+<th scope="col">这个数字说明什么</th>
+</tr></thead><tbody>
+<tr>
+<td>检查点</td>
+<td class="right">19200</td>
+<td>截至19199的样本已和第1200次更新一起提交</td>
+</tr>
+<tr>
+<td>训练进程</td>
+<td class="right">19208</td>
+<td>第1201次更新做完了四个微批中的两个，每批四条</td>
+</tr>
+<tr>
+<td>预取进程</td>
+<td class="right">19232</td>
+<td>已提前读到19231，部分数据还在队列里</td>
+</tr>
+</tbody></table></div>
+<p>重启加载的是第1200次更新结束时的参数和优化器状态。19200至19207虽然算过，累积的梯度已随故障丢失。重放这八条会多付一次计算成本，却只会在成功的那次更新里生效。若从19208继续，反而缺了这八条对梯度的贡献。</p>
+<p><a href="https://docs.pytorch.org/docs/2.15/data.html">PyTorch数据加载文档</a>里，<code>prefetch_factor</code>按每个工作进程预取的批数计算。预取能让GPU少等数据，也会让读取进度走在训练前面。表中的19232来自题设，实际队列深度、已经交给主进程的批数和各路快慢都可能变化，不能每次用一个固定差值向后倒推。</p>
+<h2>2 找到样本19206的新位置</h2>
+<figure><button class="zoom" aria-label="放大图片，训练与预取队列怎样同时推进"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2021/10/RAPIDData_Pic4.png" alt="训练与预取队列怎样同时推进" width="624" height="156" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 训练与预取队列怎样同时推进　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2021/10/RAPIDData_Pic4.png">看原图</a> · <a href="https://developer.nvidia.com/blog/rapid-data-pre-processing-with-nvidia-dali/">出处</a></figcaption></figure>
+<p>对照上排准备中的批次和下排正在训练的批次。下一批已经在队列里时，前一批可能还没有算完。即便使用不同的数据加载框架，只要准备和消费能重叠，就要分别记取数进度和训练进度。</p>
+<p>把<code>[19200,19216)</code>按微批优先、同批内按数据路号升序排列。原来路号是<code>2d+e</code>，缩成一台八卡后只剩e。每路每个微批拿一条。为免混淆，微批也从0开始编号。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">原四路的微批号</th>
+<th scope="col">原来同批的四条</th>
+<th scope="col">新两路的微批号</th>
+<th scope="col">现在每批的两条</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>19200至19203</td>
+<td>0和1</td>
+<td>19200、19201与19202、19203</td>
+</tr>
+<tr>
+<td>1</td>
+<td>19204至19207</td>
+<td>2和3</td>
+<td>19204、19205与19206、19207</td>
+</tr>
+<tr>
+<td>2</td>
+<td>19208至19211</td>
+<td>4和5</td>
+<td>19208、19209与19210、19211</td>
+</tr>
+<tr>
+<td>3</td>
+<td>19212至19215</td>
+<td>6和7</td>
+<td>19212、19213与19214、19215</td>
+</tr>
+</tbody></table></div>
+<p>位置19206在本次更新中的偏移是6。用6除以4，商1余2，原来在微批1的第2号路。改用6除以2，商3余0，现在在微批3的第0号路。按上一节的映射，它从前段的旧进程4、5移到了新进程0、1。后段进程4、5接收的是它的激活，不能再领两条新样本。</p>
+<p>恢复后按微批和路号收集序号，每条输入只选一个代表进程上报。检查列表是否恰好等于19200至19215的有序序列，随后再查有效位置总数是否为8192。单看总数抓不住把19206取了两次、把19207漏掉一次的错误。</p>
+<h2>3 数据集打乱过，还能按序号找吗</h2>
+<p>序号指训练计划里的位置。若先把文档打乱，第19206个位置上放的可能是另一份源文档。要把位置还原成内容，需要知道那一轮到底用了哪份数据、怎样排序、怎样把短文本拼成长序列。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">数据形式</th>
+<th scope="col">和检查点一起记录什么</th>
+<th scope="col">恢复后如何核对</th>
+</tr></thead><tbody>
+<tr>
+<td>固定长度、可按下标读取</td>
+<td>数据版本、排序规则、轮次、全局下一位置</td>
+<td>重建顺序，从已提交位置截取下一组</td>
+</tr>
+<tr>
+<td>随机打乱的分布式采样</td>
+<td>随机种子、轮次、补齐和丢尾规则、已消费的全局位置</td>
+<td>先还原全局顺序，再按新路数拆分</td>
+</tr>
+<tr>
+<td>多分区流式读取</td>
+<td>各分区已提交的偏移、合并次序、打乱缓冲内容或可重放起点</td>
+<td>先查历史数据仍可读，再按记录重建缓冲</td>
+</tr>
+<tr>
+<td>多文档拼接</td>
+<td>未用完的词元、文档内位置、分隔符和掩码规则</td>
+<td>核对下一条序列的首尾词元、标签和计分掩码</td>
+</tr>
+</tbody></table></div>
+<p>举个拼接例子。上一条序列还差12个词元，加载器取来一篇40个词元的短文，填进去12个，剩余28个留给下一条。如果只记录“这篇读完了”，重启后会丢掉28个。若从头读这篇又会重复12个。可以保存余下的内容，也可以保存文档版本和准确的文档内偏移，前提是能按同样的分词规则重建。</p>
+<p>使用<code>DistributedSampler</code>时，按文档在每轮创建迭代器前调用<code>set_epoch</code>，解决的是哪一轮用哪套打乱顺序。轮内已经走了多远还得另记。换了副本数，尾部补齐的样本也可能变化。要是每路直接跳过旧的本地批数，所有路加起来跳过的样本数就变了。</p>
+<h2>4 相同的种子，为什么会得到另一张掩码</h2>
+<p>假定训练时对输入做随机遮盖。旧第2号路先处理19202，再处理19206。新第0号路先处理19200、19202、19204，接下来才轮到19206。哪怕两路都从同一个初始种子出发，每条样本恰好消耗一个随机数，19206原来取第二个，现在却要取第四个。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要还原的随机行为</th>
+<th scope="col">原布局重启时</th>
+<th scope="col">改成八卡时</th>
+</tr></thead><tbody>
+<tr>
+<td>样本打乱</td>
+<td>恢复轮次与打乱策略</td>
+<td>先还原同一段全局顺序</td>
+</tr>
+<tr>
+<td>加载器中的随机增强</td>
+<td>核对工作进程的随机生成器和预取进度</td>
+<td>可让增强由全局样本位置确定</td>
+</tr>
+<tr>
+<td>模型中的Dropout</td>
+<td>恢复参与计算的CPU、设备和专用生成器状态</td>
+<td>检查张量形状、随机流分配与调用次数是否改变</td>
+</tr>
+<tr>
+<td>路由扰动和随机采样</td>
+<td>核对是否启用，恢复对应随机流</td>
+<td>单独比较路由结果和每位专家的输入数</td>
+</tr>
+</tbody></table></div>
+<p>种子决定随机序列从哪儿开始，生成器状态还包含走到了哪里。同一布局重启时，先完成可能消耗随机数的初始化，再在各随机流第一次用于重放前恢复状态。数据加载器可能在创建迭代器时就取随机数，应按各自的消费顺序恢复。只把模型所在设备的状态写回来，覆盖不了Python、NumPy或独立生成器已经做过的选择。</p>
+<h2>5 怎样知道偏差从哪里出现</h2>
+<p>若希望一条样本换到另一条路后仍得到相同增强，可以从训练一开始就给每次增强分配确定的随机输入。以训练种子、轮次、全局位置、增强操作编号和同一位置的视图编号为依据，用约定的稳定编码为独立生成器提供种子。这样，19206之前排了几条其他样本就不再影响本次增强。已有作业若一直按工作进程顺序取随机数，临时换用新规则也不会自动复原旧结果。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">隔离对照</th>
+<th scope="col">先保持哪些条件</th>
+<th scope="col">第一次出现差异时查什么</th>
+</tr></thead><tbody>
+<tr>
+<td>两机16卡原布局重启</td>
+<td>同一版本、同一布局、同一批输入</td>
+<td>序号与内容、随机状态、恢复先后次序</td>
+</tr>
+<tr>
+<td>H200八卡重排</td>
+<td>固定16条输入和标签，暂时关闭可控的随机扰动</td>
+<td>分片、掩码、损失分母、归约方式</td>
+</tr>
+<tr>
+<td>逐项恢复随机行为</td>
+<td>先开输入增强，再按模型逐项开启</td>
+<td>从第一处变化的样本、层和掩码追起</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.pytorch.org/docs/2.15/notes/randomness.html">PyTorch可复现性说明</a>也提醒，不同平台和软件版本之间没有完全复现的保证。即使所有输入相同，改变归约次序也可能引入浮点差异。先把能精确比较的样本、标签和状态逐项查清，再按基线误差检查数值。关闭随机行为的结果只用于定位原因，最终还得在计划使用的训练条件下验收。</p>
+<h2>6 从19208开始，过一会儿会自己追平吗</h2>
+<p><strong>练习。</strong> 重启后的两路各累积八次，第一条误从19208开始。第1201次更新结束后，仪表盘显示16条序列、8192个有效位置。下一条会是多少？此时直接把游标拨回正确位置是否可行？</p>
+<p><strong>核对。</strong> 错误更新消费了19208至19223，下一条是19224。应有的19200至19207没有参与，原本要留给下一次的19216至19223已经提前用了。仅把游标拨回19216会重复这八条，权重和两份Adam矩也已改变。应回到最近可信的共同边界，按正确顺序重放，并在第1201次成功更新后核对下一位置为19216。</p>
+<footer><a href="#unit-05">上一节<br><strong>05 H200上原来的八个进程，为什么不能直接继续训练</strong></a><a href="#unit-07">下一节<br><strong>07 损失更低的那份作业，为什么反而不能接着跑</strong></a></footer></article>
+<article id="unit-07" data-quiz="05-面试题收集/分布式训练检查点与故障恢复实战追问.md">
+<div class="meta"><span>首步验收</span><span>第7节 / 共8节</span></div>
+<h1 tabindex="-1">07 损失更低的那份作业，为什么反而不能接着跑</h1><p>第1201次更新开始前，有人发来三条记录。甲和乙的损失都是0.01581049，丙只有0.01536572。三份作业都没有报错。假如只留一份，选谁？</p>
+<p>先别按大小排序。损失同时取决于参数和这次拿到的样本。它还没用到优化器里过去1200次积累的历史。先找一份连续训练的结果，按计算顺序逐项比较。</p>
+<section class="lab compile" id="try-7">
+<h2>试一试，损失变小就能接着跑吗</h2><p>固定第1200次更新后的权重。下表选自recovery_step.py在PyTorch 1.12.1 CPU双精度下的一次运行。连续训练用四路，恢复实验用两路，比较同一次更新。</p>
+<div class="tools"><label>恢复方式<select id="branch"><option>完整恢复</option><option>重置Adam</option><option>错用预取位置</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 留下一个能重复提问的对照</h2>
+<p>故障已经发生，去哪里找一份没中断的训练？在计划内演练时，可以提前留。让十六卡完成第1200次更新，保存一份独立快照。原作业沿原布局多跑一步，留下输入、输出和参数变化的记录。再让隔离的恢复作业读取那份快照，重复这一步。两份作业分别写入自己的目录。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">分支</th>
+<th scope="col">从哪里开始</th>
+<th scope="col">怎么取下一批</th>
+<th scope="col">想排除哪类问题</th>
+</tr></thead><tbody>
+<tr>
+<td>连续训练</td>
+<td>进程内仍在使用的状态</td>
+<td>四路各四条</td>
+<td>给出参照</td>
+</tr>
+<tr>
+<td>原样重启</td>
+<td>同一次提交，还是十六卡</td>
+<td>四路各四条</td>
+<td>写盘、加载、初始化是否破坏了状态</td>
+</tr>
+<tr>
+<td>缩容重启</td>
+<td>同一次提交，换成八卡</td>
+<td>两路各八条</td>
+<td>改变分片、组成员或累积次数是否引入差错</td>
+</tr>
+</tbody></table></div>
+<p>若原样重启就错了，先查存取。此时同时调整并行组会增加排查难度。若事故现场只有八卡且没留对照，仍能核对清单、样本清单和不变量，也能用小模型复现代码路径。把“未取得原布局的下步结果”写进交接记录，保留这个证据缺口。</p>
+<h2>2 在电脑上跑完1201次更新</h2>
+<p>在本节所在目录，用已有PyTorch的Python环境运行<a href="11-机器学习与深度学习基础/分布式训练检查点与故障恢复实战/recovery_step.py">首步对照程序</a>。</p>
+<pre tabindex="0"><code>python3 recovery_step.py
+</code></pre>
+<p>为了让一次运行足够快，程序用一条直线代替大模型。第i条样本的输入是<code>(i % 23 - 11) / 11</code>，目标是<code>0.7 × 输入 + 0.2 + (i % 17 - 8) / 40</code>，百分号表示取余。要学的是斜率和截距，两个参数从零开始。每次用16个点的平均平方误差更新Adam，学习率0.01。</p>
+<p>这里一条序列只用一个回归点表示，保留样本编号和等权平均这个条件。没有512个位置的真实文本，也没有随机层。前1200次按整批训练。最后一次才把16个误差按列分成四路或两路。各路在同一个CPU进程里计算，跳过真实通信。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">按文件里的哪个名字找</th>
+<th scope="col">读代码时检查什么</th>
+</tr></thead><tbody>
+<tr>
+<td><code>fresh</code></td>
+<td>新参数和新优化器绑定的是同一个张量吗</td>
+</tr>
+<tr>
+<td><code>errors</code></td>
+<td>即使用同一份参数，换个起点会不会换掉样本</td>
+</tr>
+<tr>
+<td><code>saved</code></td>
+<td>权重做独立拷贝，Adam状态做深拷贝，连续分支向前更新会不会改到保存值</td>
+</tr>
+<tr>
+<td><code>update</code></td>
+<td>先算每路的局部均值梯度，再对各路平均，最后只调用一次优化器</td>
+</tr>
+</tbody></table></div>
+<p>可以在纸上拿四个误差试一次。两路各拿两条，第一路拿第0和第2条，第二路拿第1和第3条。每路除以2，路之间又除以2，每条恰好占四分之一。若两路有效位置不等，改为全局求和再按总有效数归一化，同时核对框架已有的归约系数。</p>
+<h2>3 抓住第一次发生分歧的时刻</h2>
+<p>下面是一次PyTorch 1.12.1、CPU双精度的实际运行结果。损失在更新前计算，参数差在更新后计算。最大绝对差取两个参数中偏离连续分支较大的那个。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">分支</th>
+<th scope="col">起始编号</th>
+<th scope="col">更新前损失</th>
+<th scope="col">更新后Adam步数</th>
+<th scope="col">更新后参数最大绝对差</th>
+</tr></thead><tbody>
+<tr>
+<td>连续训练</td>
+<td class="right">19200</td>
+<td class="right">0.015810494803</td>
+<td class="right">1201</td>
+<td class="right">作为参照</td>
+</tr>
+<tr>
+<td>甲，完整恢复</td>
+<td class="right">19200</td>
+<td class="right">0.015810494803</td>
+<td class="right">1201</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>乙，丢掉Adam历史</td>
+<td class="right">19200</td>
+<td class="right">0.015810494803</td>
+<td class="right">1</td>
+<td class="right">0.01042180</td>
+</tr>
+<tr>
+<td>丙，错用预取位置</td>
+<td class="right">19232</td>
+<td class="right">0.015365722268</td>
+<td class="right">1201</td>
+<td class="right">0.0001474053</td>
+</tr>
+</tbody></table></div>
+<p>甲的梯度最大绝对差约为1.73×10⁻¹⁸，两个参数更新后的差恰好为零。不同加法顺序引入的细小差异，在这一次舍入后没有改变权重。换一台电脑或一个版本，最后几位可以不同。</p>
+<p>乙的梯度也只差约1.73×10⁻¹⁸。把日志多翻一行，Adam里的一阶矩已经差了约0.00317。乙用刚初始化的历史解释一个训练了1200步才得到的梯度，更新方向和幅度都可能变化。<a href="https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html">PyTorch保存与加载教程</a>中把优化器状态和模型状态分别保存，原因就在这里。</p>
+<p>丙甚至没有资格和甲比较这次的损失。它从19232开始，面对另一组点。19200至19231都被越过了。把起点纠正后，从未被这次尝试修改的原始快照重做，才能继续比较。</p>
+<h2>4 把两个参数的验法带回二十四层</h2>
+<p>原来A100上的前12层，在新H200布局里由新进程0至3负责。拿旧进程5和新进程5直接相减，可能连层都没对齐。比较时先写出层名、参数名、张量切片和全局区间，然后取同一范围的数。记录摘要时保留元素数和非有限值个数，别让几个异常值藏在均值里。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">第一处差异</th>
+<th scope="col">先固定什么</th>
+<th scope="col">下一步查哪里</th>
+</tr></thead><tbody>
+<tr>
+<td>输入编号不同</td>
+<td>提交位置、排序和批量</td>
+<td>取数队列、采样器、分片尾部补齐</td>
+</tr>
+<tr>
+<td>编号相同，首层输出不同</td>
+<td>实际输入、掩码和加载后的权重</td>
+<td>词元拼接、随机流、参数类型转换</td>
+</tr>
+<tr>
+<td>前向相同，归约后梯度成倍变化</td>
+<td>有效词元数、累积次数</td>
+<td>局部损失系数与跨路平均是否重复</td>
+</tr>
+<tr>
+<td>梯度相同，更新量变化</td>
+<td>裁剪结果、每组学习率</td>
+<td>一阶矩、二阶矩、步数和参数绑定</td>
+</tr>
+<tr>
+<td>第一次一致，第二次偏离</td>
+<td>第二批输入与调度器计数</td>
+<td>预取残留、学习率切换、缩放器更新顺序</td>
+</tr>
+</tbody></table></div>
+<p>真正的MoE还有一层区别。换了微批分组，即使全局16条样本没变，单次路由经过的词元集合也会变。若专家容量按微批限制，丢弃的词元可能不同。先拿同一组小输入关闭容量截断做定位，再把真实策略恢复，核对各专家入选、丢弃和回收的数量。若算法本身改变，别靠放宽误差把它判成同一结果。</p>
+<h2>5 哪些字段必须完全一样</h2>
+<figure><button class="zoom" aria-label="放大图片，首次生成保存计划与复用计划时的训练吞吐"><img src="https://pytorch.org/wp-content/uploads/2025/04/fg1-2.png" alt="首次生成保存计划与复用计划时的训练吞吐" width="1600" height="912" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · 首次生成保存计划与复用计划时的训练吞吐　<a href="https://pytorch.org/wp-content/uploads/2025/04/fg1-2.png">看原图</a> · <a href="https://pytorch.org/blog/6x-faster-async-checkpointing/">出处</a></figcaption></figure>
+<p>红框与紫框展示了一次训练中保存计划对吞吐的影响。纵轴记录每秒处理量，不能据此断言下一步的损失或参数是否正确。给吞吐低谷标出保存事件，另取相同输入核对数值。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">检查对象</th>
+<th scope="col">判定办法</th>
+</tr></thead><tbody>
+<tr>
+<td>提交编号、逻辑位置、数据版本</td>
+<td>逐项相同，任何一处不同先停</td>
+</tr>
+<tr>
+<td>整步样本与有效掩码</td>
+<td>把各路按全局位置还原后比较，允许分到不同的卡</td>
+</tr>
+<tr>
+<td>未转换的同类型权重与历史</td>
+<td>在相同逻辑区间逐元素核对，排除拼片错误</td>
+</tr>
+<tr>
+<td>重新计算的浮点量</td>
+<td>预先确定绝对和相对误差，记录最大差出现在哪一层</td>
+</tr>
+<tr>
+<td>速度与峰值显存</td>
+<td>完成正确性验收后，用相同有效工作量、预热条件和统计窗口比较</td>
+</tr>
+</tbody></table></div>
+<p>CPU程序把绝对误差设为10⁻¹²，相对误差为零。这个门槛只给本题用。真实作业先在固定布局下重复相同输入，再对照小规模高精度结果和业务可接受的误差。遇到NaN或无穷先追首个异常算子。<a href="https://docs.pytorch.org/docs/2.15/notes/randomness.html">可复现性说明</a>列出了跨版本、平台和算法选择的限制。</p>
+<h2>6 练习，少除了一次还是多除了一次</h2>
+<p>缩容后两路分别得到局部平均梯度2和6。通信已经执行平均，应用又按两路除了一次。现在日志里会出现什么值？</p>
+<p>第一次平均得到4，第二次除以2变成2。若只打印最后的梯度，很难区分是归约出了问题，还是反向就算小了。把日志放在归约前、归约后和裁剪前三处，依次应看到两路的2与6、两路相同的4、两路相同的4。若最后变成2，就去查归约后的处理。</p>
+<p>再问一步。梯度小了一半，Adam更新量也必然小一半吗？一阶矩和二阶矩都会参与，过去1200次的历史也还在。先比较梯度，再单独比较更新量，不能拿后者反推前者。</p>
+<footer><a href="#unit-06">上一节<br><strong>06 加载器已经取到19231，为什么还要从19200开始</strong></a><a href="#unit-08">下一节<br><strong>08 两台八卡停了一台，怎样证明剩下的八卡能接手</strong></a></footer></article>
+<article id="unit-08" data-quiz="05-面试题收集/分布式训练检查点与故障恢复实战追问.md">
+<div class="meta"><span>恢复演练</span><span>第8节 / 共8节</span></div>
+<h1 tabindex="-1">08 两台八卡停了一台，怎样证明剩下的八卡能接手</h1><p>告警发生时，八卡A100失去联系，八卡H200在等待下一段通信。存储里有已提交的第1200次更新，还有一份写入时间更晚的重试目录。值班同事说，先把H200上的八个进程拉起来，训练别停太久。</p>
+<p>八张卡都亮起来时，可以宣布恢复了吗？这一节从第一次告警开始计时，一直跟到新作业完成可核对的更新，并且它自己写出的检查点也能再读回来。</p>
+<section class="lab compile" id="try-8">
+<h2>试一试，哪些恢复操作可以同时做</h2><p>检测故障1分钟，申请八卡2分钟。拿到卡后读取分片、准备数据，两者可以并行。都完成后加载1分钟，首步验收2分钟。假设并行时没有资源争用。</p>
+<div class="tools"><label>读取分片（分钟）<select id="readMins"><option>4</option><option>1</option><option>2</option><option>8</option></select></label><label>准备数据（分钟）<select id="dataMins"><option>2</option><option>1</option><option>4</option><option>8</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 谁先停止写入，谁来接手</h2>
+<figure><button class="zoom" aria-label="放大图片，从中断到重新加载检查点的职责划分"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/11/image5.webp" alt="从中断到重新加载检查点的职责划分" width="1999" height="478" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 从中断到重新加载检查点的职责划分　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/11/image5.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/keep-distributed-training-running-with-automated-workload-recovery/">出处</a></figcaption></figure>
+<p>沿虚线看，故障前执行过的第3、4步在重启后又出现了一次。上方标出的检测、归因、隔离和重启由平台负责，右边的加载交给训练应用。这里借用图中的职责划分，演练不要求两台机器已安装图中的产品。</p>
+<p>失联有几种可能。旧作业可能已经退出，也可能只是控制面看不见它，旧进程仍能接触同一份存储。新旧作业若同时修改“最近可用”记录，一份过时的重试也可能被当成最新结果。</p>
+<p>把下面的表当成桌面演练，在纸上模拟各项证据。无需中断正在运行的服务。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">看到的现象</th>
+<th scope="col">下一份证据</th>
+<th scope="col">现在能做的事</th>
+</tr></thead><tbody>
+<tr>
+<td>H200端集合通信超时</td>
+<td>两边最后成功的更新、微批和操作号</td>
+<td>确认先停的是哪一侧，保留原始时间线</td>
+</tr>
+<tr>
+<td>A100没有回报</td>
+<td>调度器事件、节点健康记录、此前的显存和进程退出记录</td>
+<td>区分节点失联和应用单进程退出</td>
+</tr>
+<tr>
+<td>旧作业可能还有写权限</td>
+<td>当前写入者、租约代次、提交服务记录</td>
+<td>让新尝试使用独立目录，未排除旧写入前不切换公共指针</td>
+</tr>
+<tr>
+<td>清单里有只留在A100本机的必要分片</td>
+<td>共享副本位置、可达性和完整性</td>
+<td>缺片时停在加载前，回查上一份完整提交</td>
+</tr>
+</tbody></table></div>
+<p>一种可行的设计是由提交服务为每次接管分配递增代次。更新公共记录时，存储侧检查提交者仍持有当前代次，并比较原记录版本。旧进程即便迟到也不能覆盖新记录。仅在目录名里多写一个编号，挡不住两个进程同时更新同一指针。</p>
+<p>重新启动进程组后，八个进程都按新配置建组。原来H200上的进程不应一边等旧集合通信结束，一边接入新组。<a href="https://docs.pytorch.org/docs/2.15/elastic/run.html">torchrun的故障与成员变化说明</a>解释了进程重启和重新分配编号。模型如何重分片，仍由训练应用及其检查点实现处理。</p>
+<h2>2 给检查点安排四次故障</h2>
+<p>在本节所在目录运行<a href="11-机器学习与深度学习基础/分布式训练检查点与故障恢复实战/recovery_lab.py">分片实验</a>。第一行读正常记录，后面四行各启动一次独立的故障实验。程序只在内存里改合成分片，不接触真实检查点。故障命令预期以状态码2退出，可逐条运行。</p>
+<pre tabindex="0"><code>python3 recovery_lab.py
+python3 recovery_lab.py --fault missing
+python3 recovery_lab.py --fault corrupt
+python3 recovery_lab.py --fault wrong-step
+python3 recovery_lab.py --fault duplicate
+</code></pre>
+<p>先遮住表中最后两列，想想只比较文件数量能发现哪几种故障。注入的目标都是旧进程5保管的一阶矩，逻辑区间为第12到17号元素。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">输入</th>
+<th scope="col">观察到什么</th>
+<th scope="col">能否开始更新</th>
+</tr></thead><tbody>
+<tr>
+<td>正常</td>
+<td>新3号的m从112到123，前六格来自旧5号</td>
+<td>还得检查数据与第一次更新</td>
+</tr>
+<tr>
+<td>missing</td>
+<td>少了旧5号的m，权重依然齐全</td>
+<td>停止，找回同次保存的缺片</td>
+</tr>
+<tr>
+<td>corrupt</td>
+<td>长度不变，内容校验失败</td>
+<td>停止，重读可信副本并重新校验</td>
+</tr>
+<tr>
+<td>wrong-step</td>
+<td>读入1199步的矩，其他片属于1200步</td>
+<td>停止，按提交清单取同代状态</td>
+</tr>
+<tr>
+<td>duplicate</td>
+<td>同一个逻辑分片出现两次</td>
+<td>停止，查明清单为何重复</td>
+</tr>
+</tbody></table></div>
+<p>程序按预期的字段、进程、步数、区间和校验值检查。这是一个刻意缩小的例子，CRC32只用来演示意外损坏。真实检查点还要核对写入尝试、模型版本、完整参数路径、张量类型和存储访问范围。同一步的两次保存也可能内容不同。上一节的CPU程序负责验证优化器如何使用这些状态，两份实验各自只覆盖恢复过程的一段。</p>
+<h2>3 做一次有退路的接管</h2>
+<p>先把恢复演练与正式训练隔开。保留已验证的第1200次提交和清单，给演练单独的输出位置。若恢复失败，重新从这一代开始，避免在已经被试跑修改的参数上重复加载部分状态。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">顺序</th>
+<th scope="col">八卡H200上的验收项</th>
+<th scope="col">触发暂停的条件</th>
+</tr></thead><tbody>
+<tr>
+<td>1 确认容量</td>
+<td>每张卡核对可供作业使用的显存，查主机暂存空间</td>
+<td>第五节假设下，预留后不足76GiB，或加载缓冲仍与反向共存却未重算峰值</td>
+</tr>
+<tr>
+<td>2 确认分组</td>
+<td>前后两段各四张卡，两路张量切片、两路稠密输入，专家副本只剩一套</td>
+<td>任一进程仍等待旧十六卡组，或专家编号覆盖不全</td>
+</tr>
+<tr>
+<td>3 读回历史</td>
+<td>按参数和全局区间比对权重、两个矩和步数，同时检查学习率等状态</td>
+<td>出现缺片、重叠、非预期的类型转换或步数不符</td>
+</tr>
+<tr>
+<td>4 还原下一批</td>
+<td>从19200开始，8个微批各2条，合计8192个有效位置</td>
+<td>出现重号、缺号、跨轮次补齐或掩码变化未解释</td>
+</tr>
+<tr>
+<td>5 验收下一步</td>
+<td>按第七节比较损失、梯度、矩和参数变化</td>
+<td>第一处差异超出事先确定的范围</td>
+</tr>
+<tr>
+<td>6 再存再读</td>
+<td>另存1201，读回后下一位置应为19216，继续核对第1202步</td>
+<td>能读旧十六卡检查点，却读不回新八卡保存的内容</td>
+</tr>
+</tbody></table></div>
+<p>如果只剩A100，先重新核对每张卡的可用显存。设备名称不能代替显存读数。必要时等另一台恢复，或单独验证新的分片、重计算或卸载方案。把每路单微批从一条再减半，并不适用于本题的整条序列输入。</p>
+<h2>4 恢复慢，先算哪条路径决定开工时间</h2>
+<p>看下面这份合成记录。读取分片依赖资源到位，准备下一批数据也依赖资源到位。两边可以分别分配主机缓冲，题设里互不抢带宽。训练程序约定两边都就绪才开始装入设备，加载过程含分片重组。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">任务</th>
+<th scope="col">耗时</th>
+<th scope="col">串行结束时刻</th>
+<th scope="col">两项准备并行时的结束时刻</th>
+</tr></thead><tbody>
+<tr>
+<td>发现故障并确认旧作业被隔离</td>
+<td class="right">1分钟</td>
+<td class="right">1</td>
+<td class="right">1</td>
+</tr>
+<tr>
+<td>获得八卡、重新建组</td>
+<td class="right">2分钟</td>
+<td class="right">3</td>
+<td class="right">3</td>
+</tr>
+<tr>
+<td>从存储读齐所需分片</td>
+<td class="right">4分钟</td>
+<td class="right">7</td>
+<td class="right">7</td>
+</tr>
+<tr>
+<td>核对游标、准备首批数据</td>
+<td class="right">2分钟</td>
+<td class="right">9</td>
+<td class="right">5</td>
+</tr>
+<tr>
+<td>装入设备、复核状态</td>
+<td class="right">1分钟</td>
+<td class="right">10</td>
+<td class="right">8</td>
+</tr>
+<tr>
+<td>完成首步并核对</td>
+<td class="right">2分钟</td>
+<td class="right">12</td>
+<td class="right">10</td>
+</tr>
+</tbody></table></div>
+<p>右边的第5分钟早于第7分钟。数据准备与读取从第3分钟同时开始，等待较慢的一边即可。总耗时为<code>1 + 2 + max(4,2) + 1 + 2 = 10</code>分钟。若把数据准备从2分钟加速到1分钟，仍是10分钟。读取从4分钟缩到1分钟后，数据准备才会决定何时加载。</p>
+<p>要是并发后读取拖到7分钟，整段反而需要13分钟。到存储端查每秒有效读出字节，再对照两项任务同时活跃的区间。最后分别记录首步验收时间和再存再读完成时间。表中10分钟只计到首步，尚未计入第6项验收。</p>
+<h2>5 是该多存几次，还是让每次保存更快</h2>
+<figure><button class="zoom" aria-label="放大图片，保存间隔和浪费的训练时间"><img src="https://pytorch.org/wp-content/uploads/2026/04/unnamed-3-1.png" alt="保存间隔和浪费的训练时间" width="863" height="620" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>PyTorch官方原图 · 保存间隔和浪费的训练时间　<a href="https://pytorch.org/wp-content/uploads/2026/04/unnamed-3-1.png">看原图</a> · <a href="https://pytorch.org/blog/optimizing-effective-training-time-for-metas-internal-recommendation-ranking-workloads/">出处</a></figcaption></figure>
+<p>图上固定了每次阻塞15秒、每天故障3次。左侧频繁保存，右侧重做较多。曲线最低处只对图中的取值有意义，下面换一组数重新估算。</p>
+<p>假设每次保存让训练停6秒，平均每6小时中断一次。按有效训练时间每隔T秒做一次同步保存。假设中断均匀落在两次保存之间，一次平均损失T除以2秒。暂时忽略固定重启成本和保存时再次故障的情形。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">间隔</th>
+<th scope="col">每小时保存阻塞</th>
+<th scope="col">摊到每小时的重做时间</th>
+<th scope="col">两项合计</th>
+</tr></thead><tbody>
+<tr>
+<td>2分钟</td>
+<td class="right">30×6=180秒</td>
+<td class="right">60÷6=10秒</td>
+<td class="right">190秒</td>
+</tr>
+<tr>
+<td>8分钟</td>
+<td class="right">7.5×6=45秒</td>
+<td class="right">240÷6=40秒</td>
+<td class="right">85秒</td>
+</tr>
+<tr>
+<td>30分钟</td>
+<td class="right">2×6=12秒</td>
+<td class="right">900÷6=150秒</td>
+<td class="right">162秒</td>
+</tr>
+</tbody></table></div>
+<p>7.5次是长时间运行后的小时平均。想看最低点，可把合计写成<code>21600/T + T/12</code>秒。这两项的乘积固定，当两项相等时和最小，得到T约509秒，即8分29秒。只把它当成试验起点。采用异步保存后，应量到真正阻塞训练的时间、后台干扰和最近一次可恢复提交的年龄。后台长期写不完时，“每两分钟发起一次”仍可能倒退几十分钟。</p>
+<h2>6 交班题，旧节点回来了</h2>
+<p>第1201次更新刚通过检查，A100恢复联系。它带回来一组修改时间更晚的文件，里面也写着1201。能把这组文件并进H200刚保存的检查点吗？</p>
+<p>先分别保留。核对两个尝试的父提交、写入资格、执行布局和数据区间。即使都从1200出发，两边可能使用了不同的随机序列和归约顺序。若H200分支是认可的继续训练分支，按它自己的完整提交重新读回，确认下一条是19216。旧文件只用于调查。将来恢复十六卡也应从同一个获准的完整提交重新分片。</p>
+<p>交班时给出可以复查的结论。写明从哪一代恢复、重算了哪几条、第一步对照取自何处、哪些状态还没核实、首步花了多久，以及八卡新检查点能否再次加载。缺了最后一项，就还不知道下一次故障能不能接着跑。</p>
+<footer><a href="#unit-07">上一节<br><strong>07 损失更低的那份作业，为什么反而不能接着跑</strong></a><a href="05-面试题收集/分布式训练检查点与故障恢复实战追问.md">复盘<br><strong>八组训练恢复追问</strong></a></footer></article></main>
+<aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
+  document.title = title.textContent + ' · 分布式训练检查点与故障恢复实战';
+  headings = [...current.querySelectorAll('h2')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '节';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+
+;(()=>{
+const data={"src":{"w":{"0":[1,0,6,0,0],"1":[1,0,6,1,1],"2":[1,0,6,2,2],"3":[1,0,6,3,3],"4":[1,0,6,4,4],"5":[1,0,6,5,5],"6":[3,6,12,0,6],"7":[3,6,12,1,7],"8":[3,6,12,2,8],"9":[3,6,12,3,9],"10":[3,6,12,4,10],"11":[3,6,12,5,11],"12":[5,12,18,0,12],"13":[5,12,18,1,13],"14":[5,12,18,2,14],"15":[5,12,18,3,15],"16":[5,12,18,4,16],"17":[5,12,18,5,17],"18":[7,18,24,0,18],"19":[7,18,24,1,19],"20":[7,18,24,2,20],"21":[7,18,24,3,21],"22":[7,18,24,4,22],"23":[7,18,24,5,23]},"m":{"0":[1,0,6,0,100],"1":[1,0,6,1,101],"2":[1,0,6,2,102],"3":[1,0,6,3,103],"4":[1,0,6,4,104],"5":[1,0,6,5,105],"6":[3,6,12,0,106],"7":[3,6,12,1,107],"8":[3,6,12,2,108],"9":[3,6,12,3,109],"10":[3,6,12,4,110],"11":[3,6,12,5,111],"12":[5,12,18,0,112],"13":[5,12,18,1,113],"14":[5,12,18,2,114],"15":[5,12,18,3,115],"16":[5,12,18,4,116],"17":[5,12,18,5,117],"18":[7,18,24,0,118],"19":[7,18,24,1,119],"20":[7,18,24,2,120],"21":[7,18,24,3,121],"22":[7,18,24,4,122],"23":[7,18,24,5,123]},"v":{"0":[1,0,6,0,200],"1":[1,0,6,1,201],"2":[1,0,6,2,202],"3":[1,0,6,3,203],"4":[1,0,6,4,204],"5":[1,0,6,5,205],"6":[3,6,12,0,206],"7":[3,6,12,1,207],"8":[3,6,12,2,208],"9":[3,6,12,3,209],"10":[3,6,12,4,210],"11":[3,6,12,5,211],"12":[5,12,18,0,212],"13":[5,12,18,1,213],"14":[5,12,18,2,214],"15":[5,12,18,3,215],"16":[5,12,18,4,216],"17":[5,12,18,5,217],"18":[7,18,24,0,218],"19":[7,18,24,1,219],"20":[7,18,24,2,220],"21":[7,18,24,3,221],"22":[7,18,24,4,222],"23":[7,18,24,5,223]}},"dst":{"w":{"0":[1,0,12,0,0],"1":[1,0,12,1,1],"2":[1,0,12,2,2],"3":[1,0,12,3,3],"4":[1,0,12,4,4],"5":[1,0,12,5,5],"6":[1,0,12,6,6],"7":[1,0,12,7,7],"8":[1,0,12,8,8],"9":[1,0,12,9,9],"10":[1,0,12,10,10],"11":[1,0,12,11,11],"12":[3,12,24,0,12],"13":[3,12,24,1,13],"14":[3,12,24,2,14],"15":[3,12,24,3,15],"16":[3,12,24,4,16],"17":[3,12,24,5,17],"18":[3,12,24,6,18],"19":[3,12,24,7,19],"20":[3,12,24,8,20],"21":[3,12,24,9,21],"22":[3,12,24,10,22],"23":[3,12,24,11,23]},"m":{"0":[1,0,12,0,100],"1":[1,0,12,1,101],"2":[1,0,12,2,102],"3":[1,0,12,3,103],"4":[1,0,12,4,104],"5":[1,0,12,5,105],"6":[1,0,12,6,106],"7":[1,0,12,7,107],"8":[1,0,12,8,108],"9":[1,0,12,9,109],"10":[1,0,12,10,110],"11":[1,0,12,11,111],"12":[3,12,24,0,112],"13":[3,12,24,1,113],"14":[3,12,24,2,114],"15":[3,12,24,3,115],"16":[3,12,24,4,116],"17":[3,12,24,5,117],"18":[3,12,24,6,118],"19":[3,12,24,7,119],"20":[3,12,24,8,120],"21":[3,12,24,9,121],"22":[3,12,24,10,122],"23":[3,12,24,11,123]},"v":{"0":[1,0,12,0,200],"1":[1,0,12,1,201],"2":[1,0,12,2,202],"3":[1,0,12,3,203],"4":[1,0,12,4,204],"5":[1,0,12,5,205],"6":[1,0,12,6,206],"7":[1,0,12,7,207],"8":[1,0,12,8,208],"9":[1,0,12,9,209],"10":[1,0,12,10,210],"11":[1,0,12,11,211],"12":[3,12,24,0,212],"13":[3,12,24,1,213],"14":[3,12,24,2,214],"15":[3,12,24,3,215],"16":[3,12,24,4,216],"17":[3,12,24,5,217],"18":[3,12,24,6,218],"19":[3,12,24,7,219],"20":[3,12,24,8,220],"21":[3,12,24,9,221],"22":[3,12,24,10,222],"23":[3,12,24,11,223]}},"four":{"19200":[0,0],"19201":[0,1],"19202":[0,2],"19203":[0,3],"19204":[1,0],"19205":[1,1],"19206":[1,2],"19207":[1,3],"19208":[2,0],"19209":[2,1],"19210":[2,2],"19211":[2,3],"19212":[3,0],"19213":[3,1],"19214":[3,2],"19215":[3,3]},"two":{"19200":[0,0],"19201":[0,1],"19202":[1,0],"19203":[1,1],"19204":[2,0],"19205":[2,1],"19206":[3,0],"19207":[3,1],"19208":[4,0],"19209":[4,1],"19210":[5,0],"19211":[5,1],"19212":[6,0],"19213":[6,1],"19214":[7,0],"19215":[7,1]}};
+const val=id=>Number(document.getElementById(id).value);
+const idx=id=>document.getElementById(id).selectedIndex;
+const num=n=>String(Number(n.toFixed(5)));
+const tr=(cells,tag)=>'<tr>'+cells.map(c=>'<'+tag+'>'+c+'</'+tag+'>').join('')+'</tr>';
+const result=(title,head,rows,note)=>'<strong>'+title+'</strong><div class="scroll" tabindex="0">'+
+ '<table><thead>'+tr(head,'th')+'</thead><tbody>'+rows.map(row=>tr(row,'td')).join('')+
+ '</tbody></table></div><p>'+note+'</p>';
+const experiments=[
+ ()=>{
+  const c=val('cursor'),miss=c-19200;
+  return result('从'+c+'开始会漏掉'+miss+'条样本',['恢复后的第一批16条','漏掉的序号','漏掉的有效位置'],
+   [[c+'至'+(c+15),miss?'19200至'+(c-1):'无',miss*512]],
+   ['前8条要重算。上一次的梯度还没用在参数上，这次只会生效一次。',
+    '19200至19207虽然做完反向，但检查点中没有它们产生的梯度。',
+    '预取只说明样本已被读出。直接跳到19232会越过两次更新所需的数据。'][idx('cursor')]);
+ },
+ ()=>{
+  const i=idx('adam'),m0=i?0:1,v0=i?0:2,t0=i===1?0:1;
+  const m=(m0-1)/2,v=(v0+1)/2,t=t0+1,k=1-0.5**t,a=m/k,b=v/k;
+  const next=0.9-0.1*a/Math.sqrt(b);
+  return result('更新后的参数为'+num(next),['时刻','一阶矩','二阶矩','计数'],
+   [['恢复时',m0,v0,t0],['加入梯度后',m,v,t],['偏差校正后',num(a),num(b),'沿用'+t]],
+   '先把校正后的一阶矩除以校正后二阶矩的平方根，再乘0.1，从参数中减去所得值。'+
+   ['过去的正梯度恰好抵消了本次负梯度。','优化器只看到本次负梯度，参数增大了0.1。','校正因子对了，但两项历史都丢了。'][i]);
+ },
+ ()=>{
+  const i=idx('snapshot');
+  return result(i?'拒绝加载，回查上一个已核实版本':'可加载，继续检查恢复结果',
+   ['读到的片数','同一次尝试','提交记录','内容校验'],
+   [[i===1?3:4,i===2?'否':'是',i===3?'无':'有',i===4?'失败':i===1?'不全':'逐片通过']],
+   ['这四项检查通过后，还应核对状态映射、样本游标与第一次更新。',
+    '清单声明了四片，只读到三片。先查读取错误与存储可见性。',
+    '两次保存的更新步数可以相同。分片必须和这次保存的清单逐项对应。',
+    '四片都在也不能推断已提交。写入方可能还在等待别的参与者。',
+    '文件可读也可能内容受损。保留异常版本供排查，避免混用其他尝试的单片。'][i]);
+ },
+ ()=>{
+  const field=document.getElementById('field').value,j=val('offset');
+  const source=data.src[field][j],target=data.dst[field][j];
+  const row=(name,[r,a,b,k,n])=>[name+r,'['+a+','+b+')',k,n];
+  return result(field+'['+j+']从旧进程'+source[0]+'交给新进程'+target[0],
+   ['进程','持有区间','本地下标','标记值'],[row('旧',source),row('新',target)],
+   '用位置'+j+'分别减去旧起点'+source[1]+'和新起点'+target[1]+'。换到另一个状态再验算，三种状态必须指向同一位置。');
+ },
+ ()=>{
+  const r=val('rank'),p=r>>2,e=(r>>1)&1,t=r&1;
+  const expert=8*p+2*e+t,dense=8*p+4*e+t;
+  return result('新进程'+r+'负责第'+(p?'13至24':'1至12')+'层，张量切片'+t,
+   ['负责的参数','旧分片来自哪些进程','新进程持有多少'],
+   [['专家'+(e?'8至15':'0至7'),expert+'、'+(expert+4),'每位专家的完整切片'],
+    ['稠密投影',dense+'、'+(dense+2),e?'切片的后半':'切片的前半']],
+   '专家分片按相同的p、e、t找两份旧状态。稠密参数沿四路数据切分，要按位置拼相邻的两片。');
+ },
+ ()=>{
+  const j=val('sample'),[m,lane]=data.four[j],[n,other]=data.two[j];
+  return result('样本'+j+'从微批'+m+'转到微批'+n,['作业','微批号','路号','批内总序号'],
+   [['十六卡',m,lane,4*m+lane],['八卡',n,other,2*n+other]],
+   '从19200开始数，样本在这16条中的序号为'+(j-19200)+'。路号和微批号可以变。随机增强若只取决于进程号，仍需单独检查增强结果。');
+ },
+ ()=>{
+  const i=idx('branch'),err=['0','1.042180e-02','1.474053e-04'][i];
+  const ref='0.015810494803';
+  return result('权重最大绝对差为'+err,['核对项','连续训练','恢复分支'],
+   [['起始序号',19200,i===2?19232:19200],['更新前损失',ref,i===2?'0.015365722268':ref],
+    ['更新后Adam计数',1201,i===1?1:1201],['梯度最大绝对差','基准',i===2?'6.363794e-03':'1.734723e-18']],
+   ['权重相同。改变求和顺序后，梯度最后几位仍有微小差异。',
+    '损失相同，更新却从Adam的第一步重新开始了。',
+    '读到不同的样本后，损失反而更小。要先查输入，再比较损失。'][i]);
+ },
+ ()=>{
+  const r=val('readMins'),d=val('dataMins'),wait=Math.max(r,d),a=6+r+d,b=6+wait;
+  return result('串行'+a+'分钟，并行'+b+'分钟',['从故障起计时','串行完成时刻','并行完成时刻'],
+   [['拿到八卡',3,3],['读完分片',3+r,3+r],['备好数据',3+r+d,3+d],
+    ['加载完毕',a-2,b-2],['首步验收完成',a,b]],
+   '单位为分钟。串行先读分片，再备数据。两项同时做能省'+(a-b)+'分钟。'+
+   (r===d?'两项一样长，只加快一项不会缩短总时间。':(r>d?'读分片':'备数据')+'更慢，加载要等它结束。'));
+ }
+];
+document.querySelectorAll('.compile').forEach((panel,i)=>{
+ const refresh=()=>{panel.querySelector('.answer').innerHTML=experiments[i]()};
+ panel.addEventListener('change',refresh);
+ panel.querySelector('button').onclick=()=>{panel.querySelectorAll('select').forEach(s=>s.selectedIndex=0);refresh()};
+ refresh();
+});
+})();
+</script>
+</body></html>
