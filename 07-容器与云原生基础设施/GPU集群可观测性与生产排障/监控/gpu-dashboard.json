@@ -1971,7 +1971,7 @@
       "id": 32,
       "type": "timeseries",
       "title": "首词元样本 · 五分钟",
-      "description": "依赖记录规则。先检查一秒桶是否存在且布局一致。",
+      "description": "依赖记录规则。五分钟内同一引擎的首词元计数和一秒桶抓取样本数不一致时，整个模型的一秒内曲线留空。空白不能按零次处理。",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
@@ -2339,8 +2339,8 @@
     {
       "id": 38,
       "type": "timeseries",
-      "title": "容器重启 · 全命名空间",
-      "description": "只看infra-lab，五分钟内按Pod身份。",
+      "title": "容器重启 · infra-lab命名空间",
+      "description": "只统计infra-lab内五分钟的重启增量。按Pod和容器区分，不随节点筛选变化。",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
@@ -2406,8 +2406,8 @@
     {
       "id": 39,
       "type": "timeseries",
-      "title": "最近终止为OOMKilled · 全命名空间",
-      "description": "需要KSM对应字段。与同一UID的重启结合，不覆盖CUDA OOM。",
+      "title": "最近终止为OOMKilled · infra-lab命名空间",
+      "description": "只查infra-lab，不随节点筛选变化。需要KSM对应字段，与同一UID的重启结合，不覆盖CUDA OOM。",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"

@@ -2122,7 +2122,7 @@ python3 -B benchmark_lab.py --input benchmark-example
 </tr>
 <tr>
 <td><code>requests.csv</code></td>
-<td>sent_ms从窗口起点计。first_ms和end_ms从单次发起计。input_tokens与output_tokens是词元数</td>
+<td><code>sent_ms</code>是相对窗口起点的发出时刻。<code>first_ms</code>、<code>end_ms</code>分别是从实发到首段可见正文、到请求终态的耗时。input_tokens与output_tokens是词元数</td>
 <td>完整回答记ok。超时、断流、错误和截断分别记timeout、broken、error和truncated</td>
 </tr>
 <tr>
@@ -2163,6 +2163,8 @@ python3 -B benchmark_lab.py --input benchmark-example
 <td>超时。即使耗时恰好等于上限，也没有交付</td>
 </tr>
 </tbody></table></div>
+<p><strong>挑一条发出时刻不为零的记录核对表头。</strong> 新版23号在第23×180＝4140毫秒发出，首段和完整结束分别发生在第4440和5140毫秒。CSV里的<code>first_ms=300</code>和<code>end_ms=1000</code>已经是耗时，直接与两个上限比较。只有检查请求是否落在观测窗口内，才用<code>sent_ms + end_ms</code>还原结束时刻。拿0号做这项检查容易漏错，因为它的时刻和耗时恰好相等。</p>
+<p>如果原始文件来自<a href="#unit-15">第15章的逐请求对账实验</a>，先按那一章的换算表处理。那份JSONL输入里的<code>end_ms</code>是时刻，同名的CSV列存的是耗时。</p>
 <p>每隔180毫秒发一条，最后一条在第17820毫秒发出，超时结束于第19820毫秒。分母是预先约定的完整20秒。若记录到窗口末还有在途请求，本程序会拒绝把跨窗记录算进这张表。实际平台还可单设排空期，明确区分按发起批次统计的延迟与按完成时刻统计的吞吐。</p>
 <h2>3 三种吞吐，三个不同的结论</h2>
 <div class="scroll" tabindex="0"><table><thead><tr>
@@ -2913,6 +2915,33 @@ echo $?
 <td>B压线完成，C在客户端超时</td>
 </tr>
 </tbody></table></div>
+<p><strong>同一个<code>end_ms</code>，为什么从2400变成了2000？</strong> 打开程序输出的<code>by_tool</code>，在<code>vllm</code>的<code>requests</code>里找B。程序已经把原始时刻换成了单次请求的耗时。若要按<a href="#unit-12">第12章的CSV</a>复算，可以用下表检查减法到底做了几次。各列单位均为毫秒。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">B的时间信息</th>
+<th scope="col">本章JSONL输入（本轮时刻）</th>
+<th scope="col">本章对账结果（实发后耗时）</th>
+<th scope="col">第12章<code>requests.csv</code>对应列</th>
+</tr></thead><tbody>
+<tr>
+<td>发出</td>
+<td><code>sent_ms=400</code></td>
+<td>另报<code>lag_ms=0</code>，表示准点发出</td>
+<td>保留原始<code>sent_ms=400</code></td>
+</tr>
+<tr>
+<td>首段正文</td>
+<td><code>visible_ms=900</code></td>
+<td><code>visible=500</code></td>
+<td><code>first_ms=500</code></td>
+</tr>
+<tr>
+<td>正常结束</td>
+<td><code>end_ms=2400</code></td>
+<td><code>end_ms=2000</code></td>
+<td><code>end_ms=2000</code></td>
+</tr>
+</tbody></table></div>
+<p>直接把2400和交付上限比较，会把B误判成迟到。拿对账结果再扣一次400，又会误报只用了1600毫秒。反过来用发出时刻加上耗时，应当能还原原始时刻。若没看到正文，JSONL用<code>null</code>，CSV的首段留空。这里只换算时间列，整份文件不能直接互导。两章的编号、窗口和请求数不同，JSONL也没有第12章需要的输入、输出词元数。</p>
 <p>本例只处理约定的文本流。推理片段可省，若有则先于或与正文同时抵达。正常结束要求有正文、有正常停止事件、随后收到结束标志，<code>done_ms</code>等于<code>end_ms</code>。超时则要求从实发到终态正好2500毫秒且没收到结束标志，哪怕一个事件都没到，也要为该编号保留一行。</p>
 <p>为什么目标是2000毫秒，却等到2500才报超时？前者用于评估体验，后者决定客户端何时放弃。若一条请求在2100毫秒正常收齐，仍要记成功，只是超过了交付目标。若只看到断流，找不到客户端超时记录，就保留“原因未知”，不要强行改成超时喂给程序。</p>
 <p>再让B晚发25毫秒，正文到达时刻变为920毫秒。从实际发出到正文只等了920−425＝495毫秒，按本章口径达标。从原定的400毫秒开始算，用户却等了520毫秒。两者相差的25毫秒正是客户端积压的时间。报告会把它单列为<code>lag_ms</code>。如果目标是衡量用户从排队开始的等待，就要同时查看这部分，把起点写进结论。</p>

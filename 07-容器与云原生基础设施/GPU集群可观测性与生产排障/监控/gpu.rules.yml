@@ -59,7 +59,23 @@ groups:
       - record: course:ttft_observations:increase5m
         expr: sum by (cluster,service,model_name) (increase(vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson"}[5m]))
       - record: course:ttft_within_1s:increase5m
-        expr: sum by (cluster,service,model_name) (increase(vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",le=~"1|1[.]0"}[5m]))
+        # 每个引擎只允许一个一秒桶。按原序列核对抓取样本数，先找未配对项，再屏蔽整个模型。
+        expr: |
+          sum by (cluster,service,model_name) (
+            increase(vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",le=~"1|1[.]0"}[5m])
+          )
+          unless on(cluster,service,model_name) (
+            (
+              count_over_time(vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson"}[5m])
+              or ignoring(le)
+              count_over_time(vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",le=~"1|1[.]0"}[5m])
+            )
+            unless ignoring(le) (
+              count_over_time(vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson"}[5m])
+              == ignoring(le)
+              count_over_time(vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",le=~"1|1[.]0"}[5m])
+            )
+          )
       - alert: CourseVllmScrapeMissing
         expr: absent(up{cluster="lab",job="vllm",service="lesson"} == 1)
         for: 1m

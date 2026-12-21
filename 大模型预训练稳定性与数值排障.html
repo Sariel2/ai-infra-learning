@@ -506,8 +506,8 @@ header #menu,header a{white-space:nowrap}
 <section class="lab compile" id="try-3">
 <h2>试一试，同样的八个位置，在哪一步出错</h2><p>对照stability_step.py的CPU结果。前两项把分数乘20000，转换后再用FP32计算损失。第三项在原损失上加一个初值为零的参数的平方根。最后一项保留原计算。</p>
 <div class="tools"><label>选择独立实验<select id="probe"><option>fp16</option><option>bf16</option><option>backward_inf</option><option>clean</option></select></label><button type="button">恢复题设</button></div>
-<div class="answer" aria-live="polite"></div></section><h2>1 把三个容易混淆的读数分开</h2>
-<p>第401次更新尚未提交，11号进程打印了一行异常。翻日志之前先分清读数的类型。第2节错一处标签，损失从0.018150变成0.518150。这个数比较大，但仍然能拿来做算术。下面两种数就不同了。</p>
+<div class="answer" aria-live="polite"></div></section><h2>1 把四种容易混淆的读数分开</h2>
+<p>第401次更新尚未提交，11号进程打印了一行异常。翻日志之前先分清读数的类型。第2节错一处标签，损失从0.018150变成0.518150。这个数比较大，但仍然能拿来做算术。再看下面四种读数，哪些会触发非有限值检查？</p>
 <div class="scroll" tabindex="0"><table><thead><tr>
 <th scope="col">读数</th>
 <th scope="col">在这个例子里怎么来的</th>
@@ -637,22 +637,53 @@ python3 -B stability_step.py --case backward_inf
 </tbody></table></div>
 <p>表中层号是定位演练。CPU程序只有小参数表。它报告的是<strong>已布置的观察点中首次发现异常的位置</strong>，并不能给出融合内核内部哪条指令先出问题。</p>
 <h2>5 把检查放进一次可控的重放</h2>
-<p>下面的函数用于检查一个应当全部有限的小张量。它只留下位置和数值类型，不保存输入文本。先在单进程重放中确认能捕获异常。</p>
+<p>下面的函数用于检查一个应当全部有限的小张量。它只留下张量名、位置和异常值，不保存输入文本。先猜一猜，分数矩阵里的异常能用行号、列号指出来，整批只有一个损失值时，该返回什么下标？</p>
 <pre tabindex="0"><code>import torch
 
 def first_bad(name, tensor):
     value = tensor.detach()
-    indices = (~torch.isfinite(value)).nonzero()
-    if not indices.numel():
+    mask = ~torch.isfinite(value)
+    if not mask.any():
         return None
-    index = indices[0].tolist()
+    index = mask.nonzero()[0].tolist()
     return name, index, str(value[tuple(index)].item())
 
 print(first_bad("scores", torch.tensor([[0., 80000.]]).half()))
+print(first_bad("loss", torch.tensor(float("nan"))))
+print(first_bad("loss", torch.tensor(float("inf"))))
+print(first_bad("loss", torch.tensor(0.018150)))
 </code></pre>
-<p>预期返回<code>('scores', [0, 1], 'inf')</code>。检查每层全部元素、提取下标并读回CPU可能占用显存并引入同步。生产排查先限定一小段时间和少量层，复现时再加密检查。<a href="https://docs.pytorch.org/docs/2.16/autograd.html">自动求导异常检测</a>可以辅助寻找产生异常反向节点的前向调用。它有额外开销，而且只检查NaN时会漏掉本例的Inf。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">输入</th>
+<th scope="col">预期返回</th>
+<th scope="col">如何读这条记录</th>
+</tr></thead><tbody>
+<tr>
+<td>半精度分数矩阵</td>
+<td><code>('scores', [0, 1], 'inf')</code></td>
+<td>第0行第1列越界</td>
+</tr>
+<tr>
+<td>标量NaN</td>
+<td><code>('loss', [], 'nan')</code></td>
+<td>损失本身异常，标量没有行列下标</td>
+</tr>
+<tr>
+<td>标量正无穷</td>
+<td><code>('loss', [], 'inf')</code></td>
+<td>同样没有下标，异常类型不同</td>
+</tr>
+<tr>
+<td>有限损失</td>
+<td><code>None</code></td>
+<td>这个观察点没有非有限值</td>
+</tr>
+</tbody></table></div>
+<p>空下标<code>[]</code>很容易读错。对标量NaN，<code>mask.nonzero()</code>的形状是<code>(1, 0)</code>，一行表示找到一个异常，零列表示不需要坐标。若用<code>numel()</code>数坐标里的元素，结果是0，就会漏报。先用<code>mask.any()</code>判断有没有异常，再取第一个异常的位置。这样才能同时检查分数矩阵和标量损失。</p>
+<p>检查每层全部元素、提取下标并读回CPU可能占用显存并引入同步。生产排查先限定一小段时间和少量层，复现时再加密检查。<a href="https://docs.pytorch.org/docs/2.16/autograd.html">自动求导异常检测</a>可以辅助寻找产生异常反向节点的前向调用。它有额外开销，而且只检查NaN时会漏掉本例的Inf。</p>
 <h2>6 练习，为什么11号先报警还不够</h2>
-<p>八卡A100上的0到7号、八卡H200上的8到15号各有一个模型副本。假设第一次只在11号上发现非有限梯度，其他进程稍后也报错。你能从这里断定H200的第3张卡有故障吗？</p>
+<p>八卡A100上的0到7号、八卡H200上的8到15号各有一个模型副本。假设第一次只在全局11号进程上发现非有限梯度，其他进程稍后也报错。能断定是哪张物理GPU出了故障吗？</p>
+<p>本例从0开始编号，<code>11−8=3</code>。去H200服务器找本机编号3的进程，也就是第4个进程。再核对本次作业给它分配的可见设备和实际绑定关系，才能找到对应的物理GPU。即使查到了设备，报警顺序也不足以认定硬件故障。</p>
 <p>先看采到的是本地梯度还是已经跨进程求和的梯度。再在独立重放中把6411号合成样本与一条已知正常样本交换，保持权重、随机状态和计算精度一致。若异常跟着样本走，去查标签、长度、输入范围和对应算子。若同一张卡反复在不同样本上失败，才继续对照软件栈、设备错误和相同精度下的重放记录。若第一次记录已在归约之后，先补本地证据。</p>
 <p>不能让11号自己返回，留下其他进程继续等它。第6节会把局部检查变成所有进程都能执行的决策。眼下先解决另一个问题，为什么把80000放进另一种同样只占16位的格式，程序就不再报错了？</p>
 <footer><a href="#unit-02">上一节<br><strong>02 损失只多了0.5，怎样找出错在哪一格</strong></a><a href="#unit-04">下一节<br><strong>04 都是16位，为什么换成BF16就不再溢出</strong></a></footer></article>

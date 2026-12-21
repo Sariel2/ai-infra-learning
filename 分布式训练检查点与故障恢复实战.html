@@ -975,36 +975,35 @@ header #menu,header a{white-space:nowrap}
 <footer><a href="#unit-04">上一节<br><strong>04 旧进程5保存的六个数，恢复后应该交给谁</strong></a><a href="#unit-06">下一节<br><strong>06 加载器已经取到19231，为什么还要从19200开始</strong></a></footer></article>
 <article id="unit-06" data-quiz="05-面试题收集/分布式训练检查点与故障恢复实战追问.md">
 <div class="meta"><span>样本重放</span><span>第6节 / 共8节</span></div>
-<h1 tabindex="-1">06 加载器已经取到19231，为什么还要从19200开始</h1><p>训练中断时，日志上有三个看似可信的位置。保存成功的检查点写着19200，训练进程已经处理完19207，负责取数据的进程连19231也读完了。重启时如果沿用最后一个读数，数据管道接得很顺，模型却会永远漏掉32条样本。</p>
-<p>这节课先把样本换成连续的序号。我们要找出恢复后的八张卡分别拿到哪些序号，再看同一条样本转交另一张卡以后，原本该使用的随机数去了哪里。</p>
+<h1 tabindex="-1">06 加载器已经取到19231，为什么还要从19200开始</h1><p>盯住编号19206的样本。故障前它在A100上参加过反向计算，重启后又出现在H200上。有人担心同一条样本学了两次。另一位同事发现它的随机遮盖位置变了。这两件事，哪一件需要追查？</p>
+<p><a href="#unit-01">第1节</a>算过三种进度。加载器已取到19231，训练进程已算完19207，但最近保存成功的是第1200次更新，只包含截至19199的训练贡献。故障前算出的梯度已经丢失，必须从19200重放。只要这批梯度最终只用于一次更新，19206就没有被重复计入。</p>
 <section class="lab compile" id="try-6">
 <h2>试一试，同一条样本在第几个微批</h2><p>每微批每路一条。微批和输入路都从0编号。先填满当前微批的各路，再分配下一批。旧作业四路，新作业两路。</p>
 <div class="tools"><label>样本序号<select id="sample"><option>19200</option><option>19201</option><option>19202</option><option>19203</option><option>19204</option><option>19205</option><option>19206</option><option>19207</option><option>19208</option><option>19209</option><option>19210</option><option>19211</option><option>19212</option><option>19213</option><option>19214</option><option>19215</option></select></label><button type="button">恢复题设</button></div>
-<div class="answer" aria-live="polite"></div></section><h2>1 哪个位置能和权重一起恢复</h2>
-<p>本例每次更新恰好16条序列，没有跳步、补齐或丢尾。序号从0开始。1200次更新覆盖<code>1200×16=19200</code>条，最后一个已计入这些更新的位置是19199。下面三项都用“下一条”来表示，避免把当前项和下一项差一位。</p>
+<div class="answer" aria-live="polite"></div></section><h2>1 同一条样本，恢复时究竟要对上什么</h2>
+<p>这次要比较换机器前后的同一次更新。约定训练位置、微批和数据路都从0编号，每次更新取16条序列。先让两次运行各自给19206留一条记录，按下表从上往下对照。哪怕上一项相同，下一项仍有可能变化。</p>
 <div class="scroll" tabindex="0"><table><thead><tr>
-<th scope="col">谁记录了进度</th>
-<th scope="col">下一条</th>
-<th scope="col">这个数字说明什么</th>
+<th scope="col">核对哪一项</th>
+<th scope="col">用什么定位</th>
+<th scope="col">差异可能来自哪里</th>
 </tr></thead><tbody>
 <tr>
-<td>检查点</td>
-<td class="right">19200</td>
-<td>截至19199的样本已和第1200次更新一起提交</td>
+<td>全局位置</td>
+<td>第1201次更新，从19200起偏移6</td>
+<td>沿用了预取位置，或按旧布局跳过本地微批</td>
 </tr>
 <tr>
-<td>训练进程</td>
-<td class="right">19208</td>
-<td>第1201次更新做完了四个微批中的两个，每批四条</td>
+<td>增强前的内容</td>
+<td>数据版本、源文档、文档内的词元范围</td>
+<td>打乱顺序变化，或拼接时漏了上次剩下的词元</td>
 </tr>
 <tr>
-<td>预取进程</td>
-<td class="right">19232</td>
-<td>已提前读到19231，部分数据还在队列里</td>
+<td>送进模型的内容</td>
+<td>遮盖位置、标签、参与计分的位置</td>
+<td>新进程读到随机序列中的另一项</td>
 </tr>
 </tbody></table></div>
-<p>重启加载的是第1200次更新结束时的参数和优化器状态。19200至19207虽然算过，累积的梯度已随故障丢失。重放这八条会多付一次计算成本，却只会在成功的那次更新里生效。若从19208继续，反而缺了这八条对梯度的贡献。</p>
-<p><a href="https://docs.pytorch.org/docs/2.15/data.html">PyTorch数据加载文档</a>里，<code>prefetch_factor</code>按每个工作进程预取的批数计算。预取能让GPU少等数据，也会让读取进度走在训练前面。表中的19232来自题设，实际队列深度、已经交给主进程的批数和各路快慢都可能变化，不能每次用一个固定差值向后倒推。</p>
+<p><a href="https://docs.pytorch.org/docs/2.15/data.html">PyTorch数据加载文档</a>里，<code>prefetch_factor</code>按每个工作进程预取的批数计算。预取能让GPU少等数据，也会让读取进度走在训练前面。本例下一条待取的是19232。实际队列深度、已经交给主进程的批数和各路快慢都可能变化，不能每次用一个固定差值向后倒推。</p>
 <h2>2 找到样本19206的新位置</h2>
 <figure><button class="zoom" aria-label="放大图片，训练与预取队列怎样同时推进"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2021/10/RAPIDData_Pic4.png" alt="训练与预取队列怎样同时推进" width="624" height="156" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>NVIDIA技术博客原图 · 训练与预取队列怎样同时推进　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2021/10/RAPIDData_Pic4.png">看原图</a> · <a href="https://developer.nvidia.com/blog/rapid-data-pre-processing-with-nvidia-dali/">出处</a></figcaption></figure>
 <p>对照上排准备中的批次和下排正在训练的批次。下一批已经在队列里时，前一批可能还没有算完。即便使用不同的数据加载框架，只要准备和消费能重叠，就要分别记取数进度和训练进度。</p>
@@ -1043,7 +1042,7 @@ header #menu,header a{white-space:nowrap}
 <p>位置19206在本次更新中的偏移是6。用6除以4，商1余2，原来在微批1的第2号路。改用6除以2，商3余0，现在在微批3的第0号路。按上一节的映射，它从前段的旧进程4、5移到了新进程0、1。后段进程4、5接收的是它的激活，不能再领两条新样本。</p>
 <p>恢复后按微批和路号收集序号，每条输入只选一个代表进程上报。检查列表是否恰好等于19200至19215的有序序列，随后再查有效位置总数是否为8192。单看总数抓不住把19206取了两次、把19207漏掉一次的错误。</p>
 <h2>3 数据集打乱过，还能按序号找吗</h2>
-<p>序号指训练计划里的位置。若先把文档打乱，第19206个位置上放的可能是另一份源文档。要把位置还原成内容，需要知道那一轮到底用了哪份数据、怎样排序、怎样把短文本拼成长序列。</p>
+<p>序号指训练计划里的位置。若先把文档打乱，编号19206的位置上放的可能是另一份源文档。要把位置还原成内容，需要知道那一轮到底用了哪份数据、怎样排序、怎样把短文本拼成长序列。</p>
 <div class="scroll" tabindex="0"><table><thead><tr>
 <th scope="col">数据形式</th>
 <th scope="col">和检查点一起记录什么</th>
@@ -1074,6 +1073,7 @@ header #menu,header a{white-space:nowrap}
 <p>使用<code>DistributedSampler</code>时，按文档在每轮创建迭代器前调用<code>set_epoch</code>，解决的是哪一轮用哪套打乱顺序。轮内已经走了多远还得另记。换了副本数，尾部补齐的样本也可能变化。要是每路直接跳过旧的本地批数，所有路加起来跳过的样本数就变了。</p>
 <h2>4 相同的种子，为什么会得到另一张掩码</h2>
 <p>假定训练时对输入做随机遮盖。旧第2号路先处理19202，再处理19206。新第0号路先处理19200、19202、19204，接下来才轮到19206。哪怕两路都从同一个初始种子出发，每条样本恰好消耗一个随机数，19206原来取第二个，现在却要取第四个。</p>
+<p>试着用四个数重放。假设每路从本次更新起依次取到0.8、0.1、0.4、0.7，小于0.2就遮住样本中的第一个词元。旧路给19206取到0.1，遮住了它。新路取到0.7，保留了它。此时样本列表和原文都对得上，送进模型的输入却不同。若目标是复现同一步，应该先查这处差异，再去比较梯度。</p>
 <div class="scroll" tabindex="0"><table><thead><tr>
 <th scope="col">要还原的随机行为</th>
 <th scope="col">原布局重启时</th>

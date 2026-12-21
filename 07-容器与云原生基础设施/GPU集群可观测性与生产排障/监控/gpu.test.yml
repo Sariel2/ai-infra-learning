@@ -288,6 +288,59 @@ tests:
   - eval_time: 6m
     alertname: CourseVllmSlowFirstToken
     exp_alerts: []
+- name: 一秒桶恢复后先等缺样离开窗口，再识别真正的慢请求
+  interval: 15s
+  input_series:
+  # 第75秒看见100次快请求，第150秒恢复一秒桶。第465秒另有100次全部慢。
+  - series: vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h"}
+    values: 0x4 100x25 200x12
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h",le="1.0"}
+    values: _ _ _ _ _ _ _ _ _ _ 100x33
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="0",instance="front",node="h",le="+Inf"}
+    values: 0x4 100x25 200x12
+  - series: vllm:time_to_first_token_seconds_count{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="1",instance="front",node="h"}
+    values: 20x43
+  - series: vllm:time_to_first_token_seconds_bucket{cluster="lab",job="vllm",service="lesson",model_name="demo",engine="1",instance="front",node="h",le="1.0"}
+    values: 20x43
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: CourseTTFTBucketMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        service: lesson
+        model_name: demo
+        engine: '0'
+        instance: front
+        node: h
+      exp_annotations:
+        summary: TTFT计数存在但缺少一秒桶
+        action: 手册三 · 比较版本、暴露格式和丢弃规则，暂停解读阈值比例。
+  - eval_time: 2m30s
+    alertname: CourseTTFTBucketMissing
+    exp_alerts: []
+  - eval_time: 5m
+    alertname: CourseVllmSlowFirstToken
+    exp_alerts: []
+  - eval_time: 10m
+    alertname: CourseVllmSlowFirstToken
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        cluster: lab
+        service: lesson
+        model_name: demo
+      exp_annotations: *id004
+  promql_expr_test:
+  - expr: course:ttft_within_1s:increase5m
+    eval_time: 5m
+    exp_samples: []
+  - expr: course:ttft_within_1s:increase5m
+    eval_time: 7m30s
+    exp_samples:
+    - labels: 'course:ttft_within_1s:increase5m{cluster="lab",service="lesson",model_name="demo"}'
+      value: 0
 - name: 近期突发结束后解除
   interval: 15s
   input_series:
