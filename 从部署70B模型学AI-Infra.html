@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专题04 · 从部署一个70B模型，学会给两台八卡服务器分工</title>
+<style>
+:root{--ink:#132f32;--sub:#4a6263;--sea:#00665e;--sun:#f0b965;--line:#d3dfd9;--paper:#faf9f4}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{font:17px/1.93 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#89b4a7}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,input:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #c27623;outline-offset:3px}
+.wrap{width:min(1240px,94%);margin:auto}
+header{display:flex;align-items:center;gap:20px;justify-content:space-between;min-height:68px;font-size:14px}
+header a,nav a,.next a,.quick a{text-decoration:none}
+header b{font:700 18px/1.3 system-ui;letter-spacing:.04em}
+header span{font-weight:500;font-size:14px;border-left:1px solid var(--line);padding-left:16px;margin-left:16px}
+header div{display:flex;gap:21px;flex-wrap:wrap}
+.hero{border-radius:14px;background:#133d3e;color:#fbfcf9;display:grid;grid-template-columns:1.45fr 1fr;gap:48px;padding:38px 46px 40px}
+.hero small{font:600 13px/1.3 system-ui;letter-spacing:.1em;color:#a6dbcb}
+h1,h2,h3{line-height:1.4;text-wrap:pretty}
+h1{font-size:clamp(32px,3.3vw,50px);margin:14px 0 21px;font-weight:760;letter-spacing:-.035em}
+h1 span{color:#ffcd7b}
+.hero p{margin:10px 0 0;font-size:16px;line-height:1.85;color:#e5f2ee}
+.hero strong{color:#fff}
+.quick{display:grid;grid-template-columns:1fr 1fr;align-content:center;column-gap:16px}
+.quick b{grid-column:1/-1;color:#afdbd2;margin-bottom:5px;font-weight:550;font-size:14px}
+.quick a{display:flex;align-items:center;justify-content:space-between;gap:4px;color:white;font-size:14px;border-bottom:1px solid #437065;padding:11px 0}
+.quick a:hover,.quick small{color:#ffcd7b}
+.quick small{white-space:nowrap;font-size:12px;letter-spacing:0}
+.layout{display:grid;grid-template-columns:194px minmax(0,1fr);gap:34px;align-items:start;margin-top:30px}
+nav{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;display:grid;gap:3px;font-size:15px;padding:6px 0}
+nav a{display:block;border-radius:6px;padding:6px 13px;color:var(--sub);font-weight:500}
+nav a:first-child,nav a:last-child{font-weight:700;color:var(--ink)}
+nav small{font:13px monospace;color:#618278;margin-right:7px}
+nav a[aria-current],nav a:hover{background:#dceee6;color:#004e44}
+main{min-width:0}
+article{background:white;border:1px solid var(--line);border-radius:12px;padding:35px clamp(22px,4vw,60px);margin-bottom:28px;overflow-wrap:anywhere}
+h2{font-size:clamp(24px,2.35vw,33px);letter-spacing:-.025em;margin:0 0 22px}
+h3{font-size:21px;margin:36px 0 12px}
+p{margin:17px 0}
+code{font: .89em/1.6 "SFMono-Regular",Consolas,monospace;color:#075e60;background:#ecf5f2;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#122f36;color:#e8fff6;border-radius:8px;padding:19px 23px;font-size:15px;line-height:1.7}
+pre code{color:inherit;background:transparent;padding:0;font-size:inherit}
+.gridbox{max-width:100%;overflow:auto;margin:22px 0;border:1px solid var(--line);border-radius:8px}
+table{border-spacing:0;table-layout:fixed;width:100%;font-size:15px;line-height:1.7}
+td,th{text-align:left;vertical-align:top;padding:13px 15px}
+th{background:#e7f2ed;color:#12483e;font-weight:650}
+td{border-top:1px solid #e0e8e3}
+td:first-child{font-weight:600}
+tr:nth-child(even){background:#fafbf9}
+figure{text-align:center;margin:26px 0 16px}
+img{max-width:100%;height:auto;max-height:460px;object-fit:contain}
+.caption{text-align:center;font-size:14px;color:var(--sub);margin:7px auto}
+.tree{position:relative;margin:30px auto;background:#f7f9f5;border-radius:10px;padding:23px 16px;text-align:center;font-size:15px;line-height:1.5}
+.root{display:inline-block;padding:9px 23px;background:#124846;color:white;border-radius:7px;font-weight:bold;position:relative}
+.arms{display:flex;margin-top:30px}
+.branch{flex:1;position:relative;padding:0 7px;--arm:#036c61;--fill:#d9eee7}
+.branch:nth-child(2){--arm:#805511;--fill:#fbebc6}
+.branch:nth-child(3){--arm:#2c5794;--fill:#e2ebfa}
+.branch:nth-child(4){--arm:#87463d;--fill:#f6e3dd}
+.branch b{display:block;padding:8px 3px;color:var(--arm);background:var(--fill);border-radius:5px}
+.root:after,.branch:before,.branch:after{content:"";position:absolute;left:50%;height:15px;border-left:1px solid #8caaa2;top:100%}
+.branch:before{top:-15px}
+.branch:after{height:0;top:-15px;left:0;right:0;border-top:1px solid #8caaa2}
+.branch:first-child:after{left:50%}
+.branch:last-child:after{right:50%}
+.tips{position:relative;border-left:1px solid var(--arm);margin-left:6px;text-align:left}
+.tip{position:relative;padding:13px 0 0 13px}
+.tip:before{content:"";position:absolute;top:24px;left:0;width:9px;border-top:1px solid var(--arm)}
+.tip:last-child:after{content:"";position:absolute;top:25px;bottom:0;left:-1px;border-left:1px solid #f7f9f5}
+.tip span{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+.tip a{display:block;text-decoration:none}
+.tip strong{color:var(--arm)}
+.tip a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.lab{border-radius:8px;padding:22px 25px;background:#f8f3e6;border-left:4px solid #cc892f;margin:28px 0 18px}
+.lab h3{font-size:19px;margin:0}
+.lab p{font-size:16px;margin:8px 0}
+.lab label{display:block;font-size:15px}
+.lab b{font-size:24px;color:#965507;font-variant-numeric:tabular-nums}
+input{display:block;accent-color:#00655a;width:100%;margin:9px auto 18px}
+.options{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+button{background:white;color:#244b47;border:1px solid #8ea69f;border-radius:6px;font-weight:600;line-height:1.6;font-family:inherit;font-size:15px;padding:9px 17px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:#135652}
+output:not(:empty){display:block;margin-top:16px;border-top:1px solid #d2cabc;padding:12px 0 0;font-size:16px;font-weight:620}
+.next,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;font-weight:600}
+footer{padding:8px 0 38px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr;gap:20px}.quick{grid-template-columns:repeat(4,1fr);gap:0 22px}.layout{grid-template-columns:150px minmax(0,1fr);gap:17px}article{padding:26px}.tree{padding:18px 8px}.branch{padding:0 4px}}
+@media(max-width:850px){.layout{display:block;margin-top:10px}nav{position:static;display:flex;overflow:auto;white-space:nowrap;margin-bottom:5px;font-size:14px}nav a{padding:5px 8px}.quick{grid-template-columns:repeat(2,1fr)}.hero{padding:28px}header span{display:none}}
+@media(max-width:660px){body{font-size:16px}.wrap{width:95%}header{font-size:13px;gap:9px}header b{font-size:16px}header div{gap:13px}.hero{padding:21px 17px}.hero p{font-size:15px}h1{font-size:30px}.hero small{font-size:12px}.quick{gap:0 12px}.quick a{font-size:13px}.quick small{font-size:11px}article{padding:23px 15px}h2{font-size:24px}h3{font-size:19px}.tree{padding:16px 11px;text-align:left}.arms{display:block;margin:0 0 0 10px;padding:12px 0 0 15px;border-left:1px solid #9bad9e}.root:after,.branch:after{display:none}.branch{padding:0 0 12px}.branch:before{top:17px;left:-15px;width:15px;height:0;border-top:1px solid #9bad9e}.branch b{padding:6px 11px}.tips{display:flex;margin:0;border:none;gap:12px}.tip{flex:1;padding:8px 1px}.tip:before,.tip:after{display:none}.gridbox{border:none}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}td{padding:9px 12px}td:first-child{background:#e7f2ed;border-top:none}td[data-label]:not(:first-child):before{content:attr(data-label);display:block;color:#527572;font-size:12px;font-weight:600;margin-bottom:2px}pre{font-size:13px;padding:14px}.lab{padding:17px}}
+@media print{.layout{display:block}.hero{color:var(--ink);display:block;padding:0}.hero *{color:inherit!important}nav,.quick,.next,.options,input{display:none}article{padding:0;border:none}table,figure,.tree,.lab{break-inside:avoid}}
+.zoom{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.zoom button{font-size:14px;padding:7px 16px}.picture{overflow:auto;max-height:76vh;overscroll-behavior:contain}
+.picture img{display:block;cursor:zoom-in;margin:auto}.picture.open img{cursor:zoom-out;max-width:1800px;max-height:none}
+.lab .scale{font-size:14px;font-weight:600;line-height:1.6;color:var(--sub);margin-top:18px}
+.pair{display:grid;grid-template-columns:7em 1fr 3em;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.pair strong{text-align:right}.pair meter{width:100%;height:22px;min-width:0;accent-color:#00665e}
+.pair meter::-webkit-meter-optimum-value{background:#00665e}.pair:last-child meter::-webkit-meter-optimum-value{background:#a45b20}
+@media(max-width:660px){.pair{font-size:13px;grid-template-columns:6em 1fr 2.5em}.tips{flex-wrap:wrap}.tip{flex:1 1 40%}.lab button{padding:10px 14px}}
+
+.hero{background:#1f364c;overflow-wrap:anywhere}.hero small,.quick b{color:#cce0ec}.hero .quick a{border-color:#546e81}
+.hero p a{color:white}h1 span,.quick a:hover,.quick small{color:#ffcf82}
+.lab{background:#f2f6fb;border-color:#3e7092}.lab b{color:#264e70}.lab output{font-variant-numeric:tabular-nums;border-color:#c2d3e6}
+.lab .scale{margin:16px 0 7px}.lab .pair{min-height:30px;grid-template-columns:7em minmax(0,1fr) 4.5em}
+.pair meter::-webkit-meter-bar{background:#dfe8ef;border:0}.pair:nth-child(3):not(:last-child) meter::-webkit-meter-optimum-value{background:#3767ac}
+.pair meter::-moz-meter-bar{background:#00665e}.pair:nth-child(3) meter::-moz-meter-bar{background:#3767ac}.pair:last-child meter::-moz-meter-bar{background:#a45b20}
+.lab input{min-height:26px;margin-bottom:8px}.lab .options{gap:8px}.lab button{min-height:44px}
+.assignment{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:8px;margin-top:18px}
+.assignment[hidden]{display:none}.assignment div{background:#d5eee5;color:#115a4a;border-radius:6px;text-align:center;font-weight:600;font-size:14px;padding:10px 2px}
+.assignment div[data-copy="2"]{background:#d9e7fa;color:#214f82}.assignment div[data-copy="3"]{background:#fae8c8;color:#774209}.assignment div[data-copy="4"]{background:#e9e1f5;color:#564079}
+.assignment span{display:block;font-size:13px;font-weight:500}
+@media(max-width:660px){.lab .pair{grid-template-columns:6em minmax(0,1fr) 4em;gap:5px}.lab .scale{font-size:13px}.lab button{padding:8px 12px}.lab p{line-height:1.75}.assignment{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body id="top"><div class="wrap">
+<header><b>AI Infra<span>专题学习</span></b><div><a href="02-知识点/专题学习/04-从部署70B模型学AI-Infra.md">专题原稿</a><a href="AI-Infra从零转岗学习指南.html">转岗指南</a><a href="课程全景.html">课程全景</a></div></header>
+<section class="hero"><div><small>专题 04　/　一份70B权重 · 两台八卡服务器</small><h1>从部署一个<span>70B模型</span><br>学会给两台八卡服务器分工</h1><p>你要给售后团队上线一个助手。一个人贴来一份很长的订单记录，让它找退款原因。服务答对了。第二个人也贴了一份，屏幕一直在转。你看到H200上已经加载了模型，旁边还有七张空卡。第一个问题来了，能不能让第二个人直接用旁边那张卡的显存？</p><p><strong>先算一条对话要占多少显存，再决定八张卡怎样合作。</strong> 这次让vLLM、SGLang和TensorRT-LLM处理同一份70B模型。最后你要能告诉同事，A100和H200各开几个副本，为什么多用四张卡可能更慢，以及一千条按时答对的请求到底要花多少钱。</p></div>
+<div class="quick"><b>遇到了什么问题？直接跳到那一步</b><a href="#step-01">单卡放得下吗 <small>↗ 01</small></a><a href="#step-02">能接几条长请求 <small>↗ 02</small></a><a href="#step-03">三个引擎怎样比 <small>↗ 03</small></a><a href="#step-04">多卡要等多少次 <small>↗ 04</small></a><a href="#step-05">八张卡怎样分工 <small>↗ 05</small></a><a href="#step-06">量化后还会超吗 <small>↗ 06</small></a><a href="#step-07">通信快了多少 <small>↗ 07</small></a><a href="#step-08">哪台每条更省钱 <small>↗ 08</small></a></div></section>
+<div class="layout"><nav aria-label="专题阅读顺序"><a href="#route">总图与读法</a><a href="#step-01"><small>01</small> 单卡估算</a><a href="#step-02"><small>02</small> 显存与并发</a><a href="#step-03"><small>03</small> 三套服务</a><a href="#step-04"><small>04</small> 张量并行</a><a href="#step-05"><small>05</small> 流水线与副本</a><a href="#step-06"><small>06</small> 量化与KV</a><a href="#step-07"><small>07</small> 定位通信等待</a><a href="#step-08"><small>08</small> 成本与回退</a><a href="#review">选型单与面试</a></nav>
+<main><article id="route"><h2>从哪一节开始</h2>
+<div class="tree" role="group" aria-label="一个70B服务要几张卡"><div class="root">一个70B服务要几张卡</div><div class="arms"><div class="branch"><b>先算放得下吗</b><div class="tips"><div class="tip"><a href="#step-01"><strong>01 模型还没接客</strong><span>从参数个数算权重</span></a></div><div class="tip"><a href="#step-02"><strong>02 两份订单同时来</strong><span>看多长的历史能留住</span></a></div></div></div><div class="branch"><b>再看怎样跑</b><div class="tips"><div class="tip"><a href="#step-03"><strong>03 三套引擎轮流开</strong><span>用同一题验收</span></a></div><div class="tip"><a href="#step-04"><strong>04 一层分给几张卡</strong><span>追踪每次合并</span></a></div></div></div><div class="branch"><b>八张卡怎样分</b><div class="tips"><div class="tip"><a href="#step-05"><strong>05 分层还是多开副本</strong><span>看空等和排队</span></a></div><div class="tip"><a href="#step-06"><strong>06 降精度值得吗</strong><span>分清权重和缓存</span></a></div></div></div><div class="branch"><b>回到线上体验</b><div class="tips"><div class="tip"><a href="#step-07"><strong>07 找出时间花在哪</strong><span>测计算和通信重叠</span></a></div><div class="tip"><a href="#step-08"><strong>08 算每千条的成本</strong><span>再算故障时能接几条</span></a></div></div></div></div></div>
+<p>进阶选修，约210分钟。先修是能启动一个小模型、读懂一次流式返回。还没做过就先走<a href="02-知识点/专题学习/01-从vLLM部署模型学AI-Infra.md">专题01第01节</a>（<a href="从vLLM部署模型学AI-Infra.html#step-01">直达交互版第01节</a>）和<a href="02-知识点/专题学习/01-从vLLM部署模型学AI-Infra.md">专题01第02节</a>（<a href="从vLLM部署模型学AI-Infra.html#step-02">直达交互版第02节</a>）。没拿到模型或没有空卡也能完成全部手算与交互题。上机部分只供已有授权快照、独立测试卡和匹配环境时选做。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>手头的任务</th><th>先读</th><th>花多久</th><th>交付给自己的结果</th></tr></thead><tbody><tr><td data-label="手头的任务">只有模型名，想知道要几张卡</td><td data-label="先读">01、02</td><td data-label="花多久">45分钟</td><td data-label="交付给自己的结果">每张卡上的权重、缓存和安全余量</td></tr><tr><td data-label="手头的任务">能申请四张或八张卡，想启动服务</td><td data-label="先读">03、04</td><td data-label="花多久">55分钟</td><td data-label="交付给自己的结果">三套可对照的命令，能解释一次跨卡求和</td></tr><tr><td data-label="手头的任务">要在同一台机器上多开副本</td><td data-label="先读">05、06</td><td data-label="花多久">55分钟</td><td data-label="交付给自己的结果">排布方案和量化前后的容量、质量记录</td></tr><tr><td data-label="手头的任务">性能不达标或预算不够</td><td data-label="先读">07、08</td><td data-label="花多久">55分钟</td><td data-label="交付给自己的结果">可复核的瓶颈判断、达标成本和回退方案</td></tr></tbody></table></div>
+<p>贯穿全课的是Meta Llama 3.1 70B Instruct。模型尺寸来自公开配置。<strong>两台服务器只知道各有八张卡。</strong> 显存版本、实际空闲量、互连、价格和速度都要现场核对。练习中的预算、时延、吞吐和机时费都是假设。各节独立改变一个条件，别把几道题里的数拼成一份实测报告。</p>
+</article>
+<article id="step-01"><h2>01 一个70B模型，为什么在H200上也要先算一遍</h2>
+<p>先回答开头的问题。一个只在第0张卡上运行的服务，通常只向那张卡申请本地显存。旁边七张卡即使空着，也不会自动接手一半模型或某个请求的历史。你可以重新安排一份模型跨卡计算，也可以再启动一份完整服务，把第二个请求送过去。前者能解单份太大的问题，后者能让两批人各走各的。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/dgx-h100-gpu-tray.png" alt="DGX H100与H200共用的GPU托盘图" width="731" height="411" loading="lazy"></div></figure>
+<p class="caption">图1 · DGX H100与H200共用的GPU托盘图　<a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/_images/dgx-h100-gpu-tray.png">看原图</a></p>
+<p><a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html#gpu-tray-components">对照NVIDIA整机手册</a>。先找托盘上GPU所在的位置。八张卡装在一起，程序仍然要说明每张卡存什么、什么时候传数据。这张图是DGX的参考设计。自己的机器先看<a href="02-知识点/K03-第一次读八卡服务器.md">第一次读八卡服务器</a>，不能光看卡名就认定连线一样。</p>
+<h3>先看模型的确切版本</h3>
+<p>70B是约七百亿参数的简称。Base和Instruct可能有不同的聊天约定。这里选<a href="https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct">Meta的对话版本</a>。三套环境都指向<strong>同一份已获授权的本地快照</strong>，固定权重、分词器和模板。用<a href="https://huggingface.co/api/models/meta-llama/Llama-3.1-70B-Instruct/revision/1605565b47bb9346c5515c34102e054115b4f98b">该修订的公开元数据</a>核对<code>safetensors.parameters.BF16</code>，可见70,553,706,496个参数。只看公开元数据就能做这道题。</p>
+<p>BF16每个数占2字节，乘出来是141,107,412,992字节。除以十亿得141.11GB，除以1024的三次方得131.42GiB。下载文件还带文件头等内容。磁盘大小、纯参数字节、启动时显存峰值是三次不同的测量。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>你会看到的数字</th><th>它说明什么</th><th>怎么用</th></tr></thead><tbody><tr><td data-label="你会看到的数字"><a href="https://www.nvidia.com/en-us/data-center/a100/">A100的40GB或80GB规格</a></td><td data-label="它说明什么">两种常见容量，单卡都装不下这份完整BF16权重</td><td data-label="怎么用">先查实机，再估最小并行度</td></tr><tr><td data-label="你会看到的数字"><a href="https://www.nvidia.com/en-us/data-center/h200/">H200的141GB规格</a></td><td data-label="它说明什么">厂商产品规格</td><td data-label="怎么用">不要拿产品页的141和131.42直接相减</td></tr><tr><td data-label="你会看到的数字"><code>nvidia-smi</code>报告的总量与空闲量</td><td data-label="它说明什么">同一时刻，每张可见卡各有多少MiB</td><td data-label="怎么用">MiB除以1024换成GiB，核对调度系统允许用的额度</td></tr><tr><td data-label="你会看到的数字">引擎日志中的KV容量</td><td data-label="它说明什么">模型和运行时占用之后，服务准备容纳多少历史</td><td data-label="怎么用">用实际可用位置数复核第02节的预估</td></tr></tbody></table></div>
+<p>在<strong>已分配的实验环境</strong>先读这两个输出。记录卡型、容量和连接类型，不抄机器标识。注意宿主机的管理视图和容器看到的逻辑编号可能不同，确认分配清单后再选卡。</p>
+<pre tabindex="0"><code>nvidia-smi --query-gpu=index,name,memory.total,memory.free --format=csv
+nvidia-smi topo -m</code></pre>
+<p>先做个乐观试算。假设一张卡真有140GiB预算，运行时等其他开销只占5GiB。装入权重后剩约3.58GiB。下面会算出一条占满8192个位置的对话要2.5GiB。第一条能装下，两条合计<code>131.42＋5＋5＝141.42GiB</code>，超过预算1.42GiB。真实引擎可能提前限制并发、让第二条等空位，也可能在准备缓存时就拒绝启动。</p>
+<h3>七百亿个参数到底藏在哪儿</h3>
+<p>打开本地<code>config.json</code>。没有快照可对照<a href="https://huggingface.co/nvidia/Llama-3.1-70B-Instruct-FP8/blob/07a08be3d8a8f5254c2aba375b79743bca8fd491/config.json">同架构的公开配置</a>核对形状，里面的量化设置先留到第06节。每个位置用8192个数表示，经过80层。每层有64个查询头，每头128维。键和值各只有8个头，因此各输出1024维。前馈网络有两次从8192到28672的投影和一次反方向的投影。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>组成</th><th>不含偏置的参数个数怎么算</th><th>为什么这样数</th></tr></thead><tbody><tr><td data-label="组成">每层注意力</td><td data-label="不含偏置的参数个数怎么算">8192×(8192＋1024＋1024＋8192)</td><td data-label="为什么这样数">Q、K、V三个投影加输出投影</td></tr><tr><td data-label="组成">每层前馈网络</td><td data-label="不含偏置的参数个数怎么算">3×8192×28672</td><td data-label="为什么这样数">两条输入分支和一条输出分支</td></tr><tr><td data-label="组成">每层归一化</td><td data-label="不含偏置的参数个数怎么算">2×8192</td><td data-label="为什么这样数">两组缩放参数</td></tr><tr><td data-label="组成">输入词表与输出头</td><td data-label="不含偏置的参数个数怎么算">2×128256×8192</td><td data-label="为什么这样数">这个配置的两块矩阵不共享权重</td></tr><tr><td data-label="组成">最后的归一化</td><td data-label="不含偏置的参数个数怎么算">8192</td><td data-label="为什么这样数">整份模型最后还有一组缩放参数</td></tr></tbody></table></div>
+<p>拿下面几行Python核对，改一处数字看看哪种假设会让总数对不上。参数数目不会随着对话越来越长而变大。跟着请求增长的是下一节要算的那一部分。</p>
+<pre tabindex="0"><code>h, inner, layers, vocab = 8192, 28672, 80, 128256
+q, kv, dim = 64, 8, 128
+assert h == q * dim
+attn = h * (h + 2 * kv * dim + h)
+ffn = 3 * h * inner
+params = layers * (attn + ffn + 2 * h) + 2 * vocab * h + h
+assert params == 70_553_706_496
+print(params, round(params * 2 / 1024**3, 2))</code></pre>
+<p>看不懂矩阵从哪来，读<a href="02-知识点/K05-跟着一个词元算完一层.md">跟着一个词元算完一层</a>。想知道几十个文件怎样变成各卡上的那一部分，接<a href="10-智算存储与数据基础设施/08-从权重文件定位张量.md">从权重文件定位张量</a>和<a href="10-智算存储与数据基础设施/09-把384GiB权重装进十六张卡.md">把384GiB权重装进十六张卡</a>。后者是另一道加载题，不能把384GiB代入这里。</p>
+<aside class="lab" id="lab-1"><h3>动手试试 · 一张卡能装下两条长请求吗</h3><p>假设可用140GiB。模型有70,553,706,496个参数，BF16每个参数占2字节。其他开销5GiB，每条8192个位置的请求还要2.5GiB的KV空间。现在同时接两条。</p><div class="options"><button data-answer="0">能，权重小于140GiB</button><button data-answer="1">不能，还要算两条请求的KV</button></div><p class="reason" hidden>权重占70,553,706,496 × 2 ÷ 1024³ ≈ 131.42GiB。合计131.42 + 5 + 2 × 2.5 = 141.42GiB，超过预算约1.42GiB。只看权重会漏掉运行时和对话上下文。</p><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-02">下一步 · 显存与并发 →</a></div>
+</article>
+<article id="step-02"><h2>02 给一份订单留多大空间，才能让它顺利答完</h2>
+<p>顾客贴进一份订单。模型先把这段材料读一遍，叫预填充。随后每生成一个词元，要回头看已有内容。为了不用每次都从第一层重算整段历史，各层把以前位置的键和值留在显存里。这部分叫KV Cache。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/comparison-attention-mechanisms.png" alt="三种注意力中查询头与键值头的对应关系" width="1326" height="445" loading="lazy"></div></figure>
+<p class="caption">图2 · 三种注意力中查询头与键值头的对应关系　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/comparison-attention-mechanisms.png">看原图</a></p>
+<p><a href="https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/">对着原图找共用的一组键和值</a>。多头注意力里，每个查询头可以有自己的K和V。分组查询注意力把多个查询头分到一组。这个70B模型的64个查询头分成8组，每组8个共享一个K头和一个V头。按64个头去算缓存会多算8倍。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/key-value-caching_.png" alt="从读入提示到逐步生成时缓存的变化" width="619" height="424" loading="lazy"></div></figure>
+<p class="caption">图3 · 从读入提示到逐步生成时缓存的变化　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/key-value-caching_.png">看原图</a></p>
+<p><a href="https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/">再看预填充和解码的两行</a>。下方紫色部分来自历史，新增的部分继续写进缓存。原图用小尺寸说明复用，省略了完整注意力算式中的细节。算本例要换回80层、8个KV头和128维。</p>
+<h3>从一个位置算到一批人</h3>
+<p>一个位置在一层要留下<code>2 × 8 × 128</code>个数。前面的2代表K和V。乘80层，再乘BF16每个数的2字节，就是327680字节，也就是320KiB。先假设没有跨请求共享、滑动窗口、卸载和低精度缓存。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>一条请求保留的位置数</th><th>一份完整模型的KV</th><th>TP4均分后每张卡的KV</th></tr></thead><tbody><tr><td data-label="一条请求保留的位置数">1024</td><td data-label="一份完整模型的KV">320MiB</td><td data-label="TP4均分后每张卡的KV">80MiB</td></tr><tr><td data-label="一条请求保留的位置数">4096</td><td data-label="一份完整模型的KV">1.25GiB</td><td data-label="TP4均分后每张卡的KV">320MiB</td></tr><tr><td data-label="一条请求保留的位置数">8192</td><td data-label="一份完整模型的KV">2.5GiB</td><td data-label="TP4均分后每张卡的KV">640MiB</td></tr><tr><td data-label="一条请求保留的位置数">32768</td><td data-label="一份完整模型的KV">10GiB</td><td data-label="TP4均分后每张卡的KV">2.5GiB</td></tr><tr><td data-label="一条请求保留的位置数">131072</td><td data-label="一份完整模型的KV">40GiB</td><td data-label="TP4均分后每张卡的KV">10GiB</td></tr></tbody></table></div>
+<p>这里的8192包含模板、材料、问题和已生成的词元。若服务上限8192，准备留512给输出，套完模板的输入最多7680。多数分页引擎能按需要逐步申请块。为了给每条请求留足答完的空间，规划时先按最大用量算，再拿真实长度分布校正。不要把上表最后两行当作第03节已经开放的长度。</p>
+<p>只有分片方式确实均分KV头时，才能用TP数作除数。TP指张量并行，把一层里的大矩阵交给几张卡合算。这里先用TP4，每卡正好2个KV头。后面再把这个假设拆开。</p>
+<div class="tree" role="group" aria-label="第几个人开始排队"><div class="root">第几个人开始排队</div><div class="arms"><div class="branch"><b>固定开销</b><div class="tips"><div class="tip"><strong>权重每张放多少</strong><span>先算理想切分再看最满的卡</span></div><div class="tip"><strong>启动时留什么</strong><span>工作区和图捕获也要空间</span></div></div></div><div class="branch"><b>随请求增长</b><div class="tips"><div class="tip"><strong>历史保留多少位置</strong><span>模板与回答都要计入</span></div><div class="tip"><strong>每个位置多大</strong><span>看层数和键值头以及精度</span></div></div></div><div class="branch"><b>实际可用</b><div class="tips"><div class="tip"><strong>最后一个块填满了吗</strong><span>每条按块向上取整</span></div><div class="tip"><strong>谁先达到限制</strong><span>卡上空位与调度名额取小</span></div></div></div></div></div>
+<h3>把账分到每一张卡</h3>
+<p>方便口算，从这里起把131.42GiB向上取成132GiB。练习中的40、80、140GiB都表示<strong>假设可给进程的单卡预算</strong>，没有把产品标签换算成实机读数。再假设每张卡固定留5GiB给其他开销，均分权重与KV，先不考虑碎片。实际要用每张卡测到的占用、运行余量和引擎报告的可用块数替换它们。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>假设每卡预算</th><th>一份模型占几张卡</th><th>每卡权重</th><th>每卡留给KV</th><th>每条8192在每卡占用</th><th>一份模型最多能留几条</th></tr></thead><tbody><tr><td data-label="假设每卡预算">40GiB</td><td data-label="一份模型占几张卡">TP2</td><td data-label="每卡权重">66GiB</td><td data-label="每卡留给KV">权重已超</td><td data-label="每条8192在每卡占用">1.25GiB</td><td data-label="一份模型最多能留几条">放不下</td></tr><tr><td data-label="假设每卡预算">40GiB</td><td data-label="一份模型占几张卡">TP4</td><td data-label="每卡权重">33GiB</td><td data-label="每卡留给KV">2GiB</td><td data-label="每条8192在每卡占用">0.625GiB</td><td data-label="一份模型最多能留几条">3</td></tr><tr><td data-label="假设每卡预算">40GiB</td><td data-label="一份模型占几张卡">TP8</td><td data-label="每卡权重">16.5GiB</td><td data-label="每卡留给KV">18.5GiB</td><td data-label="每条8192在每卡占用">0.3125GiB</td><td data-label="一份模型最多能留几条">59</td></tr><tr><td data-label="假设每卡预算">80GiB</td><td data-label="一份模型占几张卡">TP2</td><td data-label="每卡权重">66GiB</td><td data-label="每卡留给KV">9GiB</td><td data-label="每条8192在每卡占用">1.25GiB</td><td data-label="一份模型最多能留几条">7</td></tr><tr><td data-label="假设每卡预算">80GiB</td><td data-label="一份模型占几张卡">TP4</td><td data-label="每卡权重">33GiB</td><td data-label="每卡留给KV">42GiB</td><td data-label="每条8192在每卡占用">0.625GiB</td><td data-label="一份模型最多能留几条">67</td></tr><tr><td data-label="假设每卡预算">140GiB</td><td data-label="一份模型占几张卡">TP2</td><td data-label="每卡权重">66GiB</td><td data-label="每卡留给KV">69GiB</td><td data-label="每条8192在每卡占用">1.25GiB</td><td data-label="一份模型最多能留几条">55</td></tr><tr><td data-label="假设每卡预算">140GiB</td><td data-label="一份模型占几张卡">TP4</td><td data-label="每卡权重">33GiB</td><td data-label="每卡留给KV">102GiB</td><td data-label="每条8192在每卡占用">0.625GiB</td><td data-label="一份模型最多能留几条">163</td></tr></tbody></table></div>
+<p>为什么四张40GiB卡只能留3条？一条要在四张卡上同时占0.625GiB，三条用1.875GiB。第四条需要2.5GiB，已经超过单卡余下的2GiB。<strong>这3条是四张卡合作服务的3个人，不能再乘4。</strong> 如果四张卡的实际剩余量分别是2、2、1、2GiB，最紧的那张只能留1条。</p>
+<p>若目标是同时留住8条长对话，40GiB这组先试TP8，80GiB这组先试TP4，140GiB这组先试TP2。目标改成短对话，答案也可能变。表里的67条、163条只说明KV的算术容量。调度器、并发上限和用户能忍受的等待还会继续限制它。</p>
+<h3>一个只差一个词元的例子</h3>
+<p>假设一块放32个位置，4096恰好128块，4097需要129块。看似只多一个词元，实际多占一整块。没有共享时，逐条向上取整再相加。已经确认复用时，按实际物理块计数，不能把同一块算两遍。回收、引用和命中粒度见<a href="02-知识点/K06-把缓存分成小块.md">缓存怎样分块</a>与<a href="02-知识点/专题学习/03-从TensorRT-LLM部署模型学AI-Infra.md">专题03第06节</a>（<a href="从TensorRT-LLM部署模型学AI-Infra.html#step-06">直达交互版第06节</a>）。</p>
+<p>下面这段代码只用标准库。把<code>budgets</code>换成同一个并行组逐卡测得的GiB预算，<code>others</code>换成对应的预留。若直接使用引擎已扣过开销的KV池大小，就不要再扣权重和其他开销。</p>
+<pre tabindex="0"><code>from math import ceil, floor
+
+def full_requests(budgets, others, length=8192, block=32):
+    tp = len(budgets)
+    assert tp in (1, 2, 4, 8) and len(others) == tp
+    assert length &gt; 0 and block &gt; 0
+    per_request = ceil(length / block) * block * 320 / (1024**2 * tp)
+    free = [b - 132 / tp - extra for b, extra in zip(budgets, others)]
+    if min(free) &lt; 0:
+        return &quot;权重和预留已超预算&quot;
+    return min(floor(x / per_request) for x in free)
+
+for budget, cards in [(40, 4), (40, 8), (80, 2), (80, 4), (140, 2)]:
+    print(budget, cards, full_requests([budget] * cards, [5] * cards))
+assert full_requests([40, 40, 39, 40], [5] * 4) == 1</code></pre>
+<p>如果实际日志显示一个空闲块都没有，先分清“整个池已经向驱动申请”和“池里的块都被活跃请求用完”。想确认瓶颈，连着记录池内空位、活跃请求、正在等待的请求和突然变慢的时刻。只盯着显存占用百分比，分不出这两种状态。</p>
+<aside class="lab" id="lab-2"><h3>动手试试 · 每张卡多留一点，整组能多接几条</h3><p>固定一份模型用TP4，权重按132GiB均分，其他开销每卡5GiB。每条请求保留8192个位置，BF16 KV合计2.5GiB，均分到4张卡。试试每卡预算40、80和140GiB。</p><label>当前设置 <b>40</b> GiB（每卡预算）<input type="range" min="40" max="140" step="1" value="40"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">每张卡的显存分配（GiB）</p><div class="pair"><span>每卡预算</span><meter min="0" max="140" value="0" aria-label="每卡预算的每张卡的显存分配（GiB）"></meter><strong></strong></div><div class="pair"><span>权重和其他</span><meter min="0" max="140" value="0" aria-label="权重和其他的每张卡的显存分配（GiB）"></meter><strong></strong></div><div class="pair"><span>可留给KV</span><meter min="0" max="140" value="0" aria-label="可留给KV的每张卡的显存分配（GiB）"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-03">下一步 · 三套服务 →</a></div>
+</article>
+<article id="step-03"><h2>03 三套服务轮流用同一组卡，先得到相同的答案</h2>
+<h3>先做一个能解释差异的比较</h3>
+<p>挑同一台机器上已分给你的四张卡，用同一组卡轮流跑三个引擎。TP4、PP1、单副本、原版BF16、上下文上限8192。这一轮只做一条短请求。若按第02节估算后连一次可靠启动的余量都没有，就在这台机器上把三套都改成同一可行的TP，比如8。改了TP的两台机器只能比较各自的组合，不能据此单独归因于卡型。</p>
+<p>这里的<code>$HF</code>必须指到同一份已授权的本地模型目录。独立环境中先检查版本、可见卡、空闲端口和对应<code>serve --help</code>。可见设备由测试环境分配，不要为了照抄课文抢占别的作业。每次启用一个前台进程，验收后用它自己的终端停止，确认该组显存已释放，再换下一套。下面的命令不负责安装或获取权重。</p>
+<pre tabindex="0"><code>export HF=&quot;/path/to/Llama-3.1-70B-Instruct&quot;
+export HF_HUB_OFFLINE=1
+test -r &quot;$HF/config.json&quot; || exit 1
+python3 - &quot;$HF&quot; &lt;&lt;&#x27;PY&#x27;
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+cfg = json.loads((p / &quot;config.json&quot;).read_text())
+keys = (&quot;hidden_size&quot;, &quot;num_hidden_layers&quot;, &quot;num_attention_heads&quot;, &quot;num_key_value_heads&quot;)
+assert tuple(cfg[k] for k in keys) == (8192, 80, 64, 8)
+assert not cfg.get(&quot;quantization_config&quot;), &quot;先核对是否拿到了量化版&quot;
+idx = json.loads((p / &quot;model.safetensors.index.json&quot;).read_text())
+parts = set(idx[&quot;weight_map&quot;].values())
+assert parts and all((p / name).is_file() for name in parts)
+print(&quot;分片文件数&quot;, len(parts), &quot;索引报告的权重字节&quot;, idx[&quot;metadata&quot;].get(&quot;total_size&quot;))
+PY</code></pre>
+<p>这段检查针对原版分片快照，只读配置、索引和文件是否存在。分片数和TP无关。完整性还要核对来源清单与摘要，模板要验证实际渲染结果。切换终端时重新设置上面两个环境变量。</p>
+<h3>vLLM 0.35.0</h3>
+<pre tabindex="0"><code>VLLM_USE_RUST_FRONTEND=0 vllm serve &quot;$HF&quot; \
+  --served-model-name course-70b --host 127.0.0.1 --port 8000 \
+  --dtype bfloat16 --max-model-len 8192 \
+  --tensor-parallel-size 4 --pipeline-parallel-size 1 --data-parallel-size 1</code></pre>
+<p>沿用前两篇的Python前端。从<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/docs/serving/parallelism_scaling.md#L43-L57">该版并行部署说明</a>找到工作进程怎样组成并行组。记录每卡可供KV使用的空间、可容纳的词元数和预热时间。若日志打印某长度的估算并发，它只回答显存问题，不能当作每秒请求数。</p>
+<h3>SGLang 1.0.0</h3>
+<pre tabindex="0"><code>sglang serve --model-path &quot;$HF&quot; \
+  --served-model-name course-70b --host 127.0.0.1 --port 30000 \
+  --dtype bfloat16 --context-length 8192 \
+  --tensor-parallel-size 4 --pipeline-parallel-size 1 --data-parallel-size 1</code></pre>
+<p>先对照<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/arg_groups/fields/parallel.py#L49-L93">并行参数</a>。启动后看权重和KV池合计占用、最大总词元数、运行请求上限。<code>--max-total-tokens</code>管池子，<code>--context-length</code>管单条长度。即使总池还有一万多个空位，单条请求依然要遵守8192上限。</p>
+<h3>TensorRT-LLM 1.3.0</h3>
+<pre tabindex="0"><code>trtllm-serve &quot;$HF&quot; \
+  --served_model_name course-70b --host 127.0.0.1 --port 8001 \
+  --tp_size 4 --pp_size 1 --max_seq_len 8192 \
+  --max_batch_size 16 --max_num_tokens 8192</code></pre>
+<p>这版用PyTorch后端直接加载，按原始快照选择精度，查日志确认实际为BF16。<code>max_batch_size</code>限制一次调度的请求数，<code>max_num_tokens</code>约束批内处理的位置数。两个8192分别管一条序列和一批工作。参数含义见<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/commands/serve.py#L1062-L1093">服务端定义</a>。如果手里只有以前构建的Engine，先看<a href="02-知识点/专题学习/03-从TensorRT-LLM部署模型学AI-Infra.md">专题03第04节</a>（<a href="从TensorRT-LLM部署模型学AI-Infra.html#step-04">直达交互版第04节</a>）再决定迁移办法。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>要核对的问题</th><th>vLLM</th><th>SGLang</th><th>TensorRT-LLM</th></tr></thead><tbody><tr><td data-label="要核对的问题">从哪一项找显存预算</td><td data-label="vLLM"><a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/cache.py#L220-L238">执行器显存比例</a></td><td data-label="SGLang"><a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/arg_groups/fields/schedule.py#L27-L61">静态池比例</a></td><td data-label="TensorRT-LLM"><a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/commands/serve.py#L1121-L1134">剩余空间里的KV比例</a></td></tr><tr><td data-label="要核对的问题">比例大致乘在哪儿</td><td data-label="vLLM"><code>--gpu-memory-utilization</code>以单卡总量为基准，模型和运行时也吃这份预算</td><td data-label="SGLang"><code>--mem-fraction-static</code>给权重及KV等静态部分留空间</td><td data-label="TensorRT-LLM"><code>--free_gpu_memory_fraction</code>从可用余额里划KV空间</td></tr><tr><td data-label="要核对的问题">已走过的输入如何复用</td><td data-label="vLLM">分页缓存配合前缀块哈希</td><td data-label="SGLang">RadixCache匹配前缀并映射到池内位置</td><td data-label="TensorRT-LLM">KV块索引和前缀估计参与不同环节</td></tr><tr><td data-label="要核对的问题">一份模型内怎么拆</td><td data-label="vLLM">TP与PP确定组内分工</td><td data-label="SGLang">TP、PP与完整副本DP分开设置</td><td data-label="TensorRT-LLM">这里显式给TP和PP，完整副本可以在外部独立启动</td></tr></tbody></table></div>
+<p>举例，假设总预算80GiB、权重33GiB、其他开销5GiB。若给整个执行器80%，粗算给KV剩<code>80×0.8−33−5＝26GiB</code>。若按剩余空间的80%给KV，得到<code>(80−33−5)×0.8＝33.6GiB</code>。这只是说明分母的差异。实际还有图捕获、工作区和分配策略。公平比较看测得的资源上限、有效KV位置数和最终体验，不能把三列比例都填0.8就算对齐。</p>
+<h3>用同一个问题验收</h3>
+<p>在本机另开终端，按正在运行的引擎把端口改为8000、30000或8001。先看模型列表中有没有<code>course-70b</code>。别名相同只保证客户端请求格式相同，仍要核对服务加载的快照。</p>
+<pre tabindex="0"><code>PORT=8000
+curl --noproxy 127.0.0.1 -fsS --max-time 15 &quot;http://127.0.0.1:$PORT/v1/models&quot;
+curl --noproxy 127.0.0.1 -sS -i -N --max-time 90 \
+  &quot;http://127.0.0.1:$PORT/v1/chat/completions&quot; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;model&quot;:&quot;course-70b&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;练习订单甲因重复扣款退款，订单乙因商品破损退款。只回答订单乙的退款原因。&quot;}],&quot;temperature&quot;:0,&quot;max_tokens&quot;:32,&quot;stream&quot;:true,&quot;stream_options&quot;:{&quot;include_usage&quot;:true}}&#x27;</code></pre>
+<p>答案应为“商品破损”。先核对输入编号、模板、停止符、首段非空文字、正常结束原因和流结束标记。三边出现不同的输入长度，先查分词和模板。输入相同但答错，先排模型版本、适配器与精度。首包只有角色名时继续等，避免把协议握手当作用户见到的回答。</p>
+<div class="tree" role="group" aria-label="同一道题为何没跑通"><div class="root">同一道题为何没跑通</div><div class="arms"><div class="branch"><b>还没加载</b><div class="tips"><div class="tip"><strong>缺了哪个文件</strong><span>核对快照索引和访问条件</span></div></div></div><div class="branch"><b>加载时超显存</b><div class="tips"><div class="tip"><strong>哪个进程先报错</strong><span>查分片和临时张量峰值</span></div></div></div><div class="branch"><b>权重装完才报错</b><div class="tips"><div class="tip"><strong>缓存和图能否分配</strong><span>查最长序列与预热形状</span></div></div></div><div class="branch"><b>服务已就绪</b><div class="tips"><div class="tip"><strong>有完整答案吗</strong><span>查别名模板和结束事件</span></div></div></div></div></div>
+<p>要分清启动、就绪、预热和第一条可用回答，回看<a href="14-大模型推理平台架构/03-实例生命周期与控制器.md">实例生命周期</a>。要追请求在哪个线程进批、谁调用GPU，接<a href="02-知识点/专题学习/03-从TensorRT-LLM部署模型学AI-Infra.md">专题03第02节</a>（<a href="从TensorRT-LLM部署模型学AI-Infra.html#step-02">直达交互版第02节</a>）。下一节只打开其中的一层。</p>
+<aside class="lab" id="lab-3"><h3>动手试试 · 谁让用户更早看到回答</h3><p>三个引擎轮流用相同的4张卡，都是BF16和TP4。同样的提问，某组模板额外加了一段系统提示。首段时间能直接排名吗？</p><div class="options"><button data-answer="0">先对齐模板和实际输入</button><button data-answer="1">可以，用户问题一样</button></div><p class="reason" hidden>模板会改变送入模型的编号、长度和可复用的前缀。对齐快照、分词器和模板后，核对实际编号，再用相同缓存起点、请求节奏和首段计时规则比较。</p><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-04">下一步 · 张量并行 →</a></div>
+</article>
+<article id="step-04"><h2>04 TP怎样分一层，为什么多四张卡反而可能更慢</h2>
+<h3>先用四个数看懂一次求和</h3>
+<p>假设这一层要算<code>2×3＋4×5＋6×7＋8×9</code>。一张卡可以直接算出140。分给两张卡，第一张算出26，第二张算出114。若下一步两张卡都需要140，就得把局部贡献加起来，还要让两边都拿到结果。这个动作叫AllReduce。</p>
+<p>若任务换成四个互不相干的输出列，两张卡各算两列，算完后有时可以继续各算各的。直到下一步需要把它们对同一个输出的贡献合起来，才需要求和。<strong>矩阵切在哪个维度，决定后面要拼接、求和，还是能暂时保持分片。</strong></p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.pytorch.org/tutorials/_images/megatron_lm.png" alt="MLP和自注意力层的权重矩阵切分" width="1980" height="574" loading="lazy"></div></figure>
+<p class="caption">图4 · MLP和自注意力层的权重矩阵切分　<a href="https://docs.pytorch.org/tutorials/_images/megatron_lm.png">看原图</a></p>
+<p><a href="https://docs.pytorch.org/tutorials/intermediate/TP_tutorial.html">从PyTorch原图看矩阵分工</a>。先看前馈层。把第一组投影按输出通道分开，各卡有相同输入，得到不同的中间结果。激活函数和对应通道的门控乘法可以留在本卡做。后面的投影沿输入通道切，每卡算出对同一个8192维结果的部分贡献，接着归约。图示是通用结构，Llama这里要让门控和上投影的同一组通道落在一起。</p>
+<p>再看注意力。TP4给每张卡16个查询头、2个K头和2个V头。每张卡先用自己的KV算出那16个查询头对应的结果，再通过输出投影贡献一份8192维向量。沿这条路径，前馈部分有一次归约，注意力部分也有一次。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>每份模型</th><th>每卡Q头</th><th>每卡K头和V头</th><th>每卡近似权重</th><th>一条8192的每卡KV</th></tr></thead><tbody><tr><td data-label="每份模型">TP1</td><td data-label="每卡Q头">64</td><td data-label="每卡K头和V头">各8</td><td data-label="每卡近似权重">132GiB</td><td data-label="一条8192的每卡KV">2.5GiB</td></tr><tr><td data-label="每份模型">TP2</td><td data-label="每卡Q头">32</td><td data-label="每卡K头和V头">各4</td><td data-label="每卡近似权重">66GiB</td><td data-label="一条8192的每卡KV">1.25GiB</td></tr><tr><td data-label="每份模型">TP4</td><td data-label="每卡Q头">16</td><td data-label="每卡K头和V头">各2</td><td data-label="每卡近似权重">33GiB</td><td data-label="一条8192的每卡KV">0.625GiB</td></tr><tr><td data-label="每份模型">TP8</td><td data-label="每卡Q头">8</td><td data-label="每卡K头和V头">各1</td><td data-label="每卡近似权重">16.5GiB</td><td data-label="一条8192的每卡KV">0.3125GiB</td></tr></tbody></table></div>
+<p>小模型专题里14个查询头切不了8份。这里64和8都能整除8。若继续跨两机做TP16，8个KV头就不能按整头分成16份。有些实现会复制KV头，具体见<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/model_executor/models/llama.py#L143-L161">vLLM的Llama切分逻辑</a>。这时用2.5除以16估每卡KV会失真，还要额外面对跨机通信。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/_images/allreduce.png" alt="四个rank各自提供输入并各自取得完整的求和结果" width="650" height="200" loading="lazy"></div></figure>
+<p class="caption">图5 · 四个rank各自提供输入并各自取得完整的求和结果　<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/_images/allreduce.png">看原图</a></p>
+<p><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">跟着NCCL的AllReduce图读一次</a>。每一列相应位置相加，每个参与进程都收到完整结果。若只是把不同片段拼成一份，查的是AllGather。若求和后每个进程只留下自己那段，查的是ReduceScatter。追踪时先看实际的集合操作，再套公式。</p>
+<h3>一步生成到底传多少</h3>
+<p>做一道可复算的估计。假设TP大于1，不开序列并行，用最朴素的两次归约，80层就是每次模型前向160次逻辑归约。每条请求本轮只生成一个词元，8条同时在跑。每次合并的张量形状是<code>8 × 8192</code>，每个BF16数2字节，逻辑消息128KiB。一个批次一起做160次，不能再乘8次请求数。</p>
+<p>按<a href="https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md#L33-L63">Ring AllReduce的通信量口径</a>，若每个参与者的输入大小为S，参与者数量为p，环上先分段求和、再分发结果。每个阶段走p−1步，每步每卡发S/p。因此每卡单次发送量为<code>2 × (p−1) / p × S</code>，接收量相同。下面只算单卡发送，不把收发再相加。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>这一轮处理多少位置</th><th>单次逻辑消息</th><th>TP4每卡单次发送</th><th>TP8每卡单次发送</th></tr></thead><tbody><tr><td data-label="这一轮处理多少位置">解码8个位置</td><td data-label="单次逻辑消息">128KiB</td><td data-label="TP4每卡单次发送">192KiB</td><td data-label="TP8每卡单次发送">224KiB</td></tr><tr><td data-label="这一轮处理多少位置">预填充一块2048个位置</td><td data-label="单次逻辑消息">32MiB</td><td data-label="TP4每卡单次发送">48MiB</td><td data-label="TP8每卡单次发送">56MiB</td></tr></tbody></table></div>
+<p>前一行乘160，得到每卡每轮约30MiB和35MiB。增加卡数后本地矩阵更小，单卡发送量却没跟着减半。小消息可能主要在等同步，大消息才更容易吃满带宽。若每次有10微秒无法被其他工作遮住，160次就有1.6毫秒。多用四张卡只让计算省下1毫秒，而新增等待超过1毫秒，这轮就变慢了。</p>
+<p>真实实现可能用定制归约、树形算法、融合或者分散与收集组合。160是上面算法的逻辑计数，不保证时间线上正好出现160个NCCL内核。继续读<a href="06-智算硬件与系统架构/09-智算网络与RDMA/10-Ring怎样把十六份梯度合成一份.md">环上的分段归约</a>和<a href="06-智算硬件与系统架构/09-智算网络与RDMA/12-NCCL怎样选通道和网卡.md">NCCL选路</a>。前一课用梯度演示，推理这里合并的是本轮激活。</p>
+<aside class="lab" id="lab-4"><h3>动手试试 · 把同一层分给几张卡</h3><p>64个查询头，8组键和值，80层。权重按132GiB理想均分。假设TP大于1时每层有两次AllReduce，切换卡数，看看每卡少存了多少，还要等多少次通信。</p><div class="options"><button data-tp="1">TP1</button><button data-tp="2">TP2</button><button data-tp="4">TP4</button><button data-tp="8">TP8</button></div><div class="comparison" hidden><p class="scale">每张卡负责的头数</p><div class="pair"><span>查询头</span><meter min="0" max="64" value="0" aria-label="查询头的每张卡负责的头数"></meter><strong></strong></div><div class="pair"><span>键头</span><meter min="0" max="64" value="0" aria-label="键头的每张卡负责的头数"></meter><strong></strong></div><div class="pair"><span>值头</span><meter min="0" max="64" value="0" aria-label="值头的每张卡负责的头数"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-05">下一步 · 流水线与副本 →</a></div>
+</article>
+<article id="step-05"><h2>05 同样八张卡，按层分工还是多开几个副本</h2>
+<p>TP把一层拆开。还有两种常见分法。<strong>流水线并行PP</strong>把一串层分给前后几段，前段算完把中间结果发给后段。<strong>数据并行DP</strong>在本节指独立的完整推理副本，顾客甲给一组卡，顾客乙可以给另一组。副本内还能继续用TP和PP。推理没有每次生成都要跨副本同步梯度的步骤。</p>
+<div class="tree" role="group" aria-label="八张卡上跑一份还是几份"><div class="root">八张卡上跑一份还是几份</div><div class="arms"><div class="branch"><b>一层装不下</b><div class="tips"><div class="tip"><strong>把矩阵分给同组卡</strong><span>TP在层内多次合作</span></div></div></div><div class="branch"><b>所有层合起来太大</b><div class="tips"><div class="tip"><strong>前后两组各管几层</strong><span>PP在边界交接结果</span></div></div></div><div class="branch"><b>一份已经装下</b><div class="tips"><div class="tip"><strong>不同顾客分给不同组</strong><span>DP复制权重和缓存池</span></div></div></div><div class="branch"><b>同一份材料再来</b><div class="tips"><div class="tip"><strong>旧副本有历史也有队列</strong><span>比一比重算和排队</span></div></div></div></div></div>
+<h3>先沿着一条请求走一遍</h3>
+<p>假设八张卡按TP2、PP2、DP2摆放，只用本机逻辑编号演示。每份副本占<code>2 × 2＝4</code>张卡。第一个请求分给甲，第二个可以分给乙。先找实际高速连接，再决定哪些物理卡坐在一起。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>副本</th><th>第0到39层</th><th>第40到79层</th><th>两段如何配合</th></tr></thead><tbody><tr><td data-label="副本">甲</td><td data-label="第0到39层">卡0、1共同算每一层</td><td data-label="第40到79层">卡2、3共同算每一层</td><td data-label="两段如何配合">在第39层后交接本轮隐藏状态</td></tr><tr><td data-label="副本">乙</td><td data-label="第0到39层">卡4、5共同算每一层</td><td data-label="第40到79层">卡6、7共同算每一层</td><td data-label="两段如何配合">独立接另一批请求</td></tr></tbody></table></div>
+<p>甲在前40层生成的KV由前段保管，后40层的KV由后段保管。每轮向后交接的是本轮需要的隐藏状态。最后一段得到下一个词元后，下一轮又要从第一段开始，控制信息需要返回。只看前段把结果发出去的时间，会漏掉用户等下一步的那段依赖。</p>
+<p>拿一个8192维的BF16隐藏向量算边界大小，一个位置16KiB。一次带8个位置，逻辑边界张量128KiB。若是2048位置的预填充则是32MiB。物理链路上走几份还取决于分片、复制和通信实现。若把模型按预填充和解码分成两个完整实例，交接的却可能是全部层的历史KV。8192个位置在这里就有2.5GiB。复习<a href="02-知识点/K07-预填充与解码分离.md">预填充与解码分离</a>时先标明到底搬哪一份数据。</p>
+<h3>为什么切成四段还会有人闲着</h3>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/four-way-pipeline-parallelism.png" alt="四段流水线处理整批与微批的时序" width="1244" height="585" loading="lazy"></div></figure>
+<p class="caption">图6 · 四段流水线处理整批与微批的时序　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/four-way-pipeline-parallelism.png">看原图</a></p>
+<p><a href="https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/">看NVIDIA引用的GPipe时序</a>。这张原图讲训练。只沿右下角标F的方格读前向，忽略B、反向传播和参数更新。第一个微批先过第0段，第1段拿到它才能开工。此时第0段已经能处理第二个独立微批。开始时后段会等，结束时前段又会空出来。</p>
+<p>设各段耗时一样，交接时间可以忽略。p段流水线跑m个独立微批，第一批花p格，剩下m−1批每格出一批，总共m＋p−1格。每段工作m格。固定TP2、8个独立微批，每个副本的理想单趟前向利用率如下。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>PP段数</th><th>每段层数</th><th>一份副本占卡</th><th>一台最多几份</th><th>每段忙碌的时间比例</th></tr></thead><tbody><tr><td data-label="PP段数">1</td><td data-label="每段层数">80</td><td data-label="一份副本占卡">2</td><td data-label="一台最多几份">4</td><td data-label="每段忙碌的时间比例">8/8＝100%</td></tr><tr><td data-label="PP段数">2</td><td data-label="每段层数">40</td><td data-label="一份副本占卡">4</td><td data-label="一台最多几份">2</td><td data-label="每段忙碌的时间比例">8/9≈88.9%</td></tr><tr><td data-label="PP段数">4</td><td data-label="每段层数">20</td><td data-label="一份副本占卡">8</td><td data-label="一台最多几份">1</td><td data-label="每段忙碌的时间比例">8/11≈72.7%</td></tr></tbody></table></div>
+<p>表里假设每种排法都装得下。100%只代表没有流水线填充和排空的等待。真实计算还会等显存、通信和调度。<strong>一条回答连续生成8个词元，不能冒充8个独立微批。</strong> 后一个词元得等前一个生成才知道输入。原理和移动分界线的手算见<a href="11-机器学习与深度学习基础/流水线并行与大规模训练调度/02-GPipe与流水线气泡.md">流水线气泡</a>与<a href="11-机器学习与深度学习基础/流水线并行与大规模训练调度/06-给两台八卡重新切层.md">给两台八卡重新切层</a>。</p>
+<p>再算一次慢段的影响。假设两段分别需要6和10毫秒，每批边界传输1毫秒，边界可与别批计算重叠。第一批至少17毫秒，稳定后最快每10毫秒出一批。8批最早<code>17＋7×10＝87</code>毫秒结束。若能把两段调成各8毫秒，第一批还是17毫秒，8批却只需73毫秒。前后段还有词表、输出头和采样，平均分40层只是起点。</p>
+<h3>三个引擎怎样表达同一张分工表</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>引擎</th><th>从第03节改到一份TP2、PP2</th><th>需要两份完整副本时</th></tr></thead><tbody><tr><td data-label="引擎">vLLM</td><td data-label="从第03节改到一份TP2、PP2">把<code>--tensor-parallel-size</code>和<code>--pipeline-parallel-size</code>都改为2</td><td data-label="需要两份完整副本时">先用两个独立四卡实例做参照。内置DP另看<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/docs/serving/data_parallel_deployment.md#L31-L43">数据并行部署</a>并验证该版组合</td></tr><tr><td data-label="引擎">SGLang</td><td data-label="从第03节改到一份TP2、PP2">两项都改为2，按该版要求关闭不兼容的重叠调度，核对<code>--disable-overlap-schedule</code></td><td data-label="需要两份完整副本时">检查<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/arg_groups/validation_hook.py#L228-L233">PP兼容条件</a>与<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/arg_groups/validation_hook.py#L342-L348">多机副本限制</a>，不要用跨两机普通DP的命令套这张表</td></tr><tr><td data-label="引擎">TensorRT-LLM</td><td data-label="从第03节改到一份TP2、PP2">核对模型的<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/_torch/models/modeling_utils.py#L348-L365">分层实现</a>，用<code>--tp_size 2 --pp_size 2</code></td><td data-label="需要两份完整副本时">把两份服务放在互不重叠的四卡组，用不同端口和上游分流。<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/commands/serve.py#L1234-L1238">注意力DP</a>和这里的完整副本是两个概念</td></tr></tbody></table></div>
+<p>做第一次排布实验时，两份服务让调度系统分别分配四张卡，每份服务只看自己的四张，进程内完整副本数保持1。若已由引擎创建两份完整副本，就不要再从外面照抄两次启动。检查实际工作进程、各进程占用的卡和每段首尾层。算式成立仍需版本、模型架构和后端支持。</p>
+<h3>两台机器先分池，为什么</h3>
+<p>假设40GiB那一组用TP4、DP2。每份只能留住3条满长度请求，两份合起来最多6条。若改TP8、DP1，算术上却能留住59条。每个副本都要再放一遍132GiB权重。八张卡一共320GiB，扣掉40GiB其他开销，两份权重后只剩16GiB。一份权重后剩148GiB。差距就来自多存了一份模型。</p>
+<p>反过来，若线上大多是短问题，两份副本可以分别排队，减少每一步牵涉的卡数。代价是前缀缓存也分成两份，热点可能集中到其中一个副本。先读<a href="02-知识点/K09-两台八卡的推理部署选择.md">两台八卡的推理部署选择</a>，再做<a href="02-知识点/专题学习/02-从SGLang部署模型学AI-Infra.md">专题02第07节</a>（<a href="从SGLang部署模型学AI-Infra.html#step-07">直达交互版第07节</a>）的副本去向练习。若两台都能独立提供完整服务，先让A100和H200各自成池，量出两条容量曲线。只有明确知道跨机会解决什么限制，再讨论把一份服务跨两机切开。</p>
+<aside class="lab" id="lab-5"><h3>动手试试 · 把八张卡分给不同的请求</h3><p>固定TP2，每两张卡合算一段，80层均分。选择每份模型的流水线段数，看看能摆下几份独立副本。假设每份各有8个微批，只算等时长的单趟前向，忽略通信。</p><div class="options"><button data-pp="1">PP1</button><button data-pp="2">PP2</button><button data-pp="4">PP4</button></div><div class="assignment" role="group" aria-label="八张卡分工" hidden><div>卡0和卡1<span></span></div><div>卡2和卡3<span></span></div><div>卡4和卡5<span></span></div><div>卡6和卡7<span></span></div></div><div class="comparison" hidden><p class="scale">单个阶段处理8个微批时占用的时间格数</p><div class="pair"><span>在工作</span><meter min="0" max="11" value="0" aria-label="在工作的单个阶段处理8个微批时占用的时间格数"></meter><strong></strong></div><div class="pair"><span>在等待</span><meter min="0" max="11" value="0" aria-label="在等待的单个阶段处理8个微批时占用的时间格数"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-06">下一步 · 量化与KV →</a></div>
+</article>
+<article id="step-06"><h2>06 权重缩小一半，为什么长对话还是会挤爆显存</h2>
+<h3>量化这一刀切在哪里</h3>
+<p>把一个权重0.83按步长0.1存成整数8，使用时还原成0.8，误差是0.03。若同组里有个特别大的数，为了让它也能表示，步长可能要变大，其他小数就更难区分。把权重分成小组各用一个缩放系数可以降低误差，但要多存系数，计算时也要读出来。真实FP8还有指数和尾数，这个整数例子只解释舍入与缩放。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://raw.githubusercontent.com/mit-han-lab/llm-awq/main/figures/overview.png" alt="AWQ根据激活找出对量化敏感的权重通道" width="2016" height="462" loading="lazy"></div></figure>
+<p class="caption">图7 · AWQ根据激活找出对量化敏感的权重通道　<a href="https://raw.githubusercontent.com/mit-han-lab/llm-awq/main/figures/overview.png">看原图</a></p>
+<p><a href="https://github.com/mit-han-lab/llm-awq">沿AWQ作者的三幅图读</a>。左边直接舍入，中间标出对结果影响较大的通道，右边通过缩放再量化。为什么要看输入？同样0.03的权重误差，乘1只差0.03，乘100就差3。AWQ利用代表性激活判断哪些通道对误差敏感。图里示范的是INT3，下面的4位估算不引用图中的精度结果。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>改动</th><th>哪些数据变小</th><th>仍要独立核对什么</th></tr></thead><tbody><tr><td data-label="改动">W4A16</td><td data-label="哪些数据变小">权重用4位表示，激活保持16位这一类路径</td><td data-label="仍要独立核对什么">分组、缩放、零点、解包内核和没量化的层</td></tr><tr><td data-label="改动">W8A8</td><td data-label="哪些数据变小">支持的算子中权重与激活都用8位</td><td data-label="仍要独立核对什么">校准范围、实际计算内核和累加精度</td></tr><tr><td data-label="改动">W8A16</td><td data-label="哪些数据变小">权重用8位，激活走16位路径</td><td data-label="仍要独立核对什么">同一份低精度权重可能对应不同硬件实现</td></tr><tr><td data-label="改动">FP8 KV</td><td data-label="哪些数据变小">历史的K和V改用8位表示</td><td data-label="仍要独立核对什么">缓存缩放系数、注意力内核支持与长上下文准确性</td></tr></tbody></table></div>
+<h3>看一份真的70B量化模型</h3>
+<p>把<a href="https://huggingface.co/api/models/meta-llama/Llama-3.1-70B-Instruct/revision/1605565b47bb9346c5515c34102e054115b4f98b">Meta原版张量统计</a>和<a href="https://huggingface.co/api/models/nvidia/Llama-3.1-70B-Instruct-FP8/revision/07a08be3d8a8f5254c2aba375b79743bca8fd491">NVIDIA公开FP8版本的张量统计</a>并排放。只读元数据即可。原版有70,553,706,496个BF16参数。FP8版本仍保留2,102,665,216个BF16数，另外68,451,041,280个数以F8_E4M3保存。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>估计方法</th><th>张量净荷</th><th>能拿来做什么</th></tr></thead><tbody><tr><td data-label="估计方法">全部按BF16</td><td data-label="张量净荷">131.42GiB</td><td data-label="能拿来做什么">原始权重基线</td></tr><tr><td data-label="估计方法">假设全部按8位</td><td data-label="张量净荷">65.71GiB</td><td data-label="能拿来做什么">先估缩小的量级</td></tr><tr><td data-label="估计方法">按该FP8版本实际统计</td><td data-label="张量净荷">约67.67GiB</td><td data-label="能拿来做什么">比较低精度和保留的高精度部分</td></tr><tr><td data-label="估计方法">假设全部按4位紧密存放</td><td data-label="张量净荷">32.85GiB</td><td data-label="能拿来做什么">忽略额外信息的简化估算</td></tr></tbody></table></div>
+<p>FP8版本的净荷是<code>(68451041280＋2×2102665216) ÷ 1024³</code>，比通通按1字节多约1.96GiB。<a href="https://huggingface.co/nvidia/Llama-3.1-70B-Instruct-FP8/blob/07a08be3d8a8f5254c2aba375b79743bca8fd491/config.json">这份配置</a>仍能看到BF16的类型声明。想知道磁盘上存了什么，读张量类型分布。想知道GPU上怎样算，再看后端选了什么内核和实际占用。</p>
+<div class="tree" role="group" aria-label="拿到低精度快照后查什么"><div class="root">拿到低精度快照后查什么</div><div class="arms"><div class="branch"><b>存盘</b><div class="tips"><div class="tip"><strong>哪些层保留高精度</strong><span>看各类张量数量和缩放信息</span></div></div></div><div class="branch"><b>加载</b><div class="tips"><div class="tip"><strong>这个引擎能读吗</strong><span>对照格式和模型支持清单</span></div></div></div><div class="branch"><b>计算</b><div class="tips"><div class="tip"><strong>卡上实际跑什么</strong><span>核对内核与回退路径</span></div></div></div><div class="branch"><b>服务</b><div class="tips"><div class="tip"><strong>长输入还答得准吗</strong><span>单独改缓存再比较</span></div></div></div></div></div>
+<h3>放回A100和H200</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>运行环境</th><th>第一件要查的事</th><th>最容易下错的结论</th></tr></thead><tbody><tr><td data-label="运行环境">vLLM 0.35.0</td><td data-label="第一件要查的事"><a href="https://github.com/vllm-project/vllm/blob/v0.35.0/docs/features/quantization/llm_compressor/fp8.md#L1-L26">该版FP8支持表</a>列出Hopper的W8A8和Ampere上借助Marlin的W8A16路径</td><td data-label="最容易下错的结论">A100能加载某种FP8权重，就以为执行了和H200一样的原生FP8计算</td></tr><tr><td data-label="运行环境">SGLang 1.0.0</td><td data-label="第一件要查的事"><a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/arg_groups/fields/model.py#L166-L220">模型和KV精度参数</a>分开查，再看该格式、注意力与矩阵内核的支持和日志</td><td data-label="最容易下错的结论">指定了低精度KV，就认为权重也变成同一位宽</td></tr><tr><td data-label="运行环境">TensorRT-LLM 1.3.0</td><td data-label="第一件要查的事"><a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/docs/source/features/quantization.md#L95-L134">模型和架构两张表</a>取交集，继续核对量化粒度与检查点格式</td><td data-label="最容易下错的结论">看到Hopper行有勾，就认为Llama 3的每一种FP8或AWQ都能运行</td></tr></tbody></table></div>
+<p>这份公开FP8快照用来教你核对文件。它能否在某版加载、是否走到预期内核、质量是否达标，是三项独立验收。遇到组合不支持，就在那一格写清原因，保留BF16基线，不把另一种算法悄悄填进去。</p>
+<h3>现在只改KV</h3>
+<p>另设一道题。假设H200单卡能用140GiB，权重及配套数据<strong>假定实占72GiB</strong>，其他再留5GiB。72是练习条件，不能从上一张表的67.67直接推出。留给KV还有63GiB。现在同时来32人，每人要留8192个位置。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>同一份低精度权重</th><th>每人KV</th><th>32人合计KV</th><th>整卡合计</th><th>按空间最多几人</th></tr></thead><tbody><tr><td data-label="同一份低精度权重">缓存用BF16</td><td data-label="每人KV">2.5GiB</td><td data-label="32人合计KV">80GiB</td><td data-label="整卡合计">157GiB</td><td data-label="按空间最多几人">25</td></tr><tr><td data-label="同一份低精度权重">缓存用FP8，忽略缩放等开销</td><td data-label="每人KV">1.25GiB</td><td data-label="32人合计KV">40GiB</td><td data-label="整卡合计">117GiB</td><td data-label="按空间最多几人">50</td></tr></tbody></table></div>
+<p>这时再压一点权重和把历史缩小一半，收益很不一样。若请求很短，先测低并发逐步生成，看读权重的时间是否下降。若长请求挤满KV池，先看缓存精度、长度和并发。若预填充主要忙于矩阵计算，只有选到合适内核才有希望提速。定位依据见<a href="02-知识点/K03-用Roofline找性能上限.md">用Roofline找性能上限</a>。</p>
+<p>上机把实验分成三轮。原版BF16作为参照。第二轮只改权重路径，记录激活是否跟着变化。第三轮在同一权重路径上只改KV。给订单材料放进开头、中间和末尾三处相似退款记录，分别追问订单号、金额和原因。固定模板和评分规则，逐题保留答错、截断和超时的数量。先过<a href="12-AI-Infra-Benchmark与性能评测实战/09-模型效果与质量回归.md">质量回归</a>，再谈多接了多少人。</p>
+<aside class="lab" id="lab-6"><h3>动手试试 · 权重压小了，为什么还会超预算</h3><p>假设一张H200有140GiB预算，量化权重连同元数据占72GiB，其他开销5GiB。每条请求保留8192个位置，BF16 KV占2.5GiB。FP8 KV按理想减半算，暂不计缩放因子等额外开销。</p><label>当前设置 <b>32</b> 条活动请求<input type="range" min="1" max="64" step="1" value="32"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">每卡总占用和预算（GiB，含权重和其他开销）</p><div class="pair"><span>用BF16 KV</span><meter min="0" max="237" value="0" aria-label="用BF16 KV的每卡总占用和预算（GiB，含权重和其他开销）"></meter><strong></strong></div><div class="pair"><span>用FP8 KV</span><meter min="0" max="237" value="0" aria-label="用FP8 KV的每卡总占用和预算（GiB，含权重和其他开销）"></meter><strong></strong></div><div class="pair"><span>每卡预算</span><meter min="0" max="237" value="0" aria-label="每卡预算的每卡总占用和预算（GiB，含权重和其他开销）"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-07">下一步 · 定位通信等待 →</a></div>
+</article>
+<article id="step-07"><h2>07 TP8比TP4慢，怎样确认时间花在通信上</h2>
+<p>先做两个不同的比较。第一轮只开一份模型，固定请求批次、长度、模板和缓存起点，比较TP4与TP8的一步耗时。这时TP4剩下四张卡要空着，避免别的副本抢资源。第二轮两边都用满八张卡，比较两份TP4和一份TP8的整机达标吞吐。这时要连同路由、排队和缓存分散一起测。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/dgx/dgxa100-user-guide/_images/dgxa100-system-topology.png" alt="DGX A100的PCIe、GPU与NVSwitch连接" width="901" height="599" loading="lazy"></div></figure>
+<p class="caption">图8 · DGX A100的PCIe、GPU与NVSwitch连接　<a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/_images/dgxa100-system-topology.png">看原图</a></p>
+<p><a href="https://docs.nvidia.com/dgx/dgxa100-user-guide/introduction-to-dgxa100.html#dgx-a100-system-topology">在DGX A100参考拓扑上找一条路</a>。先找到两张GPU之间的高速互连，再顺PCIe路径找到CPU和网卡。回到实机，拿<code>nvidia-smi topo -m</code>逐对核对，分清NVLink、PCIe交换层和跨CPU路径。在H200上也要单独查一次。不要从这张图替另一台机器填拓扑。复习<a href="06-智算硬件与系统架构/08-PCIe与GPU互连/05-八张卡上的NVSwitch怎样分担流量.md">八张卡上的NVSwitch</a>。</p>
+<h3>先拿到能对比的请求记录</h3>
+<p>第03节确认答案正确后，在独立测试服务上用同一小批合成请求检查流式行为。原课的<a href="03-经典框架与实战/实验/stream_bench.py">采样程序</a>默认请求小模型。下面只在本次Python进程里把模型名设成<code>course-70b</code>，原程序和前面专题的默认值不变。在课程根目录执行。换引擎时更换端口，换卡型、布局或轮次时更换输出文件名。</p>
+<pre tabindex="0"><code>(
+  cd 03-经典框架与实战/实验 || exit 1
+  python3 -B - --port 8000 --requests 8 --concurrency 1 4 \
+    --layout material-first --output &quot;a100-vllm-tp4-trial01.jsonl&quot; &lt;&lt;&#x27;PY&#x27;
+import stream_bench
+stream_bench.MODEL = &quot;course-70b&quot;
+raise SystemExit(stream_bench.main())
+PY
+)</code></pre>
+<p>先查<code>status</code>、<code>finish</code>和输入输出长度，再比<code>first_ms</code>与<code>max_gap_ms</code>。一次流式片段可能含多个词元。这里测到的片段停顿不能直接充当GPU生成一个词元的耗时。脚本不保存答案正文，答题质量另用合成题核对。这两组各8次请求只能检查流程，不能外推P99。没有GPU时可直接运行<a href="03-经典框架与实战/实验/compare_nodes.py">两台机器的合成记录对比</a>。</p>
+<pre tabindex="0"><code>python3 -B 03-经典框架与实战/实验/compare_nodes.py</code></pre>
+<p>正式比较把每台机器单独作为一行，先固定同一组卡和TP做三列，再让每个引擎在相同整机预算下挑自己的最佳配置。下面每一格都要填两次，第一次记统一布局，第二次记各自调优后的布局。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>每轮要填的内容</th><th>vLLM</th><th>SGLang</th><th>TensorRT-LLM</th></tr></thead><tbody><tr><td data-label="每轮要填的内容">8卡A100，实际单卡容量与TP、PP、副本数</td><td data-label="vLLM">待测</td><td data-label="SGLang">待测</td><td data-label="TensorRT-LLM">待测</td></tr><tr><td data-label="每轮要填的内容">8卡H200，实际单卡容量与TP、PP、副本数</td><td data-label="vLLM">待测</td><td data-label="SGLang">待测</td><td data-label="TensorRT-LLM">待测</td></tr><tr><td data-label="每轮要填的内容">两机分别记录冷启动、首段P95、输出片段停顿和结束耗时</td><td data-label="vLLM">待测</td><td data-label="SGLang">待测</td><td data-label="TensorRT-LLM">待测</td></tr><tr><td data-label="每轮要填的内容">两机分别记录正确、超时、拒绝、达标条数和整机费用</td><td data-label="vLLM">待测</td><td data-label="SGLang">待测</td><td data-label="TensorRT-LLM">待测</td></tr></tbody></table></div>
+<p>每格各跑短问短答、长输入短答、短输入长答、共享材料与不同材料。对比布局时固定每类到达时间和长度分布，区分冷缓存与热缓存。按<a href="12-AI-Infra-Benchmark与性能评测实战/13-同机交替与配对实验.md">同机交替与配对实验</a>轮换顺序。再按<a href="12-AI-Infra-Benchmark与性能评测实战/06-并发和到达率.md">并发和到达率</a>一步步增加到达量，找到队列不持续增长、质量与时限仍达标的最高稳定档。</p>
+<h3>把卡上的时间和用户的等待对上</h3>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/nsight-systems/_images/nccl-report-example.png" alt="两张GPU上同一次AllReduce的记录和操作详情" width="1414" height="676" loading="lazy"></div></figure>
+<p class="caption">图9 · 两张GPU上同一次AllReduce的记录和操作详情　<a href="https://docs.nvidia.com/nsight-systems/_images/nccl-report-example.png">看原图</a></p>
+<p><a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html#nvidia-nccl-trace">沿Nsight Systems的NCCL记录看</a>。先选同一轮、同一个集合操作，对齐不同进程进入它的时刻。再看哪一段后面紧跟着依赖结果的计算。若卡0早到6毫秒，卡1刚把前一层算完才来，卡0在通信调用里停得久，根因可能藏在卡1的上一段。沿慢卡往前找，别直接给交换机定责。</p>
+<div class="tree" role="group" aria-label="加到八卡却变慢"><div class="root">加到八卡却变慢</div><div class="arms"><div class="branch"><b>无负载也慢</b><div class="tips"><div class="tip"><strong>空闲时单条就慢吗</strong><span>比同一批形状和每轮内核</span></div></div></div><div class="branch"><b>集合调用占得久</b><div class="tips"><div class="tip"><strong>各卡到齐了吗</strong><span>查慢卡前一个算子</span></div><div class="tip"><strong>到齐后仍很慢吗</strong><span>测相同组和相同消息</span></div></div></div><div class="branch"><b>高并发才慢</b><div class="tips"><div class="tip"><strong>等待队列在涨吗</strong><span>看批次与缓存空位</span></div></div></div><div class="branch"><b>跨机后才慢</b><div class="tips"><div class="tip"><strong>哪种数据过网</strong><span>查消息数量和实测带宽</span></div></div></div></div></div>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>现象</th><th>下一次只做一个改动</th><th>结果怎样解释</th></tr></thead><tbody><tr><td data-label="现象">首段变慢，解码稳定</td><td data-label="下一次只做一个改动">分开回放短输入与长输入</td><td data-label="结果怎样解释">只有长输入突出，查预填充、分块预算与排队</td></tr><tr><td data-label="现象">每一步都慢，消息很小</td><td data-label="下一次只做一个改动">按第04节的128KiB，用相同卡组测集合延迟</td><td data-label="结果怎样解释">小消息也慢，先排同步、拓扑和启动开销</td></tr><tr><td data-label="现象">只有大批变慢</td><td data-label="下一次只做一个改动">再测32MiB及附近档位，记录带宽曲线</td><td data-label="结果怎样解释">大消息掉速才去看链路饱和、争用和算法选择</td></tr><tr><td data-label="现象">一个进程持续晚到</td><td data-label="下一次只做一个改动">对齐它进入集合前的计算、拷贝、频率与显存压力</td><td data-label="结果怎样解释">先处理慢进程，再看其余卡等待是否跟着缩短</td></tr><tr><td data-label="现象">独立通信测试很好，整机仍慢</td><td data-label="下一次只做一个改动">对比开一个与开两个副本的时间线</td><td data-label="结果怎样解释">查共享链路、CPU、内存带宽以及并发造成的干扰</td></tr></tbody></table></div>
+<p>实验入口用<a href="02-知识点/K09-测一次多卡通信.md">测一次多卡通信</a>和<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/02-用Nsight-Systems找空隙.md">用Nsight Systems找空隙</a>。同一消息、同一组卡、相同数据类型和相同集合操作，才有可比性。若服务走自定义归约，单独的NCCL结果只作链路参照。采集工具也有开销，最终吞吐要关掉采集再复测。</p>
+<h3>通信加速一倍，整轮能快多少</h3>
+<p>假设一轮32毫秒。其中16毫秒必须等通信，另16毫秒的计算和其他工作不变。若只把必须等的这一段缩短一半，总耗时变成24毫秒，整体加速<code>32÷24≈1.33</code>倍。通信就算瞬间完成，最多也只有2倍。若某段通信已经与别的计算重叠，缩短它却没有让下一步更早开始，这次优化可能一点都没省。</p>
+<p>如果跨机后才慢，再比一次数量级。假设实测单向有效带宽25GiB/s，交接一条8192位置的完整BF16 KV，单看2.5GiB净荷就要100毫秒。换成PP边界一次传32MiB，单看这一次约1.25毫秒。两者次数、方向和依赖不同，不能据此直接给两种架构排名。通信路径见<a href="06-智算硬件与系统架构/12-A100与H200实战实验室/03-核对两台八卡服务器的跨机路径.md">两台八卡的跨机路径</a>。</p>
+<aside class="lab" id="lab-7"><h3>动手试试 · 通信快两倍，整轮能快两倍吗</h3><p>一轮原来32毫秒，其中16毫秒是无法与计算重叠的通信等待。其余16毫秒不变。把这段通信加快，观察整轮用时和加速比。</p><label>当前设置 <b>2</b> 倍（通信加速比）<input type="range" min="1" max="8" step="1" value="2"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">整轮用时及其中的通信等待（毫秒）</p><div class="pair"><span>原来整轮</span><meter min="0" max="32" value="0" aria-label="原来整轮的整轮用时及其中的通信等待（毫秒）"></meter><strong></strong></div><div class="pair"><span>现在整轮</span><meter min="0" max="32" value="0" aria-label="现在整轮的整轮用时及其中的通信等待（毫秒）"></meter><strong></strong></div><div class="pair"><span>现在等通信</span><meter min="0" max="32" value="0" aria-label="现在等通信的整轮用时及其中的通信等待（毫秒）"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-08">下一步 · 成本与回退 →</a></div>
+</article>
+<article id="step-08"><h2>08 每千条花多少钱，出故障后还接得住吗</h2>
+<h3>先约定什么叫一条达标回答</h3>
+<p>练习用同一类退款问答。事先约定从提交到第一段非空文字不超过1秒，完整结束不超过8秒，订单与退款原因都准确，流正常结束。一条请求就算重试两次也只算一位顾客，重试开销照算。真实业务要自己制定时限，并把不同长度的题分开评分。</p>
+<p>假设600秒内按同一时间表提交12000个原始请求。最终完整率、退款原因正确率和按时答对率要从同一批原始记录里算。某请求既答错又超时，只能扣掉一次。最简单的方式是给每个请求留三个布尔值，三个都满足才记1。窗口边界处未完成的请求按事先确定的截止规则处理，并把收尾占用的费用记上。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>一场独立练习</th><th>收到的请求</th><th>完整</th><th>其中答对</th><th>其中又按时</th><th>每秒达标</th></tr></thead><tbody><tr><td data-label="一场独立练习">A100组</td><td data-label="收到的请求">12000</td><td data-label="完整">11800</td><td data-label="其中答对">11300</td><td data-label="其中又按时">6000</td><td data-label="每秒达标">10</td></tr><tr><td data-label="一场独立练习">H200组</td><td data-label="收到的请求">12000</td><td data-label="完整">11900</td><td data-label="其中答对">11500</td><td data-label="其中又按时">10800</td><td data-label="每秒达标">18</td></tr></tbody></table></div>
+<p>两组只用来练习算账。若业务要求总提交量的95%都达标，这一轮A组只有50%，H组只有90%，两组都不能上线。降低输入速率再找各自稳定容量，不能因为算出的单价低就跳过验收。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/Sample-Pareto-png.webp" alt="在多种部署配置之间寻找帕累托前沿" width="1506" height="899" loading="lazy"></div></figure>
+<p class="caption">图10 · 在多种部署配置之间寻找帕累托前沿　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/Sample-Pareto-png.webp">看原图</a></p>
+<p><a href="https://developer.nvidia.com/blog/llm-inference-benchmarking-how-much-does-your-llm-inference-cost/">在NVIDIA成本分析的原图上选点</a>。先划掉不满足时限或质量的点，再看有没有另一套配置在相同约束下更省钱且更快。图上的负载和费率不套用到下面的练习。词元口径与整机口径详见<a href="12-AI-Infra-Benchmark与性能评测实战/11-行业标准与单位成本.md">行业标准与单位成本</a>。</p>
+<h3>单价高出八成，什么时候能打平</h3>
+<p>另算一组已通过业务门槛的稳态场景。假设两套机器能一直有活干，八卡A100整机每小时80元，八卡H200整机每小时144元。两台分别能稳定交付每秒10条和18条同难度的合格回答。费率是教学假设，和原课的另一组价格分开。</p>
+<p>每千条成本等于<code>整机每小时费用 × 1000 ÷ (3600 × 每秒达标条数)</code>。若零条达标，直接写“无有效交付”，不要填零成本。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>整机</th><th>每秒实际达标</th><th>每小时实际达标</th><th>每千条成本</th></tr></thead><tbody><tr><td data-label="整机">8卡A100</td><td data-label="每秒实际达标">10</td><td data-label="每小时实际达标">36000</td><td data-label="每千条成本">约2.22元</td></tr><tr><td data-label="整机">8卡H200</td><td data-label="每秒实际达标">15</td><td data-label="每小时实际达标">54000</td><td data-label="每千条成本">约2.67元</td></tr><tr><td data-label="整机">8卡H200</td><td data-label="每秒实际达标">18</td><td data-label="每小时实际达标">64800</td><td data-label="每千条成本">约2.22元</td></tr><tr><td data-label="整机">8卡H200</td><td data-label="每秒实际达标">19</td><td data-label="每小时实际达标">68400</td><td data-label="每千条成本">约2.11元</td></tr></tbody></table></div>
+<p>H200的整机价格是A100的1.8倍。同样的题，达标速度也要达到1.8倍才能打平。若凌晨只有每秒5条，两台都独占计费且全部答对，A100每千条约4.44元，H200约8元。<strong>能跑每秒18条，实际只有5条订单，账单的分母就只能写5条。</strong></p>
+<p>若按词元计价，用同一观察窗内的实际费用除以合格回答的有效输出词元数，再乘一百万。短答案和长答案的题目占比要一致。按整机报价不能再乘8。若自建机房按折旧、电力、网络与运维算，先确认哪些成本已经包含，别再加一次整机租金。只占半台还要说明另外四张卡能否分给别的作业。</p>
+<div class="tree" role="group" aria-label="最后选哪套服务"><div class="root">最后选哪套服务</div><div class="arms"><div class="branch"><b>能回答</b><div class="tips"><div class="tip"><strong>哪些题会答错</strong><span>先过质量门槛</span></div></div></div><div class="branch"><b>按时回答</b><div class="tips"><div class="tip"><strong>哪个负载开始积压</strong><span>找稳定到达率</span></div></div></div><div class="branch"><b>算清单价</b><div class="tips"><div class="tip"><strong>一小时真正交付多少</strong><span>包括闲置和重试的费用</span></div></div></div><div class="branch"><b>留出退路</b><div class="tips"><div class="tip"><strong>一台退出后怎么办</strong><span>核对余量与降级顺序</span></div></div></div></div></div>
+<h3>留一台做回退，先别急着把它填满</h3>
+<p>再单独做一道故障题。假设已经测出A100安全容量每秒10条、H200每秒18条。当前A100接7条，H200接12条。H200退出，A100只能多接3条，每秒仍有9条要限流、延期或交给已经验收的备用服务。反过来A100退出，H200只能多接6条，每秒还差1条。两边余量并不对称。</p>
+<p>若要求任意一台退出后仍全量服务，且两边都能处理所有题型，两机合计的正常到达量必须压在较小的单机安全容量以内，还要扣掉切换期间的风险。长上下文在A100上若根本装不下，就算总条数够，那个请求也不能直接切过去。已发出部分文字的流保留原副本收尾，避免把两次生成的内容接成一句。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>现场观察</th><th>先试的布局</th><th>用什么证据决定去留</th></tr></thead><tbody><tr><td data-label="现场观察">A100实测预算紧，长请求被拒绝</td><td data-label="先试的布局">同机TP8对照TP4双副本，必要时另测量化</td><td data-label="用什么证据决定去留">峰值显存、可用KV、拒绝率和每千条费用</td></tr><tr><td data-label="现场观察">A100有足够空间，短请求很多</td><td data-label="先试的布局">比较TP2多副本和TP4少副本</td><td data-label="用什么证据决定去留">实际并发、排队和重复前缀分散的损失</td></tr><tr><td data-label="现场观察">H200能用较小TP容纳完整目标</td><td data-label="先试的布局">从TP2开始，再比较TP4，低精度单列</td><td data-label="用什么证据决定去留">长文首段、逐题正确性、输出停顿和有效吞吐</td></tr><tr><td data-label="现场观察">两台都能单独承载服务</td><td data-label="先试的布局">先各自成池，按长度、可用空位和等待时间分流</td><td data-label="用什么证据决定去留">异构路由是否减少排队，故障演练是否满足承诺</td></tr></tbody></table></div>
+<aside class="lab" id="lab-8"><h3>动手试试 · 每千条达标回答花多少钱</h3><p>练习价格按整台八卡机器计费。A100每小时80元，每秒达标10条。H200每小时144元。假设连续满一小时，质量与时限要求相同。试试H200每秒达标17、18、19条。</p><label>当前设置 <b>18</b> 条/秒（H200达标吞吐）<input type="range" min="1" max="40" step="1" value="18"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">每千条达标回答的成本（元），较长的一条表示花费更高</p><div class="pair"><span>八卡A100</span><meter min="0" max="40" value="0" aria-label="八卡A100的每千条达标回答的成本（元），较长的一条表示花费更高"></meter><strong></strong></div><div class="pair"><span>八卡H200</span><meter min="0" max="40" value="0" aria-label="八卡H200的每千条达标回答的成本（元），较长的一条表示花费更高"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#review">下一步 · 选型单 →</a></div>
+</article>
+<article id="review"><h2>选型单与面试</h2>
+<p>给每种机型、每个引擎各填一份。先留一份统一配置的结果，再附一份调优后的结果。未跑填“待测”，不支持写版本与限制。结论可以是“现有服务继续用”，也可以只在一台机器上更换配置。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>交给同事复查的项目</th><th>记录内容</th></tr></thead><tbody><tr><td data-label="交给同事复查的项目">实际环境</td><td data-label="记录内容">卡型、每卡可用GiB、拓扑类型、引擎与运行时版本</td></tr><tr><td data-label="交给同事复查的项目">本次变化</td><td data-label="记录内容">权重修订、模板、权重和KV精度、TP、PP、副本、调度上限</td></tr><tr><td data-label="交给同事复查的项目">容量证据</td><td data-label="记录内容">逐卡峰值、最小剩余量、块大小、可用位置、目标输入输出分布</td></tr><tr><td data-label="交给同事复查的项目">性能证据</td><td data-label="记录内容">冷启动、首段P95、最长片段等待、集合操作大小与暴露等待</td></tr><tr><td data-label="交给同事复查的项目">业务结果</td><td data-label="记录内容">原始请求数、正确且按时完整的条数、计费时长、每千条成本</td></tr><tr><td data-label="交给同事复查的项目">回退条件</td><td data-label="记录内容">哪一项越线就停止、旧副本能接多少、哪些长请求需要单独处理</td></tr></tbody></table></div>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>面试追问</th><th>先用本专题的数字答</th><th>原题继续练</th></tr></thead><tbody><tr><td data-label="面试追问">八张卡总容量够，为什么会装不下</td><td data-label="先用本专题的数字答">拿40GiB的TP2和最满的那张卡举例</td><td data-label="原题继续练"><a href="05-面试题收集/两台八卡的选型追问.md">两台八卡选型</a></td></tr><tr><td data-label="面试追问">为什么TP4可以比TP8快</td><td data-label="先用本专题的数字答">从128KiB消息、160次逻辑归约和慢进程说起</td><td data-label="原题继续练"><a href="05-面试题收集/从网络拥塞到集合通信的追问.md">网络拥塞与集合通信</a></td></tr><tr><td data-label="面试追问">换FP8之后显存怎么没减半</td><td data-label="先用本专题的数字答">分开算67.67GiB权重、缓存和临时分配</td><td data-label="原题继续练"><a href="05-面试题收集/推理性能优化追问.md">推理性能优化</a></td></tr><tr><td data-label="面试追问">什么时候愿意买更贵的机时</td><td data-label="先用本专题的数字答">说明每秒18条的打平条件和凌晨只有5条的反例</td><td data-label="原题继续练"><a href="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">评测实战追问</a></td></tr></tbody></table></div>
+<p>下一篇读<a href="12-AI-Infra-Benchmark与性能评测实战/16-从容量复测到灰度回退.md">从容量复测到灰度回退</a>。带上刚才的选型单，把“够不够快”改成一条能执行的放量和停止条件。需要落实到两台机器的服务入口，再接<a href="14-大模型推理平台架构/09-双机发布与故障回退.md">双机发布与故障回退</a>。</p>
+</article></main></div>
+<footer><a href="#top">回到开头 ↑</a><a href="AI-Infra从零转岗学习指南.html">回到转岗指南 →</a></footer>
+</div>
+<script>
+'use strict';
+for(const figure of document.querySelectorAll('figure')){
+  const button=figure.querySelector('button'),picture=figure.querySelector('.picture'),hint=figure.querySelector('span');
+  function toggle(){
+    const open=picture.classList.toggle('open');
+    button.setAttribute('aria-expanded',String(open));
+    button.textContent=open?'收起原图':'放大原图';
+    hint.hidden=!open;
+    picture.scrollLeft=picture.scrollTop=0;
+  }
+  button.addEventListener('click',toggle);
+  picture.querySelector('img').addEventListener('click',toggle);
+}
+function result(step,x){
+  const panel=document.getElementById('lab-'+step);
+  const round=(v,digits=2)=>Number(v.toFixed(digits));
+  function compare(...values){
+    panel.querySelector('.comparison').hidden=false;
+    panel.querySelectorAll('.pair').forEach((row,i)=>{
+      const meter=row.querySelector('meter');
+      if(step===8)meter.max=Math.max(...values);
+      meter.value=values[i];
+      row.querySelector('strong').textContent=values[i];
+    });
+  }
+  if(step===2){
+    const weights=132/4,fixed=weights+5,free=x-fixed,per=2.5/4;
+    const count=Math.floor(free/per);
+    compare(x,fixed,free);
+    return '每卡留给KV的空间是'+x+' − '+weights+' − 5 = '+free+'GiB。每条请求在每张卡上占2.5 ÷ 4 = 0.625GiB。'+
+      free+' ÷ 0.625向下取整，整组最多装'+count+'条，每卡剩'+(free-count*per)+'GiB。'+
+      '同一条请求会用到全部4张卡，条数不能再乘4。这是容量上限，能按时回答多少条还要实测。';
+  }
+  if(step===4){
+    const q=64/x,kv=8/x;
+    compare(q,kv,kv);
+    return 'TP'+x+'时每卡负责'+q+'个查询头、'+kv+'个键头和'+kv+'个值头，权重约'+132/x+'GiB。'+
+      (x===1?'单卡无须做TP组内的归约，先核对显存够不够。':
+        '一次前向包含80 × 2 = 160次组内AllReduce。多加卡并不会自动减少同步次数。')+
+      '实际快慢还要看每次传多少数据、链路带宽和等待时间。';
+  }
+  if(step===5){
+    const copies=8/(2*x),layers=80/x,ticks=8+x-1;
+    const assignment=panel.querySelector('.assignment');
+    assignment.hidden=false;
+    assignment.querySelectorAll('div').forEach((row,i)=>{
+      const copy=Math.floor(i/x)+1,stage=i%x+1;
+      row.dataset.copy=String(copy);
+      row.querySelector('span').textContent='副本'+copy+' · 第'+stage+'段';
+    });
+    compare(8,ticks-8);
+    return 'TP2、PP'+x+'时，每份模型占'+2*x+'张卡，每段负责'+layers+'层。八张卡按数量最多排'+copies+'份独立副本，先检查每段显存是否足够。'+
+      '单趟流水线共需8 + '+x+' − 1 = '+ticks+'格，每段工作8格，理想利用率8 ÷ '+ticks+' ≈ '+round(800/ticks,1)+'%。'+
+      '这里忽略了各段耗时差异和通信，不能据此预测在线解码速度。';
+  }
+  if(step===6){
+    const fixed=72+5,bf16=fixed+2.5*x,fp8=fixed+1.25*x;
+    const balance=used=>used>140?'超出'+(used-140)+'GiB':'还剩'+(140-used)+'GiB';
+    compare(bf16,fp8,140);
+    return '固定占用72 + 5 = 77GiB。BF16 KV下总计77 + '+x+' × 2.5 = '+bf16+'GiB，'+balance(bf16)+'。'+
+      '理想FP8 KV下总计77 + '+x+' × 1.25 = '+fp8+'GiB，'+balance(fp8)+'。'+
+      '只改KV精度，固定占用不变。还要核对后端支持、比例因子开销和回答质量。';
+  }
+  if(step===7){
+    const wait=16/x,total=16+wait;
+    compare(32,round(total),round(wait));
+    return '通信等待缩到16 ÷ '+x+' = '+round(wait)+'毫秒左右。整轮约'+round(total)+'毫秒，整体加速约'+round(32/total)+'倍。'+
+      '其余16毫秒没有变化。即便能把通信等待全部消掉，整轮也最多快到原来的2倍速。';
+  }
+  if(step===8){
+    const cost=(hourly,rate)=>round(hourly*1000/(rate*3600),3);
+    const a=cost(80,10),h=cost(144,x);
+    compare(a,h);
+    return '每千条达标回答，A100约'+a+'元，H200约144 × 1000 ÷ ('+x+' × 3600) = '+h+'元。'+
+      (x===18?'每秒18条时，两边刚好打平。':(x>18?'H200':'A100')+'每千条更省钱。')+
+      '每小时的费用已经包含八张卡。回退前还要检查旧池剩余容量能否接住新增流量。';
+  }
+}
+for(const el of document.querySelectorAll('.lab')){
+  const step=Number(el.id.slice(4)),out=el.querySelector('output'),control=el.querySelector('input'),buttons=Array.from(el.querySelectorAll('button'));
+  function update(){
+    el.querySelector('label b').textContent=control.value;
+    out.textContent=result(step,Number(control.value));
+  }
+  if(control){control.addEventListener('input',update);update()}
+  for(const button of buttons){
+    button.addEventListener('click',()=>{
+      if(control){
+        const delta=Number(button.dataset.add);
+        control.value=delta?Number(control.value)+delta:control.defaultValue;
+        update();
+      }else{
+        buttons.forEach(b=>b.setAttribute('aria-pressed',b===button?'true':'false'));
+        if(step===4)out.textContent=result(step,Number(button.dataset.tp));
+        else if(step===5)out.textContent=result(step,Number(button.dataset.pp));
+        else out.textContent=(Number(button.dataset.answer)===[1,null,0][step-1]?'答对了。':'再想一步。')+el.querySelector('.reason').textContent;
+      }
+    });
+  }
+}
+const sections=[...document.querySelectorAll('article')],nav=[...document.querySelectorAll('nav a')];
+function highlight(){
+ let chosen=0;
+ sections.forEach((el,i)=>{if(el.getBoundingClientRect().top<120)chosen=i});
+ nav.forEach((link,i)=>{if(i===chosen)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});
+}
+window.addEventListener('scroll',highlight,{passive:true});highlight();
+</script>
+</body>
+</html>
