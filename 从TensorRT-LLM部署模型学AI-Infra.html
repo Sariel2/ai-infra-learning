@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专题03 · 从TensorRT-LLM部署一个模型，读懂三个推理引擎的区别</title>
+<style>
+:root{--ink:#132f32;--sub:#4a6263;--sea:#00665e;--sun:#f0b965;--line:#d3dfd9;--paper:#faf9f4}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{font:17px/1.93 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#89b4a7}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,input:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #c27623;outline-offset:3px}
+.wrap{width:min(1240px,94%);margin:auto}
+header{display:flex;align-items:center;gap:20px;justify-content:space-between;min-height:68px;font-size:14px}
+header a,nav a,.next a,.quick a{text-decoration:none}
+header b{font:700 18px/1.3 system-ui;letter-spacing:.04em}
+header span{font-weight:500;font-size:14px;border-left:1px solid var(--line);padding-left:16px;margin-left:16px}
+header div{display:flex;gap:21px;flex-wrap:wrap}
+.hero{border-radius:14px;background:#133d3e;color:#fbfcf9;display:grid;grid-template-columns:1.45fr 1fr;gap:48px;padding:38px 46px 40px}
+.hero small{font:600 13px/1.3 system-ui;letter-spacing:.1em;color:#a6dbcb}
+h1,h2,h3{line-height:1.4;text-wrap:pretty}
+h1{font-size:clamp(32px,3.3vw,50px);margin:14px 0 21px;font-weight:760;letter-spacing:-.035em}
+h1 span{color:#ffcd7b}
+.hero p{margin:10px 0 0;font-size:16px;line-height:1.85;color:#e5f2ee}
+.hero strong{color:#fff}
+.quick{display:grid;grid-template-columns:1fr 1fr;align-content:center;column-gap:16px}
+.quick b{grid-column:1/-1;color:#afdbd2;margin-bottom:5px;font-weight:550;font-size:14px}
+.quick a{display:flex;align-items:center;justify-content:space-between;gap:4px;color:white;font-size:14px;border-bottom:1px solid #437065;padding:11px 0}
+.quick a:hover,.quick small{color:#ffcd7b}
+.quick small{white-space:nowrap;font-size:12px;letter-spacing:0}
+.layout{display:grid;grid-template-columns:194px minmax(0,1fr);gap:34px;align-items:start;margin-top:30px}
+nav{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;display:grid;gap:3px;font-size:15px;padding:6px 0}
+nav a{display:block;border-radius:6px;padding:6px 13px;color:var(--sub);font-weight:500}
+nav a:first-child,nav a:last-child{font-weight:700;color:var(--ink)}
+nav small{font:13px monospace;color:#618278;margin-right:7px}
+nav a[aria-current],nav a:hover{background:#dceee6;color:#004e44}
+main{min-width:0}
+article{background:white;border:1px solid var(--line);border-radius:12px;padding:35px clamp(22px,4vw,60px);margin-bottom:28px;overflow-wrap:anywhere}
+h2{font-size:clamp(24px,2.35vw,33px);letter-spacing:-.025em;margin:0 0 22px}
+h3{font-size:21px;margin:36px 0 12px}
+p{margin:17px 0}
+code{font: .89em/1.6 "SFMono-Regular",Consolas,monospace;color:#075e60;background:#ecf5f2;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#122f36;color:#e8fff6;border-radius:8px;padding:19px 23px;font-size:15px;line-height:1.7}
+pre code{color:inherit;background:transparent;padding:0;font-size:inherit}
+.gridbox{max-width:100%;overflow:auto;margin:22px 0;border:1px solid var(--line);border-radius:8px}
+table{border-spacing:0;table-layout:fixed;width:100%;font-size:15px;line-height:1.7}
+td,th{text-align:left;vertical-align:top;padding:13px 15px}
+th{background:#e7f2ed;color:#12483e;font-weight:650}
+td{border-top:1px solid #e0e8e3}
+td:first-child{font-weight:600}
+tr:nth-child(even){background:#fafbf9}
+figure{text-align:center;margin:26px 0 16px}
+img{max-width:100%;height:auto;max-height:460px;object-fit:contain}
+.caption{text-align:center;font-size:14px;color:var(--sub);margin:7px auto}
+.tree{position:relative;margin:30px auto;background:#f7f9f5;border-radius:10px;padding:23px 16px;text-align:center;font-size:15px;line-height:1.5}
+.root{display:inline-block;padding:9px 23px;background:#124846;color:white;border-radius:7px;font-weight:bold;position:relative}
+.arms{display:flex;margin-top:30px}
+.branch{flex:1;position:relative;padding:0 7px;--arm:#036c61;--fill:#d9eee7}
+.branch:nth-child(2){--arm:#805511;--fill:#fbebc6}
+.branch:nth-child(3){--arm:#2c5794;--fill:#e2ebfa}
+.branch:nth-child(4){--arm:#87463d;--fill:#f6e3dd}
+.branch b{display:block;padding:8px 3px;color:var(--arm);background:var(--fill);border-radius:5px}
+.root:after,.branch:before,.branch:after{content:"";position:absolute;left:50%;height:15px;border-left:1px solid #8caaa2;top:100%}
+.branch:before{top:-15px}
+.branch:after{height:0;top:-15px;left:0;right:0;border-top:1px solid #8caaa2}
+.branch:first-child:after{left:50%}
+.branch:last-child:after{right:50%}
+.tips{position:relative;border-left:1px solid var(--arm);margin-left:6px;text-align:left}
+.tip{position:relative;padding:13px 0 0 13px}
+.tip:before{content:"";position:absolute;top:24px;left:0;width:9px;border-top:1px solid var(--arm)}
+.tip:last-child:after{content:"";position:absolute;top:25px;bottom:0;left:-1px;border-left:1px solid #f7f9f5}
+.tip span{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+.tip a{display:block;text-decoration:none}
+.tip strong{color:var(--arm)}
+.tip a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.lab{border-radius:8px;padding:22px 25px;background:#f8f3e6;border-left:4px solid #cc892f;margin:28px 0 18px}
+.lab h3{font-size:19px;margin:0}
+.lab p{font-size:16px;margin:8px 0}
+.lab label{display:block;font-size:15px}
+.lab b{font-size:24px;color:#965507;font-variant-numeric:tabular-nums}
+input{display:block;accent-color:#00655a;width:100%;margin:9px auto 18px}
+.options{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+button{background:white;color:#244b47;border:1px solid #8ea69f;border-radius:6px;font-weight:600;line-height:1.6;font-family:inherit;font-size:15px;padding:9px 17px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:#135652}
+output:not(:empty){display:block;margin-top:16px;border-top:1px solid #d2cabc;padding:12px 0 0;font-size:16px;font-weight:620}
+.next,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;font-weight:600}
+footer{padding:8px 0 38px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr;gap:20px}.quick{grid-template-columns:repeat(4,1fr);gap:0 22px}.layout{grid-template-columns:150px minmax(0,1fr);gap:17px}article{padding:26px}.tree{padding:18px 8px}.branch{padding:0 4px}}
+@media(max-width:850px){.layout{display:block;margin-top:10px}nav{position:static;display:flex;overflow:auto;white-space:nowrap;margin-bottom:5px;font-size:14px}nav a{padding:5px 8px}.quick{grid-template-columns:repeat(2,1fr)}.hero{padding:28px}header span{display:none}}
+@media(max-width:660px){body{font-size:16px}.wrap{width:95%}header{font-size:13px;gap:9px}header b{font-size:16px}header div{gap:13px}.hero{padding:21px 17px}.hero p{font-size:15px}h1{font-size:30px}.hero small{font-size:12px}.quick{gap:0 12px}.quick a{font-size:13px}.quick small{font-size:11px}article{padding:23px 15px}h2{font-size:24px}h3{font-size:19px}.tree{padding:16px 11px;text-align:left}.arms{display:block;margin:0 0 0 10px;padding:12px 0 0 15px;border-left:1px solid #9bad9e}.root:after,.branch:after{display:none}.branch{padding:0 0 12px}.branch:before{top:17px;left:-15px;width:15px;height:0;border-top:1px solid #9bad9e}.branch b{padding:6px 11px}.tips{display:flex;margin:0;border:none;gap:12px}.tip{flex:1;padding:8px 1px}.tip:before,.tip:after{display:none}.gridbox{border:none}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}td{padding:9px 12px}td:first-child{background:#e7f2ed;border-top:none}td[data-label]:not(:first-child):before{content:attr(data-label);display:block;color:#527572;font-size:12px;font-weight:600;margin-bottom:2px}pre{font-size:13px;padding:14px}.lab{padding:17px}}
+@media print{.layout{display:block}.hero{color:var(--ink);display:block;padding:0}.hero *{color:inherit!important}nav,.quick,.next,.options,input{display:none}article{padding:0;border:none}table,figure,.tree,.lab{break-inside:avoid}}
+.zoom{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.zoom button{font-size:14px;padding:7px 16px}.picture{overflow:auto;max-height:76vh;overscroll-behavior:contain}
+.picture img{display:block;cursor:zoom-in;margin:auto}.picture.open img{cursor:zoom-out;max-width:1800px;max-height:none}
+.lab .scale{font-size:14px;font-weight:600;line-height:1.6;color:var(--sub);margin-top:18px}
+.pair{display:grid;grid-template-columns:7em 1fr 3em;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.pair strong{text-align:right}.pair meter{width:100%;height:22px;min-width:0;accent-color:#00665e}
+.pair meter::-webkit-meter-optimum-value{background:#00665e}.pair:last-child meter::-webkit-meter-optimum-value{background:#a45b20}
+@media(max-width:660px){.pair{font-size:13px;grid-template-columns:6em 1fr 2.5em}.tips{flex-wrap:wrap}.tip{flex:1 1 40%}.lab button{padding:10px 14px}}
+
+.hero{background:#183c35;overflow-wrap:anywhere}.hero small,.quick b{color:#c1ddce}.hero .quick a{border-color:#56766d}
+.hero p a{color:white}h1 span,.quick a:hover,.quick small{color:#c5e682}
+.lab{background:#f4f7ed;border-color:#718e35}.lab b{color:#285c43}.lab output{font-variant-numeric:tabular-nums}
+.lab .scale{margin:14px 0 7px}.comparison{padding:0 0 6px}.pair{min-height:28px;grid-template-columns:6em minmax(0,1fr) 5em}
+.pair meter::-webkit-meter-bar{background:#dde5dc;border:0}.pair:nth-child(3):not(:last-child) meter::-webkit-meter-optimum-value{background:#3767ac}
+.pair strong{font-weight:650}.pair meter::-moz-meter-bar{background:#00665e}.pair:nth-child(3) meter::-moz-meter-bar{background:#3767ac}.pair:last-child meter::-moz-meter-bar{background:#a45b20}
+.lab .pair[data-pass="false"]{color:#646964}.lab .pair[data-pass="false"] meter::-webkit-meter-optimum-value{background:#959d98}
+.lab .pair[data-pass="false"] meter::-moz-meter-bar{background:#959d98}
+.lab input{min-height:26px;margin-bottom:8px}.lab .options{gap:8px}.lab button{min-height:44px}
+@media(max-width:660px){.pair{grid-template-columns:4.5em minmax(0,1fr) 4.5em;gap:6px}.lab .scale{font-size:13px}.lab button{padding:8px 12px}.lab p{line-height:1.75}}
+</style>
+</head>
+<body id="top"><div class="wrap">
+<header><b>AI Infra<span>专题学习</span></b><div><a href="02-知识点/专题学习/03-从TensorRT-LLM部署模型学AI-Infra.md">专题原稿</a><a href="AI-Infra从零转岗学习指南.html">转岗指南</a><a href="课程全景.html">课程全景</a></div></header>
+<section class="hero"><div><small>专题 03　/　同一个模型 · 三个推理引擎</small><h1>从<span>TensorRT-LLM</span>部署一个模型<br>读懂三个推理引擎的区别</h1><p>你接手一个查订单的助手。它在vLLM上能用，在SGLang上也能用。现在同事递给你两样东西，一份模型权重，一份在A100上构建好的Engine。今晚要在H200上试TensorRT-LLM。你会拷哪份？为什么照着教程输入<code>trtllm-build</code>，终端却说找不到命令？</p><p><strong>先拿同一份权重，把同一个问题问三遍。</strong> 接着拆开旧Engine，看看构建时已经决定了什么，哪些事还得等请求来了才能决定。最后把8卡A100和8卡H200分开算，判断换引擎到底能让多少人按时拿到正确答案。</p></div>
+<div class="quick"><b>遇到了什么问题？直接跳到那一步</b><a href="#step-01">一定要先构建吗 <small>↗ 01</small></a><a href="#step-02">内核快了还在等 <small>↗ 02</small></a><a href="#step-03">权重怎样拆 <small>↗ 03</small></a><a href="#step-04">输入还能多长 <small>↗ 04</small></a><a href="#step-05">短答来了怎么办 <small>↗ 05</small></a><a href="#step-06">共享能省多少 <small>↗ 06</small></a><a href="#step-07">三组里选哪组 <small>↗ 07</small></a><a href="#step-08">多少条能打平 <small>↗ 08</small></a></div></section>
+<div class="layout"><nav aria-label="专题阅读顺序"><a href="#route">总图与读法</a><a href="#step-01"><small>01</small> 单卡启动</a><a href="#step-02"><small>02</small> 跟请求到GPU</a><a href="#step-03"><small>03</small> 权重转换</a><a href="#step-04"><small>04</small> 构建与迁移</a><a href="#step-05"><small>05</small> 分批调度</a><a href="#step-06"><small>06</small> KV复用</a><a href="#step-07"><small>07</small> 双机评测</a><a href="#step-08"><small>08</small> 选型与回退</a><a href="#review">选型单与面试</a></nav>
+<main><article id="route"><h2>从哪一节开始</h2>
+<div class="tree" role="group" aria-label="一份权重怎样变成三套可比较的服务"><div class="root">一份权重怎样变成三套可比较的服务</div><div class="arms"><div class="branch"><b>先问一句</b><div class="tips"><div class="tip"><a href="#step-01"><strong>01 单卡启动</strong><span>认清版本和模型名</span></a></div><div class="tip"><a href="#step-02"><strong>02 跟请求到GPU</strong><span>找到真正花时间的地方</span></a></div></div></div><div class="branch"><b>打开模型目录</b><div class="tips"><div class="tip"><a href="#step-03"><strong>03 权重转换</strong><span>算清每张卡拿哪几个头</span></a></div><div class="tip"><a href="#step-04"><strong>04 构建与迁移</strong><span>判断旧文件能不能继续用</span></a></div></div></div><div class="branch"><b>同时来了很多人</b><div class="tips"><div class="tip"><a href="#step-05"><strong>05 分批调度</strong><span>给长输入和短答分位置</span></a></div><div class="tip"><a href="#step-06"><strong>06 复用缓存</strong><span>找到能省下的重复计算</span></a></div></div></div><div class="branch"><b>两台八卡怎么用</b><div class="tips"><div class="tip"><a href="#step-07"><strong>07 双机评测</strong><span>固定机型再比引擎</span></a></div><div class="tip"><a href="#step-08"><strong>08 选型与回退</strong><span>算清投入多久能收回</span></a></div></div></div></div></div>
+<p>进阶选修，约180分钟。会发一次流式请求，知道权重文件放在哪儿，就可以开始。先用40分钟读前两节。没有GPU也能做完8道交互题。需要运行命令时，只用已经分配好的独立测试环境、已有的本地权重和合成问题。文中的时间、容量和答题数用于手算，两台机器的实际数据留给实验填写。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>你手上的问题</th><th>建议顺序</th><th>做完能交出什么</th></tr></thead><tbody><tr><td data-label="你手上的问题">新部署，手上只有权重</td><td data-label="建议顺序">01、02，40分钟</td><td data-label="做完能交出什么">三次请求的核对表和一张耗时分解表</td></tr><tr><td data-label="你手上的问题">维护旧服务，手上还有Engine</td><td data-label="建议顺序">03、04，50分钟</td><td data-label="做完能交出什么">权重形状、构建参数和迁移清单。实际操作选做</td></tr><tr><td data-label="你手上的问题">同一段材料反复问，短答还会卡</td><td data-label="建议顺序">05、06，45分钟</td><td data-label="做完能交出什么">一轮调度的手算和缓存占用上下界</td></tr><tr><td data-label="你手上的问题">想给两台机器选引擎</td><td data-label="建议顺序">07、08，45分钟</td><td data-label="做完能交出什么">分机型实验记录、换引擎的理由和退回条件</td></tr></tbody></table></div>
+</article>
+<article id="step-01"><h2>01 单卡启动，先让它答对一道题</h2>
+<p>把测试卡留给一个进程。先在一张A100上跑通，换引擎前结束自己启动的测试服务，确认显存释放。再在一张H200上从头做一遍。先查<a href="02-知识点/K03-第一次读八卡服务器.md">两台服务器的实际型号、显存与互连</a>，再按<a href="03-经典框架与实战/README.md">框架共用自检</a>看当前进程能用哪些卡。不要把机器上的卡号当成进程里的编号。</p>
+<h3>为什么两份教程的第一步不一样</h3>
+<p>TensorRT是NVIDIA的推理优化和执行工具。旧版TensorRT-LLM能借它把一份网络做成特定环境可执行的文件，常叫TensorRT Engine。TensorRT-LLM本身还要接请求、管显存、组织计算和返回文字。你在名字里看到TensorRT，不能据此推断手中的版本一定接受Engine文件。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>独立环境</th><th>本课给服务什么</th><th>运行前要准备什么</th><th>先看哪份依据</th></tr></thead><tbody><tr><td data-label="独立环境">TensorRT-LLM 1.3.0</td><td data-label="本课给服务什么">本地Hugging Face模型目录</td><td data-label="运行前要准备什么">PyTorch后端，直接加载支持的权重。省略<code>--backend</code></td><td data-label="先看哪份依据"><a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/docs/source/legacy/tensorrt-backend-removal.md">NVIDIA迁移说明</a></td></tr><tr><td data-label="独立环境">TensorRT-LLM 1.2.0，旧项目对照</td><td data-label="本课给服务什么">同一模型目录，或同版构建的Engine目录</td><td data-label="运行前要准备什么">显式选<code>pytorch</code>或<code>tensorrt</code>。后者还要提供分词器</td><td data-label="先看哪份依据"><a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.2.0/tensorrt_llm/commands/serve.py#L199-L223">旧版服务入口</a></td></tr><tr><td data-label="独立环境">vLLM 0.35.0</td><td data-label="本课给服务什么">同一修订的模型与分词器</td><td data-label="运行前要准备什么">沿用Python前端和前缀缓存设置</td><td data-label="先看哪份依据"><a href="02-知识点/专题学习/01-从vLLM部署模型学AI-Infra.md">专题01第01节</a>（<a href="从vLLM部署模型学AI-Infra.html#step-01">直达交互版第01节</a>）</td></tr><tr><td data-label="独立环境">SGLang 1.0.0</td><td data-label="本课给服务什么">同一修订的模型与分词器</td><td data-label="运行前要准备什么">沿用该版环境检查、上下文和指标开关</td><td data-label="先看哪份依据"><a href="02-知识点/专题学习/02-从SGLang部署模型学AI-Infra.md">专题02第01节</a>（<a href="从SGLang部署模型学AI-Infra.html#step-01">直达交互版第01节</a>）</td></tr></tbody></table></div>
+<p>1.3.0已经移除旧的TensorRT执行后端和<code>trtllm-build</code>。在这个环境里找不到命令，先看版本，别急着改系统路径。第03、04节另开1.2.0环境读懂老项目。本文固定这两版，遇到其他版本先读那一版的帮助和迁移说明。</p>
+<h3>启动与验收</h3>
+<p>三套服务都用<a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/config.json">Qwen2.5-0.5B-Instruct同一份快照</a>。它小，适合把步骤拆开。先对照<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/docs/source/supported-hardware.md">硬件清单</a>和<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/_torch/models/modeling_qwen.py#L248-L249">Qwen2架构注册</a>。两款卡都在清单里，具体算子、精度组合仍要看本次启动日志。</p>
+<p>在TensorRT-LLM 1.3.0的测试终端，把<code>HF</code>换成那份快照的本地目录。里面要有配置、权重、分词器和聊天模板。下面先用一张卡、总长度4096、最多16条请求。<code>--served_model_name</code>给客户端一个固定名字，便于直接复用前两课的测试程序。</p>
+<pre tabindex="0"><code>set -eu
+HF=/path/to/Qwen2.5-0.5B-Instruct
+test -r &quot;$HF/config.json&quot;
+python3 -c &#x27;from importlib.metadata import version; print(version(&quot;tensorrt_llm&quot;))&#x27;
+trtllm-serve --help
+HF_HUB_OFFLINE=1 trtllm-serve &quot;$HF&quot; \
+  --served_model_name Qwen/Qwen2.5-0.5B-Instruct \
+  --host 127.0.0.1 --port 8001 --tp_size 1 \
+  --max_seq_len 4096 --max_batch_size 16 --max_num_tokens 4096</code></pre>
+<p>对照<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/commands/serve.py#L1062-L1087">长度与批量参数</a>和<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/commands/serve.py#L1289-L1297">服务名参数</a>。确认日志中实际权重和KV缓存精度、注意力实现、可用缓存位置数、编译及预热状态。快照标注BF16，只有三边实际都用相同精度，才能把它们放进同一组。若版本或参数不符，先停下来核对环境。</p>
+<p>另开终端。先查服务自报的名字，再问一道答案唯一的题。其余两个引擎沿用上表里的启动命令，分别改成<code>PORT=8000</code>和<code>PORT=30000</code>，原样发请求。</p>
+<pre tabindex="0"><code>PORT=8001
+curl --noproxy 127.0.0.1 -fsS --max-time 15 &quot;http://127.0.0.1:$PORT/v1/models&quot;
+curl --noproxy 127.0.0.1 -sS -i -N --max-time 60 \
+  &quot;http://127.0.0.1:$PORT/v1/chat/completions&quot; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;model&quot;:&quot;Qwen/Qwen2.5-0.5B-Instruct&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;表中有订单号、商品名和日期。订单号有唯一索引。只回答有唯一索引的列名。&quot;}],&quot;temperature&quot;:0,&quot;max_tokens&quot;:48,&quot;stream&quot;:true,&quot;stream_options&quot;:{&quot;include_usage&quot;:true}}&#x27;</code></pre>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>看到什么</th><th>能证明什么</th><th>还有哪一步</th></tr></thead><tbody><tr><td data-label="看到什么">列表中有目标名字</td><td data-label="能证明什么">请求能按这个名字找服务</td><td data-label="还有哪一步">核对快照摘要。两个不同目录也能起相同名字</td></tr><tr><td data-label="看到什么">HTTP成功，首包只有角色</td><td data-label="能证明什么">连接和部分协议可用</td><td data-label="还有哪一步">等第一段非空正文，别提前停表</td></tr><tr><td data-label="看到什么">正文答“订单号”，有正常结束原因和流结束标记</td><td data-label="能证明什么">这条题答对且流完整</td><td data-label="还有哪一步">另记输入、输出词元数。缺少用量时填“未返回”</td></tr><tr><td data-label="看到什么">三边输入计数不同</td><td data-label="能证明什么">比较条件还没对齐</td><td data-label="还有哪一步">检查模板、特殊词元和分词器，必要时逐个比对输入编号</td></tr></tbody></table></div>
+<p>同样的文本会被模板包上角色和结束符。两串编号即使等长也可能内容不同。第一次排错沿用<a href="02-知识点/专题学习/01-从vLLM部署模型学AI-Infra.md">专题01第02节</a>（<a href="从vLLM部署模型学AI-Infra.html#step-02">直达交互版第02节</a>），把客户端收到的事件和服务端日志分开看。答对这一题只够进入下一步。</p>
+<aside class="lab" id="lab-1"><h3>动手试试 · 先选一条能跑的路</h3><p>本课用TensorRT-LLM 1.3.0。模型和精度都受PyTorch后端支持，手上有匹配的模型快照。第一次试跑前必须手工构建TensorRT Engine吗？</p><div class="options"><button data-answer="0">可以先直接加载权重</button><button data-answer="1">必须先构建Engine</button></div><p class="reason" hidden>1.3.0的PyTorch后端能直接加载受支持的权重，启动时仍可能编译算子或预热。手工预构建Engine的流程只适用于仍支持它的旧版本，本课用1.2.0讲解。</p><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-02">下一步 · 跟请求到GPU →</a></div>
+</article>
+<article id="step-02"><h2>02 跟请求到GPU，看看谁做了哪一步</h2>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://raw.githubusercontent.com/NVIDIA/TensorRT-LLM/v1.2.0/docs/source/media/TRTLLM_Architecture_Overview.png" alt="PyExecutor里调度、缓存、计算和采样的分工" width="1928" height="710" loading="lazy"></div></figure>
+<p class="caption">图1 · PyExecutor里调度、缓存、计算和采样的分工　<a href="https://raw.githubusercontent.com/NVIDIA/TensorRT-LLM/v1.2.0/docs/source/media/TRTLLM_Architecture_Overview.png">看原图</a></p>
+<p><a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/docs/source/torch/arch_overview.md">NVIDIA的PyExecutor架构说明</a>可以和这张项目原图对着读。先遮住右边的Rank1到Rank N−1，只看Rank0。Rank指参与分布式计算的进程编号。单卡时，左边这个框就能说明一次迭代。多卡时多个进程要对同一轮计算达成一致，不能各自从队列里随便抓一条。</p>
+<p>收到“哪一列”后，服务先把聊天消息变成一串编号。调度器挑出本轮能处理的请求，缓存管理器给它们找到可复用的位置和空位。模型执行模块把这批编号及位置、块表交给GPU，算出下一个词元各自的分数。采样器从分数里选出一个编号。服务检查停止条件，把能安全解出的文字发回客户端，再开始下一轮。首个词元可以由输入处理的最后一个位置给出。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>跟着同一条请求查</th><th>TensorRT-LLM 1.3.0</th><th>vLLM V1</th><th>SGLang</th></tr></thead><tbody><tr><td data-label="跟着同一条请求查">谁接住编号，决定本轮干什么</td><td data-label="TensorRT-LLM 1.3.0">PyExecutor组织一次迭代，Scheduler挑上下文和生成请求</td><td data-label="vLLM V1">EngineCore里的Scheduler分配本轮词元和缓存块</td><td data-label="SGLang">Scheduler从等待和运行请求组织ScheduleBatch</td></tr><tr><td data-label="跟着同一条请求查">谁把本轮交给卡</td><td data-label="TensorRT-LLM 1.3.0">ModelEngine执行一步前向，接上采样</td><td data-label="vLLM V1">执行器把调度结果交给Worker和GPU Model Runner</td><td data-label="SGLang">工作进程里的ModelRunner执行批次</td></tr><tr><td data-label="跟着同一条请求查">怎样找到以前算过的内容</td><td data-label="TensorRT-LLM 1.3.0">KV管理器在基数树上查块，跟踪引用和回收</td><td data-label="vLLM V1">可缓存的整块由前缀相关的哈希标识</td><td data-label="SGLang">RadixCache沿共同编号向下找，匹配位置再映射到KV池</td></tr><tr><td data-label="跟着同一条请求查">客户端为何还没看到字</td><td data-label="TensorRT-LLM 1.3.0">查进入调度、执行和回传的时间</td><td data-label="vLLM V1">查等待、每步计算和前端输出处理</td><td data-label="SGLang">查进入批次、执行和解码回传</td></tr></tbody></table></div>
+<p>对应源码入口在<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/docs/source/torch/arch_overview.md">TensorRT-LLM单步执行</a>、<a href="03-经典框架与实战/vLLM/调度源码精读.md">vLLM调度源码精读</a>和<a href="03-经典框架与实战/SGLang/缓存源码精读.md">SGLang缓存源码精读</a>。图上的ModelEngine指执行模型的一层软件。看到这个类名，不能推断磁盘上有<code>.engine</code>文件。</p>
+<h3>同样用PyTorch，为什么跑出来还会不一样</h3>
+<p>拿一次注意力计算来说。每条请求要读多长的历史，历史分散在哪些块，决定这一轮去显存的哪些地方取数。引擎把这些信息交给所选的注意力内核。模型相同，打包顺序、缓存布局、内核选择和图回放条件仍可以不同。同一款内核也可能被多个引擎采用。想解释差距，就得把本次实际选择写下来。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.pytorch.org/docs/2.9/_images/ac2g.png" alt="从CPU发起的调用找到GPU上的计算" width="2882" height="1582" loading="lazy"></div></figure>
+<p class="caption">图2 · 从CPU发起的调用找到GPU上的计算　<a href="https://docs.pytorch.org/docs/2.9/_images/ac2g.png">看原图</a></p>
+<p><a href="https://docs.pytorch.org/docs/2.9/torch.compiler_profiling_torch_compile.html">PyTorch性能分析原图</a>演示如何把CPU发起的调用对应到GPU工作。沿关联线找到GPU上的计算，再看它前面有没有空档。这是读图练习，图里的时长不代表三套服务的实测。</p>
+<div class="tree" role="group" aria-label="首段迟到了四毫秒"><div class="root">首段迟到了四毫秒</div><div class="arms"><div class="branch"><b>等待</b><div class="tips"><div class="tip"><strong>请求何时进批</strong><span>查队列和空闲缓存</span></div></div></div><div class="branch"><b>计算</b><div class="tips"><div class="tip"><strong>同样输入算了多少</strong><span>查复用位置和实际内核</span></div></div></div><div class="branch"><b>衔接</b><div class="tips"><div class="tip"><strong>两步间为何空着</strong><span>查主机准备与图回放</span></div></div></div><div class="branch"><b>输出</b><div class="tips"><div class="tip"><strong>选出编号就显示了吗</strong><span>查解码和流式转发</span></div></div></div></div></div>
+<p>假设各段都不重叠。换内核前排队10毫秒、内核12毫秒。换后排队18毫秒、内核8毫秒。其余部分相同，两段相加从22变26，用户晚4毫秒看到回答。真实服务还可能让CPU处理上一批的结束条件，同时让GPU先算下一步。这样减少了等待，也可能多算一步。看<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/docs/source/features/overlap-scheduler.md">重叠调度的代码顺序</a>后，在同一时间线上量重叠，避免把同一毫秒加两次。</p>
+<p>要区分三种优化，先问它省在哪儿。<a href="11-机器学习与深度学习基础/PyTorch编译器与算子优化/05-融合的收益与边界.md">算子融合</a>可能省中间读写，<a href="02-知识点/K10-CUDA-Graph与推理执行.md">CUDA Graph</a>省主机重复发起工作的开销，<a href="02-知识点/K05-分块注意力.md">分块注意力</a>改变单个算子内部的数据搬运。第05节还会把长请求分块，两种“分块”发生在不同层。</p>
+<aside class="lab" id="lab-2"><h3>动手试试 · 看一次首段等待</h3><p>假设几个时段没有重叠。某个GPU内核从12毫秒缩到8毫秒，排队却从10毫秒涨到18毫秒，其余耗时都没变。用户看到第一段会早还是晚？</p><div class="options"><button data-answer="0">早4毫秒</button><button data-answer="1">晚4毫秒</button></div><p class="reason" hidden>内核省了4毫秒，排队多花8毫秒，两项合计从22变成26毫秒。真实服务要在客户端量首段等待，再看同一请求的服务端时间线，查清哪些步骤发生了重叠。</p><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-03">下一步 · 权重转换 →</a></div>
+</article>
+<article id="step-03"><h2>03 转换权重，先算清楚每张卡要拿到什么</h2>
+<p>打开一个旧项目，里面有三个目录，每个都有<code>config.json</code>。如果只把最大的文件拷走，可能把模型结构、分词器甚至并行方式都落下了。先查文件是给谁读的。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>目录</th><th>装了什么</th><th>谁来读</th><th>它没有告诉你什么</th></tr></thead><tbody><tr><td data-label="目录">原始模型快照</td><td data-label="装了什么">模型配置、按名字保存的张量、分词器和模板等</td><td data-label="谁来读">三个引擎各自的模型加载器</td><td data-label="它没有告诉你什么">分成几个权重文件，不代表需要几张卡</td></tr><tr><td data-label="目录">旧TensorRT-LLM检查点</td><td data-label="装了什么">目标模型配置、并行映射和各Rank要读的张量</td><td data-label="谁来读">旧版构建工具</td><td data-label="它没有告诉你什么">还没有为这款GPU选好执行方案</td></tr><tr><td data-label="目录">旧Engine目录</td><td data-label="装了什么">构建配置及各Rank对应的序列化执行计划</td><td data-label="谁来读">兼容的旧执行后端</td><td data-label="它没有告诉你什么">不保证带着正确聊天模板，也不保存上一次对话的KV</td></tr></tbody></table></div>
+<p>在<a href="10-智算存储与数据基础设施/08-从权重文件定位张量.md">从权重文件定位张量</a>里，文件索引回答的是“某一层放在哪个文件”。张量并行，简称TP，回答的是“这一层由哪些卡一起算”。假设一个张量完整地放在文件1里，TP2仍可能让两张卡各拿一半。反过来，一张卡也能依次读完多个文件。</p>
+<h3>拿第一层的三块矩阵验算</h3>
+<p>沿用<a href="02-知识点/K05-跟着一个词元算完一层.md">跟着一个词元算完一层</a>。一个位置进来是896个数。Q用来提出要查什么，K用来匹配，V带着要取回的内容。这里有14个查询头，却只有2组K和V。每7个查询头共用一组K和V，这是分组查询注意力。每个头宽64，先按输出维数乘输入维数记权重形状，不含偏置。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>拿到的张量</th><th>TP1整层</th><th>TP2每个Rank</th><th>为什么</th></tr></thead><tbody><tr><td data-label="拿到的张量">Q投影</td><td data-label="TP1整层">896×896</td><td data-label="TP2每个Rank">448×896</td><td data-label="为什么">每边算7个查询头</td></tr><tr><td data-label="拿到的张量">K投影</td><td data-label="TP1整层">128×896</td><td data-label="TP2每个Rank">64×896</td><td data-label="为什么">每边算1个K头</td></tr><tr><td data-label="拿到的张量">V投影</td><td data-label="TP1整层">128×896</td><td data-label="TP2每个Rank">64×896</td><td data-label="为什么">每边算1个V头</td></tr><tr><td data-label="拿到的张量">把三个投影沿输出维拼起来</td><td data-label="TP1整层">1152×896</td><td data-label="TP2每个Rank">576×896</td><td data-label="为什么">同一个输入可一次算出三组结果</td></tr></tbody></table></div>
+<p>先读<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.2.0/tensorrt_llm/models/qwen/convert.py#L527-L550">旧版Qwen权重处理代码</a>。如果把拼好的1152行从正中切一刀，第一个Rank拿到的576行全是Q，连一个K头都没有。正确的手算要分别切Q、K、V，再把属于同一张卡的部分放到一起。实现里还可能转置、按内核要求排列或补齐。实物维度对不上时，先核对存放顺序。</p>
+<p>注意力算完，输出投影通常还要把各卡的贡献合起来。每卡算术量减少，卡间却多了通信。小模型即使能切，单卡也可能更快。<a href="02-知识点/K09-两台八卡的推理部署选择.md">K09的双机选型</a>讲怎么量这个代价。</p>
+<div class="tree" role="group" aria-label="模型转换动了什么"><div class="root">模型转换动了什么</div><div class="arms"><div class="branch"><b>名字</b><div class="tips"><div class="tip"><strong>哪个权重属于哪一层</strong><span>对照配置和加载清单</span></div></div></div><div class="branch"><b>形状</b><div class="tips"><div class="tip"><strong>三次投影能否一起算</strong><span>按输出维核对拼接顺序</span></div></div></div><div class="branch"><b>分工</b><div class="tips"><div class="tip"><strong>每张卡各算哪些头</strong><span>先分别拆分再局部组合</span></div></div></div><div class="branch"><b>数值</b><div class="tips"><div class="tip"><strong>精度有没有改</strong><span>单独检查量化比例与质量</span></div></div></div></div></div>
+<p>这就是三个引擎“直接加载”里容易漏掉的一步。vLLM、SGLang和TensorRT-LLM的PyTorch路径可以在加载期间做名字映射、按Rank选取和布局适配。旧版还可以把转换结果单独落盘。文件格式改变、换并行布局、把BF16压成更低精度，三件事可以分开做。想判断是哪一步引入偏差，先保留BF16，只变布局，再单独尝试<a href="02-知识点/K10.md">量化</a>并做质量回归。</p>
+<h3>没有GPU也能查出错误的并行方案</h3>
+<pre tabindex="0"><code>hidden, q_heads, kv_heads = 896, 14, 2
+head = hidden // q_heads
+for tp in (1, 2, 4, 8):
+    if q_heads % tp or kv_heads % tp:
+        print(tp, &quot;无法把两类头都按整头均分&quot;)
+        continue
+    q, k = q_heads // tp * head, kv_heads // tp * head
+    print(tp, &quot;Q K V&quot;, q, k, k, &quot;合并后&quot;, (q + 2 * k, hidden))
+    assert tp * (q + 2 * k) == 1152</code></pre>
+<p>TP1得到1152行，TP2得到576行。TP4和TP8连14个查询头都不能按整头均分。有些实现允许复制少量KV头，这也解决不了14除以8的余数。这里判断的只是这种切法，框架和内核是否支持还要另查。八张卡各跑一个独立小模型，和八张卡合力跑一份模型，是两种不同的部署。</p>
+<aside class="lab" id="lab-3"><h3>动手试试 · 每张卡负责多少维</h3><p>用Qwen2.5-0.5B-Instruct练习。14个查询头、2个KV头，每个头64维。选择一份模型使用的卡数，看看Q、K、V能否按完整的头均分。</p><div class="options"><button data-tp="1">TP1</button><button data-tp="2">TP2</button><button data-tp="4">TP4</button><button data-tp="8">TP8</button></div><div class="comparison" hidden><p class="scale">每张卡负责的输出维数</p><div class="pair"><span>查询 Q</span><meter min="0" max="896" value="0" aria-label="查询 Q的每张卡负责的输出维数"></meter><strong></strong></div><div class="pair"><span>键 K</span><meter min="0" max="896" value="0" aria-label="键 K的每张卡负责的输出维数"></meter><strong></strong></div><div class="pair"><span>值 V</span><meter min="0" max="896" value="0" aria-label="值 V的每张卡负责的输出维数"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-04">下一步 · 构建与迁移 →</a></div>
+</article>
+<article id="step-04"><h2>04 在旧版构建一次，再决定A100上的文件能否带到H200</h2>
+<p>这一节给还要维护1.2.0服务的人。只学新部署可以直接做长度题和迁移判断。先在隔离的1.2.0环境用PyTorch后端读同一份快照，保存验收结果。这样旧Engine有一个<strong>同版本</strong>的对照。直接拿1.2.0 Engine和1.3.0新服务比，版本与执行路径都变了，拆不出哪个变化有用。</p>
+<pre tabindex="0"><code>set -eu
+HF=/path/to/Qwen2.5-0.5B-Instruct
+export HF_HUB_OFFLINE=1
+trtllm-serve &quot;$HF&quot; --backend pytorch --tp_size 1 \
+  --max_batch_size 16 --max_seq_len 4096 --max_num_tokens 4096 \
+  --host 127.0.0.1 --port 8001</code></pre>
+<p>先按第01节查<code>/v1/models</code>，把请求里的<code>model</code>改成这次返回的<code>data[0].id</code>。旧版不沿用上面的别名参数。验收后停掉自己这次启动的进程。下面在<strong>与运行包一致的1.2.0源码根目录</strong>执行，先看<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.2.0/examples/models/core/qwen/README.md#L62-L146">模型支持表和BF16示例</a>与<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.2.0/docs/source/legacy/architecture/checkpoint.md">检查点格式</a>。选空间充足的可写实验目录，保留本次生成的独立路径。</p>
+<pre tabindex="0"><code>set -eu
+HF=/path/to/Qwen2.5-0.5B-Instruct
+export HF_HUB_OFFLINE=1
+ROOT=$(mktemp -d &quot;$PWD/qwen-test.XXXXXX&quot;)
+CKPT=&quot;$ROOT/ckpt&quot;
+ENGINE=&quot;$ROOT/engine&quot;
+printf &#x27;%s\n&#x27; &quot;$ROOT&quot;
+python3 examples/models/core/qwen/convert_checkpoint.py \
+  --model_dir &quot;$HF&quot; --output_dir &quot;$CKPT&quot; --dtype bfloat16 --tp_size 1
+test -s &quot;$CKPT/config.json&quot;
+test -s &quot;$CKPT/rank0.safetensors&quot;
+trtllm-build --checkpoint_dir &quot;$CKPT&quot; --output_dir &quot;$ENGINE&quot; \
+  --gpt_attention_plugin bfloat16 --gemm_plugin bfloat16 \
+  --max_batch_size 16 --max_seq_len 4096 --max_num_tokens 4096
+test -s &quot;$ENGINE/config.json&quot;
+test -s &quot;$ENGINE/rank0.engine&quot;
+trtllm-serve &quot;$ENGINE&quot; --backend tensorrt --tokenizer &quot;$HF&quot; \
+  --tp_size 1 --max_batch_size 16 --max_seq_len 4096 --max_num_tokens 4096 \
+  --host 127.0.0.1 --port 8002</code></pre>
+<p>再次查8002端口的模型名，替换请求里的名字再问原题。检查转换日志有无缺失张量，检查构建产物的并行度、插件、精度与长度，再对比输入编号和首批输出。转换前就不一致，先修输入。只有改用Engine后才偏离，先按层查张量映射与精度。接近的分数也可能交换次序，参考<a href="02-知识点/K12-贪心解码为什么还会变.md">贪心解码为什么还会变</a>。</p>
+<h3>构建花的时间买到了什么</h3>
+<p>假设有两种矩阵乘法实现。一种准备工作少，适合行数很少的逐步生成。另一种能让大量线程同时工作，长输入时吃得下更多行。构建器要在约束内选择计算实现，可能合并相邻操作、选择插件和内存布局，还会利用目标GPU上的计时来选方案。TensorRT把这样的具体实现叫tactic。编译出的计划仍要等调度器告诉它，这一轮来了几条、各有多长。</p>
+<p>动态形状的优化配置可以描述允许的最小、偏好和最大形状。偏好形状是构建时重点优化的尺寸。落在允许范围里，只说明有机会执行，速度还得拿真实的长短分布验证。看<a href="https://docs.nvidia.com/deeplearning/tensorrt/latest/architecture/architecture-overview.html">TensorRT架构说明</a>和<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.2.0/tensorrt_llm/commands/build.py#L75-L106">旧版构建选项</a>，区分下面三个限制。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>限制</th><th>本例</th><th>试探边界的办法</th></tr></thead><tbody><tr><td data-label="限制"><code>max_seq_len</code></td><td data-label="本例">单条输入和输出合计4096</td><td data-label="试探边界的办法">模板后3840个位置加256正好。3841加256就超1个</td></tr><tr><td data-label="限制"><code>max_batch_size</code></td><td data-label="本例">一次至多调度16条</td><td data-label="试探边界的办法">第17条可能在等，服务仍能接受排队请求</td></tr><tr><td data-label="限制"><code>max_num_tokens</code></td><td data-label="本例">一批至多处理4096个输入位置</td><td data-label="试探边界的办法">两条各3000的长输入即使各自合法，也放不进同一次完整预填充</td></tr></tbody></table></div>
+<p>还要看模型自身、网关、输入上限和KV空间。超出总长时可缩短材料、减小输出预算或换已验收的长上下文配置。把输入分几轮读完也不会让4096的位置上限变成8192。旧Engine已经定下的上限，不能靠把服务参数写大来突破。</p>
+<div class="tree" role="group" aria-label="A100的目录能带去H200吗"><div class="root">A100的目录能带去H200吗</div><div class="arms"><div class="branch"><b>原始权重</b><div class="tips"><div class="tip"><strong>模型与精度支持吗</strong><span>核对同一快照和模板</span></div></div></div><div class="branch"><b>转换检查点</b><div class="tips"><div class="tip"><strong>并行布局一致吗</strong><span>核对格式和每个分片</span></div></div></div><div class="branch"><b>旧执行计划</b><div class="tips"><div class="tip"><strong>版本与硬件兼容吗</strong><span>默认分机型构建和验收</span></div></div></div><div class="branch"><b>新运行环境</b><div class="tips"><div class="tip"><strong>还接受旧后端吗</strong><span>新版回到原始权重</span></div></div></div></div></div>
+<p>A100是Ampere，H200是Hopper。依据<a href="https://docs.nvidia.com/deeplearning/tensorrt/latest/getting-started/support-matrix.html">TensorRT的可移植性条件</a>，一般的序列化Engine不能假定跨架构通用。兼容模式还要核对构建选项、运行时和插件。旧环境未能证明兼容时，两边分别构建、分别验收。即便文件能加载，也要重新测。1.3.0这条路线直接带回原始快照，旧Engine留给原服务回退。</p>
+<p>把模型摘要、分词器与模板、转换参数、目标卡型、软件版本、插件、TP和三个上限写进<a href="14-大模型推理平台架构/02-模型注册与版本清单.md">模型版本清单</a>。新路径没有离线构建阶段，照样要记启动编译、图捕获和预热开销。</p>
+<aside class="lab" id="lab-4"><h3>动手试试 · 还留得下256个输出位置吗</h3><p>假设旧版Engine的总长度上限是4096。把套完模板、加上特殊词元后的输入长度从3840改到3841。观察还剩多少位置给回答。</p><label>当前设置 <b>3840</b> 个输入位置<input type="range" min="3584" max="4096" step="1" value="3840"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">输出位置数</p><div class="pair"><span>还能输出</span><meter min="0" max="512" value="0" aria-label="还能输出的输出位置数"></meter><strong></strong></div><div class="pair"><span>计划输出</span><meter min="0" max="512" value="0" aria-label="计划输出的输出位置数"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-05">下一步 · 分批调度 →</a></div>
+</article>
+<article id="step-05"><h2>05 八条短答还没说完，长材料能插进来多少</h2>
+<p>回到1.3.0。八位顾客已经看到了第一段文字，接下来都在等下一个词元。这时有人贴来一大段订单规则。如果让它一次占着GPU把全文读完，另外八个人的屏幕可能同时停住。如果只照顾已经开口的请求，新人又迟迟等不到第一段。</p>
+<p>TensorRT-LLM把运行过程中动态调整批次称为In-flight Batching。可以把一次前向想成一次点名。有人结束就腾出位置，有人还要续写，有人刚来要读输入。每轮重排时，调度器还要确认有地方保存新产生的KV。把长输入拆成几轮处理，叫分块预填充。能动态换人和能拆长文是两项能力。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2024/11/Chunked-Prefill-Process.png" alt="长输入分块前后各请求的进度" width="1999" height="1118" loading="lazy"></div></figure>
+<p class="caption">图3 · 长输入分块前后各请求的进度　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2024/11/Chunked-Prefill-Process.png">看原图</a></p>
+<p><a href="https://developer.nvidia.com/blog/streamlining-ai-inference-performance-and-deployment-with-nvidia-tensorrt-llm-chunked-prefill/">读NVIDIA的分块预填充原文</a>。横向跟住同一个请求，看整段读入改为分几次之后，其他请求能在哪些缝隙继续输出。多做几次调度也有代价，先预测短答的停顿会怎样，再核对长文自己的首段时间。</p>
+<h3>这轮为什么只读448个位置</h3>
+<p>另做一道纸面题，和第01节的4096配置分开。假设这一轮的有效预算是512个位置，长材料还有1536个位置没读。假设能混排、请求槽和缓存都够，先保短答，每条普通解码占1个位置。长文非末块按64个位置一组取整。64是练习条件，真实对齐要求查运行配置。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>本轮已有短答</th><th>扣除短答后</th><th>本轮能读的长文</th><th>留到下轮的长文</th><th>没用上的位置</th></tr></thead><tbody><tr><td data-label="本轮已有短答">0条</td><td data-label="扣除短答后">512</td><td data-label="本轮能读的长文">512</td><td data-label="留到下轮的长文">1024</td><td data-label="没用上的位置">0</td></tr><tr><td data-label="本轮已有短答">8条</td><td data-label="扣除短答后">504</td><td data-label="本轮能读的长文">448</td><td data-label="留到下轮的长文">1088</td><td data-label="没用上的位置">56</td></tr><tr><td data-label="本轮已有短答">64条</td><td data-label="扣除短答后">448</td><td data-label="本轮能读的长文">448</td><td data-label="留到下轮的长文">1088</td><td data-label="没用上的位置">0</td></tr><tr><td data-label="本轮已有短答">65条</td><td data-label="扣除短答后">447</td><td data-label="本轮能读的长文">384</td><td data-label="留到下轮的长文">1152</td><td data-label="没用上的位置">63</td></tr></tbody></table></div>
+<p>504里装得下7组64，还剩56个，凑不齐第8组。第65条短答只多占1个位置，却让长文少读了一整组。若每轮都只读448，前三轮共读1344，最后还剩192。每一轮用了多久还不知道，不能把四轮直接换算成四毫秒。交互题只改变位置预算，64条以上还假设另有足够请求槽。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>要调的地方</th><th>TensorRT-LLM 1.3.0</th><th>vLLM 0.35.0</th><th>SGLang 1.0.0</th></tr></thead><tbody><tr><td data-label="要调的地方">控制同轮可用位置或长输入块</td><td data-label="TensorRT-LLM 1.3.0"><code>--max_num_tokens</code>控制批内位置，<code>--enable_chunked_prefill</code>单独开启分块</td><td data-label="vLLM 0.35.0">查<code>--max-num-batched-tokens</code>和分块预填充的生效状态</td><td data-label="SGLang 1.0.0">查<code>--chunked-prefill-size</code>与预填充预算</td></tr><tr><td data-label="要调的地方">限制同时推进的请求</td><td data-label="TensorRT-LLM 1.3.0">查<code>--max_batch_size</code>和KV准入</td><td data-label="vLLM 0.35.0">查<code>--max-num-seqs</code>和可分配块</td><td data-label="SGLang 1.0.0">查<code>--max-running-requests</code>和可用词元池</td></tr><tr><td data-label="要调的地方">谁先走</td><td data-label="TensorRT-LLM 1.3.0">分开看等待队列、容量策略、前缀估计</td><td data-label="vLLM 0.35.0">沿已运行请求和等候请求的调度代码追剩余预算</td><td data-label="SGLang 1.0.0">看等待策略、运行批次和未读完的分块请求</td></tr></tbody></table></div>
+<p>三列的数字不能逐项照抄。限制每批全部位置和限制一次读入的长文块，分母已经不同。以<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/commands/serve.py#L1229-L1233">1.3.0的分块开关</a>为例，命令行默认关闭。第01节保留默认值。第二轮仅增加<code>--enable_chunked_prefill</code>，先用能放进原配置的多条长输入和短答混合回放，查实际每轮上下文位置数。若全都一次读完，这组数据就没有测出分块效果。</p>
+<div class="tree" role="group" aria-label="短答突然停住了"><div class="root">短答突然停住了</div><div class="arms"><div class="branch"><b>还在排队</b><div class="tips"><div class="tip"><strong>等待数涨了吗</strong><span>核对请求槽与可分配块</span></div></div></div><div class="branch"><b>进入本轮</b><div class="tips"><div class="tip"><strong>长文占了多少位置</strong><span>检查实际分块和对齐</span></div></div></div><div class="branch"><b>已经在算</b><div class="tips"><div class="tip"><strong>本轮耗时变长了吗</strong><span>分开看预填充与解码</span></div></div></div><div class="branch"><b>卡已经算完</b><div class="tips"><div class="tip"><strong>客户端还在等吗</strong><span>对照直连和网关的事件间隔</span></div></div></div></div></div>
+<p>具体实现可接着读<a href="02-知识点/K08-连续批处理与分块预填充.md">连续批处理与分块预填充</a>和<a href="02-知识点/专题学习/02-从SGLang部署模型学AI-Infra.md">专题02第04节</a>（<a href="从SGLang部署模型学AI-Infra.html#step-04">直达交互版第04节</a>）。如果直连引擎很平稳，经过网关才成段吐字，先查<a href="13-AI推理网关与流量治理/05-流式背压与取消回收.md">流式背压</a>，别继续缩小GPU批次。</p>
+<aside class="lab" id="lab-5"><h3>动手试试 · 八条短答会挤掉八个位置吗</h3><p>本轮有512个位置，长文还剩1536个。假设短答各占1个位置，长文的非末块只能按64个位置成组读入。试试0、8、64、65条短答。</p><label>当前设置 <b>8</b> 条短答<input type="range" min="0" max="512" step="1" value="8"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">本轮位置分配</p><div class="pair"><span>短答解码</span><meter min="0" max="512" value="0" aria-label="短答解码的本轮位置分配"></meter><strong></strong></div><div class="pair"><span>长文读入</span><meter min="0" max="512" value="0" aria-label="长文读入的本轮位置分配"></meter><strong></strong></div><div class="pair"><span>剩余空位</span><meter min="0" max="512" value="0" aria-label="剩余空位的本轮位置分配"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-06">下一步 · KV复用 →</a></div>
+</article>
+<article id="step-06"><h2>06 两个人拿着同一份材料，显存里到底存几份</h2>
+<p>把订单规则放在问题前面。第一位问“哪一列有唯一索引”，第二位问“能按日期查吗”。模型在读这段相同开头时看不到未来的问题，因此在模型、适配器、位置和缓存隔离条件相同的前提下，这部分计算结果可以复用。若把问题挪到最前面，后面的材料虽然逐字相同，它看到的前文变了，原来的KV通常不能接着用。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2024/11/TRT-KV-cache.png" alt="同一前缀的复用时机" width="1999" height="1271" loading="lazy"></div></figure>
+<p class="caption">图4 · 同一前缀的复用时机　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2024/11/TRT-KV-cache.png">看原图</a></p>
+<p><a href="https://developer.nvidia.com/blog/5x-faster-time-to-first-token-with-nvidia-tensorrt-llm-kv-cache-early-reuse/">看NVIDIA关于提前复用的原图说明</a>。沿第二个请求向前找，它到达时，第一个请求已经算完并发布了哪些块？如果两人同时开始，尚未计算的内容无法命中。串行热缓存、错峰到达和同时到达要分别测。</p>
+<h3>把查找、存放和复用时机分开</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>检查点</th><th>TensorRT-LLM</th><th>vLLM</th><th>SGLang</th></tr></thead><tbody><tr><td data-label="检查点">怎样识别可复用的开头</td><td data-label="TensorRT-LLM">基数树索引已有的KV块</td><td data-label="vLLM">用前面块的哈希、本块编号及额外上下文标识完整块</td><td data-label="SGLang">沿基数树匹配共同前缀，分叉处可以拆边</td></tr><tr><td data-label="检查点">匹配后拿到什么</td><td data-label="TensorRT-LLM">可共享的缓存块引用，缺的部分再申请</td><td data-label="vLLM">已算好的物理块映射，本请求保留引用</td><td data-label="SGLang">命中的KV位置映射，后缀另分配</td></tr><tr><td data-label="检查点">容易误判的地方</td><td data-label="TensorRT-LLM">允许跨请求复用与调度时参考前缀是两个设置</td><td data-label="vLLM">文本相同但落在未满整块的尾巴，不能按全部命中算</td><td data-label="SGLang">树能表达分叉，具体能复用多少还受页粒度和实现影响</td></tr></tbody></table></div>
+<p><a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/docs/source/features/kvcache.md">NVIDIA的KV说明</a>也使用基数树。把“树”只归给SGLang，或把“分页”只归给vLLM，都会漏掉真正的区别。用<a href="02-知识点/专题学习/02-从SGLang部署模型学AI-Infra.md">专题02第03节</a>（<a href="从SGLang部署模型学AI-Infra.html#step-03">直达交互版第03节</a>）的编号实验固定分叉位置，再看<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/llmapi/llm_args.py#L3738-L3752">1.3.0调度配置</a>。等待顺序、调度时是否估计可复用量、是否真的复用了块，分别需要证据。</p>
+<h3>这16份上下文能省180MiB吗</h3>
+<p>按第03节的模型，24层，每层2个KV头，每头64个数，K和V各一份，BF16每个数2字节。一个位置需要<code>24 × 2 × 64 × 2 × 2 = 12288</code>字节，即12KiB。这里只算单卡上一份模型的KV有效载荷。假设32个位置一块，跨所有层合计384KiB。实测前从日志确认每块大小和缓存精度。</p>
+<p>16条活动请求各有1024个完全相同的开头，随后各有128个不同的位置。假设都落在同一副本，全部对齐，公共部分已准备好。让每个请求都引用同一份开头，看看差别。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>存法</th><th>实际保留的位置</th><th>折合32位置的块数</th><th>有效载荷</th></tr></thead><tbody><tr><td data-label="存法">各算各的</td><td data-label="实际保留的位置">16×1152＝18432</td><td data-label="折合32位置的块数">576</td><td data-label="有效载荷">216MiB</td></tr><tr><td data-label="存法">只保存一份开头</td><td data-label="实际保留的位置">1024＋16×128＝3072</td><td data-label="折合32位置的块数">96</td><td data-label="有效载荷">36MiB</td></tr><tr><td data-label="存法">分到两个独立副本，每个都用到开头</td><td data-label="实际保留的位置">2×1024＋16×128＝4096</td><td data-label="折合32位置的块数">128</td><td data-label="有效载荷">两边合计48MiB</td></tr></tbody></table></div>
+<p>省掉的是15份相同的开头。每份1024×12KiB，合计180MiB。引擎可能已经提前分配整个缓存池，释放引用后只是池内空位增加，<code>nvidia-smi</code>的进程占用未必下降。若两边的块大小、预留和精度不同，用可供新请求使用的位置数再比一次。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2024/11/Logical-representation-KV-cache-.png" alt="缓存分支与回收顺序" width="1999" height="882" loading="lazy"></div></figure>
+<p class="caption">图5 · 缓存分支与回收顺序　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2024/11/Logical-representation-KV-cache-.png">看原图</a></p>
+<p><a href="https://developer.nvidia.com/blog/5x-faster-time-to-first-token-with-nvidia-tensorrt-llm-kv-cache-early-reuse/">在原图里追一次回收</a>。用手指从末端沿着分支往回走。一个问题结束后，另一个还在使用共同开头，不能把还在使用的块拿去写别的内容。无人引用的块仍可能留下等复用。空间紧张时再按优先级与近期使用情况选择回收对象。细节见<a href="02-知识点/K06-缓存复用与回收.md">缓存复用与回收</a>。</p>
+<h3>做一次冷、热、换顺序的对照</h3>
+<p>第01节的服务先保持模型和长度不变。在已预热且没见过这份测试前缀的独立副本上，从课程根目录执行第一行。第一条和随后七条分开读。换同配置、相同预热条件的干净副本执行第二行。每轮选没用过的输出文件名。只在本地实验环境保存记录。</p>
+<pre tabindex="0"><code>python3 -B 03-经典框架与实战/实验/stream_bench.py \
+  --port 8001 --layout material-first --requests 8 --concurrency 1 --output material-trt.jsonl
+python3 -B 03-经典框架与实战/实验/stream_bench.py \
+  --port 8001 --layout question-first --requests 8 --concurrency 1 --output question-trt.jsonl</code></pre>
+<p><a href="03-经典框架与实战/实验/stream_bench.py">共用流式脚本</a>每次换问题编号，材料相同。这组短材料验证方向，长度和上面的1024位置手算无关。问题在前时仍可能共享模板和一部分开头。换到另两个服务时只改端口与结果文件名。脚本固定模型名，不直接套给1.2.0的目录名服务。</p>
+<p>1.3.0若要核对内部命中，在独立目录新建下面的<code>perf.yaml</code>，把<code>--config perf.yaml</code>加到第01节启动命令里，两组都开同样的采集。用新目录分别存放两轮记录。</p>
+<pre tabindex="0"><code>perf_metrics_output_dir: ./perf</code></pre>
+<p>对照<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/llmapi/llm_args.py#L5145-L5165">1.3.0的逐请求采集设置</a>和<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/serve/perf_metrics.py#L210-L279">输出字段</a>。按进程、请求标识和阶段找<code>num_reused_blocks</code>、<code>arrival_time</code>、<code>first_scheduled_time</code>与<code>first_token_time</code>。先检查字段和时钟单位，再在同一阶段内相减。旧教程里轮询<code>/perf_metrics</code>的办法不用于本节。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>你看到的结果</th><th>下一步怎么查</th></tr></thead><tbody><tr><td data-label="你看到的结果">材料在前时复用块增加，首段更快</td><td data-label="下一步怎么查">用相同到达节奏再跑一轮，看等待时长有无一起变化</td></tr><tr><td data-label="你看到的结果">复用增加，首段却更慢</td><td data-label="下一步怎么查">看进入调度前多等多久，再看副本是否拥挤</td></tr><tr><td data-label="你看到的结果">客户端<code>cached_tokens</code>为空</td><td data-label="下一步怎么查">先看服务端是否记录了复用块。字段没返回就记缺测</td></tr><tr><td data-label="你看到的结果">日志一直没有复用</td><td data-label="下一步怎么查">查输入编号、路由、缓存隔离、整块边界、是否已被回收和<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/llmapi/llm_args.py#L4150-L4161">复用开关</a></td></tr></tbody></table></div>
+<p>客户端和服务端各自计时。不能用客户端的本地时间减服务端另一台机器的时间，也不能把块数直接当命中词元数。想控制空间时先看<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/llmapi/llm_args.py#L4174-L4181">缓存配置</a>。<code>free_gpu_memory_fraction</code>按可用余额划分KV空间，不能拿整张卡的标称容量直接乘。另设<code>max_tokens</code>时受两者较小值约束。</p>
+<aside class="lab" id="lab-6"><h3>动手试试 · 同一段材料要存几份</h3><p>每条请求都有1024个相同的开头位置和128个独有位置。每个位置12KiB。假设前缀已算好、对齐且允许共享，在同一副本同时保留这些请求。</p><label>当前设置 <b>16</b> 条请求<input type="range" min="1" max="16" step="1" value="16"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">KV占用量（MiB）</p><div class="pair"><span>各存一份</span><meter min="0" max="216" value="0" aria-label="各存一份的KV占用量（MiB）"></meter><strong></strong></div><div class="pair"><span>共享前缀</span><meter min="0" max="216" value="0" aria-label="共享前缀的KV占用量（MiB）"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-07">下一步 · 双机评测 →</a></div>
+</article>
+<article id="step-07"><h2>07 两台八卡，先做六组能解释的比较</h2>
+<p>有人拿来一张表，A100跑vLLM，H200跑TensorRT-LLM，后者每秒多答了几十条。你现在只知道两套组合有差距。要回答“在这台A100上换引擎值不值”，还差同一张A100上的另外两次测量。</p>
+<h3>第一轮，每台只拿一张卡</h3>
+<p>固定第01节快照、BF16、TP1、聊天模板、流式选项、输出上限和同一批合成请求。先验收答案，再测冷启动和热服务。每次只在同一张测试卡上运行一个引擎。每组都写实测值，缺什么就留空。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>独立测试卡</th><th>TensorRT-LLM 1.3.0</th><th>vLLM 0.35.0</th><th>SGLang 1.0.0</th></tr></thead><tbody><tr><td data-label="独立测试卡">8卡A100里固定一张</td><td data-label="TensorRT-LLM 1.3.0">端口8001，待测</td><td data-label="vLLM 0.35.0">端口8000，待测</td><td data-label="SGLang 1.0.0">端口30000，待测</td></tr><tr><td data-label="独立测试卡">8卡H200里固定一张</td><td data-label="TensorRT-LLM 1.3.0">端口8001，待测</td><td data-label="vLLM 0.35.0">端口8000，待测</td><td data-label="SGLang 1.0.0">端口30000，待测</td></tr></tbody></table></div>
+<p>每一行内先比较引擎。每一列内比较同一引擎在两台服务器上的表现，同时记录CPU、驱动、存储和互连差异。若换了整台机器，只能说这两套环境有差异。H200的可用显存和带宽要现场确认。它能尝试适配的FP8计算路径，A100没有Hopper同款原生FP8 Tensor Core。FP8另开一组，标清权重、激活与KV到底哪一项换了精度，并补<a href="12-AI-Infra-Benchmark与性能评测实战/09-模型效果与质量回归.md">质量回归</a>。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/end-to-end-request-latency.png" alt="一次流式请求从发出到收尾的时间" width="1999" height="670" loading="lazy"></div></figure>
+<p class="caption">图6 · 一次流式请求从发出到收尾的时间　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/end-to-end-request-latency.png">看原图</a></p>
+<p><a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">按NVIDIA时间图读一条请求</a>。从发出请求量到首段，再量回答中间的间隔和最后收尾。本课客户端以非空文字片段为准。一个片段可能带几个词元，<code>max_gap_ms</code>是片段间最长等待，不能拿来冒充逐词元耗时。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>分开跑的负载</th><th>先记什么</th><th>只改一项再测</th></tr></thead><tbody><tr><td data-label="分开跑的负载">启动后第一次答题</td><td data-label="先记什么">进程启动到就绪、就绪到首个完整答案</td><td data-label="只改一项再测">区分本地文件冷热、启动编译与首次请求</td></tr><tr><td data-label="分开跑的负载">长材料加短问题</td><td data-label="先记什么">首段的中位数和高分位、命中位置、排队时间</td><td data-label="只改一项再测">改变材料位置，观察复用是否改变</td></tr><tr><td data-label="分开跑的负载">长输入夹着多条短答</td><td data-label="先记什么">短答最大停顿、长文首段、两类完成率</td><td data-label="只改一项再测">在同一引擎切换分块或改一档预算</td></tr><tr><td data-label="分开跑的负载">几乎不重复的长输出</td><td data-label="先记什么">输出长度分布、片段停顿、显存余量和带宽</td><td data-label="只改一项再测">固定输入，逐级加并发，看从哪一级开始堆积</td></tr></tbody></table></div>
+<p>先用第06节脚本把并发从1改成4，观察出错和停顿。它会在请求结束后再补下一个。服务变慢时，客户端也会把到达速度放慢。8次请求能帮你发现接错了端口，不能给出可靠的线上P99。正式比较改用<a href="12-AI-Infra-Benchmark与性能评测实战/06-并发和到达率.md">固定到达率</a>和相同的请求时间表，保留超时、取消与未完成项。</p>
+<p>选定现在使用的基线，和另两个引擎分别做<a href="12-AI-Infra-Benchmark与性能评测实战/13-同机交替与配对实验.md">同机配对</a>。每对按旧、新、新、旧交替，重复多轮，缓存起点一致。先记默认配置，再在相同资源和质量限制内各自调优。把两轮结果分开，读者才能看出开箱表现和调优收益各占多少。</p>
+<h3>计分题，先定门槛再看排名</h3>
+<p>假设三组用同一份到达时间表，各提交100条，观察窗都是60秒。事先规定什么叫按时，要求有正常结束、答案正确、首段和总时长均达标。窗口结束仍未完成的留在分母里。这里假设完整答案全对，超时限的回答虽能读完，也不能计为按时。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>匿名组</th><th>完整</th><th>其中超时限</th><th>按时答对</th><th>每秒按时答对</th><th>完整率至少97%</th></tr></thead><tbody><tr><td data-label="匿名组">甲</td><td data-label="完整">98</td><td data-label="其中超时限">8</td><td data-label="按时答对">90</td><td data-label="每秒按时答对">1.50</td><td data-label="完整率至少97%">通过</td></tr><tr><td data-label="匿名组">乙</td><td data-label="完整">97</td><td data-label="其中超时限">4</td><td data-label="按时答对">93</td><td data-label="每秒按时答对">1.55</td><td data-label="完整率至少97%">通过</td></tr><tr><td data-label="匿名组">丙</td><td data-label="完整">96</td><td data-label="其中超时限">2</td><td data-label="按时答对">94</td><td data-label="每秒按时答对">约1.57</td><td data-label="完整率至少97%">未通过</td></tr></tbody></table></div>
+<p>门槛97%时选乙。改到96%才轮到丙。提高到99%，三组都要继续排查。三组没有对应的引擎名字，别把练习名次写成硬件结论。实际验收还要单独核对正确性，流式采样程序不保存回答正文，不能替你给答案判分。</p>
+<h3>第二轮，决定八张卡怎样分</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>部署问题</th><th>8卡A100怎么试</th><th>8卡H200怎么试</th><th>先排除的误判</th></tr></thead><tbody><tr><td data-label="部署问题">当前0.5B能单卡放下</td><td data-label="8卡A100怎么试">一份单卡服务起步，逐步增加独立副本</td><td data-label="8卡H200怎么试">同样先测一份，再观察多副本扩展</td><td data-label="先排除的误判">8份只是全部卡都可用时的上限，前端也可能先饱和</td></tr><tr><td data-label="部署问题">换成确实需要多卡的大模型</td><td data-label="8卡A100怎么试">按真实显存、头数和拓扑找能容纳的最小TP，再加一档对比</td><td data-label="8卡H200怎么试">重新计算可容纳的TP，争取留卡给更多副本</td><td data-label="先排除的误判">同一个模型也要分别验证，不能沿用0.5B的可切分结论</td></tr><tr><td data-label="部署问题">长上下文挤占短答</td><td data-label="8卡A100怎么试">先固定短答所需容量，再测能留多少长文</td><td data-label="8卡H200怎么试">测更大缓存池能否减少回收与排队</td><td data-label="先排除的误判">卡多不等于同一前缀在每张卡都热</td></tr></tbody></table></div>
+<p>如果另一个模型确实支持TP2，八张可用卡最多分4组。TP4最多2组。拿同一组卡测<a href="02-知识点/K09-测一次多卡通信.md">多卡通信</a>，再比较首段和总达标吞吐。跨两机做一份异构并行会把网络和慢卡等待都引进来，先把两台当独立服务池，才能看清差距。</p>
+<aside class="lab" id="lab-7"><h3>动手试试 · 先过完整率，再比按时答完的数量</h3><p>60秒内每组提交100条，甲、乙、丙各完整98、97、96条，其中超时限8、4、2条。假设完整答案都正确。把最低完整率从97%改到96%和99%。</p><label>当前设置 <b>97</b> %（完整率下限）<input type="range" min="95" max="100" step="1" value="97"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">按时且完整的回答数（条），左侧标明完整率是否过线</p><div class="pair"><span>甲组</span><meter min="0" max="100" value="0" aria-label="甲组的按时且完整的回答数（条），左侧标明完整率是否过线"></meter><strong></strong></div><div class="pair"><span>乙组</span><meter min="0" max="100" value="0" aria-label="乙组的按时且完整的回答数（条），左侧标明完整率是否过线"></meter><strong></strong></div><div class="pair"><span>丙组</span><meter min="0" max="100" value="0" aria-label="丙组的按时且完整的回答数（条），左侧标明完整率是否过线"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-08">下一步 · 选型与回退 →</a></div>
+</article>
+<article id="step-08"><h2>08 什么时候值得换，换完怎样退回来</h2>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/01/nvidia-tensorrt-llm-kv-cache-event-api-scalable-implementation.png" alt="路由端如何知道哪些执行器保留前缀" width="758" height="834" loading="lazy"></div></figure>
+<p class="caption">图7 · 路由端如何知道哪些执行器保留前缀　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/01/nvidia-tensorrt-llm-kv-cache-event-api-scalable-implementation.png">看原图</a></p>
+<p><a href="https://developer.nvidia.com/blog/introducing-new-kv-cache-reuse-optimizations-in-nvidia-tensorrt-llm/">看NVIDIA的KV事件与路由示意</a>。图里下方是路由器，中间是执行器，上方收集缓存变化。沿绿色线走，路由器能查询哪台可能有前缀。传递事件和索引就能辅助选择去向，图上没有把整份KV从A100搬到H200。启用这类路由还需要相应事件、聚合和路由组件，单独启动一个服务不会自动配齐。</p>
+<p>一位顾客又来问同一份材料。假设A100副本有缓存，排队80毫秒，后续处理20毫秒。H200副本没有缓存，排队10毫秒，后续处理55毫秒。忽略其他差别，100和65一比，去冷副本反而早35毫秒。若A100只排20毫秒，选它又能早25毫秒。缓存事件也可能已经过期，路由器要能在未命中时正常重算。对应原课是<a href="13-AI推理网关与流量治理/04-异构路由与前缀缓存.md">异构路由与前缀缓存</a>。</p>
+<div class="tree" role="group" aria-label="今晚要不要换引擎"><div class="root">今晚要不要换引擎</div><div class="arms"><div class="branch"><b>能否正确回答</b><div class="tips"><div class="tip"><strong>模板与结果都验证了吗</strong><span>先排除质量回退</span></div></div></div><div class="branch"><b>能否按时回答</b><div class="tips"><div class="tip"><strong>哪种请求拖慢了</strong><span>分开看首段与中途停顿</span></div></div></div><div class="branch"><b>长期是否划算</b><div class="tips"><div class="tip"><strong>每版要重做哪些工作</strong><span>算构建和预热成本</span></div></div></div><div class="branch"><b>出错能否切回</b><div class="tips"><div class="tip"><strong>旧副本有余量吗</strong><span>保留原快照和入口</span></div></div></div></div></div>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>现场证据</th><th>优先做什么</th><th>什么情况应停下来</th></tr></thead><tbody><tr><td data-label="现场证据">现有vLLM能达标，新服务只在单个内核上快</td><td data-label="优先做什么">保留原入口，对照整条请求的等待和输出</td><td data-label="什么情况应停下来">整体收益落在轮次波动内</td></tr><tr><td data-label="现场证据">SGLang处理重复材料时首段更短</td><td data-label="优先做什么">补一组无重复输入和一组高并发，核对命中与排队</td><td data-label="什么情况应停下来">优势只在某个已经预热的副本出现</td></tr><tr><td data-label="现场证据">TensorRT-LLM在H200上持续多答对一些</td><td data-label="优先做什么">只给该卡型做小流量验证，记录启动与运维成本</td><td data-label="什么情况应停下来">A100没有相同证据就保留其原配置</td></tr><tr><td data-label="现场证据">旧Engine在稳定任务上仍占优</td><td data-label="优先做什么">记录构建频率、专用环境和每次更新的验收成本</td><td data-label="什么情况应停下来">升级后端或换卡型时原计划不兼容</td></tr></tbody></table></div>
+<h3>一次额外构建要做多少条才划算</h3>
+<p>只看一个离线任务，假设旧方案每秒达标20条，新方案多用600秒准备，随后每秒达标25条。两种方案的其他开销相同，构建和推理串行。每条省<code>1/20 − 1/25 = 0.01</code>秒，因此要60000条才能抵掉600秒。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>任务数</th><th>旧方案总耗时</th><th>新方案含构建</th><th>选择</th></tr></thead><tbody><tr><td data-label="任务数">10000</td><td data-label="旧方案总耗时">500秒</td><td data-label="新方案含构建">1000秒</td><td data-label="选择">旧方案早500秒</td></tr><tr><td data-label="任务数">60000</td><td data-label="旧方案总耗时">3000秒</td><td data-label="新方案含构建">3000秒</td><td data-label="选择">持平</td></tr><tr><td data-label="任务数">100000</td><td data-label="旧方案总耗时">5000秒</td><td data-label="新方案含构建">4600秒</td><td data-label="选择">新方案早400秒</td></tr></tbody></table></div>
+<p>这是旧版专用构建的练习。若计划可重复使用，就统计下次重建前累计做了多少条。若两台分别构建，要分开算。在线请求还有排队、扩容和时限，不能用这道题推算在线首段会快几毫秒。</p>
+<h3>让回退真的可用</h3>
+<p>保留原模型、分词器、环境和可用副本。新服务先用合成题通过验收，再按<a href="14-大模型推理平台架构/09-双机发布与故障回退.md">双机发布与故障回退</a>演练只把少量新请求送过去。两台都测过能独立承接多少，才知道切回时是否需要先限流。</p>
+<p>假设原服务稳定接住每秒20条，现在它接18条，新服务接5条。全部退回会变成23条，至少差3条每秒，还没算波动余量。先恢复旧容量或限制新增流量。触发质量、错误率或尾延迟红线时，停止给新副本送新请求。让已经开始的流在原副本收尾，不把半句话拼接到另一个模型。最后复核队列、错误和首段时间是否恢复，细节见<a href="12-AI-Infra-Benchmark与性能评测实战/16-从容量复测到灰度回退.md">容量复测与灰度回退</a>。</p>
+<aside class="lab" id="lab-8"><h3>动手试试 · 等一次构建值不值</h3><p>假设维护的是仍支持预构建Engine的旧版环境。同一批离线任务，旧方案每秒达标20条，新方案要先多花600秒构建，再每秒达标25条。构建和推理串行执行。用加减键试试60000条的前后。</p><label>当前设置 <b>60000</b> 条达标回答<input type="range" min="1" max="120000" step="1" value="60000"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">完成整批的时间（秒，含额外构建）</p><div class="pair"><span>旧方案</span><meter min="0" max="6000" value="0" aria-label="旧方案的完成整批的时间（秒，含额外构建）"></meter><strong></strong></div><div class="pair"><span>新方案</span><meter min="0" max="6000" value="0" aria-label="新方案的完成整批的时间（秒，含额外构建）"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#review">下一步 · 选型单 →</a></div>
+</article>
+<article id="review"><h2>选型单与面试</h2>
+<p>这份作业至少填两行，每种卡型一行。先写事实，再写你愿意据此做的决定。还没上机时写“待测”，手算题留在练习里。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>要交的内容</th><th>8卡A100</th><th>8卡H200</th></tr></thead><tbody><tr><td data-label="要交的内容">可用卡数、单卡显存、拓扑、驱动与运行包</td><td data-label="8卡A100">待测</td><td data-label="8卡H200">待测</td></tr><tr><td data-label="要交的内容">快照、模板、实际精度、引擎与后端、TP和副本</td><td data-label="8卡A100">待填</td><td data-label="8卡H200">待填</td></tr><tr><td data-label="要交的内容">启动到可用、预热、缓存起点、每轮位置上限</td><td data-label="8卡A100">待测</td><td data-label="8卡H200">待测</td></tr><tr><td data-label="要交的内容">首段、最大停顿、完整率、质量和按时答对数</td><td data-label="8卡A100">待测</td><td data-label="8卡H200">待测</td></tr><tr><td data-label="要交的内容">保留哪套服务、改哪个参数、哪条证据会推翻判断</td><td data-label="8卡A100">待填</td><td data-label="8卡H200">待填</td></tr><tr><td data-label="要交的内容">退回时可用余量、停止条件和恢复证据</td><td data-label="8卡A100">待演练</td><td data-label="8卡H200">待演练</td></tr></tbody></table></div>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>面试官追问</th><th>先说清的一件事</th><th>再去哪道原题练</th></tr></thead><tbody><tr><td data-label="面试官追问">拿着A100上的Engine，能否直接在H200上用</td><td data-label="先说清的一件事">先查版本是否接受该后端，再谈硬件、插件、并行配置与重验</td><td data-label="再去哪道原题练"><a href="05-面试题收集/两台八卡的选型追问.md">两台八卡的选型追问</a></td></tr><tr><td data-label="面试官追问">换了引擎后GPU算得更快，为什么投诉更多</td><td data-label="先说清的一件事">用第02节的4毫秒反例，区分等待、计算和回传</td><td data-label="再去哪道原题练"><a href="05-面试题收集/从测量记录判断瓶颈.md">从测量记录判断瓶颈</a></td></tr><tr><td data-label="面试官追问">两套引擎都有基数树，为什么复用量不同</td><td data-label="先说清的一件事">比较输入编号、可共享粒度、发布时间和路由</td><td data-label="再去哪道原题练"><a href="05-面试题收集/推理性能优化追问.md">推理性能优化追问</a></td></tr><tr><td data-label="面试官追问">三组中按时完成最多的一定该上线吗</td><td data-label="先说清的一件事">先列完整率和正确性约束，再算按时答对的吞吐</td><td data-label="再去哪道原题练"><a href="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">评测实战追问</a></td></tr></tbody></table></div>
+<p>下一篇读<a href="14-大模型推理平台架构/01-从单个引擎到统一平台.md">从单个引擎到统一平台</a>，把两台机器的实测容量接到模型注册、服务发现和统一API。若单机结果还解释不清，先回<a href="12-AI-Infra-Benchmark与性能评测实战/13-同机交替与配对实验.md">同机交替与配对实验</a>补证据，再做选型。</p>
+</article></main></div>
+<footer><a href="#top">回到开头 ↑</a><a href="AI-Infra从零转岗学习指南.html">回到转岗指南 →</a></footer>
+</div>
+<script>
+'use strict';
+for(const figure of document.querySelectorAll('figure')){
+  const button=figure.querySelector('button'),picture=figure.querySelector('.picture'),hint=figure.querySelector('span');
+  function toggle(){
+    const open=picture.classList.toggle('open');
+    button.setAttribute('aria-expanded',String(open));
+    button.textContent=open?'收起原图':'放大原图';
+    hint.hidden=!open;
+    picture.scrollLeft=picture.scrollTop=0;
+  }
+  button.addEventListener('click',toggle);
+  picture.querySelector('img').addEventListener('click',toggle);
+}
+function result(step,x){
+  const panel=document.getElementById('lab-'+step);
+  function compare(...values){
+    panel.querySelectorAll('.pair').forEach((row,i)=>{
+      const amount=values[i];
+      row.querySelector('meter').value=amount;
+      row.querySelector('strong').textContent=Number(amount.toFixed(2));
+    });
+  }
+  if(step===3){
+    const uneven=14%x;
+    panel.querySelector('.comparison').hidden=Boolean(uneven);
+    if(uneven)return '14个查询头除以'+x+'余'+uneven+'，这条按完整头均分的路径走不通。即使复制KV头也解决不了查询头的整除问题。试试TP1或TP2。';
+    const q=14/x,kv=2/x;
+    compare(q*64,kv*64,kv*64);
+    return '每卡'+q+'个查询头，键和值各'+kv+'个头。Q、K、V在输出方向合起来是'+q*64+' + '+kv*64+' + '+kv*64+' = '+(q+2*kv)*64+'维。'+
+      '这是逻辑分片，文件里各段的排列还要核对转换器。';
+  }
+  if(step===4){
+    const free=4096-x;
+    compare(free,256);
+    return '输入'+x+'个位置，还能留'+free+'个位置。'+(free===256?'刚好给回答留足256个位置。':
+      free<256?'还缺'+(256-free)+'个位置。缩短输入或降低输出上限。':'预留256个后还剩'+(free-256)+'个位置。')+
+      '这里只核对总长度。还要查后端的输入上限、批次预算和可用KV空间。';
+  }
+  if(step===5){
+    const room=512-x,read=Math.floor(room/64)*64,unused=room-read;
+    compare(x,read,unused);
+    return '短答用了'+x+'个位置，还剩'+room+'个。长文这轮读入'+read+'个，还要读'+(1536-read)+'个。'+
+      (unused?'余下'+unused+'个位置凑不齐一块，本题没有别的请求能用。':'刚好用满本轮预算。')+
+      (read===0?'长文得等下一轮。':'')+'这是按题设分配的例子，实际顺序取决于调度策略。';
+  }
+  if(step===6){
+    const separate=x*(1024+128),shared=1024+128*x;
+    const mib=n=>n*12/1024;
+    compare(mib(separate),mib(shared));
+    return '各存一份要'+mib(separate)+'MiB。共享后只需1024 + '+x+' × 128 = '+shared+'个位置，占'+mib(shared)+'MiB，节省'+mib(separate-shared)+'MiB。'+
+      (x===1?'只有一条请求，暂时没有可省的重复段。':'公共段只占一份，每加一条请求，独有部分就多占1.5MiB。')+'这里仅统计有效KV，不含显存池预留。';
+  }
+  if(step===7){
+    const groups=[['甲',98,8],['乙',97,4],['丙',96,2]];
+    const delivered=g=>g[1]-g[2];
+    compare(...groups.map(delivered));
+    panel.querySelectorAll('.pair').forEach((row,i)=>{
+      const [name,rate]=groups[i];
+      row.dataset.pass=String(rate>=x);
+      row.querySelector('span').textContent=name+(rate>=x?' · 过线':' · 未过');
+    });
+    const passes=groups.filter(g=>g[1]>=x).sort((a,b)=>delivered(b)-delivered(a));
+    if(!passes.length)return '要求完整率至少'+x+'%，三组都没过线。先排查不完整的回答，暂不选型。';
+    const best=passes[0];
+    return '完整率至少'+x+'%，过线的有'+passes.map(g=>g[0]).join('、')+'。其中'+best[0]+'组按时且完整的回答最多，'+best[1]+' − '+best[2]+' = '+delivered(best)+'条，每秒'+(delivered(best)/60).toFixed(2)+'条。'+
+      '甲乙丙是练习数据，实际选型要在每种卡上分别复测。';
+  }
+  const old=x/20,built=600+x/25,seconds=n=>Number(n.toFixed(2));
+  compare(old,built);
+  return '旧方案用'+seconds(old)+'秒。新方案用600 + '+seconds(x/25)+' = '+seconds(built)+'秒。'+
+    (x===60000?'两边都是3000秒，刚好打平。':(x<60000?'旧':'新')+'方案快'+seconds(Math.abs(old-built))+'秒。')+
+    '每多完成一条，新方案按平均吞吐折算省0.01秒，60000条能抵消一次额外构建。这是整批耗时的估算，在线首段延迟需要单独测。';
+}
+for(const el of document.querySelectorAll('.lab')){
+  const step=Number(el.id.slice(4)),out=el.querySelector('output'),control=el.querySelector('input'),buttons=Array.from(el.querySelectorAll('button'));
+  function update(){
+    el.querySelector('label b').textContent=control.value;
+    out.textContent=result(step,Number(control.value));
+  }
+  if(control){control.addEventListener('input',update);update()}
+  for(const button of buttons){
+    button.addEventListener('click',()=>{
+      if(control){
+        const delta=Number(button.dataset.add);
+        control.value=delta?Number(control.value)+delta:control.defaultValue;
+        update();
+      }else{
+        buttons.forEach(b=>b.setAttribute('aria-pressed',b===button?'true':'false'));
+        if(step===3)out.textContent=result(step,Number(button.dataset.tp));
+        else out.textContent=(Number(button.dataset.answer)===[0,1][step-1]?'答对了。':'再想一步。')+el.querySelector('.reason').textContent;
+      }
+    });
+  }
+}
+const sections=[...document.querySelectorAll('article')],nav=[...document.querySelectorAll('nav a')];
+function highlight(){
+ let chosen=0;
+ sections.forEach((el,i)=>{if(el.getBoundingClientRect().top<120)chosen=i});
+ nav.forEach((link,i)=>{if(i===chosen)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});
+}
+window.addEventListener('scroll',highlight,{passive:true});highlight();
+</script>
+</body>
+</html>
