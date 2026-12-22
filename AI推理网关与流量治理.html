@@ -1,0 +1,1716 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>AI推理网关与流量治理 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+
+.lab{background:#f1f7f4;border:1px solid #a5c4b9;border-radius:16px;padding:20px;margin:24px 0;color:#1c3938;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.lab h2{font-size:21px;line-height:1.45;color:#163e3b;border:0;padding:0;margin:0 0 8px}
+.lab p{margin:8px 0;color:#244841;font-size:15px}
+.lab .tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}
+.lab label{font-size:13px;line-height:1.7;display:grid;gap:4px;min-width:0;font-weight:650;flex:auto}
+.lab select,.lab button{font:inherit;font-weight:600;cursor:pointer;padding:7px 11px;min-height:42px;border-radius:8px;border:1px solid #98b4a8;color:#17443c;background:#fff;min-width:0;max-width:100%}
+.lab .advance{background:#006052;color:white;border-color:#006052}
+.lab button:disabled{opacity:.52;cursor:default}
+.lab .readings{padding:12px 16px;color:#ddf5e9;background:#103e3b;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-size:13px;border-radius:10px}
+.lab .readings b{color:white;display:block;font-size:clamp(17px,2vw,22px);line-height:1.6}
+.lab .scroll{margin:12px 0;background:white}
+.lab table{min-width:0;width:100%;font-size:14px;line-height:1.4}
+.lab td,.lab th{min-width:0;padding:9px 8px;text-align:right;white-space:nowrap}
+.lab td:first-child,.lab th:first-child{text-align:left}
+.lab tr.current td{background:#d6ede4;color:#123d36;font-weight:700}
+.lab .tip{border-left:3px solid #ab7341;padding-left:12px;font-size:14px;color:#6c421b}
+.lab input[type=range]{width:100%;accent-color:#076353;cursor:pointer}
+@media(max-width:550px){
+ .lab{padding:13px}.lab label{flex-basis:40%}.lab button{flex:auto}
+ .lab .readings{grid-template-columns:1fr;padding:10px 13px;gap:1px}
+ .lab .readings span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .lab table{font-size:13px}.lab td,.lab th{padding:8px 4px}
+ #training table{font-size:12px}#training :is(th,td){padding:9px 3px}
+}
+
+.lab .tools label{display:flex;flex-direction:column;flex:1 1 7em}
+.lab output{font-size:15px;display:block;line-height:1.8}
+.lab select{max-width:100%;font:inherit;padding:6px;border:1px solid #64958c;
+ background:#fff;border-radius:6px;color:#163e3b}
+.lab .tools label.tick{display:flex;flex-direction:row;gap:8px;align-items:center}
+.lab input[type=checkbox]{accent-color:#076353;width:18px;height:18px;flex-shrink:0}
+.lab .tip{min-height:3.2em}
+.lab .tools :focus-visible{outline:3px solid #b75b15;outline-offset:3px}
+.lab td,.lab th{white-space:normal;overflow-wrap:anywhere}
+
+.compile .tools{align-items:end}
+.compile .tools label{flex:1 1 9rem}
+.compile .tools button{margin-bottom:0;min-height:40px}
+.compile .answer{margin-top:14px}
+.compile .answer strong{display:block;font-size:19px;line-height:1.5;color:#fff;background:#0a524a;padding:12px 14px;border-radius:10px}
+.compile .scroll{margin:12px 0;overflow:auto}
+.compile .scroll table{width:100%;margin:0;min-width:0;font-size:14px}
+.compile .scroll :is(th,td){padding:7px 10px;line-height:1.45;white-space:normal;word-break:normal}
+.compile tbody tr:last-child{color:#064d49;font-weight:600}
+
+.compile .scroll :is(th,td){font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.compile .tools select{max-width:100%}
+.compile .tools label{flex-basis:11rem}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-01" class="brand"><span>AI Infra</span> AI推理网关与流量治理</a>
+<a href="13-AI推理网关与流量治理/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/AI推理网关与流量治理追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">8节</span>
+<input id="query" type="search" placeholder="搜索租户、排队或故障" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>一千条请求同时到达，网关先看什么</span></a><a href="#unit-02"><b>02</b><span>批处理还能接40条，为什么第81条就被拒了</span></a><a href="#unit-03"><b>03</b><span>两边各发一条，为什么批处理占了近九成预计工作量</span></a><a href="#unit-04"><b>04</b><span>A100上有缓存，H200排队短，该发给谁</span></a><a href="#unit-05"><b>05</b><span>客服关掉页面后，GPU还会继续写吗</span></a><a href="#unit-06"><b>06</b><span>同一个问题发了两次，该扣几次额度</span></a><a href="#unit-07"><b>07</b><span>H200恢复了，为什么还要拦住大部分请求</span></a><a href="#unit-08"><b>08</b><span>重放一千条请求，为什么命中更多反而迟到更多</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-01" data-quiz="05-面试题收集/AI推理网关与流量治理追问.md">
+<div class="meta"><span>请求时间线</span><span>第1章 / 共8章</span></div>
+<h1 tabindex="-1">01 一千条请求同时到达，网关先看什么</h1><p>同一个周一早上，客服打开助手查一张工单，后台也开始归档上周的长对话。两边都调用同一个模型。有人建议在前面放一个反向代理，给八卡A100和八卡H200各转500条。</p>
+<p>先别分。假设每台服务器上都有一份能独立回答的同版本模型，暂时只做文本生成，每条请求只生成一份答案。下面是1000条同时到达的合成请求。两台机器的真实容量、并发和时延还要单独测。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">用途</th>
+<th scope="col">请求数</th>
+<th scope="col">每条输入词元</th>
+<th scope="col">每条最多输出词元</th>
+<th scope="col">全部输入词元</th>
+</tr></thead><tbody>
+<tr>
+<td>客服交互</td>
+<td>800</td>
+<td>256</td>
+<td>128</td>
+<td>204800</td>
+</tr>
+<tr>
+<td>批量归档</td>
+<td>200</td>
+<td>4096</td>
+<td>512</td>
+<td>819200</td>
+</tr>
+</tbody></table></div>
+<p>如果按到达顺序切成两半，第一台分到500条交互，第二台分到300条交互和全部归档，两边要读的输入分别是128000和896000个词元。第二台的输入量是第一台的7倍。哪怕给第二台配H200，也不能凭型号断定刚好抵消这7倍。前缀能复用多少、每份回答会写多长、引擎如何组批，都会改变时间。</p>
+<p><strong>网关在转发前就要把一条HTTP请求换算成一项有归属、有长度、有截止时间的工作。</strong> 先跟着一条客服请求走一遍。</p>
+<figure><button class="zoom" aria-label="放大图片，网关先选模型池，再选具体副本"><img src="https://gateway-api-inference-extension.sigs.k8s.io/images/request-flow.png" alt="网关先选模型池，再选具体副本" width="802" height="751" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>图1 · 网关先选模型池，再选具体副本　<a href="https://gateway-api-inference-extension.sigs.k8s.io/images/request-flow.png">看原图</a> · <a href="https://gateway-api-inference-extension.sigs.k8s.io/">出处</a></figcaption></figure>
+<p>沿图中②走，先按模型找到可以提供服务的一组实例。沿③走，把负载报告交给选路组件，在这组实例里选一个。最后看④，实际转发请求的仍是网关。把两台服务器都放在这个池里，前提是它们能提供本次需要的版本和功能。图中的请求行仅示意流程，实际接口方法以服务约定为准。</p>
+<section class="lab compile" id="try-1">
+<h2>试一试，把两处排队接到首段时间线上</h2><p>客户端希望250毫秒内看到文字。A100引擎排队40毫秒、处理55毫秒，H200分别为90和30毫秒。除网关等待外，其余环节合计45毫秒。八章练习都用合成数据。</p>
+<div class="tools"><label>推理副本<select id="firstHost"><option>A100</option><option>H200</option></select></label><label>网关等待（毫秒）<select id="gatewayMs"><option>60</option><option>0</option><option>85</option><option>95</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 这条请求用谁的配额</h2>
+<p>这里把共享平台、各自有一份资源预算的团队称为租户。客服团队与批处理团队各算一个租户。用户可以选择产品开放的功能，但不能靠自己写一个“交互优先”的字段取得客服团队的配额。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">网关依次核对</th>
+<th scope="col">本例结果</th>
+<th scope="col">漏掉这一步会怎样</th>
+</tr></thead><tbody>
+<tr>
+<td>限制请求体大小和解析开销，验证调用方身份</td>
+<td>调用方属于客服团队</td>
+<td>超大输入可能在分词前就耗尽网关资源</td>
+</tr>
+<tr>
+<td>查授权关系</td>
+<td>允许使用客服模型和交互队列</td>
+<td>批任务可以冒用交互优先级</td>
+</tr>
+<tr>
+<td>解析模型别名，固定本次使用的版本</td>
+<td>模型第7版，分词器与对话模板均有确定版本</td>
+<td>排队时遇到发布，出队后可能换成另一套分词规则</td>
+</tr>
+<tr>
+<td>读请求参数并套用服务约定</td>
+<td>流式响应，最多输出128个词元，客户端首段目标250毫秒</td>
+<td>后端可能套用另一个输出上限，预算随之失效</td>
+</tr>
+</tbody></table></div>
+<p>这里的版本号与时限都是练习条件。服务给外部使用的模型名可以长期不变。比如<a href="https://docs.vllm.ai/en/latest/cli/serve/#-served-model-name">vLLM的服务名参数</a>允许一份服务响应多个名称。排查时要从名字继续查到实际加载的权重版本、分词器、模板和推理配置。把对应关系随请求记录下来，出队时复核所选副本仍能兑现这份约定。</p>
+<p>假设身份校验失败，网关返回401并按协议给出认证质询。身份有效但无权使用该模型，本例返回403。两种情况都没有生成任务。用<a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.2">HTTP状态码的定义</a>核对错误层次，比一看到请求失败就查显存省事得多。</p>
+<h2>2 怎样得到表里的256</h2>
+<p>拿到对话消息后，网关要按模型约定把系统说明、历史轮次、用户输入、角色边界和生成提示排成序列。分词器把完整序列转成编号，数一遍编号，才得到输入长度。字符数、字节数、HTTP报文大小都不能直接填在这里。</p>
+<p>假设这条客服输入最终分成256项。为解释差异，按最终编号所在的位置回看，第1至40项来自系统说明及其边界，第41至244项来自历史和当前问题，最后12项来自其余控制标记和生成提示。若只统计中间的204项，会漏掉52项。800条相同长度的请求就会少计41600个输入位置。</p>
+<p>实际复核时用一条相同的合成对话，分别取出网关和引擎生成的完整输入编号，先比长度，再找第一个不同的位置。开头多一项，检查是否重复加了起始标记。只有结尾不同，检查生成提示和最后一个角色。把片段分开编码再相加也可能改变边界。可对照<a href="https://huggingface.co/docs/transformers/chat_templating">对话模板说明</a>中的特殊标记处理。日常运行只需记录版本、长度和核对结果，避免记录原始对话。</p>
+<p>现在假设两个副本都对外提供8192个位置的上下文，网关要求允许的最大输出也能放进去。交互请求要满足256＋128＝384，批处理要满足4096＋512＝4608。两种都能通过单条长度检查。</p>
+<p>把批处理的输入单独改成7800，最多仍要输出512。两者相加是8312，超出120个位置。即使H200此时完全空闲，它按相同配置服务时也接不下这条请求。若业务允许把输出上限改到392，才能刚好放下。否则应把长度错误告诉调用方，不能悄悄丢掉120个位置的历史。这里的上下文口径可核对<a href="https://docs.vllm.ai/en/latest/cli/serve/#-max-model-len">vLLM的最大模型长度说明</a>。</p>
+<p>通过这项检查只说明单条长度合法。即便384个位置都算进租户预算，引擎也可能按生成进度逐块申请键值缓存。后面还要独立判断每台机器当时能容纳多少条。</p>
+<h2>3 为什么服务日志只报了55毫秒</h2>
+<p>取刚才那条交互请求，把客户端、网关、推理引擎的合成记录排到同一条时间线上。为了能直接相减，表中各时刻已对齐到客户端发起的瞬间。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">相对时刻</th>
+<th scope="col">观察位置</th>
+<th scope="col">刚发生的事</th>
+</tr></thead><tbody>
+<tr>
+<td>0毫秒</td>
+<td>客户端</td>
+<td>发出请求</td>
+</tr>
+<tr>
+<td>4毫秒</td>
+<td>网关</td>
+<td>收齐请求</td>
+</tr>
+<tr>
+<td>16毫秒</td>
+<td>网关</td>
+<td>核完身份、版本、长度及预算，放进交互队列</td>
+</tr>
+<tr>
+<td>76毫秒</td>
+<td>网关</td>
+<td>取出这条请求，转发给A100副本</td>
+</tr>
+<tr>
+<td>81毫秒</td>
+<td>引擎</td>
+<td>收到请求，进入引擎队列</td>
+</tr>
+<tr>
+<td>121毫秒</td>
+<td>引擎</td>
+<td>调度器开始处理输入</td>
+</tr>
+<tr>
+<td>176毫秒</td>
+<td>引擎</td>
+<td>选出第一个输出词元</td>
+</tr>
+<tr>
+<td>183毫秒</td>
+<td>网关</td>
+<td>收到含有可见文字的事件</td>
+</tr>
+<tr>
+<td>200毫秒</td>
+<td>客户端</td>
+<td>读到首段可见文字</td>
+</tr>
+</tbody></table></div>
+<p>如果引擎只从开始处理输入算到选出第一个词元，它会报告176－121＝55毫秒。用户看见第一段文字用了200毫秒。引擎队列等了40毫秒，网关队列又等了60毫秒，两个队列就占掉用户等待的一半。</p>
+<p>剩下的45毫秒也能交代。发起到网关收齐占4毫秒，入口处理占12毫秒，转发到引擎占5毫秒，选出词元到文字送达占24毫秒。最后这24毫秒还可能包含解码、事件打包、代理缓冲和网络传送，现有记录无法把每一项再单独算出来。</p>
+<p>有些流先发响应头、角色事件或心跳，这些事件没有回答文字。有的输出词元也不能独立解出可见字符。因此日志要写清楚首个词元在哪儿选出、第一段可见文字在哪儿读到。要练习怎么检验发出的顺序，可回看<a href="03-经典框架与实战/把小引擎接到两条流.md">两条流的实验</a>。</p>
+<p>真实系统先用同一请求编号关联各层，若一次请求有多次尝试，再加上尝试序号。用各进程自己的单调时钟计算本地时长。没有校准时，不能直接拿一台机器的时刻减另一台机器的时刻。可以保留客户端总耗时与各段本地耗时，把暂时无法定位的差额列出来。</p>
+<h2>4 换成H200，用户能早多久看到答案</h2>
+<p>只改两项。假设H200引擎处理输入到选出首词元缩短为30毫秒，但引擎队列已经排了90毫秒。网关队列及其他开销保持不变。先预测哪台会先出字。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">选择</th>
+<th scope="col">网关排队</th>
+<th scope="col">引擎排队</th>
+<th scope="col">处理到首词元</th>
+<th scope="col">其余开销</th>
+<th scope="col">用户等到首段</th>
+</tr></thead><tbody>
+<tr>
+<td>A100副本</td>
+<td>60毫秒</td>
+<td>40毫秒</td>
+<td>55毫秒</td>
+<td>45毫秒</td>
+<td>200毫秒</td>
+</tr>
+<tr>
+<td>H200副本</td>
+<td>60毫秒</td>
+<td>90毫秒</td>
+<td>30毫秒</td>
+<td>45毫秒</td>
+<td>225毫秒</td>
+</tr>
+</tbody></table></div>
+<p>H200在这道题里省了25毫秒计算，又多等了50毫秒。两边都能满足250毫秒的首段目标，A100还多留了25毫秒余量。这是用完整记录做的事后对照。真正转发时看不到未来的90毫秒，需要根据当前队列和同类请求的历史记录估算。</p>
+<h2>5 合上表再试一次</h2>
+<p>只有H200的网关等待发生变化，从60毫秒增加到95毫秒。假设第16毫秒已经进队，哪一刻出队？当时离首段目标还剩多久？照原来的后半程估计，还值得继续排到这台副本吗？</p>
+<p>第111毫秒出队，距离250毫秒只剩139毫秒。后半程还需要转发5毫秒、引擎排队90毫秒、处理30毫秒、送达24毫秒，共149毫秒。预测首段在第260毫秒，超过目标10毫秒。此时可以检查其他合格副本是否有更短的剩余路径。换副本只能改变后续工作，前面花掉的111毫秒仍算在用户账上。</p>
+<p><strong>面试追问　两台服务器的请求数和平均输入长度都相等，能断言首段延迟一样吗？</strong></p>
+<p>不能。还要按请求核对长度分布、到达时刻、缓存复用、前面正在生成的工作、各副本的处理速度和转发开销。先用相同输入在低负载下建立各自基线，再重放同一批到达记录，区分机器差异与排队差异。</p>
+<p><a href="#unit-02">下一章　多租户准入与词元预算</a></p>
+<footer><span></span><a href="#unit-02">下一节<br><strong>02 批处理还能接40条，为什么第81条就被拒了</strong></a></footer></article>
+<article id="unit-02" data-quiz="05-面试题收集/AI推理网关与流量治理追问.md">
+<div class="meta"><span>多租户准入</span><span>第2章 / 共8章</span></div>
+<h1 tabindex="-1">02 批处理还能接40条，为什么第81条就被拒了</h1><p>接到一份报表，批处理团队的请求额度还剩40条，并发上限也没有用完，网关却拒绝了下一条。客服团队同时遇到了另一种情况，词元余额还能支付100条请求，连一条也进不了队。这两份报表都算对了。</p>
+<p>要复现这个现象，先把账分开记。一个租户在一瞬间能发起多少次、这些请求合计可以读写多少词元、此刻还有多少工作没做完，分别限制不同的资源。</p>
+<section class="lab compile" id="try-2">
+<h2>试一试，找出最后一条能进队的请求</h2><p>一次到达800条交互、200条归档，每条分别预留384和4608个词元额度。两桶初始已满。判定期间不补充、不退款，拒绝不扣费。</p>
+<div class="tools"><label>交互在途上限<select id="chatSlots"><option>300</option><option>400</option><option>600</option></select></label><label>归档词元桶容量<select id="batchBudget"><option>368640</option><option>460800</option><option>552960</option><option>4000</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 一个桶能管住什么</h2>
+<p>想象网关给租户开了一笔有上限的余额。接收一条请求就扣1，时间过去一秒就补60，最多存600。刚空闲了很久，可以瞬间花掉600。若前一刻把600全用完，再过半秒只能花30。这就是令牌桶。容量控制空闲后能攒下多大一次突发，补充速度约束长时间连续进入的流量。</p>
+<p>这里“令牌”是放行用的计数单位。模型做分词得到的token在本课称作“词元”。两个桶遵循同一种算法，扣款单位不同。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">控制项</th>
+<th scope="col">何时扣减</th>
+<th scope="col">何时恢复</th>
+<th scope="col">能发现的问题</th>
+</tr></thead><tbody>
+<tr>
+<td>请求桶</td>
+<td>每接受一条扣1</td>
+<td>随时间补充</td>
+<td>大量短请求挤占连接和解析资源</td>
+</tr>
+<tr>
+<td>词元桶</td>
+<td>按输入长度加本次输出上限预留</td>
+<td>随时间补充，结算时退回未用部分</td>
+<td>少量超长请求花掉大量生成预算</td>
+</tr>
+<tr>
+<td>在途数</td>
+<td>获准排队时加1</td>
+<td>任务进入已核实的终态后减1</td>
+<td>旧请求还占着队列和执行资源，新请求又涌进来</td>
+</tr>
+</tbody></table></div>
+<p>本课用连续补充的简化算法。检查请求前，先用本次时刻减去上次计账时刻，余额变成原余额加上这段时间的补充量，超过容量的部分丢掉。只在有请求或结算时更新也能算对，无须给每个租户开一个定时器。计账时保留不足一次请求的零头，最终放行必须付足整笔费用。</p>
+<p>实现时要分清按时间连续计提还是按固定周期补充。例如<a href="https://www.envoyproxy.io/docs/envoy/latest/api-v3/type/v3/token_bucket.proto">Envoy的令牌桶配置</a>分别指定容量、每次补充量和补充间隔。每秒一次补60和每100毫秒补6，长时间平均相同，刚过半秒能拿到的余额却可能不同。下面的双桶及结算办法是网关的教学策略，需要单独实现。</p>
+<h2>2 用三道限制核对1000条请求</h2>
+<p>还是两份独立模型，分别运行在8卡A100和8卡H200上。假设客服和归档各属于一个租户，两边来到同一层网关，读到的是各自的全局预算。此时桶都满着，在途数为0。一次性判定完1000条请求，判定期间不补充、不完成、不重试。先假设公共队列足够大，成功准入只保证取得排队资格。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">租户</th>
+<th scope="col">到达数</th>
+<th scope="col">请求桶容量与每秒补充</th>
+<th scope="col">词元桶容量与每秒补充</th>
+<th scope="col">在途上限</th>
+</tr></thead><tbody>
+<tr>
+<td>交互</td>
+<td>800</td>
+<td>600，补60</td>
+<td>153600，补15360</td>
+<td>300</td>
+</tr>
+<tr>
+<td>批处理</td>
+<td>200</td>
+<td>120，补12</td>
+<td>368640，补36864</td>
+<td>100</td>
+</tr>
+</tbody></table></div>
+<p>交互每条输入256，最多输出128，每次扣384个词元额度。批处理输入4096，最多输出512，每次扣4608。这样选是为了在生成之前就能确定最多承诺多少。它没有把预填充和解码的实际耗时视为相同，也不能据此直接推算显存占用。</p>
+<p>先算交互。请求桶有600次，词元桶有153600÷384＝400次，在途数还有300个位置。800条都想进来，只能接300条。再看批处理，词元预算只够368640÷4608＝80次，于是请求桶还剩40次时就停了。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">核对项</th>
+<th scope="col">交互</th>
+<th scope="col">批处理</th>
+</tr></thead><tbody>
+<tr>
+<td>获准排队</td>
+<td>300</td>
+<td>80</td>
+</tr>
+<tr>
+<td>拒绝数及首要原因</td>
+<td>500，达到在途上限</td>
+<td>120，词元余额不足</td>
+</tr>
+<tr>
+<td>判定后请求桶余额</td>
+<td>300</td>
+<td>40</td>
+</tr>
+<tr>
+<td>判定后词元桶余额</td>
+<td>38400</td>
+<td>0</td>
+</tr>
+<tr>
+<td>剩余在途名额</td>
+<td>0</td>
+<td>20</td>
+</tr>
+</tbody></table></div>
+<p>两边共接380条、拒620条。拿放行记录倒算，交互预留115200，批处理预留368640，总计483840个词元额度。回到最初的报表，客服剩下38400，恰好还能支付100笔384，但在途名额已经用尽。</p>
+<p>这道题每个租户内部的请求等长，才能直接用最小值计算条数。换成有长有短，要按照实际到达顺序逐笔扣。余额500时，一笔需要600，另一笔需要400。前一笔失败后，后一笔仍有机会进队。若失败也扣了请求次数，原来的账就对不上了。</p>
+<h2>3 什么时候能接下一条</h2>
+<p>批处理词元桶空了，每秒补36864。下一条需要4608个额度，4608÷36864＝0.125秒。假设没有其他竞争、没有退款，在本课的连续补充模型下，等125毫秒便能付足一笔。交互桶再等125毫秒也没用，只要300个工作仍在途，名额就不会增加。</p>
+<p>这解释了为什么不能见到限流就固定睡一小会儿重试。对租户预算耗尽，本例使用<a href="https://www.rfc-editor.org/rfc/rfc6585.html#section-4">HTTP 429</a>并区分原因。若附带<a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3">Retry-After</a>，按延迟秒数填写时须用整数，这里的125毫秒不能原样填成小数秒。即使向上取整给出1秒，期间其他请求也可能先花掉余额。对全体租户都无法提供服务的临时过载，本例另用<a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.4">HTTP 503</a>表示。</p>
+<p>还有一种拒绝永远等不来余额。假如某个小租户的词元桶最多存4000，单条却要预留4608，等多久都不足。应明确告知本次请求超出单次可接受规模，给出可调整的输出预算或输入长度，避免调用方无限重试。</p>
+<h2>4 并发请求怎样避免重复花掉最后一个名额</h2>
+<p>当客服在途数为299，两个网关进程几乎同时读到这个数，都以为自己能再收一条。各自判断都正确，合起来就成了301。把词元扣减放到另一个服务里顺序调用，还可能出现词元已经扣了、名额却没拿到的半笔记录。</p>
+<p>练习时先实现一份共享账本，让下列操作在同一次原子更新中完成。原子更新的含义是，其他请求只能看见变更前或变更后的完整状态。</p>
+<ol>
+<li>按租户和逻辑请求编号查找已有预留。相同编号必须对应同一个操作，参数冲突要返回错误。已有预留只返回原状态，不再创建第二份工作。</li>
+<li>在同一时间点给两个桶补充余额。检查请求次数、词元预算与在途数，失败则只记录拒绝原因，不扣任何一笔费用。</li>
+<li>三项通过，扣掉1次请求和本笔预留，增加1个在途任务，保存预留明细与一条待投递记录。</li>
+</ol>
+<p>队列若在另一个系统，账本提交后进程可能恰好退出。恢复时根据待投递记录补送，队列按同一逻辑编号去重。已过期且确认没有执行的任务走撤销流程。否则即使没有重复扣钱，也可能把同一项工作交给两台机器各做一次。</p>
+<p>分成两套入口时也要查限额作用范围。若A100入口和H200入口各自按客服上限300记账，同一个租户分头发来请求，最多可能有600条同时在途。可以共享总账，也可以预先分配总和不超过300的独立名额，例如120和180。后者的代价是A100入口已满时，H200入口空着的名额不能自动借来。</p>
+<p>可对照Envoy的<a href="https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/local_rate_limit_filter">本地限流</a>与<a href="https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/other_features/global_rate_limiting">全局限流</a>。入口本地先拦过大的突发，可以减轻共享服务负担。需要跨入口严格控制的租户总量，还得核对全局决策和故障时的处理策略。</p>
+<h2>5 生成结束了，该退多少</h2>
+<p>客服任务原先预留384，模型收到256个输入词元，输出32个词元后正常结束。按本课的计量规则，实际消耗288，退回96。请求已经执行过，请求次数不退。在途数减1。词元退款也受桶容量限制，桶已补满时不能凭这笔退款突破上限。长期用量报表另记实际消耗，不能用当前桶余额反推账单。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">看见的事件</th>
+<th scope="col">网关还要确认什么</th>
+<th scope="col">本例如何结算</th>
+</tr></thead><tbody>
+<tr>
+<td>还在排队时撤销</td>
+<td>队列已移除，确认没有投递给引擎</td>
+<td>词元预留全部退回，请求次数保留，释放在途名额</td>
+</tr>
+<tr>
+<td>客户端断连</td>
+<td>引擎是否仍在生成，实际用量是否返回</td>
+<td>先标记取消中，暂不按客户端收到的字数退款</td>
+</tr>
+<tr>
+<td>引擎终态到达两次</td>
+<td>这份预留是否已结算</td>
+<td>只允许第一次完成扣退和释放</td>
+</tr>
+</tbody></table></div>
+<p>如果引擎失联，不能让名额永久挂账。把未确认的工作单列，按请求编号查询后端或核对恢复记录。超时后可以将疑似仍在执行的工作计入隔离预算，按约定处置未确认的费用。单凭一条连接断开的消息，无法认定设备资源已归还。</p>
+<h2>6 纸上实验与面试追问</h2>
+<p>回到第2节刚完成判定的时刻。10毫秒后，两条交互请求都生成32个词元并正常结束，其中一条终态被重复投递一次。到第100毫秒，再来3条相同的交互请求和1条相同的批处理请求。期间没有其他事件。两边各能接多少？</p>
+<p>交互实际只完成2条，在途降到298，退回192。100毫秒内词元补了1536，请求次数补了6。新请求到达前，两桶分别是40128个词元额度和306次请求。接下2条后在途回到300，词元余额39360，请求余额304。第3条被拒。批处理只补到3686.4，仍不足4608，接0条。</p>
+<p><strong>面试追问　既然知道每条最多输出多少，把所有上限相加能保证GPU不超载吗？</strong></p>
+<p>不能。这里保护的是租户入口。380条合规请求可能在同一时刻等待同一份副本。还要看各机可用缓存、正在生成的序列、排队时间和新工作预计耗时，再决定何时派给哪一台。</p>
+<p><a href="#unit-03">下一章　公平排队与长短请求</a></p>
+<footer><a href="#unit-01">上一节<br><strong>01 一千条请求同时到达，网关先看什么</strong></a><a href="#unit-03">下一节<br><strong>03 两边各发一条，为什么批处理占了近九成预计工作量</strong></a></footer></article>
+<article id="unit-03" data-quiz="05-面试题收集/AI推理网关与流量治理追问.md">
+<div class="meta"><span>公平排队</span><span>第3章 / 共8章</span></div>
+<h1 tabindex="-1">03 两边各发一条，为什么批处理占了近九成预计工作量</h1><p>1000条合成请求同时到达，网关让300条客服交互和80条批处理进了队。现在有一个副本能接新工作，你先把哪一条交出去？</p>
+<p>如果只用一条先进先出队列，80条批处理先入队，交互请求就得等前面80条都获得派发机会。如果严格优先处理交互，眼前这300条迟早会发完，持续到来的新交互却可能让批处理一直等下去。这叫饥饿。试着把两类工作分成两条队列，先各发一条，再看问题出在哪里。</p>
+<section class="lab compile" id="try-3">
+<h2>试一试，保留余额能多派几条归档</h2><p>300条交互各需3个工作单位，80条归档各需24个单位。每轮先给交互加12，再给归档加6。副本随时能接工作。</p>
+<div class="tools"><label>轮到第几轮结束<select id="rounds"><option>4</option><option>3</option><option>75</option><option>76</option><option>320</option></select></label><label>非空队列轮末余额<select id="carry"><option>保留</option><option>错误地清零</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 给一次派发估个价</h2>
+<p>交互请求要先读256个输入词元，再逐步生成最多128个输出词元。批处理要读4096个，最多生成512个。把两条请求都算作“一次”，容易低估第二条对后续工作的影响。</p>
+<p>这次给网关一把简化的尺子。输入每256个词元计1个工作单位，输出上限每64个再计1个单位，两项分别向上取整后相加。给输出更大的权重，是为了在练习中体现逐步生成可能长时间占着序列。下面的系数只是题设，不能直接解释成哪张卡能在一毫秒内算完多少词元。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">请求</th>
+<th scope="col">按输入计</th>
+<th scope="col">按输出上限计</th>
+<th scope="col">预计工作量</th>
+</tr></thead><tbody>
+<tr>
+<td>交互</td>
+<td>256÷256＝1</td>
+<td>128÷64＝2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>批处理</td>
+<td>4096÷256＝16</td>
+<td>512÷64＝8</td>
+<td>24</td>
+</tr>
+<tr>
+<td>额外反例</td>
+<td>257÷256向上取整得2</td>
+<td>65÷64向上取整得2</td>
+<td>4</td>
+</tr>
+</tbody></table></div>
+<p>两边各发一条，批处理分到24÷27，约占预计工作量的88.9%。就算改成每两条交互配一条批处理，它仍拿走24÷30＝80%。如果服务希望两边都有积压时，交互拿到约三分之二的工作量，这两个办法都偏了。</p>
+<p>这里有三种数要分清。批处理在入口预留4608个词元额度，排队时估成24个工作单位，执行时又可能只生成20个词元。第一项约束租户能承诺多少，第二项用来决定轮到谁，第三项参与结算和性能复盘。一个数字无法同时办好三件事。</p>
+<h2>2 钱不够的一轮，能不能留到下一轮</h2>
+<p>网络设备也会遇到类似问题。一个队列发的是小包，另一个队列发的是大包，每个队列轮流发一个包，拿到的带宽就相差很远。<a href="https://web.stanford.edu/class/ee384x/EE384X/papers/DRR.pdf">Shreedhar和Varghese的DRR论文</a>按字节给队列记账。轮到某条队列，给它增加一份额度。暂时发不出去的包可以等下一轮接着攒。</p>
+<p>我们把这种做法叫作赤字轮询（Deficit Round Robin，DRR）。论文里包有确定的字节数。这里换成预估的推理工作量，算法只能控制按这个估计值分配出去多少工作。实际占用的GPU时间还要验证。</p>
+<p>给两个队列各记一个余额，初始都为0。交互每次加12，批处理每次加6，增量之比为2比1。把两条活跃队列依次访问一次称为一轮。先访问交互，再访问批处理。暂时假设下游随时可以接收派发。</p>
+<ol>
+<li>访问一条非空队列，给它加上本轮额度。</li>
+<li>看队首请求。余额足够就派发，扣掉这条的预计工作量，继续看同一队列的下一条。</li>
+<li>余额不足则保留余额，转向下一条队列。若队列已经发空，清零剩余，等它有新工作再参加轮询。</li>
+</ol>
+<p>为什么发空要清零？一个租户一小时没有请求，调度器没必要替它攒下一小时的派发机会。入口令牌桶允许的突发已有上限，轮询只在有工作竞争时分份额。</p>
+<h2>3 手算前四轮</h2>
+<p>先遮住最后两列。交互每次得到12，队首只需3。访问一次能连续发4条。批处理每次得到6，第一条却需要24。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">轮次</th>
+<th scope="col">交互本轮派发</th>
+<th scope="col">批处理加完后的余额</th>
+<th scope="col">批处理本轮派发</th>
+<th scope="col">批处理轮末余额</th>
+</tr></thead><tbody>
+<tr>
+<td>第1轮</td>
+<td>第1至4条</td>
+<td>6</td>
+<td>0条</td>
+<td>6</td>
+</tr>
+<tr>
+<td>第2轮</td>
+<td>第5至8条</td>
+<td>12</td>
+<td>0条</td>
+<td>12</td>
+</tr>
+<tr>
+<td>第3轮</td>
+<td>第9至12条</td>
+<td>18</td>
+<td>0条</td>
+<td>18</td>
+</tr>
+<tr>
+<td>第4轮</td>
+<td>第13至16条</td>
+<td>24</td>
+<td>第1条</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p>第4轮结束，交互派发16条，消耗48个单位，批处理派发1条，消耗24个单位。请求数是16比1，预计工作量才是2比1。若在第3轮停下来看，全部12条都来自交互。窗口越短，越要保留轮次、余额和队首成本，否则很容易把正在积攒额度误判为饥饿。</p>
+<p>把账一直算到交互发完。300÷4＝75轮，批处理得到75×6＝450个单位，足够发18条，还剩18个单位和62条请求。第76轮只剩批处理，余额补到24，就可以发第19条。</p>
+<p>按这个记法，80条批处理全部派完需要320轮。只有批处理活跃时，调度器可以直接算出还差几轮额度，跳过中间空转的轮次。第320轮是逻辑轮次，既不表示320毫秒，也不表示模型执行了320次前向计算。两类工作全部派完后，累计工作量由原始需求决定，不能要求它仍保持2比1。</p>
+<p>从项目根目录运行<a href="13-AI推理网关与流量治理/gateway_lab.py">离线重放程序</a>，把前17条的顺序与上表核对。只需要Python标准库，不连接推理服务。</p>
+<pre tabindex="0"><code>python3 -B 13-AI推理网关与流量治理/gateway_lab.py --show 17
+</code></pre>
+<p>先核对开头的入队数300和80，再看逐条记录的前三列。第16条应读作“4 交互 16”，第17条应读作“4 归档 1”。归档就是这批长请求。后几列还给出了程序另按双机速率估算的首段时间。把展示数量改为380，最后一条应读作“320 归档 80”。</p>
+<h2>4 副本接不下时，轮询会怎样</h2>
+<p>回到第4轮。批处理终于攒够24，两个副本却都只剩少量可用缓存。如果网关把这条请求放进一个全局待发送队列，然后堵在队首等显存释放，后面能放得下的短请求也走不了。这就是队首阻塞。</p>
+<p>为了把两个限制分开看，做一道简化题。假设每个缓存块能存16个位置，本轮副本要求一次保留输入与最大输出所需的全部块，不共享前缀。交互需要384÷16＝24块，批处理需要4608÷16＝288块。真实引擎可能按需分配，这道题只用于练习派发前的容量保护。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察时刻</th>
+<th scope="col">A100副本可用块</th>
+<th scope="col">H200副本可用块</th>
+<th scope="col">本次怎么做</th>
+</tr></thead><tbody>
+<tr>
+<td>第一份快照</td>
+<td>48</td>
+<td>240</td>
+<td>两边都装不下批处理。保留它的位置和余额，检查其他有资格的队列</td>
+</tr>
+<tr>
+<td>另一次快照</td>
+<td>24</td>
+<td>304</td>
+<td>若模型版本和时限也合格，可给H200派1条批处理，预留后只剩16块</td>
+</tr>
+<tr>
+<td>两台都吃紧</td>
+<td>16</td>
+<td>8</td>
+<td>短请求也放不下，等待释放事件或超时，不再空转累加额度</td>
+</tr>
+</tbody></table></div>
+<p>三行是独立的合成快照。第二行先给H200塞一条交互，304块就只剩280块，已经不足以放下那条久候的批处理。若短请求不断抢走刚释放的块，给长请求加再多轮额度也无济于事。</p>
+<p>可以给这个场景增加一项保护。批处理等候超过约定时间，且H200的容量确实能容纳它时，让H200暂时少接短请求，等在跑的工作自然结束，凑齐一次派发所需的288块。只要总量足够，块的物理地址可以不连续。A100仍可在自身余量内接交互。给这次等待设上限，过期就撤掉预留并按约定拒绝或转异步，同时核对交互的首段达标率有无恶化。</p>
+<p>还有两个实现细节。副本暂时不可用时可以暂停这条队列的额度累加，等容量更新再恢复，避免一恢复就集中涌入。真正派发时要先取得对应副本的容量预留，再将这笔工作记为已发。若派发结果不明，按尝试编号核实，避免马上改派造成重复执行。这些是把DRR用于推理时额外设计的约束。</p>
+<p>网关在这里选的是下一条可以交给副本的请求。已经进入引擎后，怎样把长输入拆成多轮，怎样穿插正在解码的序列，回看<a href="02-知识点/K08-连续批处理与分块预填充.md">连续批处理与分块预填充</a>。网关即便先送出短请求，也无法保证它先完成。</p>
+<h2>5 练习　队列按计划走了，交互为何仍然慢</h2>
+<p>数据组交给你最初四轮的记录。交互发了16条，批处理发了1条。另有一组隔离运行的合成数据，固定相同的输入、实际输出长度和缓存条件，每次只跑一条，得到下表的占用时长。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">副本</th>
+<th scope="col">单条交互</th>
+<th scope="col">单条批处理</th>
+<th scope="col">按同一副本串行处理这17条，批处理占多少时间</th>
+</tr></thead><tbody>
+<tr>
+<td>8卡A100</td>
+<td>30毫秒</td>
+<td>480毫秒</td>
+<td>先算16条交互，再加1条批处理</td>
+</tr>
+<tr>
+<td>8卡H200</td>
+<td>20毫秒</td>
+<td>160毫秒</td>
+<td>按相同方法复算</td>
+</tr>
+</tbody></table></div>
+<p>在A100上，交互共480毫秒，批处理也占480毫秒，份额为一半。在H200上，交互共320毫秒，批处理占160毫秒，份额为三分之一。同一套估价，放到两台机器上会产生不同误差。A100这组记录中，长短请求的耗时比为16，当前估计只有8，低估了批处理的相对成本。</p>
+<p>实测时可按卡型、输入长度、实际输出长度、缓存命中和并发分组，用相同到达记录重放。先观察同类工作在各机的耗时分布，再看混跑时两类请求的队列等待、最长等待、超时和完整交付数。连续批处理会让多个请求共享一次计算，单请求耗时直接相加会重复计算重叠区间。上表的串行比例只能用来找出该优先核查哪一组。</p>
+<p><strong>面试追问　如果每轮最后都把所有余额清零，会出现什么现象？</strong></p>
+<p>交互每轮仍能发4条，批处理每轮最多拿到6个单位，永远凑不齐24。若日志里批处理队列一直不空、两台机器也有位置，先看这条队列上轮的余额有没有带到下一轮，再看每次恢复调度时是否误把它当成新队列。</p>
+<p><a href="#unit-04">下一章　异构路由与前缀缓存</a></p>
+<footer><a href="#unit-02">上一节<br><strong>02 批处理还能接40条，为什么第81条就被拒了</strong></a><a href="#unit-04">下一节<br><strong>04 A100上有缓存，H200排队短，该发给谁</strong></a></footer></article>
+<article id="unit-04" data-quiz="05-面试题收集/AI推理网关与流量治理追问.md">
+<div class="meta"><span>异构路由</span><span>第4章 / 共8章</span></div>
+<h1 tabindex="-1">04 A100上有缓存，H200排队短，该发给谁</h1><p>第一个归档请求走到队首。八卡A100这边保留了它开头的3072个词元，八卡H200这边一个也没留。选A似乎很自然。刚发出去，监控又显示A前面有两份任务，H前面有四份。两条证据都投给A，怎么还可能选错？</p>
+<p>先把“在谁前面”和“要等多久”分开。若A前面两份各要60毫秒，H前面四份各要10毫秒，A就多等80毫秒。此时应问，命中前缀能省掉这80毫秒吗？</p>
+<figure><button class="zoom" aria-label="放大图片，同样一条请求可能带来不同的推理负载"><img src="https://llm-d.ai/img/blogs/inference-scheduling/image01.webp" alt="同样一条请求可能带来不同的推理负载" width="1934" height="826" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>图4 · 同样一条请求可能带来不同的推理负载　<a href="https://llm-d.ai/img/blogs/inference-scheduling/image01.webp">看原图</a> · <a href="https://llm-d.ai/blog/intelligent-inference-scheduling-with-llm-d">出处</a></figcaption></figure>
+<p>先看右侧大小不同的矩形，再看下面三个副本。已经排队的长请求可能占掉后面好几条短请求的时间。图中文字是作者对场景的示意，不能拿图上的数量级推算这两台机器的吞吐。下面用一组能独立复算的假设来选路。</p>
+<section class="lab compile" id="try-4">
+<h2>试一试，当排队时间抵消了前缀命中</h2><p>输入4096个词元，最多生成512个。A100复用3072个，H200没有命中。两个副本各需10毫秒固定开销，H200额外空间充足。</p>
+<div class="tools"><label>A100排队工作量<select id="aWork"><option>30</option><option>52</option><option>53</option><option>60</option></select></label><label>A100可用块<select id="aBlocks"><option>96</option><option>80</option></select></label><label>剩余首段预算（毫秒）<select id="timeLeft"><option>200</option><option>178</option><option>120</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先排除不能接的副本</h2>
+<p>网关为每个模型版本维护一组可服务的副本。这里A和H各指一台机器上能独立完成推理的一份服务。每份可以跨八张卡运行。选了一份服务，内部用哪张卡做哪一层，由推理引擎决定。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">到达网关的线索</th>
+<th scope="col">做什么决定</th>
+<th scope="col">为什么要在比较速度之前检查</th>
+</tr></thead><tbody>
+<tr>
+<td>模型、适配器和模板版本</td>
+<td>只保留满足本次请求约定的副本</td>
+<td>模型名一样也可能生成不同的词元序列</td>
+</tr>
+<tr>
+<td>输入4096、输出上限512</td>
+<td>检查上下文限制，预留生成空间</td>
+<td>命中的前缀仍然占用上下文位置</td>
+</tr>
+<tr>
+<td>租户、缓存隔离范围</td>
+<td>只计算允许共享的前缀</td>
+<td>不同租户的相同文字也可能必须独立计算</td>
+</tr>
+<tr>
+<td>就绪、排空、故障和可用块</td>
+<td>剔除不可服务的实例，检查能否取得本次所需资源</td>
+<td>排队为零可能是刚重启还没装好权重</td>
+</tr>
+<tr>
+<td>报告的采样时刻</td>
+<td>超出可接受时效就降低信任，必要时停止派发并再探测</td>
+<td>旧的空闲记录无法证明此刻还有位置</td>
+</tr>
+</tbody></table></div>
+<p>一份4096词元输入按每块16个词元恰好占256块。A上若前192块可复用，就还要给输入准备64块。再按输出上限留32块，需额外准备96块。H上没有复用，要准备288块。这里假设按最大长度一次性预留，原有共享块在使用期间被保护，暂不计其他开销。真实引擎可能按轮申请，不能把这个数字当成引擎固定实现。</p>
+<p>如果A只有80个可用块，按本题规则直接排除A。H能接时再评估时限。如果两台都没有位置，可以在有界队列里等下一次释放，也可以立即退回，不能因为统计命中率高就继续塞入。</p>
+<h2>2 把排队和未命中的输入换成同一种单位</h2>
+<p>现在假设两台都能接。只估从网关决定派发到用户见到第一个有效词元的剩余时间。之前的等待已经发生，两边比较时可以先略去，检查用户总时限时再加回来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">本题的合成读数</th>
+<th scope="col">A100副本</th>
+<th scope="col">H200副本</th>
+</tr></thead><tbody>
+<tr>
+<td>队中剩余工作单位</td>
+<td class="right">30</td>
+<td class="right">40</td>
+</tr>
+<tr>
+<td>每毫秒能消化的工作单位</td>
+<td class="right">0.5</td>
+<td class="right">1</td>
+</tr>
+<tr>
+<td>预填充速率，词元每毫秒</td>
+<td class="right">16</td>
+<td class="right">32</td>
+</tr>
+<tr>
+<td>可复用的连续前缀词元</td>
+<td class="right">3072</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>转发、首词采样和返回等固定开销</td>
+<td class="right">10毫秒</td>
+<td class="right">10毫秒</td>
+</tr>
+</tbody></table></div>
+<p>队中工作单位是对剩余服务量的估计。第3章的轮转额度管两队分得多少机会。这里还要按副本的实际处理速度、已执行部分和正在解码的负担估算剩余时间。若已有可信的排队毫秒预测，可以直接使用，不再除一次速度。</p>
+<ol>
+<li>排队等待等于剩余工作量除以消化速度。A等30÷0.5＝60毫秒，H等40÷1＝40毫秒。</li>
+<li>A只需再读1024个词元，1024÷16＝64毫秒。H要读4096个，4096÷32＝128毫秒。</li>
+<li>加上固定开销。A约134毫秒，H约178毫秒。选A能提前44毫秒看到第一段。</li>
+</ol>
+<p>若500毫秒的总时限已经花去380毫秒，现在只剩120毫秒。即使挑了更快的一台也预计迟到。选择副本解决的是谁更早，是否继续等要按剩余时限和业务合同单独判断。</p>
+<h2>3 找出改选另一台的临界点</h2>
+<p>保持H不变，A每多排一个工作单位就要多等2毫秒。把44毫秒优势用完，正好是22个单位。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">A排队工作量</th>
+<th scope="col">A预计首段</th>
+<th scope="col">H预计首段</th>
+<th scope="col">决策</th>
+</tr></thead><tbody>
+<tr>
+<td>30</td>
+<td class="right">134毫秒</td>
+<td class="right">178毫秒</td>
+<td>A早44毫秒</td>
+</tr>
+<tr>
+<td>52</td>
+<td class="right">178毫秒</td>
+<td class="right">178毫秒</td>
+<td>相同，可用稳定的平局规则</td>
+</tr>
+<tr>
+<td>53</td>
+<td class="right">180毫秒</td>
+<td class="right">178毫秒</td>
+<td>H早2毫秒</td>
+</tr>
+<tr>
+<td>60</td>
+<td class="right">194毫秒</td>
+<td class="right">178毫秒</td>
+<td>H早16毫秒</td>
+</tr>
+</tbody></table></div>
+<p>开头那两份各等60毫秒的例子正是最后一行。差距只有2毫秒时，要另看预测误差。若同类请求经常偏差20毫秒，频繁改路可能让两边轮流积压。可以在误差带内保持原有分配，再对照相同负载窗口的尾延迟与达标量。</p>
+<p>再做一次反向推导。保持初始队列，用x表示A命中的词元数。要求A严格早于H，就要满足60＋10＋（4096－x）÷16小于178。解得x大于2368。每块16个词元，最少要命中149块，也就是2384个词元。命中148块只能打平。</p>
+<h2>4 网关怎么知道哪些块还在</h2>
+<p>读过<a href="02-知识点/K06-缓存复用与回收.md">前缀缓存</a>后，可以把索引想成一份随时可能过期的目录。网关只需要知道某段连续前缀可能在哪个副本上，无需把GPU里的键和值搬到网关。</p>
+<ul>
+<li>输入经过同一分词规则，按块沿前缀向后核对。若第2块不同，即使第3块文字一样，其前文也变了，到第1块就要停。分组、适配器等约束见<a href="https://docs.vllm.ai/en/v0.35.0/design/prefix_caching/">vLLM前缀缓存设计</a>。</li>
+<li>引擎可能报告新增、驱逐或重置事件。若只靠历史转发记录推测，必须把它当作预测。副本重启后清旧记录，遇到事件缺口先重新核对。路由阶段推测命中，不代表执行阶段实际命中。</li>
+<li>多租户场景由服务端确定哪些请求可复用。路由索引和引擎实际共享边界必须一致。隔离范围不明确就按未命中处理，敏感工作负载还要验证引擎侧隔离。参考<a href="https://docs.vllm.ai/en/v0.32.0/usage/security/">vLLM缓存隔离说明</a>。</li>
+<li>已经派出却还没反映在指标里的工作，立即记入本地预留。下一次上报要按请求或版本对账，避免同一份工作算两遍。多个网关实例各看见一份空队列时，还要限制各自可同时新增的量。</li>
+</ul>
+<p>举个失效例子。若A上3072个词元在派发前被驱逐，实际预填充变成256毫秒。预计134毫秒的请求可能要326毫秒，偏差192毫秒。先对比选路时预测的命中块与引擎实际复用块，再查排队与预填充时长。只看总延迟，容易把缓存问题误判成卡变慢了。</p>
+<h2>5 在两台八卡上怎样验证</h2>
+<p>先用同一个模型版本、精度、并行布局和合成提示集。对每台机器分别观测冷前缀与热前缀，固定请求长度和到达顺序。每轮记录派发时队列年龄、待处理工作、估计命中、实际复用、预填充耗时、客户端首段和完整结束。不要把提示正文写进日志。</p>
+<p>用前一批记录校准排队和预填充估计，再用另一批检验。把“首段预测减实测”按卡型、长短输入、是否命中分开。若均值接近零但长请求普遍低估，先改分组。持续组批时预填充和解码会相互影响，上述相加模型只是一条可检验的起点。可对照<a href="https://llm-d.ai/blog/intelligent-inference-scheduling-with-llm-d">llm-d选路案例</a>区分先过滤、再打分这两步。</p>
+<h2>6 合上表，换一个条件</h2>
+<p>A排队量回到30，H保持40。仅把A的可复用前缀改成2048个词元。若H还要多等20毫秒才有发送通道，该改选谁？</p>
+<p><strong>核对答案。</strong> A需要60＋10＋2048÷16＝198毫秒。H原先178毫秒，加20也要198毫秒。若这20毫秒已计入H的排队数据，则不能重复相加，H仍为178毫秒，应选H。</p>
+<p><strong>面试追问。</strong> 命中率提高了，为什么整批归档更慢？少算的预填充可能小于热点副本新增加的等待。把一次决策扩展到整批，分别对照每台的派发量、实际命中、排队和两类请求的达标数。第8章可以直接重放这个反例。</p>
+<p><a href="#unit-05">下一章　流式背压与取消回收</a></p>
+<footer><a href="#unit-03">上一节<br><strong>03 两边各发一条，为什么批处理占了近九成预计工作量</strong></a><a href="#unit-05">下一节<br><strong>05 客服关掉页面后，GPU还会继续写吗</strong></a></footer></article>
+<article id="unit-05" data-quiz="05-面试题收集/AI推理网关与流量治理追问.md">
+<div class="meta"><span>背压与回收</span><span>第5章 / 共8章</span></div>
+<h1 tabindex="-1">05 客服关掉页面后，GPU还会继续写吗</h1><p>客服已经看到前半句，查到工单后便关了页面。网关里这条连接消失了，八卡H200上的引擎却又为它排了两轮。此时把下一条请求从八卡A100转过来，能马上用上刚才那条请求的缓存吗？</p>
+<p>沿用同一批1000条合成请求。两台机器各有一份可独立回答的模型。我们只追踪800条交互请求中的一条，输入256个词元，最多输出128个。先找出文字从哪里开始积压，再看取消信号走到哪里才算清理完毕。本章的时间、队列和块数均为教学假设。</p>
+<section class="lab compile" id="try-5">
+<h2>试一试，慢连接什么时候允许再读</h2><p>每20毫秒一轮，从空队列开始。允许读取时先读入1024字节，再向客户端写出。轮末积到3072字节暂停，降到1024字节或以下恢复，硬上限4096字节。</p>
+<div class="tools"><label>每轮最多写出（字节）<select id="writeBytes"><option>256</option><option>512</option><option>1024</option><option>0</option></select></label><label>查看第几轮结束<select id="ticks"><option>4</option><option>5</option><option>12</option><option>13</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 网关读了三次，客户端能交出几条消息</h2>
+<p>引擎把生成的词元还原成文字，服务把文字装进事件，网关再把字节写给客户端。一个事件能带多段文字。网络也可以把一条事件拆成好几次读取。先用<a href="03-经典框架与实战/把小引擎接到两条流.md">双连接实验</a>的经验猜一猜，下面哪次读完能显示第一个字？</p>
+<p>这里采用服务器发送事件格式SSE，用简化的<code>delta</code>字段装一段文字。表中<code>\n</code>代表一个换行，冒号开头的行是注释。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">网关读上游</th>
+<th scope="col">这次读到的字节按文本显示</th>
+<th scope="col">增量解析器应当怎样做</th>
+</tr></thead><tbody>
+<tr>
+<td>第一次</td>
+<td><code>data: {"delta":"</code></td>
+<td>保留未读完的行，还不能解析JSON</td>
+</tr>
+<tr>
+<td>第二次</td>
+<td><code>好"}\n</code></td>
+<td>收齐一行数据，仍在等标记事件结束的空行</td>
+</tr>
+<tr>
+<td>第三次</td>
+<td><code>\n: ping\n\ndata: {"delta":"的"}\n\n</code></td>
+<td>第一个换行完成“好”，跳过心跳，随后又完成“的”</td>
+</tr>
+</tbody></table></div>
+<p>三次读取只组成两条有文字的事件，第一条到第三次读取才完整。网关此时能解析出“好”。如果网关只负责透传，也可以边收边转。客户端仍需读到对应空行，才能交出这一条。把网关完成解析的时间当成用户看见字的时间，就漏掉了下游等待。</p>
+<p>按<a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation">HTML标准的事件流解析规则</a>，跨读取要保留未完成的UTF-8字符和行，识别不同换行形式。同一事件里的多条<code>data</code>行用换行连接，等事件完整再按上层协议解释内容。若第二次读取后直接断流，剩下的半条事件应丢弃。即使单独看JSON已经能解析，也不能把这段算作交付成功。</p>
+<h2>2 慢客户端怎样把网关内存占满</h2>
+<p>假设一个转发协程不停读上游，另一个专门向下游写。两个协程之间放一条队列。用户网络变慢时，写协程等发送缓冲区腾地方，读协程仍有机会继续往队尾塞数据。大多数请求都很快，少数慢连接却能长时间占住内存。</p>
+<p>给这条流的应用队列设4KiB硬上限。每20毫秒算一轮，先读入1024字节，再写走256字节。队列初始为空，每轮结束检查一次。积到3072字节就暂停读上游，降到1024字节才恢复。两条线分开，可以避免刚写走一点便又停读。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">轮次结束</th>
+<th scope="col">本轮读入</th>
+<th scope="col">本轮写走</th>
+<th scope="col">队列剩余字节</th>
+<th scope="col">下一轮的动作</th>
+</tr></thead><tbody>
+<tr>
+<td>第1轮</td>
+<td>1024</td>
+<td>256</td>
+<td>768</td>
+<td>继续读</td>
+</tr>
+<tr>
+<td>第3轮</td>
+<td>1024</td>
+<td>256</td>
+<td>2304</td>
+<td>继续读</td>
+</tr>
+<tr>
+<td>第4轮</td>
+<td>1024</td>
+<td>256</td>
+<td>3072</td>
+<td>暂停读</td>
+</tr>
+<tr>
+<td>第5轮</td>
+<td>0</td>
+<td>256</td>
+<td>2816</td>
+<td>继续等下游</td>
+</tr>
+<tr>
+<td>第12轮</td>
+<td>0</td>
+<td>256</td>
+<td>1024</td>
+<td>恢复读</td>
+</tr>
+</tbody></table></div>
+<p>从3072降到1024需要写走2048字节，共8轮，暂停160毫秒。若读协程不看下游，第5轮结束积到3840字节，第6轮一口气再读1024字节就要装4864字节，超过硬上限。真实程序要在每次读取前限制可接收的字节数。队列只限事件个数时，一条特别大的事件仍能吃掉所有空间。</p>
+<p>按第2章的交互在途上限300条算，每条只开一条流，这部分队列合计最多1200KiB。假设放宽上限，800条交互流全部打开，就要为它们留出3.125MiB。两个数都只覆盖这一处字节缓冲。解码对象、内核套接字、上游服务和中间代理都可能另有缓存。还要限制同时打开的流数、进程总缓冲和单条事件长度。</p>
+<h2>3 停止读取和停止生成相隔多远</h2>
+<p>下游变慢，逐级限制上游生产速度，这个反馈过程叫背压。沿着写入方向反过来看，哪一段能把压力传回去？</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察点</th>
+<th scope="col">能确认什么</th>
+<th scope="col">还缺什么证据</th>
+</tr></thead><tbody>
+<tr>
+<td>网关向客户端写</td>
+<td><a href="https://docs.python.org/3/library/asyncio-stream.html#asyncio.StreamWriter.drain">Python的drain</a>会在本地写缓冲达到高水位后等到低水位</td>
+<td>返回时，客户端应用仍可能没读到任何文字</td>
+</tr>
+<tr>
+<td>网关暂缓读模型服务</td>
+<td>传输缓冲填满后，流量控制会限制对端继续发送</td>
+<td>若中间代理仍在缓冲，上游可能很久才感到阻力</td>
+</tr>
+<tr>
+<td>引擎产生下一个词元</td>
+<td>看调度记录能知道这条请求是否又参加了一轮计算</td>
+<td>只看网络发送停顿，推不出调度器停止排批</td>
+</tr>
+</tbody></table></div>
+<p>例如<a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering">NGINX的响应缓冲</a>开启时，代理可以先把上游响应读进内存，必要时还会写临时文件。即使关闭这一层缓冲，别处的队列依然存在。排查时把同一条请求直连与经过网关的完整事件到达时间并排放，再对照写等待时长和队列字节数。</p>
+<p>短暂停顿可以等。长时间写不动时，等待也要有上限。为每条流单独维护写入进度、写超时和整个请求的截止时间。某一条流卡在写操作时，其他连接仍应有机会继续。暂停上游读取期间，独立的下游断连通知和超时任务还要能运行，否则用户已经走了，负责发现这件事的协程还在等队列腾空。</p>
+<h2>4 把取消一路追到缓存块</h2>
+<p>在<a href="https://docs.vllm.ai/en/stable/api/vllm/v1/engine/async_llm/">这版vLLM的异步引擎接口</a>中，<code>abort</code>按请求标识通知输出处理和引擎核心。它属于引擎接口。远端网关能否把断连传到这一步，取决于代理是否关闭对应上游流、模型服务是否监听断连，以及服务怎样把这次尝试映射到引擎请求。只关闭客户端连接，无法证明上述动作都发生了。</p>
+<p>假设下列合成事件已对齐到同一时间轴。真实跨机记录须先确认时钟误差，或分别量出各进程内部的持续时间。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">与这次尝试关联的事件</th>
+<th scope="col">此时可以归还什么</th>
+</tr></thead><tbody>
+<tr>
+<td>200毫秒</td>
+<td>网关发现客户端断开，停止向它写出</td>
+<td>下游连接和不再需要的待发字节</td>
+</tr>
+<tr>
+<td>204毫秒</td>
+<td>网关通知模型服务终止对应流，记录取消仍待确认</td>
+<td>停止为此尝试继续接收输出，保留上游占用记录</td>
+</tr>
+<tr>
+<td>216毫秒</td>
+<td>模型服务找到引擎请求，引擎登记终止</td>
+<td>禁止为它再安排新工作，已经提交的计算可能仍在执行</td>
+</tr>
+<tr>
+<td>229毫秒</td>
+<td>已有工作完成，调度器核实可以安全解除本次引用</td>
+<td>按块扣减引用，仍有人用的块继续保留</td>
+</tr>
+<tr>
+<td>234毫秒</td>
+<td>网关得到本次尝试已退出且资源处理完毕的确认</td>
+<td>更新本次引擎并发占用和可用容量估计</td>
+</tr>
+</tbody></table></div>
+<p>最后一行是本题专门设置的观测点。若系统只记录“已发送取消”，就把回收耗时标成未知。可以在受控实验里补充引擎请求的退出记录、块引用变化和同批其他请求的活动。不能靠网关计时器到期就宣布显存可用。若正常结束和取消同时到达，只允许第一次生效的终态执行一次清理，后到的通知只补记录。</p>
+<figure><button class="zoom" aria-label="放大图片，请求结束后仍被共享的缓存块"><img src="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/assets/design/prefix_caching/example-time-5.png" alt="请求结束后仍被共享的缓存块" width="844" height="301" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>图5 · 请求结束后仍被共享的缓存块　<a href="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/assets/design/prefix_caching/example-time-5.png">看原图</a> · <a href="https://github.com/vllm-project/vllm/blob/v0.35.0/docs/design/prefix_caching.md">出处</a></figcaption></figure>
+<p>读vLLM原图时看请求0结束后的队列。块2、3、4回到可分配队列，块0、1还被请求1使用。已回队的块也可能保留可命中的前缀。引擎复用的是预先分好的显存池，因此系统工具显示的进程显存占用可以保持不变。<a href="02-知识点/K06-缓存复用与回收.md">K06的共享块练习</a>可以用来复核这两个计数。</p>
+<h2>5 同一条请求，换一台机器能多拿回几块</h2>
+<p>在两个隔离的回放实验里，分别让一台八卡机处理同样的交互请求。每块容纳16个位置，按同一副本的逻辑块统计，每份记录只数一次。假设解除引用前这条请求持有21块，无额外保留，期间没有其他分配。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">副本</th>
+<th scope="col">解除前可分配</th>
+<th scope="col">21块中另有人使用</th>
+<th scope="col">按先前时间轴确认回收</th>
+</tr></thead><tbody>
+<tr>
+<td>八卡A100</td>
+<td>30块</td>
+<td>5块</td>
+<td>第248毫秒</td>
+</tr>
+<tr>
+<td>八卡H200</td>
+<td>30块</td>
+<td>9块</td>
+<td>第234毫秒</td>
+</tr>
+</tbody></table></div>
+<p><strong>先算再看答案。</strong> 两边都在第200毫秒检测到断连。各自多久后能确认回收？如果下一条请求还需新分配44块，只看块数，哪一边放得下？</p>
+<p>A100等待48毫秒，新增21−5=16块，共46块。H200等待34毫秒，新增21−9=12块，共42块。H200先确认，却还差2块。这个差异来自本次回放的共享情况。实际准入还要核对每张卡的约束、其他请求的预留和调度策略。单台的逻辑块数也不能再乘8当作可容纳的上下文长度。</p>
+<p><strong>面试追问　断连后引擎还在算，先查哪里？</strong></p>
+<p>先按同一尝试查网关发现断连、终止上游、引擎收到取消和最后一次入批的时刻。若只剩已提交的工作在收尾，量出等待时间。若确认取消后仍被反复排进新批次，核对引擎请求编号及调度状态。若早已退出而显存读数没降，再查共享引用和可分配块，避免把正常的显存池复用误判成泄漏。</p>
+<p><a href="#unit-06">下一章　超时重试与幂等结算</a></p>
+<footer><a href="#unit-04">上一节<br><strong>04 A100上有缓存，H200排队短，该发给谁</strong></a><a href="#unit-06">下一节<br><strong>06 同一个问题发了两次，该扣几次额度</strong></a></footer></article>
+<article id="unit-06" data-quiz="05-面试题收集/AI推理网关与流量治理追问.md">
+<div class="meta"><span>安全改派</span><span>第6章 / 共8章</span></div>
+<h1 tabindex="-1">06 同一个问题发了两次，该扣几次额度</h1><p>客服点了一次发送，等了一会儿，屏幕还空着。网关记录里，八卡A100那边的请求已经超时，八卡H200那边刚收到一条重试。如果两边都生成了答案，用户会不会看到两段开头？如果两台机器的用量报告先后到了，要给客服团队记几笔？</p>
+<p>先保留三份记录。用户提出的工作记一份，每次联系模型服务各记一份，实际交付与结算再单独记。下面仍用1000条合成请求中的一条交互请求，两台机器各有一份完整的同版本模型。时长、用量、重试规则都只用于练习。</p>
+<section class="lab compile" id="try-6">
+<h2>试一试，还有时间改派给H200吗</h2><p>准入及排队用掉120毫秒，联系A100用掉205毫秒。若允许改派，还需退避35毫秒，给用户返回首段留40毫秒。已另行确认H200有容量和重试额度。</p>
+<div class="tools"><label>第一次尝试的证据<select id="attempt"><option>确认未投递</option><option>执行状态未知</option><option>已向用户发出部分回答</option></select></label><label>首段总时限（毫秒）<select id="deadlineMs"><option>600</option><option>250</option></select></label><label>H200预计耗时（毫秒）<select id="secondMs"><option>165</option><option>200</option><option>215</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 三个编号怎样对应到一次操作</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">记录用的编号</th>
+<th scope="col">谁生成，什么时候复用</th>
+<th scope="col">这次能查出什么</th>
+</tr></thead><tbody>
+<tr>
+<td>幂等键work-17</td>
+<td>调用方为这次操作生成。网络超时后重发同一操作仍用work-17</td>
+<td>网关能把同一租户的两次提交认作同一个意图</td>
+</tr>
+<tr>
+<td>逻辑请求req17</td>
+<td>网关首次接纳时生成，原子登记租户、幂等键和请求内容摘要</td>
+<td>两次提交共用一次准入预留、一个截止时间和一份最终结果</td>
+</tr>
+<tr>
+<td>尝试req17-1、req17-2</td>
+<td>网关每次准备向副本派发前分配，传给相应服务或保存编号映射</td>
+<td>第一次去了A100，第二次去了H200。可以分别核对引擎执行、取消和用量</td>
+</tr>
+</tbody></table></div>
+<p>同一个人今天问了两次相同的问题，完全可能想拿两份独立回答。只看请求内容会把第二次提问误合并。反过来，调用方拿work-17把最多输出从128改成512，又不能沿用旧结果。网关应在租户和操作范围内查键，再比较规范化的请求参数。参数发生冲突就拒绝。模型别名在发布期间变了，原操作仍要沿用首次解析出的具体版本。</p>
+<p><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS对幂等接口的讨论</a>解释了重复请求、意图变化和迟到消息为何要分别考虑。这里约定重发窗口与去重记录保留期，并把保留期设得足以覆盖允许的重发和迟到确认。过期后若无法证明旧操作状态，就引导调用方查询或明确发起新操作。日志仅留必要的代号、数值和状态，不写入用户问题或回答。</p>
+<h2>2 超时以后，先查能否再执行</h2>
+<figure><button class="zoom" aria-label="放大图片，一次服务调用失败后的重试路径"><img src="https://learn.microsoft.com/en-us/azure/architecture/patterns/_images/retry-pattern.png" alt="一次服务调用失败后的重试路径" width="608" height="361" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>图6 · 一次服务调用失败后的重试路径　<a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/_images/retry-pattern.png">看原图</a> · <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/retry">出处</a></figcaption></figure>
+<p>看图中从调用方再次发往服务的箭头。一个推理网关还要在这支箭头之前问两件事。上一次是否已经在另一台机器产生效果？这条流是否已经向客户端发出了不能撤回的内容？</p>
+<p>按<a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">HTTP语义第9.2.2节</a>，代理不能自动重试非幂等请求。本章给网关增加了应用层操作记录和派发协议。普通代理不能看见生成接口的POST超时就自动重发。即使入口有幂等键，后端执行能否去重仍要单独确认。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">A100侧最后一条证据</th>
+<th scope="col">网关已经发给客户端什么</th>
+<th scope="col">下一步</th>
+</tr></thead><tbody>
+<tr>
+<td>新连接被拒，确认应用请求还没发出</td>
+<td>尚未发出响应</td>
+<td>可由本课的应用调度器评估改派，先查剩余时间和H200余量</td>
+</tr>
+<tr>
+<td>请求发出，等首段超时</td>
+<td>尚未发出响应</td>
+<td>执行状态未知，按尝试号查询或取消。不能仅凭屏幕空白另开一份生成</td>
+</tr>
+<tr>
+<td>正常结束，完成记录已提交</td>
+<td>客户端报告没有收到最后一段</td>
+<td>查询同一操作的结果。若协议允许且结果仍在，可取回已保存结果，无需再生成</td>
+</tr>
+<tr>
+<td>已开始生成，后续连接中断</td>
+<td>已发出部分回答</td>
+<td>按协议报告中断或结束连接，记录交付不完整。不要把另一份答案接在原流后面</td>
+</tr>
+</tbody></table></div>
+<p>即使首段文字相同，两个副本也可能在后面的采样处分叉。若要断点续传，需要持久保存同一份输出及事件序号，客户端带上已确认位置并对重复事件去重。拿相同问题重新推理，跳过前几个字，不能保证续上原答案。</p>
+<p>还有个更早的分界点。HTTP响应头一旦写出，就无法在同一条响应里把200改成503。即使尚未写正文，角色、工具调用片段等事件也可能已经触发客户端动作。本课保守地规定，开始向下游提交响应后不再透明改派。若允许使用工具，还要为工具本身设计单独的幂等和结果查询机制。</p>
+<h2>3 一次重试还买得起多少时间</h2>
+<p>单独做一轮宽松预算实验。把客户端首段目标改为600毫秒，整次回答另有总截止时间，两个时限均从首次发起算起。在合成时间轴上，网关已知下表各段耗时。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">已经发生或必须预留的事</th>
+<th scope="col">耗时</th>
+<th scope="col">从600毫秒里依次扣除后还剩</th>
+</tr></thead><tbody>
+<tr>
+<td>请求抵达、准入和排队</td>
+<td>120毫秒</td>
+<td>480毫秒</td>
+</tr>
+<tr>
+<td>尝试联系A100，最终证实没发出应用请求</td>
+<td>205毫秒</td>
+<td>275毫秒</td>
+</tr>
+<tr>
+<td>退避，本轮在允许范围内随机等一段时间</td>
+<td>35毫秒</td>
+<td>240毫秒</td>
+</tr>
+<tr>
+<td>给返回客户端和解析首段留出时间</td>
+<td>40毫秒</td>
+<td>200毫秒</td>
+</tr>
+</tbody></table></div>
+<p>现在才轮到H200。它需要在200毫秒内完成上游传输、排队、处理输入和送回首段。若同类请求估计要165毫秒，预计用户会在第565毫秒看到字，还有35毫秒余量。若队列增加50毫秒，预计会在第615毫秒看到字。这种情况下再发只会增加排队，按本题策略应停止改派。</p>
+<p>换回第1章的250毫秒目标。经过最初120毫秒，扣除40毫秒返回预留，只剩90毫秒可以花在第一次联系后端上。若还准许它等满205毫秒才检查截止，就已经晚了。<strong>要在每一步开始前限制本步的等待时间。</strong> 新尝试不能从头领取一份首段预算，收到心跳也不能重置总截止时间。</p>
+<p>真实系统应在本进程用单调时钟计时。跨机传递剩余预算时要留出传输余量，接收方从本地重新开始扣减，并由入口继续执行原始截止限制。已经过期的工作即使终于排到队头，也要先走取消或撤销流程。</p>
+<h2>4 成功通知来了两次，退款只能做一次</h2>
+<p>沿用第2章的交互额度。req17首次接纳时预留256+128=384个词元，扣一次请求次数，占一个在途名额。第一次没发出应用请求，第二次在H200正常生成20个词元。假设结算前没有新补充，退回余额不会碰到桶上限。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">到达的记录</th>
+<th scope="col">账本动作</th>
+<th scope="col">要防住的错误</th>
+</tr></thead><tbody>
+<tr>
+<td>req17-1确认未投递</td>
+<td>记录第一次尝试结束，逻辑请求保留原预留</td>
+<td>若此刻把384全退，后续生成就没有预留</td>
+</tr>
+<tr>
+<td>派发req17-2</td>
+<td>把当前有效尝试更新为第二次，单独占用重试预算和副本容量</td>
+<td>不能再次扣同一逻辑请求的租户预留</td>
+</tr>
+<tr>
+<td>req17-2正常结束</td>
+<td>实际用量256+20=276，退108，在途减1，保存已结算状态</td>
+<td>实际用量、退款和状态必须一起成功或一起撤销</td>
+</tr>
+<tr>
+<td>req17-2的结束消息再次到达</td>
+<td>读出原结果，新增退款0，释放名额0</td>
+<td>只给消息本身去重，可能漏掉用不同消息编号重送的同一结果</td>
+</tr>
+</tbody></table></div>
+<p>可以把最后一步理解成带条件的更新。只有当req17仍未结算、终态属于当前获准的req17-2，而且用量已经核实，才准修改余额。两名处理者同时收到通知，要靠同一事务中的条件更新或唯一结算记录决定谁先成功。后来者读回已有记录。若还要通知另一个计费系统，同一事务写入待发送事件，接收方也按这笔结算的唯一编号去重。</p>
+<p>若上游其实已经执行了两次，用户侧只结算一笔也挽不回额外计算。每次尝试的资源消耗都要独立保留。收到与“未投递”矛盾的旧尝试用量时，冻结自动更正并核对派发记录。迟到的req17-1不能覆盖req17-2的交付状态，也不能再释放一次在途名额。对尚未确认退出的上游工作，仍按第5章追踪资源回收。</p>
+<h2>5 练习　谁把1000条工作放大成8000次尝试</h2>
+<p>设想一次错误配置。调用方、网关、后端客户端库各自最多再试一次。假设所有操作都被当成可重试，失败沿调用链返回，三层都耗尽次数，暂时忽略准入、截止时间与去重。1000个原始操作最多触发多少次最内层尝试？这能直接当成GPU执行次数吗？</p>
+<p>每层至多执行两次，所以上界为1000×2×2×2=8000次。连接建立失败也算尝试，GPU未必执行。现在只保留一层负责改派，每个逻辑请求最多改派一次，整批另有50次共享重试额度。若1000次首次派发都发生，最内层最多1050次。当首轮只有300次派发时，按同一份固定重试额度上界为350次。两者都假设确实有足够多符合条件的失败。</p>
+<p>在故障集中爆发时，还要避免所有客户端同时醒来。用有上限的退避加随机抖动，打散下一次尝试的时刻。若等待会耗尽剩余预算，直接结束。可对照<a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS关于重试放大的示例</a>，把各层尝试次数改成不同值再算一遍。</p>
+<p><strong>面试追问　用户只点了一次，报表能同时出现一次请求、两次尝试和零次成功吗？</strong></p>
+<p>可以。A100第一次连接失败，H200第二次已生成部分文字却中途断流。按完整交付标准，逻辑请求分母为1，成功为0。H200的实际用量仍要核对。只看HTTP状态或把两次尝试都列入用户请求分母，都会错判这次故障。</p>
+<p><a href="#unit-07">下一章　熔断降级与恢复</a></p>
+<footer><a href="#unit-05">上一节<br><strong>05 客服关掉页面后，GPU还会继续写吗</strong></a><a href="#unit-07">下一节<br><strong>07 H200恢复了，为什么还要拦住大部分请求</strong></a></footer></article>
+<article id="unit-07" data-quiz="05-面试题收集/AI推理网关与流量治理追问.md">
+<div class="meta"><span>故障保护</span><span>第7章 / 共8章</span></div>
+<h1 tabindex="-1">07 H200恢复了，为什么还要拦住大部分请求</h1><p>八卡H200上的模型服务连续报错。值班同事先把新请求切到八卡A100，几秒后两台机器的用户都开始超时。又过了一会儿，H200的健康检查恢复正常，一放开流量，错误又回来了。</p>
+<p>这次从合成的1000条突发请求中截取一个时刻。两机各有一份能独立工作的同版本模型。第2章已经接纳300条交互和80条批处理。现在一部分任务已经发出，另一部分还在等副本。本章单独推演<strong>服务途中发生故障</strong>时的选择。阈值、时刻和剩余容量是练习条件，不能直接拿来配置生产系统。</p>
+<section class="lab compile" id="try-7">
+<h2>试一试，把一次熔断换算成能接几条</h2><p>H200路径在一个完整10秒窗内至少有20次可判定尝试且故障率达到25%时打开断路器。两台均就绪，初始都允许派发。固定剩余时段内，A100已有4条占用9条容量，H200已有6条占用14条容量。</p>
+<div class="tools"><label>H200故障数与可判定数<select id="failures"><option>6 / 20</option><option>5 / 20</option><option>4 / 20</option><option>2 / 2</option></select></label><label>待派发交互数<select id="pending"><option>16</option><option>13</option><option>5</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先弄清谁在报错</h2>
+<p>看到一批失败就摘掉H200，可能把健康的副本也赶下线。限流拒绝发生在网关，用户断连发生在客户端，只有一部分失败有证据指向通往H200的服务路径。被动检查就是从实际调用中收集这些证据。</p>
+<p>为了方便手算，假设一个10秒观察窗刚结束。本批请求在窗末才抵达，窗内也有更早发来的同类请求。网关已按尝试号把前后两端对齐。故障率按同一模型版本、同一副本路径、同一交互类型计算，每次尝试只算一次。观察窗用来统计故障，每条请求的首段目标仍为250毫秒。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察结果</th>
+<th scope="col">次数</th>
+<th scope="col">计入H200交互路径的分母吗</th>
+<th scope="col">计入故障分子吗</th>
+</tr></thead><tbody>
+<tr>
+<td>首段和结束都达标</td>
+<td>14</td>
+<td>计入</td>
+<td>不计</td>
+</tr>
+<tr>
+<td>已定位到H200路径的上游连接失败</td>
+<td>3</td>
+<td>计入</td>
+<td>计入</td>
+</tr>
+<tr>
+<td>模型服务返回内部错误</td>
+<td>2</td>
+<td>计入</td>
+<td>计入</td>
+</tr>
+<tr>
+<td>模型服务主动异常截断输出，已排除下游断连</td>
+<td>1</td>
+<td>计入</td>
+<td>计入</td>
+</tr>
+<tr>
+<td>用户主动取消，尚未形成可归因结局</td>
+<td>4</td>
+<td>另记</td>
+<td>不计</td>
+</tr>
+<tr>
+<td>租户额度不足，网关未派发</td>
+<td>6</td>
+<td>不计</td>
+<td>不计</td>
+</tr>
+</tbody></table></div>
+<p>本窗可判断的尝试共有20次，故障6次，比例30%。若把30条记录全塞进分母，却只取6次上游失败，结果会被压到20%。反过来，若把10条取消和拒绝都当成副本故障，就变成16÷30，超过一半。</p>
+<p>用户侧仍要统计拒绝、取消和未按时完成的逻辑请求，尤其要留意“等得太久才取消”的比例。排除某类记录只适用于上面的故障归因。若失败集中在某个网关实例，而另一入口到H200一直正常，先缩小隔离范围。仅凭这张表无法断言哪张GPU损坏。</p>
+<p>主动检查则由系统自己发起。可以先查服务是否就绪，再用受控合成输入检查同一模型版本能否按时给出有效首段和正常结束。每次检查都要花资源，深检查要限制频率和并发。详见<a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring">微软的健康端点监控说明</a>。若短问答正常、长输入仍失败，保留长请求限制，分开核对上下文上限和缓存余量。</p>
+<h2>2 断路器为什么要有三个状态</h2>
+<figure><button class="zoom" aria-label="放大图片，断路器的关闭、打开与半开"><img src="https://learn.microsoft.com/en-us/azure/architecture/patterns/_images/circuit-breaker-diagram.png" alt="断路器的关闭、打开与半开" width="651" height="539" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>图7 · 断路器的关闭、打开与半开　<a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/_images/circuit-breaker-diagram.png">看原图</a> · <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker">出处</a></figcaption></figure>
+<p>读图时先记住电路的通断。开关闭合，电流能通过，所以断路器“关闭”时允许正常请求。“打开”时线路断开，新的业务调用暂时不走这条路径。半开时只试少量请求，用新的结果决定能否恢复。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">状态</th>
+<th scope="col">本题允许的流量</th>
+<th scope="col">发生什么才切换</th>
+</tr></thead><tbody>
+<tr>
+<td>关闭</td>
+<td>在正常容量内派发</td>
+<td>一个完整10秒窗至少20次可判定尝试且失败率达到25%，转为打开</td>
+</tr>
+<tr>
+<td>打开</td>
+<td>停止新的普通请求，保留受限健康检查</td>
+<td>冷却满30秒且就绪检查通过，转为半开</td>
+</tr>
+<tr>
+<td>半开</td>
+<td>整个网关集群在这条路径上一次只放1个试探</td>
+<td>连续3次完整达标后关闭断路器，进入低流量恢复期。任一次失败或超时就重新打开并重算冷却</td>
+</tr>
+</tbody></table></div>
+<p>前面的6÷20触发打开。若只有2次请求而且都失败，100%的比例还达不到这里的样本要求。低流量时要另备主动检查与明确的硬故障规则。例如平台已经确认副本失去就绪资格，可以直接从可选集合中移除，无须等足20个样本。半开成功也不能越过平台的就绪限制。</p>
+<p>“一次只放1个”要说清范围。若10个网关进程各自以为自己拿到了唯一资格，恢复中的引擎会同时接到10个试探。可以让一个协调者发放带期限的试探资格，并给每轮恢复分配编号。过期任务要查清是否还在执行。旧轮次的迟到成功只能补日志，不能把新一轮已打开的断路器关掉。</p>
+<h2>3 在途请求和待派发请求分开处理</h2>
+<p>停止向H200派发新工作，并不会把已经生成一半的回答搬到A100。先给每条请求确定下一步，才知道剩余机器要承担多少工作。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">所在位置</th>
+<th scope="col">可以做什么</th>
+<th scope="col">仍需保留的证据</th>
+</tr></thead><tbody>
+<tr>
+<td>已接纳，尚未派发</td>
+<td>按剩余时间重新选路，批处理可按约定留在异步队列</td>
+<td>入队时间、最晚派发时间和原预留</td>
+</tr>
+<tr>
+<td>已发往H200，执行情况未知</td>
+<td>先按尝试号查询或取消，避免两边同时计算</td>
+<td>最后一次上游事件、回收是否确认</td>
+</tr>
+<tr>
+<td>已有部分文字交给客户端</td>
+<td>原流若还能继续则让它结束，否则报告中断</td>
+<td>已提交到哪里，是否收到有效结束</td>
+</tr>
+<tr>
+<td>新到达或已无法在时限内启动</td>
+<td>根据租户规则和服务状态尽早拒绝，确认未执行的预留走撤销</td>
+<td>拒绝原因、逻辑请求编号和资源释放状态</td>
+</tr>
+</tbody></table></div>
+<p>租户超出请求速率限制时，可按接口约定使用<a href="https://www.rfc-editor.org/rfc/rfc6585.html#section-4">429</a>。服务临时过载且尚未提交响应时，可用<a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.4">503</a>。只有在有合理估计时才给出重试等待建议。不能把所有失败请求都约到同一秒再来。</p>
+<h2>4 演算一次故障后的准入</h2>
+<p>把待派发队列里的16条交互请求单独拿出来。它们都还没发往任何引擎，输入均为256个词元，最多输出128个，剩余首段时间相近。假设排在它们前面的其他工作已计入负载。下面两个上限来自本题设定的同条件回放，表示在这些请求剩余的时间里，副本总共能容纳多少条这样的交互工作。上限已留余量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">机器</th>
+<th scope="col">这段时间的上限</th>
+<th scope="col">已有工作占据的份额</th>
+<th scope="col">能给这16条留多少</th>
+</tr></thead><tbody>
+<tr>
+<td>八卡A100</td>
+<td>9条</td>
+<td>4条</td>
+<td>9−4=5条</td>
+</tr>
+<tr>
+<td>八卡H200</td>
+<td>14条</td>
+<td>6条</td>
+<td>14−6=8条</td>
+</tr>
+</tbody></table></div>
+<p>两台正常也只能再接13条。H200路径打开断路器后，A100只能再接5条，另11条无法在当前时限内安排。若反过来A100退出，H200还能接8条。选择题里最容易错的答案是“只剩A100时能再接9条”，因为已经在跑的4条仍会占用容量。</p>
+<p>这张表按固定的一段剩余时间算，单位是条。<a href="12-AI-Infra-Benchmark与性能评测实战/16-从容量复测到灰度回退.md">第12模块的容量复测</a>按持续到达率算，单位是条每秒，输入长度也不同。把那里的每秒上限直接填进这里，会误判一批同时到达、很快过期的工作。</p>
+<p><strong>降级后，用户应当知道交付方式发生了什么变化。</strong> 先暂停新的归档派发，允许延后的工作保留原编号并设排队上限。已在执行的归档只有在确认资源回收后才能增加可用份额。对于11条无法按时安排的交互，只有事先允许转异步的才能改成交付任务编号，其余明确返回容量不足。不得悄悄把输入截短、把输出上限改小，或切到未经验证的另一模型再把结果算成同等成功。</p>
+<h2>5 恢复演练　第四个成功为什么还不够</h2>
+<p>把第一次打开断路器记为第0秒。两次冷却到期时就绪检查都通过。下面列的是试探<strong>完成</strong>的时刻，每个试探都在上一个结束后才开始。暂时遮住右列，按第2节的规则推一遍。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">新证据</th>
+<th scope="col">网关动作</th>
+</tr></thead><tbody>
+<tr>
+<td>第31、32秒</td>
+<td>两个试探均按时结束</td>
+<td>半开，连续成功数为2</td>
+</tr>
+<tr>
+<td>第33秒</td>
+<td>第三个试探没有正常结束</td>
+<td>重新打开，连续成功清零。下一次最早第63秒进入半开</td>
+</tr>
+<tr>
+<td>第64、65秒</td>
+<td>又有两个试探成功</td>
+<td>历史一共成功4次，本轮只有2次，继续半开</td>
+</tr>
+<tr>
+<td>第66秒</td>
+<td>本轮第三次完整达标</td>
+<td>断路器关闭，先让少量正常业务回到H200</td>
+</tr>
+</tbody></table></div>
+<p>关闭后仍要防止流量突然涌入。接下来观察陆续到达的新请求，每隔10秒复核一次。假设H200在每个新窗口有20个已经核准的交互名额。先开放其中四分之一，再升到一半，最后全部开放。每次升档前要求本档名额全部用完、每条都按时完整结束，且这台副本上所有任务合计的等待数没有增加。样本不足就保持原档，发现积压就退回上个安全档，硬故障仍直接隔离。恢复期的观察另计，不把试探成功数混进业务成功率。</p>
+<p><strong>练习。</strong> 第一个恢复窗口5条都达标，等待数从2降到1。第二个窗口10条也都达标，等待数却从1涨到4。下一窗给H200开放多少个名额？A100接不住剩余工作时，能否优先把H200放满？</p>
+<p>第一窗通过，第二窗从5升到10。第二窗有3条净积压，按约定下一窗退回5。还要找出积压的队列、进入时刻和任务类型。已经结束的10条无法反映后面仍在等的工作。A100的余量不足时继续按前面的降级规则处理，不能用另一台机器的困难来证明H200恢复了容量。</p>
+<p><strong>面试追问　把所有探针都改成真实生成，能更早发现故障吗？</strong></p>
+<p>不一定。空载的短请求可能绕过长输入问题，频繁的生成还会占用生产容量。用低成本检查确定基础就绪，用限量、分类型的合成请求验证生成能力，再用真实交付、队列变化和取消回收记录决定是否扩大流量。把各类检查的结果分开，才能解释为什么探针已经显示健康，恢复原流量后却又出现超时。</p>
+<p><a href="#unit-08">下一章　千条请求双机演练</a></p>
+<footer><a href="#unit-06">上一节<br><strong>06 同一个问题发了两次，该扣几次额度</strong></a><a href="#unit-08">下一节<br><strong>08 重放一千条请求，为什么命中更多反而迟到更多</strong></a></footer></article>
+<article id="unit-08" data-quiz="05-面试题收集/AI推理网关与流量治理追问.md">
+<div class="meta"><span>双机重放</span><span>第8章 / 共8章</span></div>
+<h1 tabindex="-1">08 重放一千条请求，为什么命中更多反而迟到更多</h1><p>值班时有人建议把所有归档请求都发到A100，理由是只有这边预热过归档模板。另一个人提出，等A上排队变长，就改送H200。两人都同意要照顾交互请求，哪种方案更可能做到？</p>
+<p>先在纸上押一次结果。我们依次核对入口接了多少、第一条归档什么时候能出队、两台机器怎么分工。最后让H200在突发到来前下线，亲手检查报表上漂亮的按时率有没有漏掉请求。</p>
+<section class="lab compile" id="try-8">
+<h2>试一试，用同一批1000条请求复核策略</h2><p>切换第8章的离线重放记录。入口拒绝620条，300条交互和80条归档获得排队资格。预判退回发生在入队之后，不能算作按时回答。</p>
+<div class="tools"><label>重放场景<select id="scenario"><option>默认</option><option>轮询</option><option>优先命中</option><option>无热缓存</option><option>两边预热</option><option>H下线</option><option>H下线并预判退回</option></select></label><label>按时比例的分母<select id="scopeCount"><option>全部到达</option><option>获准排队</option><option>实际派发</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 把实验边界写在结果前面</h2>
+<p>这是一份<strong>确定性的排队推演</strong>。A代表一台8卡A100，H代表一台8卡H200。假设每台部署一份相同模型，每份用一个虚拟服务台表示。服务台同一时刻只处理一条工作。真实推理引擎可以持续组批、交错执行预填充和解码，这里刻意去掉这些并行因素，让你能用前一条的结束时刻算出下一条从何时开始。所有速度和时限都是合成题设。</p>
+<p>同一时刻到达，所有桶满，队列原本为空。只决定这一批的去向，期间没有新到达、补充额度、重试或中途断连。交互与归档各属一个租户。已知两边的权重、上下文、适配器和缓存隔离条件都符合要求。下面的时限从共同到达时刻算到首个有效词元，含固定转发开销。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">类别</th>
+<th scope="col">到达</th>
+<th scope="col">输入与输出上限</th>
+<th scope="col">请求余额</th>
+<th scope="col">词元余额</th>
+<th scope="col">在途上限</th>
+<th scope="col">首段时限</th>
+</tr></thead><tbody>
+<tr>
+<td>交互</td>
+<td class="right">800</td>
+<td>256和128</td>
+<td class="right">600</td>
+<td class="right">153600</td>
+<td class="right">300</td>
+<td class="right">250毫秒</td>
+</tr>
+<tr>
+<td>归档</td>
+<td class="right">200</td>
+<td>4096和512</td>
+<td class="right">120</td>
+<td class="right">368640</td>
+<td class="right">100</td>
+<td class="right">30000毫秒</td>
+</tr>
+</tbody></table></div>
+<p>先用在途上限、请求余额、词元余额可支付的整条数和实际到达量取最小值。交互能支付400条，但只有300个名额。归档有100个名额，但只能支付80条。入口拒掉500条交互和120条归档。此刻有380条获得了排队资格，预留483840个词元额度。这个数字没有回答谁能如期看到第一段。</p>
+<h2>2 先算第17条派给谁</h2>
+<p>交互每轮增加12个工作单位，每条耗3。归档每轮增加6，每条耗24。每轮先看交互，再看归档，非空队列带着余数进入下一轮。前三轮合计发了12条交互。第四轮再发4条，归档终于凑够一次。第17次选路才轮到归档。</p>
+<p>先假设380条都要派出去。轮转顺序在网关里一次算完，不消耗模拟时间。对每台在线机器，另记一个“已排到何时”的时间，初值为零。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">教学参数</th>
+<th scope="col">A</th>
+<th scope="col">H</th>
+</tr></thead><tbody>
+<tr>
+<td>预填充，词元每毫秒</td>
+<td class="right">16</td>
+<td class="right">32</td>
+</tr>
+<tr>
+<td>首段后占用的预算速率，词元每毫秒</td>
+<td class="right">2</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td>每次固定开销</td>
+<td class="right">10毫秒</td>
+<td class="right">10毫秒</td>
+</tr>
+<tr>
+<td>默认归档前缀可复用量</td>
+<td class="right">3072个词元</td>
+<td class="right">0个词元</td>
+</tr>
+</tbody></table></div>
+<p>交互没有共享前缀。冷缓存始终按零命中算，预热的归档前缀假设常驻，忽略后续新写入。只改变这个条件就能对照路由的影响。按预计首段选路时，每发一条做两步。</p>
+<ol>
+<li>每台的预计首段时刻等于该台已排到的时刻，加10毫秒，再加未命中的输入词元数除以预填充速率。选较早者，一样早时选A。</li>
+<li>只更新被选中那台。把预计首段时刻加上输出上限除以占用预算速率，作为下一份工作最早开工的时刻。这是偏保守的容量预留，已经出首词后仍留足整份输出的时间，不能用它反推实际生成词元数或账单。</li>
+</ol>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">轮到谁</th>
+<th scope="col">A预计首段，毫秒</th>
+<th scope="col">H预计首段，毫秒</th>
+<th scope="col">派往</th>
+<th scope="col">更新后的A、H空闲时刻，毫秒</th>
+</tr></thead><tbody>
+<tr>
+<td>交互1</td>
+<td class="right">26</td>
+<td class="right">18</td>
+<td>H</td>
+<td>0、50</td>
+</tr>
+<tr>
+<td>交互2</td>
+<td class="right">26</td>
+<td class="right">68</td>
+<td>A</td>
+<td>90、50</td>
+</tr>
+<tr>
+<td>交互3</td>
+<td class="right">116</td>
+<td class="right">68</td>
+<td>H</td>
+<td>90、100</td>
+</tr>
+<tr>
+<td>交互4</td>
+<td class="right">116</td>
+<td class="right">118</td>
+<td>A</td>
+<td>180、100</td>
+</tr>
+<tr>
+<td>前16条交互都分好后，归档1</td>
+<td class="right">540＋10＋64＝614</td>
+<td class="right">500＋10＋128＝638</td>
+<td>A</td>
+<td>870、500</td>
+</tr>
+</tbody></table></div>
+<p>第4次派发时，较慢的A反而早2毫秒。第17次，A手上工作要晚40毫秒才结束，但少花64毫秒预填充，算下来赢24毫秒。再来一条同样的归档就不一定了，A的新位置已经被占住。</p>
+<h2>3 自己重放，先看分母</h2>
+<p>从课程根目录运行下面的标准库程序。它在内存中生成输入，不连接服务器，不读取真实请求。只想手算时，可直接对照下表。</p>
+<pre tabindex="0"><code>python3 -B 13-AI推理网关与流量治理/gateway_lab.py --show 17
+python3 -B 13-AI推理网关与流量治理/gateway_lab.py --policy 轮询
+python3 -B 13-AI推理网关与流量治理/gateway_lab.py --policy 优先命中
+python3 -B 13-AI推理网关与流量治理/gateway_lab.py --warm 无
+python3 -B 13-AI推理网关与流量治理/gateway_lab.py --warm AH
+python3 -B 13-AI推理网关与流量治理/gateway_lab.py --active A
+python3 -B 13-AI推理网关与流量治理/gateway_lab.py --active A --guard
+</code></pre>
+<p>默认比较预计首段。轮询从A开始轮流派发。优先命中先比较可复用长度，同长度再比预计首段。最后一行在H已经下线的基础上开启时限检查，预计迟到就退回，不占用服务台。退回属于入队后的决定，入口已经拒掉的620条另列。各行均从同一初始状态开始。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">场景</th>
+<th scope="col">A派发</th>
+<th scope="col">H派发</th>
+<th scope="col">交互按时</th>
+<th scope="col">归档按时</th>
+<th scope="col">迟到</th>
+<th scope="col">退回</th>
+</tr></thead><tbody>
+<tr>
+<td>默认</td>
+<td class="right">127</td>
+<td class="right">253</td>
+<td class="right">8</td>
+<td class="right">80</td>
+<td class="right">292</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>轮询</td>
+<td class="right">190</td>
+<td class="right">190</td>
+<td class="right">8</td>
+<td class="right">80</td>
+<td class="right">292</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>优先命中</td>
+<td class="right">145</td>
+<td class="right">235</td>
+<td class="right">8</td>
+<td class="right">73</td>
+<td class="right">299</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>无热缓存</td>
+<td class="right">162</td>
+<td class="right">218</td>
+<td class="right">8</td>
+<td class="right">80</td>
+<td class="right">292</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>两边预热</td>
+<td class="right">142</td>
+<td class="right">238</td>
+<td class="right">8</td>
+<td class="right">80</td>
+<td class="right">292</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>H下线</td>
+<td class="right">380</td>
+<td class="right">0</td>
+<td class="right">3</td>
+<td class="right">17</td>
+<td class="right">360</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>H下线并预判退回</td>
+<td class="right">83</td>
+<td class="right">0</td>
+<td class="right">3</td>
+<td class="right">80</td>
+<td class="right">0</td>
+<td class="right">297</td>
+</tr>
+</tbody></table></div>
+<p>每一行都能用两种算法核账。A派发加H派发加退回应当等于380。交互按时加归档按时加迟到加退回，再加入口拒绝620，应当等于1000。前一组按目的地分，后一组按结果分，把两组加在一起会重复计算。</p>
+<h2>4 先找反例，再给建议</h2>
+<p><strong>命中越多，归档就越快吗？</strong> 默认有41条归档送A，39条送H。优先命中把80条都派往有热前缀的A，末尾7条归档超过30秒。查看程序的逐条记录，对照最后一条按时归档与第一条迟到归档的排队时刻。缓存省下的是一次计算，排队影响的是后面每一条。</p>
+<p><strong>首段较早策略一定胜过轮询吗？</strong> 这两行的首段按时数相同。检查交互第9条，默认要到268毫秒，已经超过250毫秒。若只看交互按时数，改分流没有解决这次突发。若要判断尾延迟、完整率或显存成本，必须另采相应指标，不能从这张表宣称全面胜出。</p>
+<p><strong>退回之后达到100%了吗？</strong> H下线时，A串行接下380条，3条交互和17条归档按时。预判退回后，297条交互没有派发，腾出的时间让归档全部按时。已派发的83条确实全部按时，但按全部来访计算只有83÷1000＝8.3%。客服用户只得到3÷800＝0.375%的按时首段。按业务目标，这仍是严重的交互容量不足。</p>
+<p>这些场景中的迟到指预计首段超时，实验仍为其保留计算时间。真实客户端若主动取消，要加入第5章的回收事件。只有确认回收才能提前改写后续空闲时间。队列退回也要按第2章返还尚未使用的资源预留，按第6章查重。这里仅统计去向，没有执行持久结算。</p>
+<h2>5 迁移到两台八卡前，先写实验记录</h2>
+<p>把下面的假设换成测量值之前，不要根据模拟结果配置生产限额。只在独立、获准的测试环境做逐级对照。先单机低并发，再测两台联合分流。每次只改一个因素，保留失败请求。故障对照可从测试网关的可选列表去掉H，无需中断机器上的工作。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">先问什么</th>
+<th scope="col">怎样取得证据</th>
+<th scope="col">A100实测</th>
+<th scope="col">H200实测</th>
+</tr></thead><tbody>
+<tr>
+<td>同一份任务能否比较</td>
+<td>模型修订、精度、并行布局、引擎版本、实际可见卡数</td>
+<td>待测</td>
+<td>待测</td>
+</tr>
+<tr>
+<td>冷热差多少</td>
+<td>对齐输入、输出上限和到达顺序，记录实际可复用块数与预填充时间</td>
+<td>待测</td>
+<td>待测</td>
+</tr>
+<tr>
+<td>排队预测准不准</td>
+<td>按长短和卡型分组，看预测减实测的分布及超时位置</td>
+<td>待测</td>
+<td>待测</td>
+</tr>
+<tr>
+<td>请求有没有完整结束</td>
+<td>首段、末段、业务终止标记、失败分类及回收确认逐项对账</td>
+<td>待测</td>
+<td>待测</td>
+</tr>
+<tr>
+<td>什么时候必须停</td>
+<td>先定排队、错误和资源上限，触发时停止新增流量，确认在途清零</td>
+<td>待约定</td>
+<td>待约定</td>
+</tr>
+</tbody></table></div>
+<p>最后交付一页复盘。写明入口分母，列出两类请求各自的时限、按时数和未交付数，指出哪项结论受串行假设影响最大。再解释下一次如何实测该项，沿用<a href="12-AI-Infra-Benchmark与性能评测实战/15-五种工具的逐请求对账.md">逐请求对账</a>的时间边界。</p>
+<h2>6 最后一题，先写判断再运行</h2>
+<p>让A下线，保留H，只有A曾经预热。交互第一条要18毫秒，以后每条占用50毫秒。第几条交互会第一次迟到？怎么证明多出来的机器速度没有被当成真实成绩？</p>
+<p><strong>核对答案。</strong> 第5条在218毫秒，第6条在268毫秒，首次迟到的是第6条。用 <code>--active H --show 6</code> 核对，整批交互5条按时、归档56条按时。只能说在给定速率和串行假设下得到了这个结果。要比较实际硬件，把同一批合成请求分别送到两个隔离的测试副本，补齐上表的实测列。</p>
+<p><strong>面试追问。</strong> 两机合并的延迟统计改善了，哪个租户可能更难获得服务？先分别列两边的到达、拒绝、退回、迟到和按时数，再看同一批逻辑请求的时延。若大量长请求在入口被挡住，剩下的成功样本变短，单看成功样本会误判。</p>
+<p><a href="05-面试题收集/AI推理网关与流量治理追问.md">结课自测　八组面试追问</a></p>
+<footer><a href="#unit-07">上一节<br><strong>07 H200恢复了，为什么还要拦住大部分请求</strong></a><a href="05-面试题收集/AI推理网关与流量治理追问.md">复盘<br><strong>八组推理网关追问</strong></a></footer></article></main>
+<aside id="outline"><b>本节内容</b><nav aria-label="本节内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
+  document.title = title.textContent + ' · AI推理网关与流量治理';
+  headings = [...current.querySelectorAll('h2')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '节';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+
+;(()=>{
+const field=id=>document.getElementById(id);
+const value=id=>Number(field(id).value);
+const index=id=>field(id).selectedIndex;
+const pct=(n,d)=>d?Number((n*100/d).toFixed(2))+'%':'无样本';
+const row=(cells,tag)=>'<tr>'+cells.map(x=>'<'+tag+'>'+x+'</'+tag+'>').join('')+'</tr>';
+const explain=(title,headers,rows,note)=>'<strong>'+title+'</strong><div class="scroll" tabindex="0"><table><thead>'+
+ row(headers,'th')+'</thead><tbody>'+rows.map(v=>row(v,'td')).join('')+'</tbody></table></div><p>'+note+'</p>';
+const scenes=[[127, 253, 8, 80, 292, 0], [190, 190, 8, 80, 292, 0], [145, 235, 8, 73, 299, 0], [162, 218, 8, 80, 292, 0], [142, 238, 8, 80, 292, 0], [380, 0, 3, 17, 360, 0], [83, 0, 3, 80, 0, 297]];
+const calculations=[
+ ()=>{
+  const h=index('firstHost'),wait=value('gatewayMs'),queue=h?90:40,compute=h?30:55;
+  const sum=wait+queue+compute+45;
+  return explain('首段用时'+sum+'毫秒，'+(sum<=250?'还剩'+(250-sum)+'毫秒':'超过目标'+(sum-250)+'毫秒'),
+   ['用户在等什么','本段毫秒数'],[['网关排队',wait],['引擎排队',queue],['引擎处理',compute],['其他开销',45],['合计',sum]],
+   '两处排队占总等待的'+pct(wait+queue,sum)+'。只给引擎处理计时会漏掉'+(sum-compute)+'毫秒。');
+ },
+ ()=>{
+  const quotas=[['交互',800,600,Math.floor(153600/384),value('chatSlots')],['归档',200,120,Math.floor(value('batchBudget')/4608),100]];
+  const admit=quotas.map(([,n,r,t,s])=>Math.min(n,r,t,s)),sum=admit[0]+admit[1];
+  const rows=quotas.map(([name,n,r,t,s],i)=>[name,r,t,s,admit[i],n-admit[i]]);
+  return explain('入队'+sum+'条，入口拒绝'+(1000-sum)+'条',
+   ['租户','请求桶可付','词元桶可付','在途名额','入队','拒绝'],rows,
+   '合计预留'+(admit[0]*384+admit[1]*4608)+'个词元额度。'+(admit[1]?'三道上限中最小的一个决定本轮还能接几条。':'单条归档就需要4608，等到满桶也付不起。'));
+ },
+ ()=>{
+  const turns=value('rounds'),clear=index('carry');
+  const rows=[['交互',300,12,3],['归档',80,6,24]].map(([name,remaining,add,cost])=>{
+   let balance=0,sent=0;
+   for(let i=0;i<turns&&remaining;i++){
+    balance+=add;
+    const n=Math.min(remaining,Math.floor(balance/cost));
+    sent+=n;remaining-=n;balance-=n*cost;
+    if(clear||!remaining)balance=0;
+   }
+   return [name,sent,sent*cost,balance,remaining];
+  });
+  const work=rows[0][2]+rows[1][2];
+  return explain('交互已发'+rows[0][1]+'条，归档已发'+rows[1][1]+'条',
+   ['队列','已派发','消耗单位','余额','等待条数'],rows,
+   '归档占已发工作量的'+pct(rows[1][2],work)+'。'+(clear?'每轮都清零，归档队列永远攒不够24。':'两边都有积压时才按权重分配。轮次不等于毫秒数。'));
+ },
+ ()=>{
+  const wait=value('aWork')/0.5,eligible=value('aBlocks')>=96,budget=value('timeLeft');
+  const a=wait+64+10,h=40+128+10,best=eligible?Math.min(a,h):h;
+  const decision=!eligible?'仅H200有空间':a===h?'两边同速':(a<h?'A100':'H200')+'早'+Math.abs(a-h)+'毫秒';
+  return explain(decision+'，'+(best<=budget?'满足剩余预算':'仍迟到'+(best-budget)+'毫秒'),
+   ['副本','排队毫秒','预填充毫秒','额外块数','预计首段毫秒'],
+   [['A100',wait,64,96,eligible?a:'空间不足'],['H200',40,128,288,h]],
+   '每块16个位置。先排除放不下的副本，最快合格路径还需'+best+'毫秒。已花的时间不能重置。');
+ },
+ ()=>{
+  const out=value('writeBytes'),n=value('ticks'),rows=[];
+  let used=0,paused=false;
+  for(let i=1;i<=n;i++){
+   const input=paused?0:Math.min(1024,4096-used),sent=Math.min(out,used+input),before=paused;
+   used+=input-sent;
+   if(used>=3072)paused=true;
+   else if(used<=1024)paused=false;
+   if(i===1||i===n||before!==paused)rows.push([i,input,sent,used,paused?'暂停':'读取']);
+  }
+  return explain('第'+n+'轮后积压'+used+'字节，下一轮'+(paused?'暂停读取':'允许读取'),
+   ['轮次','读入','写出','剩余字节','下轮动作'],rows,
+   '只列首轮、水位触发变化的轮次和所选轮。停止读上游后，仍要看引擎的退出确认才能判断计算是否停止。');
+ },
+ ()=>{
+  const proof=index('attempt'),limit=value('deadlineMs'),second=value('secondMs'),left=limit-400;
+  const total=400+second;
+  const decision=proof===2?'已提交响应，不能拼接另一份回答':proof===1?'先查原尝试，不能直接重发':
+   left<0?'前一步已经耗尽预算':total>limit?'预计超时，停止改派':'可评估改派，余'+(limit-total)+'毫秒';
+  return explain(decision,['核对项目','毫秒'],
+   [['扣除准入与返回后，首次联系最多可用',limit-160],['首次联系实际用时',205],['若退避后交给H200，剩余预算',Math.max(0,left)],['若完成两次尝试，预计首段到达',total]],
+   '先检查第一次尝试的状态，再算时限。表中第二次尝试仅作推演。'+(limit<365?'首次联系时就应缩短超时，不能一直等到205毫秒。':'首段时限从第一次发起开始计算。'));
+ },
+ ()=>{
+  const [bad,n]=[[6,20],[5,20],[4,20],[2,2]][index('failures')],d=value('pending');
+  const open=n>=20&&4*bad>=n,h=open?0:8,accepted=Math.min(d,5+h);
+  return explain('H200路径故障率'+pct(bad,n)+'，'+(open?'打开断路器':n<20?'样本不足，保持观察':'未触及阈值'),
+   ['副本','原上限','已占用','可接新请求'],[['A100',9,4,5],['H200',14,6,h],['合计',23,10,5+h]],
+   '可再派发'+accepted+'条，另有'+(d-accepted)+'条无法按期安排。隔离某台机器时，原先已发出的任务仍要分别跟踪。');
+ },
+ ()=>{
+  const [a,h,chat,batch,late,back]=scenes[index('scenario')],good=chat+batch;
+  const counts=[1000,380,a+h],base=index('scopeCount');
+  return explain('按时返回首段'+good+'条，占所选分母的'+pct(good,counts[base]),
+   ['范围','总数','按时首段','比例'],['全部到达','获准排队','实际派发'].map((name,i)=>[name,counts[i],good,pct(good,counts[i])]),
+   'A100派发'+a+'条，H200派发'+h+'条。交互按时'+chat+'条，归档按时'+batch+'条，迟到'+late+'条，预判退回'+back+'条。入口拒绝另计620条。首段按时不保证整次回答成功。');
+ }
+];
+document.querySelectorAll('.compile').forEach((panel,i)=>{
+ const refresh=()=>{panel.querySelector('.answer').innerHTML=calculations[i]()};
+ panel.addEventListener('change',refresh);
+ panel.querySelector('button').onclick=()=>{panel.querySelectorAll('select').forEach(s=>s.selectedIndex=0);refresh()};
+ refresh();
+});
+})();
+</script>
+</body></html>
