@@ -35,7 +35,8 @@
 "10-智算存储与数据基础设施",
 "11-机器学习与深度学习基础",
 "12-AI-Infra-Benchmark与性能评测实战",
-"13-AI推理网关与流量治理"
+"13-AI推理网关与流量治理",
+"14-大模型推理平台架构"
 ],
 "criteria":[
 "学习动机",
@@ -84,7 +85,8 @@
 18,
 19,
 20,
-24
+24,
+25
 ],
 [
 21,
@@ -217,6 +219,11 @@
 "AI推理网关与流量治理",
 "请求入口和千条请求演练",
 "按词元预算决定能接多少，比较两台八卡的排队和缓存，再检查断连后的资源回收。"
+],
+[
+"大模型推理平台架构",
+"从两个推理引擎开始和双机发布",
+"从清单追到可接流量的端点，分别核算四卡扩容、试用比例和旧版回退容量。"
 ]
 ],
 "types":[
@@ -271,7 +278,7 @@
 "用 Linux ps 读懂进程快照",
 "带到线上"
 ],
-"x":"TPS Python asyncio Linux 调度 首字",
+"x":"TPS Python asyncio Linux 端点 调度 首字",
 "r":"",
 "pre":[],
 "a":[
@@ -1830,7 +1837,7 @@
 "回到两条工单，前缀复用该停在哪一步",
 "固定大小到底固定在哪里"
 ],
-"x":"A100 H200 TPS Python 词元预算 显存 分块 注意力 缓存 预填充 解码 投机解码 SpeculativeDecoding",
+"x":"A100 H200 TPS Python 冷启动 词元预算 显存 分块 注意力 缓存 预填充 解码 投机解码 SpeculativeDecoding",
 "r":"",
 "pre":[
 "02-知识点/K06.md"
@@ -1876,7 +1883,7 @@
 "路由应该追着缓存跑吗",
 "两台八卡的验收记录怎么填"
 ],
-"x":"A100 H200 BF16 GQA KV-Cache TPS SLO vLLM SGLang Python 路由 调度 抢占 显存 分块 注意力 推理 缓存 预填充 解码 首词元 投机解码 SpeculativeDecoding",
+"x":"A100 H200 BF16 GQA KV-Cache TPS SLO vLLM SGLang Python 冷启动 路由 调度 抢占 显存 分块 注意力 推理 缓存 预填充 解码 首词元 投机解码 SpeculativeDecoding",
 "r":"推理性能优化.html#unit-01",
 "pre":[
 "02-知识点/K06.md"
@@ -2018,7 +2025,7 @@
 "从两个调度器里查交接进度",
 "两台八卡上先测哪三件事"
 ],
-"x":"A100 H200 BF16 TTFT TPS vLLM SGLang Python Scheduler 路由 取消 重试 调度 显存 分片 分块 注意力 推理 缓存 预填充 解码 吞吐 首字 首词元",
+"x":"A100 H200 BF16 TTFT TPS vLLM SGLang Python Scheduler 冷启动 路由 取消 重试 调度 显存 分片 分块 注意力 推理 缓存 预填充 解码 吞吐 首字 首词元",
 "r":"推理性能优化.html#unit-03",
 "pre":[
 "02-知识点/K07.md",
@@ -2065,7 +2072,7 @@
 "把缓存池接回去",
 "换一道题，暂时把程序盖住"
 ],
-"x":"Transformer L2 TPS Python PyTorch 调度 显存 带宽 分块 缓存 预填充 解码",
+"x":"Transformer L2 TPS Python PyTorch 端点 调度 显存 带宽 分块 缓存 预填充 解码",
 "r":"",
 "pre":[
 "02-知识点/K07.md"
@@ -2318,7 +2325,7 @@
 "5 让三种方案回答同一批工单",
 "6 换成真实的A100和H200，先改什么"
 ],
-"x":"A100 H200 SM BF16 TPS vLLM SGLang Python 路由 重试 显存 分片 注意力 推理 缓存 压测 拓扑 预填充 解码 吞吐 首词元 异构",
+"x":"A100 H200 SM BF16 TPS vLLM SGLang Python 冷启动 路由 重试 显存 分片 注意力 推理 缓存 压测 拓扑 预填充 解码 吞吐 首词元 异构",
 "r":"推理性能优化.html#unit-06",
 "pre":[
 "02-知识点/K09.md",
@@ -2465,7 +2472,7 @@
 "6. 再省几次启动，会不会放不下KV",
 "7. 两台八卡怎样区分编译收益和重放收益"
 ],
-"x":"A100 H200 CUDA BF16 TPS vLLM SGLang Python PyTorch Scheduler Profiler 调度 抢占 显存 注意力 推理 缓存 解码",
+"x":"A100 H200 CUDA BF16 TPS vLLM SGLang Python PyTorch Scheduler Profiler 冷启动 调度 抢占 显存 注意力 推理 缓存 解码",
 "r":"推理性能优化.html#unit-05",
 "pre":[
 "02-知识点/K10.md",
@@ -2769,7 +2776,7 @@
 "用 vLLM 的调度事件把 500 ms 排队找出来",
 "结课项目　这次加一张卡有用吗"
 ],
-"x":"TTFT TPS vLLM Python Kubernetes Kubelet 路由 取消 调度 抢占 推理 缓存 预填充 吞吐 K8s",
+"x":"TTFT TPS vLLM Python Kubernetes Kubelet 冷启动 路由 取消 调度 抢占 推理 缓存 预填充 吞吐 K8s",
 "r":"",
 "pre":[
 "02-知识点/K09.md",
@@ -3673,7 +3680,7 @@
 "6　传64MiB至少要等多久",
 "7　不连服务器也能验证"
 ],
-"x":"A100 H200 PCIe GPUDirect RDMA InfiniBand NCCL ECN PFC TPS Inf Python Linux 重试 显存 带宽 梯度 分块 集合通信 IB卡",
+"x":"A100 H200 PCIe GPUDirect RDMA InfiniBand NCCL ECN PFC TPS Inf Python Linux 端点 重试 显存 带宽 梯度 分块 集合通信 IB卡",
 "r":"",
 "pre":[
 "02-知识点/K09.md",
@@ -4570,6 +4577,15 @@
 "329　第12章　八张卡空着，推理服务却发不出新版",
 "330　K16实战｜排查一个四卡作业，从没创建Pod到四张卡都能计算",
 "331　沿着训练任务查到第一步梯度",
+"332　01 两个引擎都能回话了，为什么还需要平台",
+"333　02 列表里已经有r8，为什么还不能把help-chat切过去",
+"334　03 创建超时以后，四张卡上到底跑了几份模型",
+"335　04 明明还有四张空卡，为什么起不来一份服务",
+"336　05 两个副本，为什么网关查到了三条地址记录",
+"337　06 同一个聊天接口，换台机器为什么就报错",
+"338　07 第60秒加上了一份副本，为什么到第120秒才追平",
+"339　08 两台机器放了三种模型，来了第四种先挪谁",
+"340　09 新版只接一成流量，为什么回退时仍会过载",
 "阶段复盘"
 ]
 },
@@ -4580,38 +4596,38 @@
 "b":0,
 "d":0,
 "h":[
-"332　监控排障01　八张A100只剩七条曲线，先查哪一层？",
-"333　监控排障02　两台机器都显示利用率99%，为什么一台只交付一半结果？",
-"334　监控排障03　看板只有七条线，数据是在哪一步丢的？",
-"335　监控排障04　H机八张卡都在忙，为什么用户等了一秒还没见字？",
-"336　监控排障05　训练每步多等40毫秒，怎么查出慢在网卡还是某个进程？",
-"337　监控排障06　十六个进程都活着，为什么训练卡在第860步？",
-"338　监控排障07　A机少了一张卡，最后一次Xid是79，能判断该换哪块硬件吗？",
-"339　监控排障08　A机的微调容器重启了，应该加显存还是加主机内存？",
-"340　监控排障09　怎样搭一块半夜也看得懂的双机看板？",
-"341　监控排障10　故障处理手册｜从一条告警到可以交班",
-"342　K15实战｜接手两台八卡服务器的第一班",
-"343　第01章　信创迁移先验哪一层",
-"344　第02章　两边都是64位，程序为什么启动不了",
-"345　第03章　六类国产CPU，先给分词服务选一台",
-"346　第04章　整机写着支持十四张卡，能装八张双宽卡吗",
-"347　第05章　交接单只写了麒麟，还能复现这次部署吗",
-"348　K03 国产智算卡实物图册",
-"349　K03国产智算卡的架构和生态 · 同一个模型换张卡，哪里会先出问题",
-"350　K03 国产智算卡内部结构　从一张面单追到九种配置",
-"351　K03 国产通用GPU的卡内结构｜一块板，两颗裸晶，程序该分几份",
-"352　K03选卡实战　国产通用GPU怎么选",
-"353　第06章　国产加速卡选型，从一份放不下的缓存算起",
-"354　第07章　同一行模型代码，换卡以后交给谁算",
-"355　第08章　读权重和传梯度，为什么都在等同一个端口",
-"356　第09章　迁完三行数据，为什么只能查到两件包裹？",
-"357　第10章　换掉一个分词扩展，为什么镜像得重新构建？",
-"358　第11章　镜像能启动，为什么Pod仍然拿不到加速卡？",
-"359　第12章　昇腾节点上第一个正确的回答",
-"360　第13章　少返回两条请求，P95反而变好了",
-"361　第14章　查件助手迁移当天，谁能决定切换流量？",
-"362　推理服务从英伟达迁到国产卡，第一条请求怎样验",
-"363　五门课联合实战｜一批工单交给8张A100、8张H200，还是两机一起跑？",
+"341　监控排障01　八张A100只剩七条曲线，先查哪一层？",
+"342　监控排障02　两台机器都显示利用率99%，为什么一台只交付一半结果？",
+"343　监控排障03　看板只有七条线，数据是在哪一步丢的？",
+"344　监控排障04　H机八张卡都在忙，为什么用户等了一秒还没见字？",
+"345　监控排障05　训练每步多等40毫秒，怎么查出慢在网卡还是某个进程？",
+"346　监控排障06　十六个进程都活着，为什么训练卡在第860步？",
+"347　监控排障07　A机少了一张卡，最后一次Xid是79，能判断该换哪块硬件吗？",
+"348　监控排障08　A机的微调容器重启了，应该加显存还是加主机内存？",
+"349　监控排障09　怎样搭一块半夜也看得懂的双机看板？",
+"350　监控排障10　故障处理手册｜从一条告警到可以交班",
+"351　K15实战｜接手两台八卡服务器的第一班",
+"352　第01章　信创迁移先验哪一层",
+"353　第02章　两边都是64位，程序为什么启动不了",
+"354　第03章　六类国产CPU，先给分词服务选一台",
+"355　第04章　整机写着支持十四张卡，能装八张双宽卡吗",
+"356　第05章　交接单只写了麒麟，还能复现这次部署吗",
+"357　K03 国产智算卡实物图册",
+"358　K03国产智算卡的架构和生态 · 同一个模型换张卡，哪里会先出问题",
+"359　K03 国产智算卡内部结构　从一张面单追到九种配置",
+"360　K03 国产通用GPU的卡内结构｜一块板，两颗裸晶，程序该分几份",
+"361　K03选卡实战　国产通用GPU怎么选",
+"362　第06章　国产加速卡选型，从一份放不下的缓存算起",
+"363　第07章　同一行模型代码，换卡以后交给谁算",
+"364　第08章　读权重和传梯度，为什么都在等同一个端口",
+"365　第09章　迁完三行数据，为什么只能查到两件包裹？",
+"366　第10章　换掉一个分词扩展，为什么镜像得重新构建？",
+"367　第11章　镜像能启动，为什么Pod仍然拿不到加速卡？",
+"368　第12章　昇腾节点上第一个正确的回答",
+"369　第13章　少返回两条请求，P95反而变好了",
+"370　第14章　查件助手迁移当天，谁能决定切换流量？",
+"371　推理服务从英伟达迁到国产卡，第一条请求怎样验",
+"372　五门课联合实战｜一批工单交给8张A100、8张H200，还是两机一起跑？",
 "阶段复盘"
 ]
 },
@@ -5260,7 +5276,7 @@
 "第四关　从各一张卡到各八张卡",
 "第五关　用一组反例决定查哪里"
 ],
-"x":"A100 H200 Ampere Hopper GPUDirect RDMA RoCEv2 NCCL AllReduce CUDA L2 SM ITL TPS Inf Python Linux 调度 显存 带宽 梯度 拓扑 集合通信 吞吐 RoCE",
+"x":"A100 H200 Ampere Hopper GPUDirect RDMA RoCEv2 NCCL AllReduce CUDA L2 SM ITL TPS Inf Python Linux 端点 调度 显存 带宽 梯度 拓扑 集合通信 吞吐 RoCE",
 "r":"",
 "pre":[
 "02-知识点/K17.md"
@@ -5577,7 +5593,7 @@
 "第四轮，分别扩大到8张A100和8张H200",
 "第五轮，决定交付哪份权重"
 ],
-"x":"A100 H200 Tree Transformer CUDA SM BF16 TPS Loss Python PyTorch DDP FSDP LoRA QLoRA SFT AdamW 显存 梯度 分片 注意力 量化 拓扑 断点 吞吐 首字",
+"x":"A100 H200 Tree Transformer CUDA SM BF16 TPS Loss Python PyTorch DDP FSDP LoRA QLoRA SFT AdamW 冷启动 显存 梯度 分片 注意力 量化 拓扑 断点 吞吐 首字",
 "r":"",
 "pre":[
 "02-知识点/K14.md"
@@ -6740,6 +6756,7 @@
 "复制快了一倍，首段怎么反而慢了",
 "能把一个分数追到哪一步",
 "网关接了请求，谁负责收尾",
+"从两个引擎到统一推理平台",
 "怎样给自己打分",
 "给面试官演示一次改错",
 "连续追问怎么练",
@@ -6962,6 +6979,24 @@
 "基础题，先看证明材料覆盖了什么",
 "深入题，把一次成功拆成能复验的条件",
 "实战题，决定这批请求能不能交接"
+]
+},
+{
+"k":"05-面试题收集/大模型推理平台架构追问.md",
+"t":"大模型推理平台架构，九组面试追问",
+"m":5,
+"b":2,
+"d":21,
+"h":[
+"第1题　同一个发布按钮，两个网关为什么给出不同结果",
+"第2题　只改了停止标记，原来的验收还管用吗",
+"第3题　要求缩成一份，为什么刚退掉的副本又出现了",
+"第4题　同机四张卡都分到了，为什么第九条请求放不下",
+"第5题　一份模型副本多出一条网络路径，容量翻倍吗",
+"第6题　客户端收到了完整的流，为什么表单仍然填不进去",
+"第7题　扩容按钮刚按下，高峰就过去了",
+"第8题　聊天和向量服务各占各的卡，为什么还会互相拖慢",
+"第9题　回退后的总容量够，为什么还有一类请求接不下"
 ]
 },
 {
@@ -7210,7 +7245,7 @@
 "从晶圆上挑出能用的裸片",
 "把制造数据带回两台八卡服务器"
 ],
-"x":"A100 H200 Ampere Hopper Ring L2 SM MLA TPS OOM 断点",
+"x":"A100 H200 Ampere Hopper Ring L2 SM MLA TPS OOM 端点 断点",
 "r":"硬件课程.html#unit-1",
 "pre":[
 "06-智算硬件与系统架构/01-半导体与芯片制造/01-从硅到晶体管和逻辑门.md"
@@ -8053,7 +8088,7 @@
 "把64MiB沿原路走一遍",
 "看得见同一颗交换芯片，为何还可能绕路"
 ],
-"x":"A100 PCIe NVSwitch GPUDirect RDMA CUDA L2 SM TPS Linux 显存 拓扑 集合通信",
+"x":"A100 PCIe NVSwitch GPUDirect RDMA CUDA L2 SM TPS Linux 端点 显存 拓扑 集合通信",
 "r":"硬件课程.html#unit-28",
 "pre":[
 "06-智算硬件与系统架构/08-PCIe与GPU互连/02-从一对差分线到PCIe链路.md"
@@ -8450,7 +8485,7 @@
 "为什么要在缓存填满之前发",
 "为什么远处没有拥塞的流也会停"
 ],
-"x":"A100 H200 InfiniBand ECN PFC DCQCN L2 MLA TPS Inf Linux OOM 调度 带宽 梯度 分块 缓存 IB卡",
+"x":"A100 H200 InfiniBand ECN PFC DCQCN L2 MLA TPS Inf Linux OOM 端点 调度 带宽 梯度 分块 缓存 IB卡",
 "r":"硬件课程.html#unit-38",
 "pre":[
 "06-智算硬件与系统架构/09-智算网络与RDMA/07-交换机里的队列怎样变长.md"
@@ -8487,7 +8522,7 @@
 "已经降速，为什么还会收到PFC",
 "把证据按发收方向摆好"
 ],
-"x":"A100 H200 RDMA RoCEv2 ECN PFC DCQCN Ring SM MLA TPS Linux 显存 带宽 梯度 量化 缓存 RoCE",
+"x":"A100 H200 RDMA RoCEv2 ECN PFC DCQCN Ring SM MLA TPS Linux 端点 显存 带宽 梯度 量化 缓存 RoCE",
 "r":"硬件课程.html#unit-39",
 "pre":[
 "06-智算硬件与系统架构/09-智算网络与RDMA/08-PFC怎样让上一跳暂停.md"
@@ -8743,7 +8778,7 @@
 "能读出型号，为什么还不能操作设备",
 "交给Linux以后，怎样核对这次启动"
 ],
-"x":"A100 H200 PCIe NVSwitch GPUDirect RDMA CUDA TPS Inf Linux Ubuntu BIOS BMC 重试 显存 梯度 拓扑",
+"x":"A100 H200 PCIe NVSwitch GPUDirect RDMA CUDA TPS Inf Linux Ubuntu BIOS BMC 端点 冷启动 重试 显存 梯度 拓扑",
 "r":"硬件课程.html#unit-46",
 "pre":[
 "06-智算硬件与系统架构/10-智算集群与数据中心/02-BMC怎样在主机外观察服务器.md"
@@ -9080,7 +9115,7 @@
 "第一次真正的参数更新",
 "一张卡出错后，为什么另一个Pod也要看"
 ],
-"x":"A100 H200 NUMA RDMA NCCL AllGather MLA TPS PyTorch DDP SGD Kubernetes Scheduler Kubelet Device-Plugin MIG Volcano Gang-Scheduling 准入 调度 显存 梯度 反向传播 拓扑 吞吐 K8s",
+"x":"A100 H200 NUMA RDMA NCCL AllGather MLA TPS PyTorch DDP SGD Kubernetes Scheduler Kubelet Device-Plugin MIG Volcano Gang-Scheduling 端点 准入 调度 显存 梯度 反向传播 拓扑 吞吐 K8s",
 "r":"硬件课程.html#unit-55",
 "pre":[
 "06-智算硬件与系统架构/10-智算集群与数据中心/11-Gang-Scheduling为什么要等两个Pod.md"
@@ -9253,7 +9288,7 @@
 "实验四，实机先看设备身份，再看传输方向",
 "试着读一组不太好解释的数字"
 ],
-"x":"A100 H200 PCIe NUMA GPUDirect RDMA InfiniBand NCCL CUDA L2 SM TPS Benchmark Inf Python Linux 显存 带宽 分块 拓扑 吞吐 IB卡",
+"x":"A100 H200 PCIe NUMA GPUDirect RDMA InfiniBand NCCL CUDA L2 SM TPS Benchmark Inf Python Linux 端点 显存 带宽 分块 拓扑 吞吐 IB卡",
 "r":"硬件课程.html#unit-34",
 "pre":[
 "06-智算硬件与系统架构/12-A100与H200实战实验室/02-顺着一条指令核对两台八卡服务器.md"
@@ -9289,7 +9324,7 @@
 "实验三，拆开两次相同的31毫秒",
 "实验四，决定在两台机器上测什么"
 ],
-"x":"A100 H200 NVLink RDMA RoCEv2 InfiniBand NCCL ECN PFC DCQCN AllReduce ReduceScatter Ring Tree TPS Inf Python 显存 带宽 梯度 反向传播 分块 拓扑 集合通信 吞吐 RoCE IB卡",
+"x":"A100 H200 NVLink RDMA RoCEv2 InfiniBand NCCL ECN PFC DCQCN AllReduce ReduceScatter Ring Tree TPS Inf Python 端点 显存 带宽 梯度 反向传播 分块 拓扑 集合通信 吞吐 RoCE IB卡",
 "r":"硬件课程.html#unit-44",
 "pre":[
 "06-智算硬件与系统架构/12-A100与H200实战实验室/03-核对两台八卡服务器的跨机路径.md"
@@ -9326,7 +9361,7 @@
 "实验四，面板里有曲线，任务到底走到了哪里",
 "实验五，验证第一次更新，并确认工作负载已经结束"
 ],
-"x":"A100 H200 NUMA NVLink NCCL AllReduce AllGather ReduceScatter Ring CUDA TPS Python PyTorch DCGM Kubernetes kubectl GPU-Operator Device-Plugin MIG MPS Volcano 准入 调度 抢占 梯度 反向传播 缓存 拓扑 K8s",
+"x":"A100 H200 NUMA NVLink NCCL AllReduce AllGather ReduceScatter Ring CUDA TPS Python PyTorch DCGM Kubernetes kubectl GPU-Operator Device-Plugin MIG MPS Volcano 端点 准入 调度 抢占 梯度 反向传播 缓存 拓扑 K8s",
 "r":"硬件课程.html#unit-56",
 "pre":[
 "06-智算硬件与系统架构/12-A100与H200实战实验室/04-还原双机十六卡的一轮梯度同步.md"
@@ -9658,7 +9693,7 @@
 "有交换机时，沿一个出口读三张表",
 "自测，主备切换后旧任务能跑，新任务却起不来"
 ],
-"x":"A100 H200 RDMA RoCEv2 InfiniBand Ring L2 SM TPS Inf ATen Linux 路由 带宽 梯度 拓扑 吞吐 RoCE IB卡",
+"x":"A100 H200 RDMA RoCEv2 InfiniBand Ring L2 SM TPS Inf ATen Linux 端点 路由 带宽 梯度 拓扑 吞吐 RoCE IB卡",
 "r":"硬件课程.html#unit-62",
 "pre":[
 "06-智算硬件与系统架构/13-智算网络与高速互连实战/05-从GPU找到物理网口.md"
@@ -9803,7 +9838,7 @@
 "报障三，报错的是网络，迟到的却是数据",
 "留给下一班的五行记录"
 ],
-"x":"RoCEv2 NCCL ECN PFC AllReduce Ring SM MLA TPS Xid 路由 重试 调度 显存 带宽 分片 集合通信 解码 吞吐 RoCE",
+"x":"RoCEv2 NCCL ECN PFC AllReduce Ring SM MLA TPS Xid 端点 路由 重试 调度 显存 带宽 分片 集合通信 解码 吞吐 RoCE",
 "r":"硬件课程.html#unit-66",
 "pre":[
 "06-智算硬件与系统架构/13-智算网络与高速互连实战/09-从八条链路到十六卡集合通信.md"
@@ -9967,7 +10002,7 @@
 "多一个Pod，多了哪些准备工作",
 "把一份启动失败缩小到两行代码"
 ],
-"x":"H200 TPS Inf Python Linux CNI Docker containerd runc Kubernetes kubectl Kubelet 路由 重试 缓存 K8s",
+"x":"H200 TPS Inf Python Linux CNI Docker containerd runc Kubernetes kubectl Kubelet 端点 路由 重试 缓存 K8s",
 "r":"容器与云原生课程.html#ch04",
 "pre":[
 "07-容器与云原生基础设施/03-把服务打成镜像.md"
@@ -10074,7 +10109,7 @@
 "看见三个Pod，先别删多出来的那个",
 "哪些程序适合跟着这个模板一起重启"
 ],
-"x":"MLA TPS Inf Namespace Kubernetes Kubelet 重试 显存 梯度 分片 推理 K8s",
+"x":"MLA TPS Inf Namespace Kubernetes Kubelet 端点 冷启动 重试 显存 梯度 分片 推理 K8s",
 "r":"容器与云原生课程.html#ch07",
 "pre":[
 "07-容器与云原生基础设施/06-Kubernetes控制面.md"
@@ -10114,7 +10149,7 @@
 "从A机到H机还有一段路",
 "一个容易误导人的成功结果"
 ],
-"x":"RDMA MLA TPS Inf Python Linux CNI Namespace Kubernetes kubectl 路由 分片 推理 K8s",
+"x":"RDMA MLA TPS Inf Python Linux CNI Namespace Kubernetes kubectl 端点 路由 分片 推理 K8s",
 "r":"容器与云原生课程.html#ch08",
 "pre":[
 "07-容器与云原生基础设施/07-工作负载与配置.md"
@@ -10232,7 +10267,7 @@
 "回退前算一次容量",
 "队列变长，扩容多久才能起作用"
 ],
-"x":"A100 H200 TPS Inf Kubernetes kubectl MPS 准入 调度 解码 首词元 K8s",
+"x":"A100 H200 TPS Inf Kubernetes kubectl MPS 端点 准入 调度 解码 首词元 K8s",
 "r":"容器与云原生课程.html#ch11",
 "pre":[
 "07-容器与云原生基础设施/10-调度器如何选节点.md"
@@ -10272,7 +10307,7 @@
 "为什么发布结束，双机训练还得等",
 "最后一张验收单"
 ],
-"x":"A100 H200 GPUDirect RDMA NCCL SM Tensor-Parallel MLA TPS Inf vLLM Python PyTorch Tensor DDP Namespace Kubernetes GPU-Operator MIG MPS Volcano Kueue 准入 路由 重试 调度 显存 梯度 分片 推理 缓存 共享内存 K8s",
+"x":"A100 H200 GPUDirect RDMA NCCL SM Tensor-Parallel MLA TPS Inf vLLM Python PyTorch Tensor DDP Namespace Kubernetes GPU-Operator MIG MPS Volcano Kueue 冷启动 准入 路由 重试 调度 显存 梯度 分片 推理 缓存 共享内存 K8s",
 "r":"容器与云原生课程.html#ch12",
 "pre":[
 "07-容器与云原生基础设施/11-发布与集群运维.md"
@@ -10639,7 +10674,7 @@
 "作业刚换了，曲线应该算到谁头上",
 "把第八条曲线找回来"
 ],
-"x":"A100 H200 TPS DCGM Kubernetes Kubelet Device-Plugin MIG Prometheus Grafana 调度 显存 缓存 掉卡 K8s",
+"x":"A100 H200 TPS DCGM Kubernetes Kubelet Device-Plugin MIG Prometheus Grafana 端点 服务发现 调度 显存 缓存 掉卡 K8s",
 "r":"GPU集群可观测性与生产排障.html#ch01",
 "pre":[
 "02-知识点/K11.md",
@@ -10714,7 +10749,7 @@
 "计数器为什么要先求速度，再按服务相加",
 "查询步长和告警时钟为什么会打架"
 ],
-"x":"A100 TPS vLLM DCGM Prometheus Grafana 路由 取消 显存 缓存",
+"x":"A100 TPS vLLM DCGM Prometheus Grafana 端点 服务发现 路由 取消 显存 缓存",
 "r":"GPU集群可观测性与生产排障.html#ch03",
 "pre":[
 "07-容器与云原生基础设施/GPU集群可观测性与生产排障/02-GPU性能指标.md"
@@ -10825,7 +10860,7 @@
 "如果第412行只有十五份，下一步查什么",
 "怎样证明这次修复真的生效"
 ],
-"x":"A100 H200 NCCL AllReduce CUDA SM TPS PyTorch MPS Prometheus 重试 调度 梯度 分片 检查点",
+"x":"A100 H200 NCCL AllReduce CUDA SM TPS PyTorch MPS Prometheus 端点 重试 调度 梯度 分片 检查点",
 "r":"GPU集群可观测性与生产排障.html#ch06",
 "pre":[
 "07-容器与云原生基础设施/GPU集群可观测性与生产排障/05-NCCL通信瓶颈.md"
@@ -10862,7 +10897,7 @@
 "另一种现场，显存错误能否限制在一个应用里",
 "什么时候能交还八张卡"
 ],
-"x":"A100 H200 PCIe NAND CUDA SM TPS NaN Linux DCGM Kubernetes Kubelet Device-Plugin Xid 重试 调度 显存 推理 检查点 掉卡 K8s",
+"x":"A100 H200 PCIe NAND CUDA SM TPS NaN Linux DCGM Kubernetes Kubelet Device-Plugin Xid 服务发现 重试 调度 显存 推理 检查点 掉卡 K8s",
 "r":"GPU集群可观测性与生产排障.html#ch07",
 "pre":[
 "07-容器与云原生基础设施/GPU集群可观测性与生产排障/06-训练卡死.md"
@@ -10935,7 +10970,7 @@
 "十二条告警如何决定下一步",
 "怎么验收这套监控"
 ],
-"x":"PCIe NVLink InfiniBand SM TTFT TPS SLO Inf vLLM Tensor S3 Linux DCGM Namespace Kubernetes kubectl MIG MPS Prometheus Grafana Xid OOM 路由 重试 抢占 显存 缓存 预填充 吞吐 首词元 K8s IB卡",
+"x":"PCIe NVLink InfiniBand SM TTFT TPS SLO Inf vLLM Tensor S3 Linux DCGM Namespace Kubernetes kubectl MIG MPS Prometheus Grafana Xid OOM 服务发现 路由 重试 抢占 显存 缓存 预填充 吞吐 首词元 K8s IB卡",
 "r":"GPU集群可观测性与生产排障.html#ch09",
 "pre":[
 "07-容器与云原生基础设施/GPU集群可观测性与生产排障/08-显存和主机OOM.md"
@@ -10976,7 +11011,7 @@
 "十分钟交班演练　看板断了一截，训练也停了",
 "交班只保留能复核的结论"
 ],
-"x":"A100 H200 PCIe NCCL CUDA SM TTFT TPS SLO Inf vLLM DCGM Kubernetes kubectl Prometheus Grafana Xid OOM 限流 路由 取消 重试 调度 抢占 显存 带宽 推理 缓存 集合通信 检查点 预填充 吞吐 首词元 掉卡 训练卡死 K8s",
+"x":"A100 H200 PCIe NCCL CUDA SM TTFT TPS SLO Inf vLLM DCGM Kubernetes kubectl Prometheus Grafana Xid OOM 端点 服务发现 限流 路由 取消 重试 调度 抢占 显存 带宽 推理 缓存 集合通信 检查点 预填充 吞吐 首词元 掉卡 训练卡死 K8s",
 "r":"GPU集群可观测性与生产排障.html#ch10",
 "pre":[
 "07-容器与云原生基础设施/GPU集群可观测性与生产排障/09-监控看板与告警规则.md"
@@ -11400,7 +11435,7 @@
 "为什么同一个字段会有人抢着改",
 "在电脑上亲眼看到两条请求"
 ],
-"x":"A100 H200 Ring L2 Tensor-Parallel MLA RoPE TPS Inf vLLM Python Tensor Linux Docker containerd Namespace Kubernetes kubectl etcd Kubelet 准入 重试 调度 推理 缓存 K8s",
+"x":"A100 H200 Ring L2 Tensor-Parallel MLA RoPE TPS Inf vLLM Python Tensor Linux Docker containerd Namespace Kubernetes kubectl etcd Kubelet 端点 服务发现 准入 重试 调度 推理 缓存 K8s",
 "r":"Kubernetes与八卡推理服务.html#ch01",
 "pre":[
 "02-知识点/K01.md",
@@ -11442,7 +11477,7 @@
 "两个人各写一栏，为什么也会冲突",
 "控制器离线了一会儿，怎样找回进度"
 ],
-"x":"A100 H200 TPS Inf Kubernetes kubectl etcd 重试 推理 缓存 K8s",
+"x":"A100 H200 TPS Inf Kubernetes kubectl etcd 端点 重试 推理 缓存 K8s",
 "r":"Kubernetes与八卡推理服务.html#ch02",
 "pre":[
 "07-容器与云原生基础设施/Kubernetes与八卡推理服务/01-kubectl与API请求.md"
@@ -11479,7 +11514,7 @@
 "把开头那三个数字重新算一遍",
 "新版根本没建成，还是已经建成却没卡"
 ],
-"x":"H200 TPS Inf vLLM DDP Kubernetes kubectl etcd 准入 重试 调度 缓存 K8s",
+"x":"H200 TPS Inf vLLM DDP Kubernetes kubectl etcd 端点 准入 重试 调度 缓存 K8s",
 "r":"Kubernetes与八卡推理服务.html#ch03",
 "pre":[
 "07-容器与云原生基础设施/Kubernetes与八卡推理服务/02-etcd与状态变更.md"
@@ -11678,7 +11713,7 @@
 "集群外的用户怎么拿到这段回答",
 "练习　同样的请求在两个命名空间结果不同"
 ],
-"x":"A100 H200 Ring TPS Inf vLLM Linux CNI containerd Kubernetes kubectl Kubelet 路由 重试 推理 缓存 K8s",
+"x":"A100 H200 Ring TPS Inf vLLM Linux CNI containerd Kubernetes kubectl Kubelet 端点 路由 重试 推理 缓存 K8s",
 "r":"Kubernetes与八卡推理服务.html#ch08",
 "pre":[
 "07-容器与云原生基础设施/Kubernetes与八卡推理服务/07-GPU设备插件.md"
@@ -11719,7 +11754,7 @@
 "把文字去掉，看看哪几项仍会通过",
 "办公电脑到最后才见字，慢在哪一段"
 ],
-"x":"H200 Ring TPS vLLM Python Linux CNI Kubernetes kubectl Kubelet 路由 取消 重试 调度 推理 缓存 预填充 解码 K8s",
+"x":"H200 Ring TPS vLLM Python Linux CNI Kubernetes kubectl Kubelet 端点 冷启动 路由 取消 重试 调度 推理 缓存 预填充 解码 K8s",
 "r":"Kubernetes与八卡推理服务.html#ch09",
 "pre":[
 "07-容器与云原生基础设施/Kubernetes与八卡推理服务/08-CNI与服务网络.md"
@@ -11765,7 +11800,7 @@
 "实战　同一个问题问了两次，日志里哪一次才是用户看到的答案",
 "能交给调用方的一份记录"
 ],
-"x":"A100 H200 TPS Inf vLLM Python Kubernetes kubectl 准入 路由 重试 调度 推理 K8s",
+"x":"A100 H200 TPS Inf vLLM Python Kubernetes kubectl 端点 准入 路由 重试 调度 推理 K8s",
 "r":"Kubernetes与八卡推理服务.html#ch10",
 "pre":[
 "07-容器与云原生基础设施/Kubernetes与八卡推理服务/09-探针与首段回答.md"
@@ -12381,7 +12416,7 @@
 "第二道题　只准把一个环节的速度翻倍",
 "第三道题　卡都空着，交付结论怎么写？"
 ],
-"x":"A100 H200 L2 TPS SLO Python Linux Ubuntu DCGM Xid 调度 梯度 推理",
+"x":"A100 H200 L2 TPS SLO Python Linux Ubuntu DCGM Xid 冷启动 调度 梯度 推理",
 "r":"Linux与Ubuntu课程.html#ch16",
 "pre":[
 "08-Linux与服务器操作系统/15-性能分析与调优.md"
@@ -13172,7 +13207,7 @@
 "合格请求与成本一起算",
 "练习　给A机、H机和目标机排一次复测"
 ],
-"x":"Transformer TPS SLO Inf vLLM Python MIG 取消 重试 量化 推理",
+"x":"Transformer TPS SLO Inf vLLM Python MIG 冷启动 取消 重试 量化 推理",
 "r":"国产信创适配课程.html#ch13",
 "pre":[
 "09-国产信创软硬件与AI-Infra适配/12-在昇腾上验证大模型服务.md"
@@ -13472,7 +13507,7 @@
 "同一台机器上，为什么有的卡先装好",
 "怎样验证一次读取真正走过哪里"
 ],
-"x":"A100 PCIe NVMe NAND NVSwitch GPUDirect GDS RDMA Ring CUDA SM TPS NaN Linux 显存 带宽 梯度 缓存 拓扑 集合通信",
+"x":"A100 PCIe NVMe NAND NVSwitch GPUDirect GDS RDMA Ring CUDA SM TPS NaN Linux 冷启动 显存 带宽 梯度 缓存 拓扑 集合通信",
 "r":"智算存储与数据基础设施.html#unit-07",
 "pre":[
 "10-智算存储与数据基础设施/06-并行文件系统怎样分担请求.md"
@@ -14090,7 +14125,7 @@
 "在两台八卡机上怎样分工",
 "让新版本接请求，再等标签回来"
 ],
-"x":"A100 H200 TPS vLLM Python Kubernetes MPS 路由 取消 重试 调度 显存 梯度 推理 检查点 K8s",
+"x":"A100 H200 TPS vLLM Python Kubernetes MPS 模型注册 路由 取消 重试 调度 显存 梯度 推理 检查点 K8s",
 "r":"机器学习与深度学习基础.html#unit-10",
 "pre":[
 "11-机器学习与深度学习基础/09-大模型从预训练到对齐.md"
@@ -14403,7 +14438,7 @@
 "加法快了一倍，训练一步省了多少时间",
 "两台八卡怎样测才公平"
 ],
-"x":"A100 H200 CUDA Triton L2 GEMM FP16 Roofline TPS Loss Python PyTorch Autograd Profiler Nsight 调度 显存 带宽 梯度 反向传播 分块 缓存 共享内存 检查点 吞吐",
+"x":"A100 H200 CUDA Triton L2 GEMM FP16 Roofline TPS Loss Python PyTorch Autograd Profiler Nsight 冷启动 调度 显存 带宽 梯度 反向传播 分块 缓存 共享内存 检查点 吞吐",
 "r":"CUDA编程与算子开发.html#unit-08",
 "pre":[
 "11-机器学习与深度学习基础/CUDA编程与算子开发/07-从在线Softmax到FlashAttention.md"
@@ -14741,7 +14776,7 @@
 "5 两台机器合起来用，还是各跑一份",
 "6 给下一位同事一份能重做的结论"
 ],
-"x":"A100 H200 AllReduce CUDA HBM TPS Python PyTorch DDP Nsight 梯度 分片 分块 拓扑 集合通信 吞吐",
+"x":"A100 H200 AllReduce CUDA HBM TPS Python PyTorch DDP Nsight 冷启动 梯度 分片 分块 拓扑 集合通信 吞吐",
 "r":"GPU性能分析与调优实战.html#unit-07",
 "pre":[
 "11-机器学习与深度学习基础/GPU性能分析与调优实战/06-NCCL通信与反向重叠.md"
@@ -15273,7 +15308,7 @@
 "五、从两批输入跟到两次参数更新",
 "六、怎样给上面的等待计时"
 ],
-"x":"A100 H200 CUDA SM TPS SLO Loss Python PyTorch ATen Tensor ZeRO SGD 调度 显存 带宽 梯度 反向传播 缓存 检查点",
+"x":"A100 H200 CUDA SM TPS SLO Loss Python PyTorch ATen Tensor ZeRO SGD 冷启动 调度 显存 带宽 梯度 反向传播 缓存 检查点",
 "r":"PyTorch底层执行原理.html#unit-04",
 "pre":[
 "11-机器学习与深度学习基础/PyTorch底层执行原理/03-从ATen到CUDA内核.md"
@@ -15485,7 +15520,7 @@
 "5 看到首次慢，怎样逐层缩小范围",
 "6 八卡A100和八卡H200上，先做哪一组对照"
 ],
-"x":"A100 H200 CUDA SM TPS Loss Python PyTorch Autograd Tensor ZeRO SGD Profiler 梯度 缓存 吞吐 Inductor 编译器 Dynamo 编译器",
+"x":"A100 H200 CUDA SM TPS Loss Python PyTorch Autograd Tensor ZeRO SGD Profiler 冷启动 梯度 缓存 吞吐 Inductor 编译器 Dynamo 编译器",
 "r":"PyTorch编译器与算子优化.html#unit-01",
 "pre":[
 "02-知识点/K02.md",
@@ -16865,7 +16900,7 @@
 "5 把同一份测试带到两台八卡",
 "6 练习，调一道验收线再做决定"
 ],
-"x":"A100 H200 TPS P99 Benchmark 基准测试 vLLM Python 路由 调度 推理 缓存 压测 吞吐",
+"x":"A100 H200 TPS P99 Benchmark 基准测试 vLLM Python 冷启动 路由 调度 推理 缓存 压测 吞吐",
 "r":"AI-Infra-Benchmark与性能评测实战.html#unit-01",
 "pre":[],
 "a":[
@@ -17112,7 +17147,7 @@
 "5 五份结果不一致，先查哪一列",
 "6 练习，都是每秒一百词吗"
 ],
-"x":"A100 H200 Triton L2 SM TTFT TPS P99 Benchmark Inf AIPerf EvalScope vLLM SGLang Python S3 MIG 限流 重试 推理 缓存 压测 解码 吞吐",
+"x":"A100 H200 Triton L2 SM TTFT TPS P99 Benchmark Inf AIPerf EvalScope vLLM SGLang Python S3 MIG 端点 限流 重试 推理 缓存 压测 解码 吞吐",
 "r":"AI-Infra-Benchmark与性能评测实战.html#unit-07",
 "pre":[
 "12-AI-Infra-Benchmark与性能评测实战/06-并发和到达率.md",
@@ -17363,7 +17398,7 @@
 "5 逐对读完，再按谁先跑分开看",
 "6 练习，1600次尝试可以当成1600次独立实验吗"
 ],
-"x":"A100 H200 ITL TPS Benchmark Python 重试 显存 推理 缓存 压测 预填充 解码",
+"x":"A100 H200 ITL TPS Benchmark Python 冷启动 重试 显存 推理 缓存 压测 预填充 解码",
 "r":"AI-Infra-Benchmark与性能评测实战.html#unit-13",
 "pre":[
 "12-AI-Infra-Benchmark与性能评测实战/12-从原始记录到回归报告.md",
@@ -17797,7 +17832,7 @@
 "4 演算一次故障后的准入",
 "5 恢复演练　第四个成功为什么还不够"
 ],
-"x":"A100 H200 Ring TPS Benchmark Inf 准入 限流 取消 重试 降级 缓存",
+"x":"A100 H200 Ring TPS Benchmark Inf 端点 准入 限流 取消 重试 降级 缓存",
 "r":"AI推理网关与流量治理.html#unit-07",
 "pre":[
 "13-AI推理网关与流量治理/06-超时重试与幂等结算.md",
@@ -17877,6 +17912,374 @@
 "k":"13-AI推理网关与流量治理/gateway_lab.py",
 "t":"gateway_lab.py",
 "m":13,
+"b":6,
+"d":0
+},
+{
+"k":"14-大模型推理平台架构/01-从单个引擎到统一平台.md",
+"t":"01 两个引擎都能回话了，为什么还需要平台",
+"m":14,
+"b":1,
+"d":25,
+"h":[
+"1 从两条启动命令收回配置权",
+"2 顺着一张真图读三条路径",
+"3 把一项服务拆成可以查证的记录",
+"4 把两台八卡摆上桌",
+"5 先接一条请求，再接一次变更"
+],
+"x":"A100 H200 Tensor-Parallel TPS vLLM SGLang Python ATen Tensor 模型注册 端点 冷启动 路由 调度 显存 分片 缓存 拓扑",
+"r":"大模型推理平台架构.html#unit-01",
+"pre":[
+"03-经典框架与实战/vLLM/README.md",
+"03-经典框架与实战/SGLang/README.md",
+"13-AI推理网关与流量治理/04-异构路由与前缀缓存.md"
+],
+"a":[
+"2222222",
+"两条命令对应五份模型实例。沿Dynamo原图追到两个可服务聊天端点，区分控制和请求失败。",
+"让路由快照在控制端中断时过期，核对已有流和新请求分别如何处置。"
+],
+"p":3,
+"q":[
+[
+"推理平台 · 第1题",
+"05-面试题收集/大模型推理平台架构追问.md"
+]
+],
+"l":[
+[
+"相关 · 双机推理平台的发布与扩容演练",
+"14-大模型推理平台架构/platform_lab.py"
+]
+]
+},
+{
+"k":"14-大模型推理平台架构/02-模型注册与版本清单.md",
+"t":"02 列表里已经有r8，为什么还不能把help-chat切过去",
+"m":14,
+"b":1,
+"d":25,
+"h":[
+"1 一次发布为什么需要好几个名字",
+"2 四个文件都在，总量也对，为什么还缺一层",
+"3 同一份清单，在两台机器上要考两次",
+"4 两个人都读到41，谁能把它改成42",
+"5 纸上实验与面试追问"
+],
+"x":"A100 H200 Transformer TPS vLLM SGLang 端点 限流 路由 取消 显存 分片 注意力 量化 缓存 吞吐",
+"r":"大模型推理平台架构.html#unit-02",
+"pre":[
+"14-大模型推理平台架构/01-从单个引擎到统一平台.md"
+],
+"a":[
+"2222222",
+"四份8GiB材料中重复一片。再用两个基于41的变更验证条件写入。",
+"同一修订替换模板后重新比较两台机器的输入编号与验收范围。"
+],
+"p":3,
+"q":[
+[
+"推理平台 · 第2题",
+"05-面试题收集/大模型推理平台架构追问.md"
+]
+],
+"l":[
+[
+"相关 · 双机推理平台的发布与扩容演练",
+"14-大模型推理平台架构/platform_lab.py"
+]
+]
+},
+{
+"k":"14-大模型推理平台架构/03-实例生命周期与控制器.md",
+"t":"03 创建超时以后，四张卡上到底跑了几份模型",
+"m":14,
+"b":1,
+"d":25,
+"h":[
+"1 在哪里数副本",
+"2 收到超时，重新查哪一个对象",
+"3 第79秒已有三个进程报告完成，可以先接一条吗",
+"4 同一份Pod里的旧消息也会骗人",
+"5 停止接单之后，GPU为什么还不能借出去",
+"6 纸上实验与面试追问"
+],
+"x":"A100 H200 TPS vLLM SGLang Kubernetes etcd 端点 路由 取消 幂等 重试 调度 推理 缓存 吞吐 K8s",
+"r":"大模型推理平台架构.html#unit-03",
+"pre":[
+"14-大模型推理平台架构/02-模型注册与版本清单.md",
+"07-容器与云原生基础设施/Kubernetes与八卡推理服务/03-控制器与副本.md"
+],
+"a":[
+"2222222",
+"控制器找回同名实例，按四个进程中最慢的94秒加上预热核验和起步时间得到140秒。",
+"让上一次进程的成功事件晚到，验证不会替重启后的新进程放行。"
+],
+"p":3,
+"q":[
+[
+"推理平台 · 第3题",
+"05-面试题收集/大模型推理平台架构追问.md"
+]
+],
+"l":[
+[
+"相关 · 双机推理平台的发布与扩容演练",
+"14-大模型推理平台架构/platform_lab.py"
+]
+]
+},
+{
+"k":"14-大模型推理平台架构/04-GPU资源分配与副本放置.md",
+"t":"04 明明还有四张空卡，为什么起不来一份服务",
+"m":14,
+"b":1,
+"d":25,
+"h":[
+"1 从一份副本算到每张卡",
+"2 谁负责把这四张卡交给容器",
+"3 让两台机器各自算一次",
+"4 同一组空卡，扩容和发版都要怎么办"
+],
+"x":"A100 H200 SM BF16 TPS vLLM Linux Kubernetes Kubelet GPU-Operator Device-Plugin 端点 服务发现 准入 调度 显存 分片 推理 缓存 拓扑 集合通信 预填充 K8s",
+"r":"大模型推理平台架构.html#unit-04",
+"pre":[
+"14-大模型推理平台架构/03-实例生命周期与控制器.md",
+"07-容器与云原生基础设施/Kubernetes与八卡推理服务/07-GPU设备插件.md"
+],
+"a":[
+"2222222",
+"手算BF16模型的每卡成本35.90GiB。两机各空2张时不能分配单机四卡。",
+"将互连约束从偏好改成硬条件后重新枚举可行的分配。"
+],
+"p":3,
+"q":[
+[
+"推理平台 · 第4题",
+"05-面试题收集/大模型推理平台架构追问.md"
+]
+],
+"l":[
+[
+"相关 · 双机推理平台的发布与扩容演练",
+"14-大模型推理平台架构/platform_lab.py"
+]
+]
+},
+{
+"k":"14-大模型推理平台架构/05-服务发现与端点更新.md",
+"t":"05 两个副本，为什么网关查到了三条地址记录",
+"m":14,
+"b":1,
+"d":25,
+"h":[
+"1 明明有Service，为什么还要知道Pod地址",
+"2 读一张EndpointSlice能知道什么",
+"3 地址发生变化，网关怎样不漏看、不多算",
+"4 从列表删掉到最后一条流结束，还隔着什么",
+"5 排障与纸上实验"
+],
+"x":"A100 H200 TPS vLLM SGLang Linux CNI Namespace Kubernetes 端点 统一推理API 推理网关 路由 取消 调度 推理 缓存 异构 K8s",
+"r":"大模型推理平台架构.html#unit-05",
+"pre":[
+"14-大模型推理平台架构/03-实例生命周期与控制器.md",
+"14-大模型推理平台架构/04-GPU资源分配与副本放置.md"
+],
+"a":[
+"2222222",
+"同一H7出现在两张端点表。按唯一实例重算得到20条每秒，再删一张观察剩余容量。",
+"同一网络地址被新Pod复用时，对照实例身份、连接池与排空进度。"
+],
+"p":3,
+"q":[
+[
+"推理平台 · 第5题",
+"05-面试题收集/大模型推理平台架构追问.md"
+]
+],
+"l":[
+[
+"相关 · 双机推理平台的发布与扩容演练",
+"14-大模型推理平台架构/platform_lab.py"
+]
+]
+},
+{
+"k":"14-大模型推理平台架构/06-统一推理API与引擎适配.md",
+"t":"06 同一个聊天接口，换台机器为什么就报错",
+"m":14,
+"b":1,
+"d":25,
+"h":[
+"1 业务调用一个名字，平台要查几件事",
+"2 一条请求，哪些字段能原样送过去",
+"3 一次返回，怎样知道拿到的是完整回答",
+"4 逐段返回，为什么结束原因后面还有数据",
+"5 同一个false，为什么有一边仍在报用量",
+"6 什么时候还能返回错误码",
+"7 纸上实验与面试追问"
+],
+"x":"L2 TPS vLLM SGLang Python 端点 服务发现 冷启动 弹性伸缩 推理网关 路由 幂等 重试 推理",
+"r":"大模型推理平台架构.html#unit-06",
+"pre":[
+"14-大模型推理平台架构/02-模型注册与版本清单.md",
+"14-大模型推理平台架构/05-服务发现与端点更新.md"
+],
+"a":[
+"2222222",
+"两台引擎对模型名和流选项的处理不同。手动读到结束帧并核对24加3共27个词元。",
+"丢失最后一帧，区分结果已送达、用量未知和不允许重试的条件。"
+],
+"p":3,
+"q":[
+[
+"推理平台 · 第6题",
+"05-面试题收集/大模型推理平台架构追问.md"
+]
+],
+"l":[
+[
+"相关 · 双机推理平台的发布与扩容演练",
+"14-大模型推理平台架构/platform_lab.py"
+]
+]
+},
+{
+"k":"14-大模型推理平台架构/07-弹性伸缩与冷启动.md",
+"t":"07 第60秒加上了一份副本，为什么到第120秒才追平",
+"m":14,
+"b":1,
+"d":25,
+"h":[
+"1 先选能放下的副本，再算它能做多少事",
+"2 第一个报警该看哪里",
+"3 谁来改副本数",
+"4 把冷启动的60秒拆开",
+"5 手算积压，别把清空当成全部达标",
+"6 队列空了，能把卡还给批任务吗"
+],
+"x":"A100 H200 MLA TPS Benchmark Inf vLLM SGLang Python Kubernetes 大模型推理平台 端点 服务发现 冷启动 多模型部署 路由 取消 重试 调度 显存 推理 缓存 K8s",
+"r":"大模型推理平台架构.html#unit-07",
+"pre":[
+"14-大模型推理平台架构/04-GPU资源分配与副本放置.md",
+"14-大模型推理平台架构/05-服务发现与端点更新.md",
+"02-知识点/K11.md"
+],
+"a":[
+"2222222",
+"合成到达26条每秒，60秒时队列360条，第120秒清空，另计检测延迟。",
+"将持续负荷提高到每秒32条，解释为什么多一份仍清不掉旧积压。"
+],
+"p":3,
+"q":[
+[
+"推理平台 · 第7题",
+"05-面试题收集/大模型推理平台架构追问.md"
+]
+],
+"l":[
+[
+"双机推理平台的发布与扩容演练",
+"14-大模型推理平台架构/platform_lab.py"
+]
+]
+},
+{
+"k":"14-大模型推理平台架构/08-多模型部署与资源隔离.md",
+"t":"08 两台机器放了三种模型，来了第四种先挪谁",
+"m":14,
+"b":1,
+"d":25,
+"h":[
+"1 把几张申请单放到同一张表里",
+"2 哪些模型可以共用一份权重",
+"3 一条指定适配器的请求怎样通过平台",
+"4 手算六次访问，为什么固定一份只省了40毫秒",
+"5 哪些资源需要分开",
+"6 总容量有富余，为什么一个团队还在排队"
+],
+"x":"A100 H200 Ring KV-Cache TPS Inf vLLM SGLang LoRA GPU-Operator MIG 冷启动 弹性伸缩 推理网关 公平排队 路由 调度 显存 推理 缓存 吞吐",
+"r":"大模型推理平台架构.html#unit-08",
+"pre":[
+"14-大模型推理平台架构/04-GPU资源分配与副本放置.md",
+"14-大模型推理平台架构/07-弹性伸缩与冷启动.md"
+],
+"a":[
+"2222222",
+"还卡期限早于队列清空20秒，另按甲乙丙序列比较三组适配器装载成本。",
+"保护一个适配器后按租户重算等待，确认其他业务最低份额。"
+],
+"p":3,
+"q":[
+[
+"推理平台 · 第8题",
+"05-面试题收集/大模型推理平台架构追问.md"
+]
+],
+"l":[
+[
+"相关 · 双机推理平台的发布与扩容演练",
+"14-大模型推理平台架构/platform_lab.py"
+]
+]
+},
+{
+"k":"14-大模型推理平台架构/09-双机发布与故障回退.md",
+"t":"09 新版只接一成流量，为什么回退时仍会过载",
+"m":14,
+"b":1,
+"d":25,
+"h":[
+"1 先写下允许执行的计划",
+"2 从提交到第一条试用请求",
+"3 同时检查三条容量线",
+"4 用一组小样本演示停在哪里",
+"5 第43代回到r7，流和卡各有自己的时钟",
+"6 在普通电脑上重放"
+],
+"x":"MLA SGLang Python 大模型推理平台 端点 冷启动 限流 路由 取消 推理 解码 吞吐",
+"r":"大模型推理平台架构.html#unit-09",
+"pre":[
+"14-大模型推理平台架构/06-统一推理API与引擎适配.md",
+"14-大模型推理平台架构/07-弹性伸缩与冷启动.md",
+"14-大模型推理平台架构/08-多模型部署与资源隔离.md"
+],
+"a":[
+"2222222",
+"对比10%与80%试用，去掉H7时的回退缺口为每秒10条。阻止迟到事件复活H8。",
+"留每秒2条备用后用18、20、22条三档负荷重新验证放量条件。"
+],
+"p":3,
+"q":[
+[
+"推理平台 · 第9题",
+"05-面试题收集/大模型推理平台架构追问.md"
+]
+],
+"l":[
+[
+"双机推理平台的发布与扩容演练",
+"14-大模型推理平台架构/platform_lab.py"
+]
+]
+},
+{
+"k":"14-大模型推理平台架构/README.md",
+"t":"大模型推理平台架构",
+"m":14,
+"b":0,
+"d":0,
+"h":[
+"按一次上线的顺序读",
+"三张账别混在一起",
+"普通电脑上的第一次演练"
+]
+},
+{
+"k":"14-大模型推理平台架构/platform_lab.py",
+"t":"platform_lab.py",
+"m":14,
 "b":6,
 "d":0
 },
@@ -17992,6 +18395,7 @@
 "b":0,
 "d":0,
 "h":[
+"大模型推理平台架构",
 "AI推理网关与流量治理",
 "AI Infra Benchmark与性能评测实战",
 "推理性能优化",
@@ -18014,7 +18418,7 @@
 "自己跑一遍推理引擎",
 "五个动手项目",
 "进阶课",
-"十三个模块",
+"十四个模块",
 "更新与续学"
 ]
 },
@@ -18042,6 +18446,13 @@
 {
 "k":"国产信创适配课程.html",
 "t":"国产信创适配课程.html",
+"m":0,
+"b":5,
+"d":0
+},
+{
+"k":"大模型推理平台架构.html",
+"t":"大模型推理平台架构.html",
 "m":0,
 "b":5,
 "d":0
@@ -18203,6 +18614,25 @@
 "07-容器与云原生基础设施/GPU集群调度与资源管理/01-GPU-Operator与节点交付.md",
 "03-经典框架与实战/排查一个四卡作业.md",
 "07-容器与云原生基础设施/GPU集群可观测性与生产排障/10-故障处理手册.md"
+]
+],
+[
+"推理平台",
+"从两个引擎的入口出发，核对版本、四卡副本和端点，最后重放一次双机回退。",
+[
+"03-经典框架与实战/vLLM/README.md",
+"03-经典框架与实战/SGLang/README.md",
+"13-AI推理网关与流量治理/04-异构路由与前缀缓存.md",
+"07-容器与云原生基础设施/Kubernetes与八卡推理服务/03-控制器与副本.md",
+"14-大模型推理平台架构/01-从单个引擎到统一平台.md",
+"14-大模型推理平台架构/02-模型注册与版本清单.md",
+"14-大模型推理平台架构/03-实例生命周期与控制器.md",
+"14-大模型推理平台架构/04-GPU资源分配与副本放置.md",
+"14-大模型推理平台架构/05-服务发现与端点更新.md",
+"14-大模型推理平台架构/06-统一推理API与引擎适配.md",
+"14-大模型推理平台架构/07-弹性伸缩与冷启动.md",
+"14-大模型推理平台架构/08-多模型部署与资源隔离.md",
+"14-大模型推理平台架构/09-双机发布与故障回退.md"
 ]
 ],
 [

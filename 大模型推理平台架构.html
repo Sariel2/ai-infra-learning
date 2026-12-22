@@ -1,0 +1,2421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>大模型推理平台架构 · AI Infra</title>
+<style>
+:root{--text:#203339;--quiet:#536b70;--ink:#142d32;--green:#096454;--line:#dce5df;--soft:#e4f3eb;--top:66px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fcfcf9;color:var(--text);font:16px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid #d68923;outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:#fcfcf9;border-bottom:1px solid var(--line)}
+header>div:first-child,.layout{max-width:1460px;margin:auto;padding:0 clamp(18px,3vw,48px)}
+header>div:first-child{height:var(--top);display:flex;align-items:center;gap:24px;font-size:14px}
+header a,nav a,footer a{text-decoration:none}
+header a:hover,nav a:hover,footer a:hover{color:#07352f}
+.brand{font-weight:700;color:var(--ink);margin-right:auto;font-size:17px}
+.brand span{border-right:1px solid #bed1c7;color:var(--green);letter-spacing:.03em;margin-right:13px;padding-right:15px}
+#progress{height:2px;width:0;background:var(--green);position:absolute;bottom:-1px}
+.layout{display:grid;grid-template-columns:252px minmax(0,760px) minmax(170px,212px);gap:clamp(30px,4vw,68px);justify-content:center}
+#menu{display:none}
+aside{position:sticky;top:calc(var(--top) + 1px);height:calc(100vh - var(--top) - 1px);height:calc(100dvh - var(--top) - 1px);overflow-y:auto;padding:32px 0;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent;font-size:14px}
+#library{display:flex;flex-direction:column;padding-right:15px;border-right:1px solid var(--line)}
+#library label,#outline>b{font-size:14px;letter-spacing:.06em;color:var(--ink);font-weight:700}
+#count{position:absolute;right:20px;top:32px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#query{flex:none;margin:14px 3px 16px;padding:8px 12px;background:white;border:1px solid #c5d4cb;border-radius:7px;width:calc(100% - 6px);line-height:1.6}
+#library nav{min-height:0;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cfdbd6 transparent}
+#library nav a{display:flex;gap:12px;align-items:baseline;padding:10px 10px 10px 9px;line-height:1.6;color:#354d50;border-radius:7px;margin-bottom:3px}
+#library nav a b{flex:0 0 2ch;white-space:nowrap;color:#6a8182;font:500 12px/1.5 ui-monospace,monospace}
+#library nav a span{min-width:0;overflow-wrap:anywhere}
+#library nav a:hover{background:#eff3ef}
+#library nav a[aria-current]{background:var(--soft);font-weight:650;color:var(--green)}
+#library nav a[aria-current] b{color:var(--green)}
+#library nav small{display:block;font-weight:400;color:var(--quiet);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#outline nav{margin-top:16px;border-left:1px solid var(--line)}
+#outline button{display:block;width:100%;padding:7px 0 7px 13px;color:var(--quiet);font-size:13px;line-height:1.55;margin-left:-1px;border-left:2px solid transparent}
+#outline button[aria-current],#outline button:hover{color:var(--green);border-color:var(--green)}
+main{min-width:0}
+article{padding:45px 0 90px;overflow-wrap:anywhere;scroll-margin-top:var(--top);font-size:17px;line-height:1.94}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.meta span:first-child{color:var(--green);font-weight:700;white-space:pre-wrap}
+h1,h2,h3{color:var(--ink);line-height:1.42;text-wrap:pretty}
+h1{font-size:clamp(28px,2.8vw,39px);margin:14px 0 25px;letter-spacing:-.025em}
+h1:focus{outline:none}
+h1+p{font-size:1.09em;color:#263f42}
+h2{font-size:1.45em;margin:2em 0 .9em;padding-top:1em;border-top:1px solid var(--line)}
+h3{font-size:1.17em;margin-top:1.8em}
+p{margin:1em 0}
+strong{color:var(--ink)}
+li+li{margin-top:8px}
+ol,ul{padding-left:1.5em}
+li::marker{color:var(--green)}
+article :is(h2,h3,figure,p,li,tr,pre){scroll-margin-top:calc(var(--top) + 18px)}
+figure{margin:1.65em 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.zoom{display:block;width:100%;cursor:zoom-in;text-align:center}
+.zoom:focus-visible{outline-offset:-3px}
+img{display:block;max-width:100%;height:auto;margin:0 auto}
+.zoom img{max-height:68vh;object-fit:contain}
+figcaption{padding:12px 16px;background:#f3f6f4;color:var(--quiet);font-size:13px;line-height:1.75;border-top:1px solid var(--line)}
+figcaption a{white-space:nowrap}
+.scroll,pre{max-width:100%;overflow:auto;border-radius:8px;line-height:1.65;margin:24px 0}
+.scroll{border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 15px;min-width:6.75em}
+th{background:#e7f0eb;color:#1a5248}
+td{border-top:1px solid var(--line)}
+tr:nth-child(2n){background:#f3f6f2}
+.right{text-align:right}
+code{font: .88em/1.65 ui-monospace,Menlo,Consolas,monospace;background:#e9efec;padding:2px 5px;border-radius:4px}
+pre{background:#142d32;color:#eff9f4;padding:19px 22px}
+pre code{padding:0;background:none;font-size:14px}
+.hit{background:#ffedbd!important;box-shadow:0 0 0 3px #eec96c}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:30px;margin-top:46px;border-top:1px solid var(--line)}
+footer a{font-size:13px}
+footer strong{font-size:16px}
+footer a:last-child{text-align:right}
+footer a:hover strong{color:var(--green)}
+dialog{border:0;border-radius:10px;padding:0;max-width:96vw;max-height:95vh;overflow:auto}
+dialog::backdrop{background:#0e2229cc}
+dialog img{width:auto;max-height:90vh;max-width:96vw;object-fit:contain;cursor:zoom-in}
+dialog.full img{max-height:none;max-width:none;cursor:zoom-out}
+#close{position:fixed;top:18px;right:20px;border-radius:20px;background:#102b30;color:white;padding:5px 18px;font-size:14px;z-index:10}
+@media(max-width:1190px){.layout{grid-template-columns:240px minmax(0,740px)}#outline{display:none}}
+@media(max-width:850px){
+ :root{--top:57px}
+ .layout{display:block;max-width:750px}
+ header>div:first-child{gap:15px;font-size:13px}
+ .brand{font-size:15px}.brand span{display:none}
+ .ready #menu{display:block;border:1px solid #bfd1ca;border-radius:6px;padding:3px 10px}
+ #library{position:static;height:auto}
+ .ready #library{display:none;position:fixed;inset:calc(var(--top) + 1px) 0 auto;background:#fcfcf9;z-index:4;height:calc(100dvh - var(--top));padding:20px 22px}
+ .ready #library.open{display:flex}
+ #count{top:20px;right:22px}
+ #query{font-size:16px}
+ article{font-size:16px;padding:26px 0 50px}
+ h2{font-size:1.3em}th,td{padding:9px 11px}
+}
+@media(max-width:450px){header>div:first-child{gap:10px}.brand{font-size:14px}.meta{font-size:12px}.ready #menu{padding:3px 7px}}
+@media(max-width:365px){.brand{font-size:12px}header>div:first-child{gap:7px;padding:0 10px}}
+@media print{header,aside,footer,dialog{display:none!important}.layout{display:block}article{padding:0;font-size:11pt}figure,tr{break-inside:avoid}.scroll,pre{overflow:visible}pre{white-space:pre-wrap}}
+
+.lab{background:#f1f7f4;border:1px solid #a5c4b9;border-radius:16px;padding:20px;margin:24px 0;color:#1c3938;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.lab h2{font-size:21px;line-height:1.45;color:#163e3b;border:0;padding:0;margin:0 0 8px}
+.lab p{margin:8px 0;color:#244841;font-size:15px}
+.lab .tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}
+.lab label{font-size:13px;line-height:1.7;display:grid;gap:4px;min-width:0;font-weight:650;flex:auto}
+.lab select,.lab button{font:inherit;font-weight:600;cursor:pointer;padding:7px 11px;min-height:42px;border-radius:8px;border:1px solid #98b4a8;color:#17443c;background:#fff;min-width:0;max-width:100%}
+.lab .advance{background:#006052;color:white;border-color:#006052}
+.lab button:disabled{opacity:.52;cursor:default}
+.lab .readings{padding:12px 16px;color:#ddf5e9;background:#103e3b;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-size:13px;border-radius:10px}
+.lab .readings b{color:white;display:block;font-size:clamp(17px,2vw,22px);line-height:1.6}
+.lab .scroll{margin:12px 0;background:white}
+.lab table{min-width:0;width:100%;font-size:14px;line-height:1.4}
+.lab td,.lab th{min-width:0;padding:9px 8px;text-align:right;white-space:nowrap}
+.lab td:first-child,.lab th:first-child{text-align:left}
+.lab tr.current td{background:#d6ede4;color:#123d36;font-weight:700}
+.lab .tip{border-left:3px solid #ab7341;padding-left:12px;font-size:14px;color:#6c421b}
+.lab input[type=range]{width:100%;accent-color:#076353;cursor:pointer}
+@media(max-width:550px){
+ .lab{padding:13px}.lab label{flex-basis:40%}.lab button{flex:auto}
+ .lab .readings{grid-template-columns:1fr;padding:10px 13px;gap:1px}
+ .lab .readings span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .lab table{font-size:13px}.lab td,.lab th{padding:8px 4px}
+ #training table{font-size:12px}#training :is(th,td){padding:9px 3px}
+}
+
+.lab .tools label{display:flex;flex-direction:column;flex:1 1 7em}
+.lab output{font-size:15px;display:block;line-height:1.8}
+.lab select{max-width:100%;font:inherit;padding:6px;border:1px solid #64958c;
+ background:#fff;border-radius:6px;color:#163e3b}
+.lab .tools label.tick{display:flex;flex-direction:row;gap:8px;align-items:center}
+.lab input[type=checkbox]{accent-color:#076353;width:18px;height:18px;flex-shrink:0}
+.lab .tip{min-height:3.2em}
+.lab .tools :focus-visible{outline:3px solid #b75b15;outline-offset:3px}
+.lab td,.lab th{white-space:normal;overflow-wrap:anywhere}
+
+.compile .tools{align-items:end}
+.compile .tools label{flex:1 1 9rem}
+.compile .tools button{margin-bottom:0;min-height:40px}
+.compile .answer{margin-top:14px}
+.compile .answer strong{display:block;font-size:19px;line-height:1.5;color:#fff;background:#0a524a;padding:12px 14px;border-radius:10px}
+.compile .scroll{margin:12px 0;overflow:auto}
+.compile .scroll table{width:100%;margin:0;min-width:0;font-size:14px}
+.compile .scroll :is(th,td){padding:7px 10px;line-height:1.45;white-space:normal;word-break:normal}
+.compile tbody tr:last-child{color:#064d49;font-weight:600}
+
+.compile .scroll :is(th,td){font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.compile .tools select{max-width:100%}
+.compile .tools label{flex-basis:12rem;min-width:0}
+</style>
+</head>
+<body>
+<header><div><button id="menu" aria-controls="library" aria-expanded="false">目录</button>
+<a href="#unit-01" class="brand"><span>AI Infra</span> 大模型推理平台架构</a>
+<a href="14-大模型推理平台架构/README.md">课程总纲</a><a id="quiz" href="05-面试题收集/大模型推理平台架构追问.md">面试题</a></div><div id="progress"></div></header>
+<div class="layout">
+<aside id="library">
+<label for="query">课程目录</label><span id="count" aria-live="polite">9章</span>
+<input id="query" type="search" placeholder="搜索模型、实例或发布" aria-label="全文搜索" autocomplete="off">
+<nav aria-label="课程目录"><a href="#unit-01"><b>01</b><span>两个引擎都能回话了，为什么还需要平台</span></a><a href="#unit-02"><b>02</b><span>列表里已经有r8，为什么还不能把help-chat切过去</span></a><a href="#unit-03"><b>03</b><span>创建超时以后，四张卡上到底跑了几份模型</span></a><a href="#unit-04"><b>04</b><span>明明还有四张空卡，为什么起不来一份服务</span></a><a href="#unit-05"><b>05</b><span>两个副本，为什么网关查到了三条地址记录</span></a><a href="#unit-06"><b>06</b><span>同一个聊天接口，换台机器为什么就报错</span></a><a href="#unit-07"><b>07</b><span>第60秒加上了一份副本，为什么到第120秒才追平</span></a><a href="#unit-08"><b>08</b><span>两台机器放了三种模型，来了第四种先挪谁</span></a><a href="#unit-09"><b>09</b><span>新版只接一成流量，为什么回退时仍会过载</span></a></nav>
+<p id="empty" hidden>没有相符的课程，试试更短的关键词。</p>
+</aside>
+<main><article id="unit-01" data-quiz="05-面试题收集/大模型推理平台架构追问.md">
+<div class="meta"><span>从引擎到平台</span><span>第1章 / 共9章</span></div>
+<h1 tabindex="-1">01 两个引擎都能回话了，为什么还需要平台</h1><p>客服接入了A机上的vLLM。后来H机也起了SGLang，工程师给客户端加了第二个地址。周五换模型时，H机已经加载新版，A机还在回答旧版问题。运营要求先给一成用户试用，结果两台机器各收了一半。更麻烦的是，一条对话的第二轮被送回了旧版。</p>
+<p>从后端的角度看，给两个HTTP地址加权很容易。难点在于验证地址背后的东西。H机刚重启，进程可能已经监听端口，却还没读完四份分片。一个地址还能被新Pod复用。<strong>先证明实例是谁、能做什么、现在能不能接活，再决定给它多少请求。</strong> 这几件事分别需要什么证据？</p>
+<section class="lab compile" id="try-1">
+<h2>试一试，两台八卡分别有多少余量</h2><p>A机用vLLM，H机用SGLang。两边的聊天服务各占4卡，H机另有一份占4卡的批任务。A机每份向量服务用1卡。改变聊天服务的接单状态，看看空闲卡数会不会跟着变。九章均使用独立的合成算例。</p>
+<div class="tools"><label>A机向量副本数<select id="embedCount"><option>2</option><option>0</option><option>4</option></select></label><label>聊天服务状态<select id="chatReady"><option>两份均接单</option><option>H机仍在预热</option><option>两份均已暂停接单</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 从两条启动命令收回配置权</h2>
+<p>沿用<a href="03-经典框架与实战/vLLM/README.md">单独运行vLLM</a>和<a href="03-经典框架与实战/SGLang/README.md">SGLang</a>的知识。假设两边都挂载了经过核对的同一份r7模型目录，每个容器仅能看见已分给自己的四张整卡。下面是两个独立容器的启动规格样例，模型路径为占位示例。阅读即可，随堂实验不启动进程。</p>
+<p>A机用vLLM，模型内部名称带上来源节点。</p>
+<pre tabindex="0"><code>vllm serve /models/r7 --served-model-name support-r7-a --tensor-parallel-size 4 --port 8000
+</code></pre>
+<p>H机用SGLang。注意并行参数的写法，以及客户端看不到的另一个内部名称。</p>
+<pre tabindex="0"><code>python -m sglang.launch_server --model-path /models/r7 --served-model-name support-r7-h --tp 4 --port 8000
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要保存的事实</th>
+<th scope="col">两条命令中能读到什么</th>
+<th scope="col">还缺哪一项证明</th>
+</tr></thead><tbody>
+<tr>
+<td>从哪里加载</td>
+<td>两边目录字符串相同</td>
+<td>目录背后的清单摘要、分词器、模板和权重分片是否一致</td>
+</tr>
+<tr>
+<td>引擎内模型名</td>
+<td>A机用<code>support-r7-a</code>，H机用<code>support-r7-h</code></td>
+<td>查询模型列表，再用这名字做一次生成，核验实际版本和能力</td>
+</tr>
+<tr>
+<td>一份服务吃几张卡</td>
+<td>张量并行度都是4，四个计算进程分工完成一次生成</td>
+<td>调度器是否真给了同机四张兼容的卡，所有进程是否都成功加入</td>
+</tr>
+<tr>
+<td>从哪里收请求</td>
+<td>两个容器各听8000端口</td>
+<td>监听地址、网络策略和就绪探测通过后，网关能否实际访问</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.vllm.ai/en/latest/cli/serve/">查vLLM启动选项</a>和<a href="https://docs.sglang.io/docs/advanced_features/server_arguments">SGLang参数说明</a>时，先确认自己固定的发行版。尤其要留意服务名参数在各版本里对列表和调用的具体影响。端口相同的前提是网络空间各自独立。同一主机网络下再开一个相同监听地址和端口会冲突。</p>
+<p>平台要做的第一件事，是把临时命令变成<strong>能重复生成的运行配置</strong>。例如把引擎和镜像摘要、TP、模型清单、上下文上限、数值精度和模板策略一起保存。知道r7还不足以复现一次响应。按请求编号查到它落在H机后，还要知道当时生效的是哪一份运行配置。</p>
+<h2>2 顺着一张真图读三条路径</h2>
+<figure><button class="zoom" aria-label="放大图片，NVIDIA Dynamo中的请求处理、控制以及存储与事件"><img src="https://raw.githubusercontent.com/ai-dynamo/dynamo/main/docs/fern/assets/img/architecture.png" alt="NVIDIA Dynamo中的请求处理、控制以及存储与事件" width="2000" height="2000" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>图1 · NVIDIA Dynamo中的请求处理、控制以及存储与事件　<a href="https://raw.githubusercontent.com/ai-dynamo/dynamo/main/docs/fern/assets/img/architecture.png">看原图</a> · <a href="https://github.com/ai-dynamo/dynamo/blob/main/docs/fern/assets/img/architecture.png">出处</a></figcaption></figure>
+<p>先用手指从图左边的Client走到Frontend，再到Router。图里的Prefill workers一次读入提示，Decode workers接力生成后续词元。它们之间传递KV状态。<strong>本课的每个四卡副本自己完成这两个阶段</strong>。图中把两阶段拆开部署，是另一种实现选择。请把手指移到中间的虚线，观察谁向谁报告观测数据，谁改变容量和放置。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">沿着哪一侧读</th>
+<th scope="col">一次具体操作</th>
+<th scope="col">这条路出故障会看到什么</th>
+</tr></thead><tbody>
+<tr>
+<td>右侧Control Plane，控制面</td>
+<td>发布人提交r8，控制器申请资源，等新副本通过验收，发布新路由快照</td>
+<td>旧副本可能仍能回答，发布却一直停在等待</td>
+</tr>
+<tr>
+<td>左上Request Plane，请求处理</td>
+<td>鉴权后查本地有效快照，将一次对话固定到一个修订，再从可用端点里挑一份</td>
+<td>快照过旧会打到已退出的地址，哪怕控制台显示正常</td>
+</tr>
+<tr>
+<td>左下Storage &amp; Events，存储和事件</td>
+<td>启动时取权重，运行时可另行传送缓存状态和事件</td>
+<td>冷启动变长，或者前缀命中估计失准，不能一概当成GPU慢</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://github.com/ai-dynamo/dynamo">原项目</a>展示了这些职责的一种分工。另一个例子是<a href="https://docs.ray.io/en/latest/serve/architecture.html">Ray Serve</a>，可以把Controller、Proxy和Replica分别对到管理、转发和执行。本课用简化对象讲边界，读者无需在两台服务器上同时安装这些系统。</p>
+<p>为什么要分开？假设每发一个词元都回注册表查服务版本。注册表短暂不可用，所有流同时停住。即使查询很快，中途切版也会让上一段上下文留在另一个进程里。更合理的做法是在接单时固定修订、端点和请求编号。新配置影响后续符合条件的新请求。已有流继续在原实例跑，直到完成或按约定终止。</p>
+<h2>3 把一项服务拆成可以查证的记录</h2>
+<p>把<code>help-chat</code>想成客户端地址簿里长期保存的名字。请求方只选业务能力。平台保存以下记录。示意字段用于理解职责，不能直接当作某个框架的配置文件。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">记录</th>
+<th scope="col">示例</th>
+<th scope="col">谁来更新</th>
+<th scope="col">最常见的误读</th>
+</tr></thead><tbody>
+<tr>
+<td>模型修订</td>
+<td>r7和r8各有一份不可变清单</td>
+<td>模型交付流程</td>
+<td>新修订已登记就对外可见</td>
+</tr>
+<tr>
+<td>服务目标</td>
+<td>第41代为r7，A与H各要一份</td>
+<td>获授权的发布人或流程</td>
+<td>写入成功就等于两台已跑好</td>
+</tr>
+<tr>
+<td>运行实例</td>
+<td>A7和H7分别报告清单、进程和探测结果</td>
+<td>实例控制器核对实际状态</td>
+<td>重启后的同名实例沿用旧健康结果</td>
+</tr>
+<tr>
+<td>可用端点</td>
+<td>r7集合内有A7和H7</td>
+<td>发现组件汇总，剔除过期和排空项</td>
+<td>两条发现记录就一定有两份算力</td>
+</tr>
+<tr>
+<td>有效路由</td>
+<td>新请求先选修订，再选匹配端点</td>
+<td>发布控制器计算，网关确认已应用</td>
+<td>改了后台权重就以为每个网关都收到</td>
+</tr>
+<tr>
+<td>请求结果</td>
+<td>逻辑请求号、路由代次、修订、实例、首段时间和结局</td>
+<td>网关和引擎各记自己所见</td>
+<td>只看总成功数，掩盖某个版本漏答</td>
+</tr>
+</tbody></table></div>
+<p>控制台上“期望2份，运行2份，就绪1份，可接新请求0份”完全可能成立。第一份还在预热，另一份能完成探测，却正在排空已有长流。遇到这组数字先去查两份实例的状态和路由，不要立即补建两份。补建可能占满本来留给回退的四张卡。</p>
+<h2>4 把两台八卡摆上桌</h2>
+<p>下面的应用、卡位、速度和故障都是合成条件。A100和H200各八卡是实验背景。卡的显存规格、互连拓扑以及当前有哪些租户需要另行确认。这里约定同机独占整卡，不启用切片或分时。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">节点</th>
+<th scope="col">聊天业务</th>
+<th scope="col">其他业务</th>
+<th scope="col">空卡</th>
+<th scope="col">聊天容量假设</th>
+</tr></thead><tbody>
+<tr>
+<td>A，8张A100</td>
+<td>vLLM，A7占4卡</td>
+<td>两份<code>search-embed</code>，各1卡</td>
+<td>2</td>
+<td>每秒8条合格回答</td>
+</tr>
+<tr>
+<td>H，8张H200</td>
+<td>SGLang，H7占4卡</td>
+<td>一份<code>batch-sum</code>，占4卡</td>
+<td>0</td>
+<td>每秒12条合格回答</td>
+</tr>
+</tbody></table></div>
+<p>合格指在同一输入和输出分布下，结果正确且满足事先约定的时限。只有两份都通过相同能力验收、没有共享瓶颈、流量能按容量分配时，才暂按每秒20条估算。两台机器同时换了卡型和引擎，<strong>8和12的差距无法归因给其中任何一个因素</strong>。要分开看，先在同一台机器上换引擎，再同引擎跨机器重测。</p>
+<h2>5 先接一条请求，再接一次变更</h2>
+<p>第一天，把两个固定后端都登记成r7。网关只允许已经对外承诺的聊天字段。发一条合成请求，核对下行首段、完整结束和用量。刻意让H的能力核验失败，观察A能否在容量内独立接单。这个小实验就能暴露“列表看得见，真正调用却报错”的问题。</p>
+<p>第二天，让控制器接手实例。它从持久化的目标重新计算差额，即使重启也能找回已创建的工作负载。用就绪端点替换手写地址。把模拟时间拨到新副本只加载了三份分片的时刻，检查它有没有偷跑进可用集合。</p>
+<p>第三天，才让自动扩容和版本发布共同使用资源池。每次变更有发起者、预算、计划、实际进展、停止条件和回退动作。<strong>一次只给同一组四卡一个归属。</strong> 让两个申请同时到达，检查落败的一方能否说明等什么、等多久，以及超时后谁负责处理。</p>
+<p><strong>练习</strong>　两边的聊天进程都在，为什么不能回答“还有14份容量”？先分别数整卡、模型副本和合格请求，再说哪一个数能交给网关。</p>
+<p><strong>核对</strong>　已占14张卡，承载五份模型副本，其中只有两份能接聊天。网关需要的是两个经过筛选的聊天端点和各自的可用容量。空着的两张卡暂时凑不出第三个四卡聊天副本。面试时再解释一下，如果注册表读不到，已有流、新请求和新发布分别怎样处理。已有流继续，新请求仅在路由仍有效且权限与健康状态可确认时放行，暂停依赖新版本事实的发布。</p>
+<p><a href="#unit-02">下一章　模型注册与版本清单</a></p>
+<footer><span></span><a href="#unit-02">下一章<br><strong>02 列表里已经有r8，为什么还不能把help-chat切过去</strong></a></footer></article>
+<article id="unit-02" data-quiz="05-面试题收集/大模型推理平台架构追问.md">
+<div class="meta"><span>模型注册</span><span>第2章 / 共9章</span></div>
+<h1 tabindex="-1">02 列表里已经有r8，为什么还不能把help-chat切过去</h1><p>周一，客服模型的新版r8通过了离线评测。A机上的vLLM读完了权重，H机上的SGLang也能回答问题。把同一段合成对话分别交给两边，A机报告输入127个词元，H机报告128个。用户请求的模型名都是<code>help-chat</code>。你会先改哪台机器的启动参数？</p>
+<p>先别改。两份结果里还缺一个参照物。要是没有留住评测时用的那份分词器、对话模板和标准输入编号，即使把两台机调到长度相等，也说不准哪一份复现了通过评测的模型。</p>
+<p><a href="11-机器学习与深度学习基础/10-把一次训练交付成服务.md">第11模块的交付实验</a>里，少做一次输入转换就能让预测偏了四秒。这一章换到管理多份模型的平台，解决三个实际问题。谁能说明交过来的是哪一套文件？在哪些机器上验证过？谁能让它接替线上服务？</p>
+<section class="lab compile" id="try-2">
+<h2>试一试，旧页面上的发布单还能提交吗</h2><p>甲在第41代打开页面，打算提交第42代，目标是r8。四个权重文件各8GiB，预期摘要为甲、乙、丙、丁。前三片和其他条件已经核对，只改变第4片和当前代次。</p>
+<div class="tools"><label>第4片的实际摘要<select id="shardFour"><option>丙</option><option>丁</option></select></label><label>提交时读到的目标代次<select id="currentGen"><option>41</option><option>42</option><option>43</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 一次发布为什么需要好几个名字</h2>
+<p>先把注册表想成供团队查阅的一本目录。模型文件可以留在对象存储里，目录记录它们的确切位置、内容和来历。一次训练可以导出原始精度和量化两套文件。反过来，同一套文件也可以交给两种引擎加载。把训练编号当成部署编号，两种情况都说不清。</p>
+<figure><button class="zoom" aria-label="放大图片，MLflow把一次实验的模型登记到注册表"><img src="https://mlflow.org/docs/latest/assets/images/oss_registry_2_dialog-1ac2c5e115d621eb507274c577093173.png" alt="MLflow把一次实验的模型登记到注册表" width="2710" height="1597" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>图2 · MLflow把一次实验的模型登记到注册表　<a href="https://mlflow.org/docs/latest/assets/images/oss_registry_2_dialog-1ac2c5e115d621eb507274c577093173.png">看原图</a> · <a href="https://mlflow.org/docs/latest/ml/model-registry/">出处</a></figcaption></figure>
+<p>看图中弹窗背后的实验文件，再看弹窗里的模型名。第一次可以新建一个登记项，以后可以给已有的项追加版本。按<a href="https://mlflow.org/docs/latest/ml/model-registry/workflow/">MLflow注册表的用法</a>，假设我们登记的名字是<code>support</code>，那么<code>models:/support/8</code>指具体版本，<code>models:/support@champion</code>里的别名可以改指别的版本。图里这一步还没有选择任何GPU。</p>
+<p>下表是本课给两台八卡服务器设计的数据记录。举例时把登记版本7和8简写成r7和r8。发布代次、引擎验收记录和线上指向由教学平台维护，MLflow的注册动作不会替我们完成这些工作。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">要回答的问题</th>
+<th scope="col">本例查什么</th>
+<th scope="col">什么时候需要新记录</th>
+</tr></thead><tbody>
+<tr>
+<td>业务调用哪个名字</td>
+<td>对外服务名<code>help-chat</code></td>
+<td>多一项独立服务时，例如检索向量服务<code>search-embed</code></td>
+</tr>
+<tr>
+<td>到底交了什么</td>
+<td>模型修订r8和不可变清单，清单逐项列明模型文件</td>
+<td>权重、分词器、模板等交付内容有任一变化</td>
+</tr>
+<tr>
+<td>怎样把它跑起来</td>
+<td>A机用vLLM的运行配置，H机用SGLang的运行配置，各用同机4卡</td>
+<td>换引擎镜像、精度、并行参数或其他影响结果的配置</td>
+</tr>
+<tr>
+<td>这次想上线什么</td>
+<td>第42次发布的目标，引用r8清单和获准使用的运行配置</td>
+<td>每次改变发布目标，退回旧模型也追加记录</td>
+</tr>
+<tr>
+<td>哪个版本在回答</td>
+<td>收到请求时确定的路由版本、模型修订、实际实例和运行配置</td>
+<td>每次请求按实际选择记一份简短记录</td>
+</tr>
+</tbody></table></div>
+<p>如果构建发布单时从注册别名取得了版本8，就把具体版本和清单摘要写进发布单。设想A机在上午读了一次别名，H机下午补副本时又读了一次。中午有人改了别名，两份副本就可能使用不同的权重。让所有副本只读这次发布单锁定的内容，才有机会在第二天重建同一份服务。</p>
+<h2>2 四个文件都在，总量也对，为什么还缺一层</h2>
+<p>拿一份缩小的交付清单做练习。假设4个权重文件各8GiB，另有索引和配置文件，不计入这里的32GiB。索引中的<code>weight_map</code>给出每个参数所在的文件，真实格式见<a href="https://huggingface.co/docs/transformers/v4.47.1/en/big_models#shard-metadata">Transformers的分片元数据</a>。表里只摘每片的一个参数，甲乙丙丁代替可信清单上四个不同的完整文件摘要。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">索引中的参数节选</th>
+<th scope="col">文件编号</th>
+<th scope="col">应有摘要</th>
+<th scope="col">按文件内容重新计算</th>
+</tr></thead><tbody>
+<tr>
+<td>词嵌入权重</td>
+<td>1</td>
+<td>甲</td>
+<td>甲</td>
+</tr>
+<tr>
+<td>较浅一层的注意力权重</td>
+<td>2</td>
+<td>乙</td>
+<td>乙</td>
+</tr>
+<tr>
+<td>较深一层的前馈网络权重</td>
+<td>3</td>
+<td>丙</td>
+<td>丙</td>
+</tr>
+<tr>
+<td>输出层权重</td>
+<td>4</td>
+<td>丁</td>
+<td>丙</td>
+</tr>
+</tbody></table></div>
+<p>文件4的名字是对的，内容却又拷了一遍文件3。按文件大小相加是32GiB，实际只有24GiB互不相同的权重内容。尝试加载输出层时，即使能打开文件4，也找不到索引承诺的参数。换一张显存更大的卡没有帮助。</p>
+<p>这里恰好又用了四卡张量并行，简称TP4。文件怎么切由导出程序决定，一层的张量怎么分给四个计算进程由引擎决定。文件4损坏时可能四个进程都在等同一份数据。要看里面的字节怎样对应一个张量，可回看<a href="10-智算存储与数据基础设施/08-从权重文件定位张量.md">从权重文件定位张量</a>。</p>
+<h3>交付时把哪些东西一起封存</h3>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">清单部分</th>
+<th scope="col">具体要留什么</th>
+<th scope="col">加载前如何发现问题</th>
+</tr></thead><tbody>
+<tr>
+<td>来源</td>
+<td>训练或导出记录、基础模型的确切修订、使用范围和审核记录</td>
+<td>只给出可移动分支时，先解析成固定提交或对象版本</td>
+</tr>
+<tr>
+<td>权重与结构</td>
+<td>每个文件的相对路径、字节数、内容摘要、索引、模型配置和量化参数</td>
+<td>核对实物与可信清单，再查索引指向的张量名、形状和数据类型</td>
+</tr>
+<tr>
+<td>输入与输出</td>
+<td>分词器文件、特殊词元编号、对话模板、停止条件及默认生成配置</td>
+<td>用合成样本比完整输入编号，检查结束标记和输出格式</td>
+</tr>
+<tr>
+<td>补充依赖</td>
+<td>需要时记录适配器及匹配的底座、经审查的自定义代码版本</td>
+<td>若底座不匹配或出现未审查的执行依赖，先隔离</td>
+</tr>
+</tbody></table></div>
+<p>例如从Hugging Face Hub获取文件时，<a href="https://huggingface.co/docs/huggingface_hub/guides/download">下载文档</a>允许指定修订。写交付清单时可以留完整提交标识，再核对实际导出的文件。来源仓库的提交标识解释文件从哪里来，交付清单的内容摘要则能发现导出、转换或传输期间出现的差异。</p>
+<h3>上传一半进程就退出，该怎么续</h3>
+<ol>
+<li>每次导出先写独立的暂存位置。接收方拿到预期清单，逐个核验文件。清单要来自已核实的交付方，仅在收到一堆文件后自己算一遍摘要，无法发现交付前就复制错的第4片。</li>
+<li>核验通过后，保留不可覆盖的对象版本，按固定顺序和编码保存清单，记录整份清单的摘要。注册服务最后才在目录中提交可供验收的修订。加载方按清单逐个取文件，无须靠列举目录猜测上传是否结束。</li>
+<li>上传超时后先查已确认的文件，补齐缺片并重验。注册请求超时则带原交付编号查询。相同编号、相同清单可以返回原结果，相同编号却换了清单要报告冲突。若已有正式修订被发现有错，标记停用并另交新修订，保留当时记录。</li>
+</ol>
+<p>这样即使对象存储和注册库分开运行，读者也只认提交成功的清单。暂存里可能多出无人引用的文件，可以过期后检查引用再清理。仍有旧副本、在途请求或回退计划依赖的版本必须保留。读取端还要复核内容，避免存储故障或缓存错用让一份坏副本进入服务。</p>
+<h2>3 同一份清单，在两台机器上要考两次</h2>
+<p>回到127和128。假设评测时留了128个编号，逐项比对后H机全对，A机在最后少了一个提示助手开始回答的标记。此时才有依据去查A机的模板调用参数。若两边长度都是128，最后一个编号却不同，同样要拦下来。<a href="https://huggingface.co/docs/transformers/en/chat_templating">模板如何处理特殊词元</a>也值得检查，先格式化再分词时可能把开头标记加了两次。</p>
+<p>验收结论要能回答“谁用哪种配置验证了什么”。本例每台各8卡，一个聊天副本独占同机4卡。下面是假设的验收进度，所有数据均为合成练习。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">关口</th>
+<th scope="col">A机A100与vLLM</th>
+<th scope="col">H机H200与SGLang</th>
+<th scope="col">允许得出的结论</th>
+</tr></thead><tbody>
+<tr>
+<td>文件和模型结构</td>
+<td>清单一致，架构可识别</td>
+<td>清单一致，架构可识别</td>
+<td>两边都可以继续检查运行条件</td>
+</tr>
+<tr>
+<td>运行环境</td>
+<td>核对引擎镜像摘要、驱动、算子支持和TP4切分</td>
+<td>独立核对同样各项</td>
+<td>某个引擎能加载，不能替另一个引擎签字</td>
+</tr>
+<tr>
+<td>输入语义</td>
+<td>漏掉最后一个标记</td>
+<td>编号全部一致</td>
+<td>停止A机这份配置的发布，H机继续验证</td>
+</tr>
+<tr>
+<td>服务行为</td>
+<td>修正配置后重新核验</td>
+<td>继续测流式结束、长度边界、取消与错误返回</td>
+<td>能答一道短题，只覆盖最短的一条执行路径</td>
+</tr>
+<tr>
+<td>质量和余量</td>
+<td>与A机的r7基线比较</td>
+<td>与H机的r7基线比较</td>
+<td>各自达到约定的质量、显存余量、首段时限和持续吞吐目标才能计入容量</td>
+</tr>
+</tbody></table></div>
+<p>若修的是启动时如何调用模板，登记新的运行配置，再把验收结果绑定到这份配置。若改的是交付清单里的模板文件，就需要新模型修订。硬件与引擎组合变化后，保留原结果供追溯，新组合单独验收。不同引擎的浮点计算和采样可能有差异，输入编号应按同一输入约定核对，输出质量按预先选好的测试集和标准比较。</p>
+<p>还要先问有没有地方做这次测试。A机原有聊天占4卡，两份<code>search-embed</code>各占1卡，只剩2卡。H机原有聊天占4卡，<code>batch-sum</code>占4卡。若两边都要保留旧聊天，首先能安排的是等H机批任务排空并释放4卡后试跑r8。表中的两机结果可以在不同时间取得。H机通过也填不上A机尚未完成的验证。</p>
+<h2>4 两个人都读到41，谁能把它改成42</h2>
+<p>现在有两个发布人。甲要上r8，乙还在旧页面里调整r7的配置。两人读到的目标代次都是41。如果后台只按服务名覆盖目标，后提交的乙就会无声抹掉甲的工作。</p>
+<p>给目标行加一个条件就能重现并解决这次冲突。下面是教学用的条件更新，假设已经有一条<code>help-chat</code>记录，<code>plan_id</code>指向事先写好的不可变发布方案，包含模型修订和指定的运行配置。</p>
+<pre tabindex="0"><code>UPDATE service_target
+SET generation = 42, plan_id = 'plan-r8'
+WHERE service_name = 'help-chat' AND generation = 41;
+</code></pre>
+<p>先提交的人改到1行，同一事务里留存这次变更和操作编号。后提交的人改到0行，应先读回最新目标，确认是本人上次已成功，还是另一项变更抢先提交。不要把条件自动改成42再试一次，那会绕过刚才的冲突检查。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">期望发布</th>
+<th scope="col">新请求的实际去向</th>
+<th scope="col">这一步能证明什么</th>
+</tr></thead><tbody>
+<tr>
+<td>开始</td>
+<td>41指向r7</td>
+<td>r7</td>
+<td>旧版已在服务</td>
+</tr>
+<tr>
+<td>甲提交成功</td>
+<td>42指向r8</td>
+<td>仍可走r7</td>
+<td>控制器有了新目标，加载还没完成</td>
+</tr>
+<tr>
+<td>新版通过验证</td>
+<td>42指向r8</td>
+<td>按已生效的路由分配</td>
+<td>只有通过检查的实例才可接收获准流量</td>
+</tr>
+<tr>
+<td>发现问题，发起回退</td>
+<td>43指向r7</td>
+<td>按回退策略停发给有问题的实例，核对r7余量</td>
+<td>迟到的42代事件不能重新批准r8</td>
+</tr>
+</tbody></table></div>
+<p>切换流量时也要做一次条件更新。先写完整的路由快照，把修订、运行配置、后端集合和分配规则放在一起。提交生效指针时，在同一事务中检查目标代次仍为42、旧路由版本未变、验收记录仍适用。若已是43，丢弃这次切换。网关取到新快照并校验成功后，一次替换本进程里的引用。</p>
+<p>这里的原子性有范围。数据库的一次提交能防止读到半份目标，单个网关的一次替换能防止混用新模板和旧后端。不同网关收到变更的时刻仍可能不同。切换期间要保留可用的旧端点，跟踪各网关已应用的版本，并让正在输出的请求遵守开始时确定的修订。若必须紧急停用某一版，后端也要挡住迟到的新请求，容量不足时明确限流。</p>
+<p>为什么回退用43？假如把编号也拨回41，最初乙手里的过期修改又会满足条件。让代次一直向前走，哪怕两次都在用r7，系统也认得这是两次不同的决定。</p>
+<h2>5 纸上实验与面试追问</h2>
+<p>给你三份故障记录。先盖住后两列，写下下一次应该读哪份记录、能不能继续切流。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">现象</th>
+<th scope="col">优先查证</th>
+<th scope="col">处理和理由</th>
+</tr></thead><tbody>
+<tr>
+<td>四片共32GiB，第四片与第三片的摘要相同</td>
+<td>对照预期摘要、索引中的输出层和实物</td>
+<td>本例只有24GiB不同内容，补齐并重验前不允许通过</td>
+</tr>
+<tr>
+<td>甲的提交请求超时，乙用41更新影响0行</td>
+<td>查甲的操作编号、目标代次和方案摘要</td>
+<td>只有查到甲的对应记录才能认定是甲成功，0行本身无法识别赢家</td>
+</tr>
+<tr>
+<td>H机r8能回答，A机输入差一个词元，业务要求双机都能承接同一修订</td>
+<td>查两套验收记录和实际可承接的余量</td>
+<td>暂缓双机切换。H机的单机结果不能证明A机合格</td>
+</tr>
+</tbody></table></div>
+<p><strong>面试追问</strong>　只保存服务名和模型修订，能复现昨天那次回答吗？</p>
+<p>还缺当时的运行配置、分词与模板处理、生成参数、路由选择和实际执行环境。即使这些都有，随机采样和计算顺序也可能改变逐词结果。值班时先还原“哪一版、哪台机器、哪套参数接了请求”。再用可公开的合成样本检查输入和服务行为，别把用户原文写进排障记录。</p>
+<p><a href="#unit-03">下一章　实例生命周期与控制器</a></p>
+<footer><a href="#unit-01">上一章<br><strong>01 两个引擎都能回话了，为什么还需要平台</strong></a><a href="#unit-03">下一章<br><strong>03 创建超时以后，四张卡上到底跑了几份模型</strong></a></footer></article>
+<article id="unit-03" data-quiz="05-面试题收集/大模型推理平台架构追问.md">
+<div class="meta"><span>实例管理</span><span>第3章 / 共9章</span></div>
+<h1 tabindex="-1">03 创建超时以后，四张卡上到底跑了几份模型</h1><p><code>help-chat</code>的第42代发布单已经提交。平台准备在H机试跑一份r8，向Kubernetes提交创建请求，等了三秒，只收到超时。此刻再发一遍会怎样？</p>
+<p>如果第一次请求没有送达，重试可以把服务建起来。如果工作负载已经创建，只是回执丢了，换个名字再建就会多要4张H200。今天它可能一直排队，明天别的任务恰好结束，多出来的副本就真把卡占走了。只看超时日志，分不清这两种情况。</p>
+<p>这一章从这次超时出发，跟完一份四卡副本从申请到退出的全过程。时刻和故障都是教学样本。</p>
+<section class="lab compile" id="try-3">
+<h2>试一试，把最慢的进程算进发布期限</h2><p>提交后等待设备20秒，准备容器15秒。容器内四个rank并行加载，前三个分别在第70、74、79秒完成。全部完成后再用9秒预热、2秒核验。期限从提交时算起。</p>
+<div class="tools"><label>rank 3完成时刻（秒）<select id="lastRank"><option>94</option><option>79</option><option>68</option><option>120</option></select></label><label>整体核验期限（秒）<select id="releaseLimit"><option>135</option><option>140</option><option>180</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 在哪里数副本</h2>
+<p>A机的8张A100上有一份vLLM聊天服务和两份各占1卡的<code>search-embed</code>。H机的8张H200上有一份SGLang聊天服务和一份占4卡的<code>batch-sum</code>。两份聊天服务目前都是r7。每份聊天服务独占同一台机器上的4张卡，四个计算进程共同完成一次张量并行推理。每个进程在并行组内有一个编号，叫作rank。</p>
+<p>本例把一份聊天副本放在一个Pod里。四个rank只组成一份能回答完整请求的实例。为了分清各次创建，平台给这次试跑单独建一个期望副本数为1的Deployment，由Kubernetes负责创建和补齐下面的Pod。这个例子没有让平台和Kubernetes各自去创建同一个Pod。</p>
+<figure><button class="zoom" aria-label="放大图片，自定义控制器与Kubernetes内置控制器怎样分工"><img src="https://developers.redhat.com/sites/default/files/operator-controller-reconciliation.jpeg" alt="自定义控制器与Kubernetes内置控制器怎样分工" width="1050" height="975" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>图3 · 自定义控制器与Kubernetes内置控制器怎样分工　<a href="https://developers.redhat.com/sites/default/files/operator-controller-reconciliation.jpeg">看原图</a> · <a href="https://developers.redhat.com/articles/2021/06/22/kubernetes-operators-101-part-2-how-operators-work">出处</a></figcaption></figure>
+<p>先看Red Hat原图右上角。用户声明需要怎样的应用，中间的自定义控制器把它落实为右下角的Deployment、Service等对象。再回到左上角，刚才产出的Deployment又成了内置控制器要满足的目标。左下角才看到Pod。原图举的是Memcached和etcd，换成推理平台，右边再多承担一项工作，核对实际加载的模型和本次发布单是否相符。</p>
+<p><a href="07-容器与云原生基础设施/Kubernetes与八卡推理服务/03-控制器与副本.md">第7模块的控制器课</a>讲了Deployment如何通过ReplicaSet管理Pod。这里把视角上移一层。试着在H机的不同阶段各数一次，所有列都只统计本次试跑的r8。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从平台观察的时刻</th>
+<th scope="col">想要的副本</th>
+<th scope="col">已见到的Pod</th>
+<th scope="col">已通过实例验收</th>
+<th scope="col">获准接普通新请求</th>
+<th scope="col">新占用的卡</th>
+</tr></thead><tbody>
+<tr>
+<td>已提出需求，等待批任务归还设备</td>
+<td class="right">1</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+<tr>
+<td>已分到卡，正在加载权重</td>
+<td class="right">1</td>
+<td class="right">1</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td>预热和核验通过，尚未放量</td>
+<td class="right">1</td>
+<td class="right">1</td>
+<td class="right">1</td>
+<td class="right">0</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td>有效路由已经包含它，允许试流量</td>
+<td class="right">1</td>
+<td class="right">1</td>
+<td class="right">1</td>
+<td class="right">1</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td>撤销试跑，停止接新请求，旧请求还在生成</td>
+<td class="right">0</td>
+<td class="right">1</td>
+<td class="right">1</td>
+<td class="right">0</td>
+<td class="right">4</td>
+</tr>
+<tr>
+<td>旧请求结束，进程退出，设备已归还</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+<td class="right">0</td>
+</tr>
+</tbody></table></div>
+<p>“已通过实例验收”在表里保留本次启动的验收结果。排空中的实例曾经验收合格，当前仍不能再派新请求。排队的时候要看可接请求数，计算还能创建几份时要看实占和已经承诺的卡。把两个问题都交给一个<code>replicas</code>数字来回答，迟早会重复分配。</p>
+<h2>2 收到超时，重新查哪一个对象</h2>
+<p>控制器持续做一件事，读最新目标，再观察实际有哪些对象，根据差距采取下一步行动。这种反复核对和调整叫作调谐，也叫协调循环。<a href="https://kubernetes.io/docs/concepts/architecture/controller/">Kubernetes对控制器的说明</a>里，变化通知能让控制器醒来。即使通知来晚了，也应该按醒来时的最新目标办。</p>
+<p>假设这次试跑的工作负载名固定为<code>help-chat-g42-h-0</code>。名字最后的0表示计划里H机的第一份副本。平台还记下所属服务的唯一标识、发布代次42和完整运行配置摘要。同一次操作无论执行几次，最后只应留下同一份预期工作负载，这就是创建幂等。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">超时后重新读取的结果</th>
+<th scope="col">控制器下一步</th>
+<th scope="col">为什么</th>
+</tr></thead><tbody>
+<tr>
+<td>查询也超时</td>
+<td>暂记结果未知，逐步拉长重查间隔并加少量随机偏移</td>
+<td>集群接口繁忙时，多份控制器一起猛重试只会延长故障</td>
+</tr>
+<tr>
+<td>权威查询确认没找到，目标仍为42</td>
+<td>重用同一命名空间、资源类型和名称创建</td>
+<td>即使第一次请求稍后才抵达，同名冲突也能让我们回到查询</td>
+</tr>
+<tr>
+<td>查到同名对象，归属、代次和配置相符</td>
+<td>记录对象UID，接着查下面的Pod和事件</td>
+<td>工作负载已有了，不能把尚未就绪算成缺一份</td>
+</tr>
+<tr>
+<td>同名却属于另一项服务，或配置不符</td>
+<td>报告冲突，保留现场</td>
+<td>名字恰巧相同不足以证明可以接管或删除</td>
+</tr>
+<tr>
+<td>目标已经回退到43</td>
+<td>停止补建42，清点这次操作可能留下的对象</td>
+<td>晚到的创建仍可能成功，要让过期对象保持无流量并安排清退</td>
+</tr>
+</tbody></table></div>
+<p>名称在对象删除后可以复用，UID标识这一次创建，见<a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/names/">Kubernetes对象名称与身份</a>。因此清退时还要核对原对象UID，可以在删除请求上带UID前置条件，防止把刚刚同名重建的对象删掉。修改已有对象时可以带上读到的<a href="https://kubernetes.io/docs/reference/using-api/api-concepts/#patch-and-apply">`resourceVersion`做并发检查</a>，冲突后重新读取。它属于这个Kubernetes对象，不能拿它和业务发布代次42比较大小。</p>
+<h3>控制器自己重启怎么办</h3>
+<p>假设创建已生效，控制器恰好在写入“创建成功”前退出。接手的进程从持久化的发布单恢复目标，按服务归属和固定名称列出现有对象，再查哪些占用已确认，便能继续刚才的工作。若还要向独立的资源管理系统预留4卡，也要把同一个申请编号交给它去重。Kubernetes的同名检查保护不到另一套系统里的余额。</p>
+<p>允许多个副本接替控制器时，还要避免过期写入。一次检查和一次网络调用之间可能正好发生回退。即使已经选出新的管理者，原进程发出的在途请求也可能抵达。关键写入应由接收方核对当前代次和所有权，过期结果只供查证。对于无法和发布记录一起原子提交的外部创建动作，还得靠下一轮核对找出多余对象。</p>
+<h2>3 第79秒已有三个进程报告完成，可以先接一条吗</h2>
+<p>先等H机的批任务停止领新工作，手中任务完成或保存到可恢复的位置，确认归还4卡。这时才有位置启动r8。下面是一次独立的慢启动练习，从新容器开始运行计时，前面的排空、调度和镜像准备时间都没有算进去。后面章节的容量练习会另给启动时长。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">相对时刻</th>
+<th scope="col">收到的证据</th>
+<th scope="col">现在缺什么</th>
+</tr></thead><tbody>
+<tr>
+<td>第12秒</td>
+<td>前端端口已能连接</td>
+<td>尚未证明任何计算进程能生成</td>
+</tr>
+<tr>
+<td>第70、74、79秒</td>
+<td>rank 0、1、2分别报告本地权重就绪</td>
+<td>仍缺rank 3参与计算</td>
+</tr>
+<tr>
+<td>第94秒</td>
+<td>rank 3完成，四个进程都加入同一组</td>
+<td>需要走一次真实的组内计算和预热</td>
+</tr>
+<tr>
+<td>第103秒</td>
+<td>历时9秒的预热结束</td>
+<td>要核对本次启动所用的修订和输入输出约定</td>
+</tr>
+<tr>
+<td>第105秒</td>
+<td>2秒的核验通过，合成短请求正确结束</td>
+<td>还要等有效路由允许它接收业务请求</td>
+</tr>
+</tbody></table></div>
+<p>四个进程并行加载，取最晚完成的94秒。随后两段工作串行，最早通过实例核验是<code>max(70, 74, 79, 94) + 9 + 2 = 105</code>秒。第79秒若先送请求进去，需要四个rank共同参与的那一步仍得等。把前三个进程各算成四分之一份对外吞吐，会高估此刻的能力。</p>
+<p>怎么做最后两秒的检查？先通过只面向这份实例的检查路径读它实际加载的修订和启动编号，再发送一条合成请求，核对输入编号、返回格式、流式结束信号和错误状态。若通过公共服务名访问，有可能是旧版r7替它答完了这道题。若必须等普通流量放开才能检查，又会出现谁也等不到谁的局面。</p>
+<h3>哪些失败值得重启</h3>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">检查</th>
+<th scope="col">本例想知道什么</th>
+<th scope="col">失败时的动作</th>
+</tr></thead><tbody>
+<tr>
+<td>启动检查</td>
+<td>慢加载期间，引擎是否完成了启动所需步骤</td>
+<td>连续失败达到启动探针阈值会触发容器终止，按重启策略处理</td>
+</tr>
+<tr>
+<td>就绪检查</td>
+<td>本次启动是否还能接新工作</td>
+<td>先摘出普通流量，保留进程调查或等它恢复</td>
+</tr>
+<tr>
+<td>存活检查</td>
+<td>本地进程是否卡在无法自行恢复的状态</td>
+<td>有充分证据且连续失败达到阈值才触发容器重启</td>
+</tr>
+<tr>
+<td>平台发布检查</td>
+<td>这一份实例是否匹配获准的修订、配置和服务约定</td>
+<td>隔离错版，停止放量，查清单或配置</td>
+</tr>
+</tbody></table></div>
+<p>前三项可对照<a href="https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/">Kubernetes探针机制</a>和<a href="07-容器与云原生基础设施/Kubernetes与八卡推理服务/09-探针与首段回答.md">探针与首段回答</a>。平台可以把额外的验收结果纳入自己的可用实例集合，或通过Pod的<a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-readiness-gate">`readinessGates`</a>增加就绪条件。额外条件需要有组件负责更新，不能只写字段名。</p>
+<p>假设把启动成功定义为四个rank均已完成加载，却只给大约80秒容忍时间。每次都在第94秒前结束进程，重启反倒让它永远追不上。应先看各阶段耗时的分布，再设检查阈值和整体发布期限。不要把每一次存活检查都做成完整生成，业务队列变长会让健康进程也因等待超时被重启。</p>
+<h2>4 同一份Pod里的旧消息也会骗人</h2>
+<p>第105秒核验通过，随后一个计算进程退出。假设引擎把这次故障上报给管理进程，容器退出并在原Pod内重启。新进程还在加载时，上一轮的“已就绪”消息才送到。只比较发布代次42和Pod UID，两项都对，为什么还应拒绝？</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">发生什么</th>
+<th scope="col">哪个标识可能不变</th>
+<th scope="col">还要核对什么</th>
+</tr></thead><tbody>
+<tr>
+<td>容器在同一个Pod里重启</td>
+<td>发布代次、Pod UID</td>
+<td>每次引擎启动生成的独立编号，新的启动先清空旧验收</td>
+</tr>
+<tr>
+<td>Pod被替换</td>
+<td>发布代次，甚至Pod名称</td>
+<td>Pod UID和新启动编号</td>
+</tr>
+<tr>
+<td>同一次启动先报告就绪，再报告故障，通知乱序</td>
+<td>以上标识全相同</td>
+<td>这一轮上报的递增序号，旧序号不能盖掉新状态</td>
+</tr>
+<tr>
+<td>节点失联，最后一条状态显示健康</td>
+<td>记录里的所有标识</td>
+<td>最后一次有效心跳距现在多久，是否仍能确认设备归属</td>
+</tr>
+<tr>
+<td>发布退回r7</td>
+<td>模型内容可能与最早的41相同</td>
+<td>当前获准的发布和实例映射，排除过期的42代放量事件</td>
+</tr>
+</tbody></table></div>
+<p>本例由平台给每次启动登记当前身份，状态仅在身份相符、序号更新且仍在允许的有效期内才用于派单。心跳过期先停止新增流量，把设备记为去向未确认。进程可能还在运行，要等节点侧确认释放或完成可靠隔离，再决定能否把那4张卡交给别人。回退时若想继续用保留的r7副本，也要重新核验后把它纳入43的路由。</p>
+<h2>5 停止接单之后，GPU为什么还不能借出去</h2>
+<p>假设r8试跑时已有两条持续输出的请求，现在决定回退。撤销路由只能影响后续选择，已建立的连接可能继续传输，旧网关也可能还在使用缓存。平台需要给正在退出的实例留出排空时间。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">顺序</th>
+<th scope="col">实际操作</th>
+<th scope="col">操作完成的证据</th>
+</tr></thead><tbody>
+<tr>
+<td>先停止新增</td>
+<td>实例本地关闭新请求入口，通知路由撤下端点，保留旧连接</td>
+<td>本地没有新任务进入，网关报告已应用变更</td>
+</tr>
+<tr>
+<td>再等旧工作</td>
+<td>盘点等待队列、执行中的序列和输出连接，按期限完成或取消</td>
+<td>每项工作有终态，取消已得到引擎确认，输出已处理</td>
+</tr>
+<tr>
+<td>然后停止工作负载</td>
+<td>把对应Deployment的期望副本调到0，按策略结束进程</td>
+<td>控制器不会马上补回副本，节点确认容器和计算进程已结束</td>
+</tr>
+<tr>
+<td>最后归还设备</td>
+<td>核对调度分配和节点设备记录，释放平台预留</td>
+<td>这4张卡可以重新计入可分配容量</td>
+</tr>
+</tbody></table></div>
+<p>若只删除Pod，上级仍要求一份副本，新的Pod可能马上被补出来。若只看客户端断开，计算进程可能还在生成。已给用户发送部分回答的请求中途失败，要明确记录未完成，不能悄悄换另一份模型从头生成后拼在一起。</p>
+<p>再算一笔退出时间。假设采用另一种实现，把排空安排在Pod开始终止后的<code>preStop</code>钩子里。宽限期设为30秒，钩子串行花4秒等撤流确认、18秒等最后一条流结束，进程收到退出信号后还需12秒清理。合计34秒，按正常预算还差4秒。按<a href="https://v1-36.docs.kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination-flow">Kubernetes的Pod终止流程</a>，钩子和进程退出共用宽限期。可以把主要排空工作提前到提交删除之前，或根据实测尾部时长预留足够的退出时间。</p>
+<h2>6 纸上实验与面试追问</h2>
+<p>假设发布单提交后等了20秒才拿到卡，又用15秒准备容器。容器启动后按上面的慢启动记录运行。平台给这次试跑的整体核验期限是提交后135秒。什么时候能判断出现问题？要不要重建？</p>
+<p>从提交算，实例最快在第140秒通过，还没算路由生效。到第135秒时，容器只跑了100秒，按记录正在预热。整体期限已经用尽，有证据表明进程仍在向前走。此时应暂停放量、保留旧服务，查明35秒等待来自哪里，再决定是否调整期限。直接重建会丢掉已完成的加载。</p>
+<p>这道题里的135秒是平台自定的整体期限。Kubernetes的<a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#failed-deployment">Deployment进度期限</a>关注部署是否持续没有进展，报告<code>ProgressDeadlineExceeded</code>也不等于已经替平台完成回退。</p>
+<p><strong>面试追问</strong>　控制器重启之后看到H机有两个聊天Pod，一个r7、一个r8，期望试跑数却是1，能删掉一个吗？</p>
+<p>先核对期望数对应哪一项工作负载。r7可能仍在承担全部正式请求，r8恰好是唯一的试跑副本。再核对每个Pod的归属、实际修订、启动身份、路由和未完成请求。只有确认某份工作负载已不再需要，才按排空流程停止它。</p>
+<p><a href="#unit-04">下一章　GPU资源分配与副本放置</a></p>
+<footer><a href="#unit-02">上一章<br><strong>02 列表里已经有r8，为什么还不能把help-chat切过去</strong></a><a href="#unit-04">下一章<br><strong>04 明明还有四张空卡，为什么起不来一份服务</strong></a></footer></article>
+<article id="unit-04" data-quiz="05-面试题收集/大模型推理平台架构追问.md">
+<div class="meta"><span>资源分配</span><span>第4章 / 共9章</span></div>
+<h1 tabindex="-1">04 明明还有四张空卡，为什么起不来一份服务</h1><p>先做一道调度题。A机空2卡，H机也空2卡。新来的聊天服务必须在一台机器上占4张整卡。调度器把它留在队列里，有没有浪费资源？</p>
+<p>先把条件拆开。<strong>总量</strong>确实是4张，<strong>单台最大空闲量</strong>只有2张，<strong>能放下的副本数</strong>是0。若改成四份各用一卡的独立嵌入模型，在卡型、显存和其他条件满足时，这四张卡都能用。原来那道题限制了工作形态。下面把这个小反例与双机基线分开计算。</p>
+<section class="lab compile" id="try-4">
+<h2>试一试，两台机器能再放几份TP4</h2><p>保留两份聊天服务，A机另有两份各占1卡的向量服务，H机另有占4卡的批任务。每份新副本都要同机4卡。假定同机的可用卡满足拓扑和显存要求。</p>
+<div class="tools"><label>A机向量服务<select id="drainA"><option>仍在服务</option><option>排空中</option><option>已归还2卡</option></select></label><label>H机批任务<select id="drainH"><option>仍在执行</option><option>排空中</option><option>已归还4卡</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 从一份副本算到每张卡</h2>
+<p>张量并行度为4，简称TP4。以一个线性层为例，输入有8192个数，目标投影有32768个输出列。按列平分，每个进程负责8192列，四边都读相同输入，各算一段输出。若后面的线性层顺势按输入行切分，四边各得到一个局部和，再通过集合通信相加。少一个进程，结果就少一项。</p>
+<p>这解释了为什么启动要等整组到齐，也解释了为什么四个进程所在的GPU之间需要良好的互连。跨机并行有可行实现，但要改变进程编排、通信与故障边界，还要重测每轮同步开销。<a href="https://docs.vllm.ai/en/latest/serving/parallelism_scaling/">vLLM并行部署说明</a>区分了单机和多机方式。本题明确选单节点一Pod一副本，不能在排队时悄悄改成跨机2加2。</p>
+<p>卡数通过也可能起不来。做一次可以拿纸复算的估计。另取一个演示模型，有320亿个参数，BF16每个参数2字节。假设权重平均切成4份，64层，每层8个KV头，每头维度128，K和V都用2字节，KV头也均分。这里的320亿与注册章节的小文件样本相互独立。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">每张卡要留什么</th>
+<th scope="col">算式</th>
+<th scope="col">近似结果</th>
+</tr></thead><tbody>
+<tr>
+<td>权重</td>
+<td>320亿×2÷4÷2的30次方</td>
+<td>14.90GiB</td>
+</tr>
+<tr>
+<td>每个活跃位置的KV</td>
+<td>64层×2种张量×每卡2头×128维×2字节</td>
+<td>65536字节，即64KiB</td>
+</tr>
+<tr>
+<td>24条请求，各占8192个位置</td>
+<td>24×8192×64KiB</td>
+<td>12GiB</td>
+</tr>
+<tr>
+<td>工作区、通信缓冲和运行开销</td>
+<td>假设实测预留6GiB</td>
+<td>6GiB</td>
+</tr>
+<tr>
+<td>安全余量</td>
+<td>教学约定独留3GiB</td>
+<td>3GiB</td>
+</tr>
+<tr>
+<td>每卡合计</td>
+<td>14.90+12+6+3</td>
+<td>约35.90GiB</td>
+</tr>
+</tbody></table></div>
+<p>这里算的是所有活跃请求当前占的上下文，包括已经生成的部分。把每条的占用都增到16384，KV变成24GiB，合计47.90GiB。假如某卡扣除其他占用后能给这个任务40GiB，第一种情形尚有约4.1GiB，第二种就超了约7.9GiB。反过来，40GiB减去权重、运行开销和余量，约有16.10GiB可给KV。每条占16384个位置恰好1GiB，理想上限16条。</p>
+<p><strong>这个16不能直接填进生产并发配置。</strong> 权重有未分片部分，KV头数不足时可能需要复制，块分配有尾部空隙，长提示预填充还会临时占用额外空间。应在A100与H200上分别取每个进程的峰值和引擎实际可用块数，按最紧张的那张卡收紧上限，再用相同请求组合测首段和尾部延迟。若引擎已经预留整片缓存池，按池内块数核算占用，避免再把同一片显存加一次。具体型号和可用显存都要现场确认。</p>
+<h2>2 谁负责把这四张卡交给容器</h2>
+<figure><button class="zoom" aria-label="放大图片，NVIDIA GPU Operator与节点基础软件的分工"><img src="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/_images/nvidia-gpu-operator-image.jpg" alt="NVIDIA GPU Operator与节点基础软件的分工" width="1260" height="709" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>图4 · NVIDIA GPU Operator与节点基础软件的分工　<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/_images/nvidia-gpu-operator-image.jpg">看原图</a> · <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/overview.html">出处</a></figcaption></figure>
+<p>从图底部读起。Linux托管设备和驱动，容器引擎启动受隔离进程，Kubernetes管理工作负载，顶部GPU Operator负责协调相关GPU软件组件。图里没有“当前空卡”一栏。要取得这个数，得继续看设备上报、资源分配和实际占用三份记录。</p>
+<p>在传统设备插件、整卡独占的前提下，平台可以把一份运行规格翻译成下面的Pod片段。这里省去了镜像、卷、探针和权限等内容。<code>pool</code>是示例标签，必须由节点资产记录验证，不能拿它推断显存容量。</p>
+<pre tabindex="0"><code>spec:
+  nodeSelector:
+    pool: h200
+  containers:
+    - name: chat
+      resources:
+        limits:
+          nvidia.com/gpu: 4
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">按顺序查</th>
+<th scope="col">负责的决定</th>
+<th scope="col">失败时最有用的证据</th>
+</tr></thead><tbody>
+<tr>
+<td>平台准入</td>
+<td>这个服务有无额度，是否允许占用H池，能否影响低优先级批任务</td>
+<td>租户余额、服务最低保留数、发布计划和排空许可</td>
+</tr>
+<tr>
+<td>Kubernetes调度器</td>
+<td>满足标签、资源、污点和其他约束的节点是否存在</td>
+<td>Pod的调度事件，节点可分配总量以及已分配请求量</td>
+</tr>
+<tr>
+<td>节点上的kubelet和设备插件</td>
+<td>分配具体设备，向运行时提供容器访问设备所需信息</td>
+<td>设备健康、插件分配结果、容器实际可见的卡数</td>
+</tr>
+<tr>
+<td>推理引擎</td>
+<td>把四个进程映射到设备，建通信组并加载</td>
+<td>各进程设备映射、初始化耗时、显存峰值与预热结果</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/">Kubernetes的GPU资源规则</a>允许只写这种GPU上限，系统会把它同时用作请求量。两项都写时数量须相同。<a href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/">设备插件的分配流程</a>解释了节点侧的处理。<code>allocatable</code>给出可以分配给工作负载的总量，计算剩余还要扣掉已承诺的份额。GPU利用率暂时为0也不代表租约已经释放。</p>
+<h2>3 让两台机器各自算一次</h2>
+<p>回到正题。A已有TP4聊天和两份单卡嵌入，H已有TP4聊天和一份四卡批摘要。假设两机上可以各自自由组合四卡，忽略其他瓶颈。先算每台机器空卡数除以4向下取整，再把结果相加。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">互相独立的快照</th>
+<th scope="col">A空卡</th>
+<th scope="col">H空卡</th>
+<th scope="col">最多新增同机TP4</th>
+<th scope="col">代价</th>
+</tr></thead><tbody>
+<tr>
+<td>基线</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>现有请求都能继续</td>
+</tr>
+<tr>
+<td>A只退一份嵌入</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>嵌入容量下降，聊天没增加</td>
+</tr>
+<tr>
+<td>A退掉全部嵌入</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+<td>检索可能全面中断，未获许可不可选</td>
+</tr>
+<tr>
+<td>H排空批摘要</td>
+<td>2</td>
+<td>4</td>
+<td>1</td>
+<td>延后批任务，须核对它的完成期限</td>
+</tr>
+<tr>
+<td>两边都退</td>
+<td>4</td>
+<td>4</td>
+<td>2</td>
+<td>同时失去两项其他业务</td>
+</tr>
+<tr>
+<td>开头的独立反例</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>两处各有碎片</td>
+</tr>
+</tbody></table></div>
+<p>哪怕空卡数够，还得问“哪四张”。假设有两组四卡，每组内部互连快，组间慢。两组各空两张，数量足够，同组四卡却凑不出一套。若同组是硬要求，就等待。若只是性能偏好，先测跨组通信和服务时延，再决定是否允许放宽。A100或H200这个名字本身不能证明机器里有哪种交换芯片或哪种拓扑。</p>
+<h2>4 同一组空卡，扩容和发版都要怎么办</h2>
+<p>两个控制器同时看到H刚空出4张卡，一个要加r7，一个要试r8。只做“查余量，再提交”会让两个任务都宣称自己能在一分钟后交付。即使调度器最终只让一个Pod运行，上层也已经高估了容量。</p>
+<ol>
+<li>在同一资源池的版本上做条件预留。写明归属、卡数、计划代次、到期时间和操作编号。只有一个申请能拿到这组逻辑额度。</li>
+<li>拿到预留的一方提交对应工作负载。用稳定标识查回Pod和调度结果。控制器自己的账不能代替设备分配。若还有绕过平台提交的作业，预留也不能保证调度成功。</li>
+<li>看见绑定后把预留转入已分配，避免两个栏位重复扣账。直到实例通过预热和能力验证，再加到可服务容量。</li>
+<li>提交超时先查同名对象。租期到点后如仍有工作负载或分配状态不明，隔离这笔额度并继续核实。停止和释放得到确认才能交给下一位。</li>
+</ol>
+<p><strong>随堂练习</strong>　H的批任务已经停止收单，最后一条还需7秒，进程退出和回收另需3秒。新服务启动50秒。第8秒控制台写“可新增12条每秒”，错在哪里？</p>
+<p><strong>答案</strong>　第8秒仍在回收。最早第10秒才能重新分配，再过50秒才可能新增服务能力。如果第10秒清点卡位发现只回来了3张，时钟继续走，服务容量仍不能增加。面试时请分别给出配额不足、节点放不下、设备交付失败和加载后显存不足的首条证据。</p>
+<p><a href="#unit-05">下一章　服务发现与端点更新</a></p>
+<footer><a href="#unit-03">上一章<br><strong>03 创建超时以后，四张卡上到底跑了几份模型</strong></a><a href="#unit-05">下一章<br><strong>05 两个副本，为什么网关查到了三条地址记录</strong></a></footer></article>
+<article id="unit-05" data-quiz="05-面试题收集/大模型推理平台架构追问.md">
+<div class="meta"><span>服务发现</span><span>第5章 / 共9章</span></div>
+<h1 tabindex="-1">05 两个副本，为什么网关查到了三条地址记录</h1><p>第41次发布的<code>help-chat</code>正在用r7。A机的8张A100里有4张交给vLLM，H机的8张H200里有4张交给SGLang。每台机器上的4张卡协同完成一条聊天请求，每台都只有一个聊天副本。假设在相同请求组合、相同达标条件下，两个副本可以分别持续交付每秒8条、12条合格回答，两边同时工作也互不影响。</p>
+<p>网关重连后读到下表。为方便看清重复项，用甲、乙代替两个Pod的地址，用A7、H7代替各自的Pod唯一标识。先遮住最后一列，算一下这张表代表多少容量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">记录来自哪张表</th>
+<th scope="col">目标地址和端口</th>
+<th scope="col">就绪</th>
+<th scope="col">Pod标识</th>
+</tr></thead><tbody>
+<tr>
+<td>X</td>
+<td>甲的8000端口</td>
+<td>是</td>
+<td>A7</td>
+</tr>
+<tr>
+<td>X</td>
+<td>乙的8000端口</td>
+<td>是</td>
+<td>H7</td>
+</tr>
+<tr>
+<td>Y</td>
+<td>乙的8000端口</td>
+<td>是</td>
+<td>H7</td>
+</tr>
+</tbody></table></div>
+<p>按行加会得到8＋12＋12＝32条/秒。后两行指向同一个进程入口，<strong>只有两个不同的端点，总共20条/秒</strong>。再来一条消息，整张X被删掉。要是按X里的两行逐一删除地址，网关就会以为一个副本都没了。Y里的H7该怎么保留？</p>
+<p><a href="13-AI推理网关与流量治理/04-异构路由与前缀缓存.md">网关课的异构路由</a>从已有一组可用副本开始，判断下一条发给谁。这里往前追一步，看看网关怎样持续得到这组副本。地址、容量和事件都是合成练习，不需要连接集群。</p>
+<section class="lab compile" id="try-5">
+<h2>试一试，两个切片里出现了同一个H端点</h2><p>同属r7的切片X列出A和H，切片Y也列出H。A每秒接8条，H每秒接12条。H在两张切片里是同一个实例，排空时所有入口都停止给它派新请求。</p>
+<div class="tools"><label>可见的切片<select id="slices"><option>X和Y</option><option>只剩Y</option><option>只剩X</option><option>全部删除</option></select></label><label>H机聊天实例<select id="endpointH"><option>可接单</option><option>已停止接新单</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 明明有Service，为什么还要知道Pod地址</h2>
+<p>假设平台按修订分别建了两个Kubernetes Service，叫<code>chat-r7</code>和<code>chat-r8</code>。Service用选择器找到对应的聊天Pod，对内提供80端口。它们的名字是平台内部约定。调用方始终只填<code>help-chat</code>，由网关按生效的发布规则解析出这次该用哪一版。</p>
+<p>先看r7。网关有两种接法，选哪一种取决于它需要把决定做到哪一步。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">网关实际连接哪里</th>
+<th scope="col">谁决定这次到哪个Pod</th>
+<th scope="col">用起来有什么区别</th>
+</tr></thead><tbody>
+<tr>
+<td><code>chat-r7</code>的虚拟地址和80端口</td>
+<td>以Linux下kube-proxy的iptables模式为例，节点在建立连接时选后端</td>
+<td>服务内的副本可互换时很方便。复用一条TCP连接，后续请求可能一直到同一份副本</td>
+</tr>
+<tr>
+<td>甲或乙的8000端口</td>
+<td>网关读取后端列表，按本次请求选定Pod，再借用或新建通向它的连接</td>
+<td>能把这条请求明确交给缓存命中的H7。网关需要处理地址变更、后端身份、连接复用和退出</td>
+</tr>
+</tbody></table></div>
+<p>假设网关已经算出应该选H7，却仍然向包含两份副本的<code>chat-r7</code>虚拟地址建连。节点的转发规则没有读过这次推算，仍可能选中A7。解决办法可以是直连选定的端点，也可以把决定交给真正掌握后端连接的代理，核对它最后连到了谁。先弄清这一步，再看调度算法有没有用。</p>
+<p>在第一种接法里，kube-proxy观察Service和端点变化，维护<a href="https://kubernetes.io/docs/reference/networking/virtual-ips/">节点转发规则</a>。连接跟踪的过程见<a href="07-容器与云原生基础设施/Kubernetes与八卡推理服务/08-CNI与服务网络.md">从80端口到8000端口</a>。下面选第二种接法。网关仍借助Service的选择关系来找Pod，业务数据直接发到后端。需要单独验证网关到Pod的网络策略、端口和服务身份。若这一段走TLS，核对证书时也要使用约定的后端身份。</p>
+<h2>2 读一张EndpointSlice能知道什么</h2>
+<p>Kubernetes把一组后端的地址、端口和状态分到一张或多张表中，每张表对应一个名为EndpointSlice的API对象。一个地址加上协议和端口，就能定位一处网络入口。先用原图弄明白拆表会改变什么。</p>
+<figure><button class="zoom" aria-label="放大图片，同一项服务的15个Pod分成三张端点表"><img src="https://kubernetes.io/images/blog/2020-09-02-scaling-kubernetes-networking-endpointslices/endpoint-slices.png" alt="同一项服务的15个Pod分成三张端点表" width="1212" height="792" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>图5 · 同一项服务的15个Pod分成三张端点表　<a href="https://kubernetes.io/images/blog/2020-09-02-scaling-kubernetes-networking-endpointslices/endpoint-slices.png">看原图</a> · <a href="https://kubernetes.io/blog/2020/09/02/scaling-kubernetes-networking-with-endpointslices/">出处</a></figcaption></figure>
+<p>找图中的Pod-7。上方蓝框用老的Endpoints对象记录全部15个Pod。下方绿框里，Pod-7在第二张表。假如只有它的就绪状态变了，控制器可以只更新第二张。网关收到更新就扔掉另外两张，会漏掉10个Pod。图里特意设成每张5个，常见控制器默认每张最多100个。地址族或目标端口不同也可能分表，两份副本不一定都在第一张。详见<a href="https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/">EndpointSlice分组与重复端点</a>。</p>
+<p>回到乙的8000端口。假设这是一组由标准控制器维护、带选择器的Service，没开<code>publishNotReadyAddresses</code>。把一张切片拆开读，注意端口与地址分属两个层次。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从哪里取</th>
+<th scope="col">本例读到什么</th>
+<th scope="col">网关拿来做什么</th>
+</tr></thead><tbody>
+<tr>
+<td><code>metadata.namespace</code>和标签<code>kubernetes.io/service-name</code></td>
+<td>练习命名空间里的<code>chat-r7</code></td>
+<td>取全这个范围内的切片，排除同名的其他服务</td>
+</tr>
+<tr>
+<td><code>metadata.ownerReferences</code>与管理者标签</td>
+<td>所属Service的UID和预期控制器</td>
+<td>同名Service重建后隔离旧表。只接纳可信来源，限制谁能写这些对象</td>
+</tr>
+<tr>
+<td><code>metadata.name</code>与<code>metadata.uid</code></td>
+<td>表名X和这一次创建的标识</td>
+<td>替换某一张表，避免一次迟到的删除误删同名新表</td>
+</tr>
+<tr>
+<td><code>addressType</code>与<code>ports[]</code></td>
+<td>IPv4，名为<code>http</code>的TCP端口8000</td>
+<td>按约定端口名、协议取具体端口，不能把Service的80照搬过来</td>
+</tr>
+<tr>
+<td><code>endpoints[]</code>里的一项</td>
+<td>地址乙，<code>targetRef.uid</code>指向H7</td>
+<td>对照Pod、实际启动编号和验收记录，确认服务身份</td>
+</tr>
+<tr>
+<td>这一项的<code>conditions</code></td>
+<td>就绪、能否服务、是否正在终止</td>
+<td>决定能否新派请求，另查在途流还有多少</td>
+</tr>
+</tbody></table></div>
+<p>最后两项容易读过头。切片不会告诉你H7装的是哪版分词器、这次引擎启动是否通过验收，也不提供H7此刻的排队时长。本例只接受有Pod身份、可用地址和明确目标端口的记录。字段缺失时先留作待核，不能把空端口猜成8000。再用<a href="#unit-03">第3章的实例记录</a>核对Pod UID和启动编号，进程在同一Pod里重启也要重新验收。</p>
+<h3>正在退出的副本还能回答吗</h3>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">ready</th>
+<th scope="col">serving</th>
+<th scope="col">terminating</th>
+<th scope="col">这套平台怎么处理</th>
+</tr></thead><tbody>
+<tr>
+<td>真</td>
+<td>真</td>
+<td>假</td>
+<td>继续检查发布许可、实例验收和是否已要求排空</td>
+</tr>
+<tr>
+<td>假</td>
+<td>假</td>
+<td>假</td>
+<td>可能在预热或暂时失去服务能力，不发新请求</td>
+</tr>
+<tr>
+<td>假</td>
+<td>真</td>
+<td>真</td>
+<td>正在终止，仍有服务能力。停止新派发，追踪已有流</td>
+</tr>
+<tr>
+<td>假</td>
+<td>假</td>
+<td>真</td>
+<td>可能已无法完成旧流，逐条核对结束或中断记录</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://kubernetes.io/docs/reference/kubernetes-api/discovery/endpoint-slice-v1/">API字段定义</a>规定，缺省的<code>ready</code>和<code>serving</code>按真理解，缺省的<code>terminating</code>按假理解。若Service开启了发布未就绪地址的选项，<code>ready</code>还可能被置真。某些服务代理在所有可用端点都处于终止状态时，仍可能转给能服务的终止端点。本例网关对新请求采用更严格的规则，排空中的副本一律不选。即便三个条件看起来都好，平台主动撤回许可也要立即生效。</p>
+<h2>3 地址发生变化，网关怎样不漏看、不多算</h2>
+<p>先分开两份数据。第一份按切片保存，收到X的更新就整张替换X。第二份给转发线程只读，由所有切片合并、去重并核对实例后得到。转发线程每次拿到一份完整结果，更新期间不会看见一张只抄了一半的表。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">网关依次看到的事件</th>
+<th scope="col">保留的切片</th>
+<th scope="col">合并后可接新请求的r7副本</th>
+<th scope="col">合格容量</th>
+</tr></thead><tbody>
+<tr>
+<td>首次读完列表</td>
+<td>X含A7、H7</td>
+<td>A7、H7</td>
+<td>20条/秒</td>
+</tr>
+<tr>
+<td>增加Y，H7也在里面</td>
+<td>X含A7、H7，Y含H7</td>
+<td>A7、H7</td>
+<td>20条/秒</td>
+</tr>
+<tr>
+<td>重复处理同一份Y</td>
+<td>仍是这两张</td>
+<td>A7、H7</td>
+<td>20条/秒</td>
+</tr>
+<tr>
+<td>删除X</td>
+<td>Y含H7</td>
+<td>H7</td>
+<td>12条/秒</td>
+</tr>
+<tr>
+<td>Y更新，H7开始排空</td>
+<td>Y仍含H7</td>
+<td>无</td>
+<td>0条/秒</td>
+</tr>
+</tbody></table></div>
+<p>这里考察网关<strong>此刻看见</strong>的集合，假定其余许可始终有效。删除X不能证明A机已释放4张卡。最后一行只能说明这组r7不接新单，H7可能还在给之前的客户写回答。</p>
+<p>合并时先在同一服务和端口用途下，以地址族、地址、协议、端口识别重复的网络入口。再按实际副本身份统计容量。一个Pod同时有IPv4和IPv6，可能有两条可达路径，仍然只算一份四卡副本。反过来，同一地址新旧记录却指向不同Pod，或两张表对是否排空说法相反，就先停用有冲突的入口，查当前Pod和启动记录，必要时重读列表。不能用最后到达的一行替它决定身份。</p>
+<h3>如果变更恰好发生在读完列表和开始监听之间</h3>
+<ol>
+<li><strong>先列全。</strong> 向API服务器列举指定命名空间、指定Service标签的EndpointSlice，分页时读完同一快照的全部页面。记下列表自己的<code>metadata.resourceVersion</code>。本题记作位置甲。任取最后一行对象的版本，不能代表整张列表已读到哪里。</li>
+<li><strong>再接着看。</strong> 用相同范围从位置甲发起<code>watch</code>，也就是让服务器持续发送变化。只要历史还在，间隙内新增的Y也能接上。单路按顺序处理<code>ADDED</code>、<code>MODIFIED</code>、<code>DELETED</code>。前两种保存收到的整张表，删除时核对切片UID。等变更已应用再推进本地进度。</li>
+<li><strong>普通断线。</strong> 从最后已应用的位置退避重连，逐次延长失败后的等待并加入随机间隔。可选的<code>BOOKMARK</code>表示服务器已发到某处，前面的事件处理完才能用它推进进度。它不定时到达，安静几秒不能说明所有Pod都出了故障。</li>
+<li><strong>收到<code>410 Gone</code>。</strong> 所需历史已经不可用。丢弃旧监听缓存，从头列全，按新列表重建，再从新位置监听。只把新列表里的对象追加进去，会留下断线期间已消失的X。本例重建期间暂停这组新派发，单独保存已有流的跟踪记录。</li>
+</ol>
+<p>这四步可以对照<a href="https://kubernetes.io/docs/reference/using-api/api-concepts/#efficient-detection-of-changes">Kubernetes的变化跟踪约定</a>。真实服务通常用客户端库维护监听和本地缓存。平台仍要决定不确定时怎么接单。例如每次断线后允许短时沿用最近核实的集合，同时由后端拒绝已撤销的版本。失去同步超过约定时限，就停止用旧表接新请求。要看连接、续看和重新核对结果，不能只拿“上次有Pod变动的时间”当依据。</p>
+<h3>监听顺序没错，为什么旧地址又回来了</h3>
+<p>假设处理X的线程在查验收记录，另一条线程先处理完了删除。第一条线程最后才写回，A7就被重新加进去了。问题出在本地异步工作的完成顺序。可按服务串行合并。异步核验只带回结果，提交前再检查切片快照、Pod UID、启动编号和有效发布决定是否都还相符。</p>
+<p>重连时还要隔离旧监听。给每次监听分配本地编号，切换后拒收旧监听回调。这个编号只负责辨认连接，Kubernetes的<code>resourceVersion</code>用来续看，平台的发布代次用来判断哪次发布还有效。三个值各自使用。第43次发布已决定退回r7时，迟到的第42次验收通过消息不能把r8再放进路由。若原有r7进程仍健康，也要按第43次的规则重新确认可用。</p>
+<h2>4 从列表删掉到最后一条流结束，还隔着什么</h2>
+<p>下面只考察H7这一份副本。假设网关直连它，已有两条回答在传输，一条空闲连接还留在连接池。短时间内还可能有别的网关没看到本次变化。用一只教学时钟记录这轮计划内退出。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">时刻</th>
+<th scope="col">谁做了什么</th>
+<th scope="col">仍需核对</th>
+</tr></thead><tbody>
+<tr>
+<td>0秒</td>
+<td>平台发出排空要求，H7在本地停止接新任务</td>
+<td>之前已接下的两条流继续执行</td>
+</tr>
+<tr>
+<td>0.2秒</td>
+<td>网关甲摘掉H7，关闭空闲上游连接</td>
+<td>已选中H7、还没发出的请求，在实际派发前重新检查</td>
+</tr>
+<tr>
+<td>0.4秒</td>
+<td>网关乙仍按旧表发来一条，H7在开始生成前拒绝</td>
+<td>核对拒绝记录和网关乙的同步进度</td>
+</tr>
+<tr>
+<td>0.7秒</td>
+<td>网关乙也确认撤流</td>
+<td>新派发应停止，仍有两条在途</td>
+</tr>
+<tr>
+<td>2秒和7秒</td>
+<td>两条流先后交付完毕</td>
+<td>核对引擎已无排队和运行中的请求，再退出进程</td>
+</tr>
+</tbody></table></div>
+<p>这里的0.7秒只说明两台网关都已更新。若在这一刻关掉所有连接，两条回答都会被截断。对HTTP/1.1，停止借出该后端的空闲连接，正在传输的连接用完即关。若上游用HTTP/2，还要禁止在已有连接上开新流，服务端可配合发送<a href="https://www.rfc-editor.org/rfc/rfc9113.html#section-6.8">GOAWAY</a>。双方对已经开始的流仍要逐条收尾。</p>
+<p>借用连接时也要核对它归属的实例。即使新Pod又拿到了地址乙，也不能继承旧H7的连接池、排队计数和缓存命中记录。若走共享的Service虚拟地址，网关可能根本看不到连接实际落在哪个Pod，可按修订隔离连接池，撤流时让该组旧连接逐步退出，并由后端拒绝迟到的新单。</p>
+<p>到排空期限还没结束的请求，记录中断原因、通知引擎取消并确认释放。已经交付半句的回答不能换个副本接着写。这里还要分别查客户端是否收完、引擎是否停算和设备是否归还。只看到连接数为零，不能替这三件事同时签字。</p>
+<h2>5 排障与纸上实验</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">现象</th>
+<th scope="col">先拿哪两份记录对照</th>
+<th scope="col">怎样缩小范围</th>
+</tr></thead><tbody>
+<tr>
+<td>Pod已就绪，网关仍找不到r8</td>
+<td>目标Service的所有切片与网关已应用的快照</td>
+<td>切片缺失先查选择器和端口。切片已有就查监听权限、进度和实例验收</td>
+</tr>
+<tr>
+<td>同一H7占了两份权重</td>
+<td>切片来源与最终副本清单</td>
+<td>按地址查重复，再按Pod和启动编号查双地址重复计数</td>
+</tr>
+<tr>
+<td>撤流后旧版还有字出来</td>
+<td>请求最初被接收的时刻与撤流生效时刻</td>
+<td>旧流继续输出与新单被接收要分别统计</td>
+</tr>
+<tr>
+<td>只有一台网关仍发新请求给旧版</td>
+<td>两台网关的生效版本和上游连接记录</td>
+<td>版本落后查重连。版本一致查连接复用、派发前检查和后端拒绝记录</td>
+</tr>
+</tbody></table></div>
+<p><strong>练习一</strong>　遮住第3节答案。X和Y同时存在时，若按每秒25条安排持续到达，每秒会多出多少条合格交付缺口？随后删除X，Y还在，缺口变成多少？只算r7，不借其他服务的容量。</p>
+<p>两张表去重后，25－20＝5条/秒。删除X只剩H7，25－12＝13条/秒。若H7也停止接新单，这组就没有可派发端点。这里算的是给定目标下的缺口，实际有多少排队、拒绝或超时要看入口记录。</p>
+<p><strong>练习二</strong>　断线前缓存有X和Y。续看收到<code>410 Gone</code>，重新列举只见Y，H7仍就绪。旧监听排队中的“X含A7、H7”回调随后才执行。下一条能发给A7吗？</p>
+<p>不能。新一轮完整列表已经替换旧表，旧监听回调应失效。只要H7的身份、验收和发布许可仍有效，可派发的是H7。仅凭当前列表也无法断定A7是被删除、换了标签，还是暂时离开了这项服务。</p>
+<p><strong>面试追问　如何证明撤流后的7秒里，旧副本没有偷偷接新单？</strong></p>
+<p>先定清观察起点是后端禁止新接单，还是所有网关确认撤流。按同一Pod和启动编号，取覆盖整个时间段的请求接收、拒绝、结束记录，再按请求和尝试编号对照各网关的派发记录。题中0.4秒有一次晚到的派发，后端拒绝了。7秒时仍有输出来自原来的流。若缺了一台网关或后端漏采，就只能说明已核对的范围。</p>
+<p><a href="#unit-06">下一章　统一推理API与引擎适配</a></p>
+<footer><a href="#unit-04">上一章<br><strong>04 明明还有四张空卡，为什么起不来一份服务</strong></a><a href="#unit-06">下一章<br><strong>06 同一个聊天接口，换台机器为什么就报错</strong></a></footer></article>
+<article id="unit-06" data-quiz="05-面试题收集/大模型推理平台架构追问.md">
+<div class="meta"><span>统一推理API</span><span>第6章 / 共9章</span></div>
+<h1 tabindex="-1">06 同一个聊天接口，换台机器为什么就报错</h1><p>客服程序发了一条流式请求，明确要求不返回用量统计。连到A机的vLLM，屏幕上已经显示“已收到”，随后程序报数组越界。连到H机的SGLang，同一句话正常结束。开发者把出错前的最后一条数据摘出来，看到<code>"choices":[]</code>。两边都说支持OpenAI风格的聊天接口，难道A机少算了一步？</p>
+<p>先看下一栏。假如这一条还含有完整的<code>usage</code>，它很可能专门报告用量。程序每次都直接取<code>choices[0]</code>，就会在这里失败。接下来还得解释，为什么同一份请求只有一台机器返回这条数据。</p>
+<p>本章给<code>help-chat</code>设计一份可以逐项验收的对外约定，再追到两个引擎的实现。报文、模型名、用量和故障都是合成样本。源码用vLLM v0.35.0和SGLang v1.0.1的Python服务作对照，没有在两台机器上运行这些版本。</p>
+<section class="lab compile" id="try-6">
+<h2>试一试，一次流式回答到底用了多少词元</h2><p>输入24个词元，输出“已”和“收到”两段正文。模拟器实际生成3个词元，网关收到完整用量后才能核账。假定没有其他可信的计量来源。</p>
+<div class="tools"><label>输出上限（词元）<select id="outputCap"><option>8</option><option>3</option><option>16</option></select></label><label>上游流的结尾<select id="streamEnd"><option>正常结束</option><option>stop后中断</option><option>usage后中断</option><option>报错后仍发[DONE]</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 业务调用一个名字，平台要查几件事</h2>
+<p>客服程序只认<code>POST /v1/chat/completions</code>和模型名<code>help-chat</code>。第41次发布用r7，第42次准备上r8，第43次又退回r7。调用方不改代码。为实现这一点，把接口路径、允许的输入、默认行为、返回格式、错误和用量规则合在一起，称为这项服务的<strong>接口契约</strong>。负责把约定翻译成具体引擎请求、再把结果翻回来的程序，叫作适配器。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">平台先查什么</th>
+<th scope="col">本次取值示例</th>
+<th scope="col">解决哪一类错误</th>
+</tr></thead><tbody>
+<tr>
+<td>经认证的调用方有权用什么</td>
+<td>客服团队可调用<code>help-chat</code>的文本聊天</td>
+<td>不能靠换一个内部模型名访问未经授权的模型</td>
+</tr>
+<tr>
+<td>这次请求锁定了什么</td>
+<td>已生效的路由允许走r7，使用r7对应的分词器、模板、停止规则和接口约定</td>
+<td>请求在队里等待时，新的发布目标不会悄悄改写旧请求</td>
+</tr>
+<tr>
+<td>哪份实例能完成本次调用</td>
+<td>A机vLLM和H机SGLang各有一个通过验收的同机四卡副本</td>
+<td>有地址、端口能连通，还要看这项能力是否通过验证</td>
+</tr>
+<tr>
+<td>上游实际识别的名字</td>
+<td>假设A机配置为<code>support-r7-a</code>，H机配置为<code>support-r7-h</code></td>
+<td>发往哪边就用哪边登记的服务名，返回给调用方的仍是<code>help-chat</code></td>
+</tr>
+</tbody></table></div>
+<p><a href="#unit-01">第1章</a>里的两条启动命令分别指定了这两个内部名字。用同一份公开请求调用两边，就能检验适配器能否正确转换。要把实际引擎配置、Pod和启动编号也记在内部请求记录里。单看响应中的<code>model: help-chat</code>，分不清这次用了r7还是r8。反过来，<code>GET /v1/models</code>即使列出了这个名字，也不能证明这个团队能调用它的所有功能，更不能证明有空闲副本。</p>
+<h3>兼容到哪一步才算可以互换</h3>
+<p>先拿一份小的验收表。每一格都限定到具体的模型修订、引擎版本和启动配置。下表是假定的验收结果，用来决定可开放的范围。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">调用方想做什么</th>
+<th scope="col">A机r7</th>
+<th scope="col">H机r7</th>
+<th scope="col">本例对外承诺</th>
+</tr></thead><tbody>
+<tr>
+<td>对文本消息生成一份回答</td>
+<td>通过</td>
+<td>通过</td>
+<td>可以返回一份完整JSON，也可以逐段返回</td>
+</tr>
+<tr>
+<td>正常结束后核对用量</td>
+<td>通过</td>
+<td>通过</td>
+<td>完整JSON含用量。流式按选项决定是否向客户端展示</td>
+</tr>
+<tr>
+<td>按指定结构返回JSON</td>
+<td>仅一种结构通过</td>
+<td>未核验</td>
+<td>这版统一接口不开放，不能悄悄降为普通文本</td>
+</tr>
+<tr>
+<td>让模型发出工具调用</td>
+<td>未核验</td>
+<td>未核验</td>
+<td>不接受<code>tools</code>，不能把工具参数当作聊天正文显示</td>
+</tr>
+<tr>
+<td>把检索文本转成向量</td>
+<td>不属于这项服务</td>
+<td>不属于这项服务</td>
+<td>另走<code>search-embed</code>和<code>POST /v1/embeddings</code>，按向量维度和顺序验收</td>
+</tr>
+</tbody></table></div>
+<p>若以后只在A机开放一项新能力，可以用单独的服务约定，或明确按能力限制路由。即使H机闲着，也不能在A机故障时把这类请求转给未经验证的H机。放量前还要按A机单独能承受的流量复核。哪些副本现在可用，按<a href="#unit-05">服务发现与端点更新</a>维护。</p>
+<h2>2 一条请求，哪些字段能原样送过去</h2>
+<p>先预测下面这条请求会走到哪里。示例省略域名和身份凭据，假定调用方已经通过认证，当前路由允许使用r7。正文特意选得很短，方便后面逐项核对。</p>
+<pre tabindex="0"><code>POST /v1/chat/completions HTTP/1.1
+Content-Type: application/json
+
+{
+  "model": "help-chat",
+  "messages": [{"role": "user", "content": "请只回复已收到"}],
+  "max_completion_tokens": 8,
+  "temperature": 0,
+  "stream": false
+}
+</code></pre>
+<p>只凭报文还选不出机器。适配前要让不同副本对这些字段有同一理解。下面是本例采用的文本聊天子集，实际服务可以有别的取值范围。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">按顺序核对</th>
+<th scope="col">这份接口怎样规定</th>
+<th scope="col">错例怎么处理</th>
+</tr></thead><tbody>
+<tr>
+<td>请求体和模型名</td>
+<td>限制请求体大小，解析JSON对象，<code>model</code>是授权范围内的公开服务名</td>
+<td>拒绝格式错误、未知字段或未经允许的引擎扩展参数</td>
+</tr>
+<tr>
+<td><code>messages</code></td>
+<td>非空数组，消息必须有角色和字符串正文。可先有一条系统说明，之后按用户、助手轮流排列，以用户结束</td>
+<td>图片、工具消息和缺失正文都在转发前指出出错位置</td>
+</tr>
+<tr>
+<td><code>max_completion_tokens</code></td>
+<td>本例接受1到512的整数，省略时补128。只允许一份答案</td>
+<td>不允许新旧上限字段同时传入，拒绝0、负数和字符串。若保留旧名<code>max_tokens</code>，只在语义一致时转换</td>
+</tr>
+<tr>
+<td><code>temperature</code></td>
+<td>本例开放0到1，省略时明确补0，再按已核验的配置传递</td>
+<td>数字0是有效输入，不能用“值为假就取默认值”的写法覆盖它</td>
+</tr>
+<tr>
+<td><code>stream</code>和<code>stream_options</code></td>
+<td>前者是布尔值，省略取假。仅流式可传后者，本例只开放布尔值<code>include_usage</code>，默认假</td>
+<td>非流式携带流式选项，或把<code>false</code>写成字符串，都返回参数错误</td>
+</tr>
+</tbody></table></div>
+<p>再核一次模型实际会读到的长度。假设r7把这条合成对话连同角色标记和生成提示转成24个输入词元，允许的上下文为8192。本例按请求上限检查，24＋8＝32，能放下。换成8185个输入词元，8185＋8＝8193，超出1个位置。即使模型最后只会答3个词元，接单前也不能保证。除非对外另有约定，这里要报告超长。</p>
+<h3>适配器实际改了哪些字段</h3>
+<p>假设本次选中了H机。下面是发往已核验的SGLang聊天端点的JSON正文。沿用同一条聊天路径，调用方的身份凭据不透传给模型进程。</p>
+<pre tabindex="0"><code>{
+  "model": "support-r7-h",
+  "messages": [{"role": "user", "content": "请只回复已收到"}],
+  "max_completion_tokens": 8,
+  "temperature": 0,
+  "stream": false,
+  "n": 1
+}
+</code></pre>
+<p>这次改了模型名，明确只取一份答案。换成A机就用<code>support-r7-a</code>。两边聊天入口都接收结构化消息，所以保留<code>messages</code>。平台可以用同一套模板预估长度，但别把渲染后的整段对话再塞回用户正文。引擎会再加一层角色标记。先用合成样本比对最终输入编号，再看长度与响应。</p>
+<p>这两版的请求实现都能读<code>max_completion_tokens</code>，可对照<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/entrypoints/openai/chat_completion/protocol.py#L716-L725">vLLM的参数选择</a>和<a href="https://github.com/sgl-project/sglang/blob/v1.0.1/python/sglang/srt/entrypoints/openai/protocol.py#L1340-L1367">SGLang的参数选择</a>。若接入另一种只认旧字段的服务，要单测停止词、长度截断和推理词元是否计入上限。<a href="https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create">Chat Completions的上限定义</a>包含推理词元，不能向业务承诺一定得到8个可见文字。</p>
+<p>省略参数也会产生行为。<a href="https://docs.vllm.ai/en/stable/serving/online_serving/openai_compatible_server/">vLLM的服务说明</a>提到模型仓库的<code>generation_config.json</code>可能覆盖部分默认值。即便都传了温度0，还应核对有效停止条件、模板和其余采样配置。跨硬件、跨引擎的数值差异也可能改变选词。接口验收和答案质量验收要分别做。</p>
+<h2>3 一次返回，怎样知道拿到的是完整回答</h2>
+<p>假设引擎返回了正常结束的一份回答。适配器先核对上游身份、响应结构和结束原因，把上游名称换回公开名，把上游响应编号关联到对外编号，再返回下面的结果。时间字段是示例中的Unix秒数。</p>
+<pre tabindex="0"><code>{
+  "id": "chatcmpl-demo1",
+  "object": "chat.completion",
+  "created": 1800000000,
+  "model": "help-chat",
+  "choices": [{
+    "index": 0,
+    "message": {"role": "assistant", "content": "已收到"},
+    "finish_reason": "stop"
+  }],
+  "usage": {"prompt_tokens": 24, "completion_tokens": 3, "total_tokens": 27}
+}
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">这份响应回答了什么</th>
+<th scope="col">本例证据</th>
+<th scope="col">只改这一项会怎样</th>
+</tr></thead><tbody>
+<tr>
+<td>回答在哪里</td>
+<td>唯一一项的<code>index</code>为0，正文在<code>message.content</code></td>
+<td>若整份非流式响应的<code>choices</code>为空，就缺了约定的回答</td>
+</tr>
+<tr>
+<td>为什么停止</td>
+<td><code>stop</code>表示自然结束或命中约定的停止条件</td>
+<td>若是<code>length</code>，协议可以正常结束，但内容可能被截断。保留原原因让业务判断</td>
+</tr>
+<tr>
+<td>实际用了多少</td>
+<td>输入24，输出3，合计27</td>
+<td>8是输出上限，把它当实际输出就多算了5个</td>
+</tr>
+</tbody></table></div>
+<p>这里的3取自题设中的引擎计数。文字恰好也是三个汉字，换一套分词器可能得到别的数字。即便<code>stop</code>、用量和格式都正常，如果用户要求回复“已收到”却拿到“已拒绝”，依然没有完成任务。</p>
+<h2>4 逐段返回，为什么结束原因后面还有数据</h2>
+<p>第二次请求保留消息、模型、温度和上限，只改为下面的流式选项。预测客户端要读到哪一项，才能同时确认正文、用量和流结束。</p>
+<pre tabindex="0"><code>{
+  "stream": true,
+  "stream_options": {"include_usage": true}
+}
+</code></pre>
+<p>HTTP成功响应的内容类型为<code>text/event-stream</code>。服务端发送事件，简称SSE。按<a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation">事件流格式</a>，要读到空行再交付一个完整事件。下面每行<code>data:</code>之后都有一个空行，最后一项也一样。每次网络读取可能只拿到半行，也可能一次拿到好几项。</p>
+<pre tabindex="0"><code>data: {"id":"chatcmpl-demo2","object":"chat.completion.chunk","created":1800000001,"model":"help-chat","choices":[{"index":0,"delta":{"role":"assistant"},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-demo2","object":"chat.completion.chunk","created":1800000001,"model":"help-chat","choices":[{"index":0,"delta":{"content":"已"},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-demo2","object":"chat.completion.chunk","created":1800000001,"model":"help-chat","choices":[{"index":0,"delta":{"content":"收到"},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-demo2","object":"chat.completion.chunk","created":1800000001,"model":"help-chat","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":null}
+
+data: {"id":"chatcmpl-demo2","object":"chat.completion.chunk","created":1800000001,"model":"help-chat","choices":[],"usage":{"prompt_tokens":24,"completion_tokens":3,"total_tokens":27}}
+
+data: [DONE]
+
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">第几项</th>
+<th scope="col">解析后该做什么</th>
+<th scope="col">漏掉会怎样</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>记录助手角色，尚无正文</td>
+<td>误把角色当首段文字，会低估等待时间</td>
+</tr>
+<tr>
+<td>2、3</td>
+<td>按<code>index</code>拼接<code>delta.content</code>，得到“已收到”</td>
+<td>取最后一段只剩“收到”。两段文字也不能当作两个输出词元</td>
+</tr>
+<tr>
+<td>4</td>
+<td>记下这份答案以<code>stop</code>结束，继续读</td>
+<td>立刻关连接会漏掉最终用量</td>
+</tr>
+<tr>
+<td>5</td>
+<td>先读<code>usage</code>，允许<code>choices</code>为空</td>
+<td>无条件访问第一项就会重现开头的数组越界</td>
+</tr>
+<tr>
+<td>6</td>
+<td>识别<code>[DONE]</code>并核对之前是否出现错误、有没有结束原因和约定的用量</td>
+<td>直接当JSON解析会报错。只看这个标志又可能把失败算成成功</td>
+</tr>
+</tbody></table></div>
+<p>第五项是<a href="https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create">请求流式用量时约定的附加事件</a>。实际引擎可以把最后一段正文和结束原因放在同一项，或额外附加统计。适配器按字段解析，依次处理数据、结束和错误，不能写死第几项。上游若给了未知扩展，先根据已验证的规则识别，绝不能把调试数据或隐藏推理内容拼进正文。</p>
+<h2>5 同一个false，为什么有一边仍在报用量</h2>
+<p>现在把<code>include_usage</code>改成<code>false</code>，先看<strong>未经过平台转换</strong>的两条上游路径。假设A机开启强制包含用量，H机开启默认包含用量。两个开关的名字只差“强制”和“默认”，行为却不同。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">请求里的用量选项</th>
+<th scope="col">A机vLLM v0.35.0，开启强制包含</th>
+<th scope="col">H机SGLang v1.0.1，开启默认包含</th>
+</tr></thead><tbody>
+<tr>
+<td>未传</td>
+<td>包含</td>
+<td>包含</td>
+</tr>
+<tr>
+<td>显式传真</td>
+<td>包含</td>
+<td>包含</td>
+</tr>
+<tr>
+<td>显式传假</td>
+<td>仍包含</td>
+<td>不包含</td>
+</tr>
+</tbody></table></div>
+<p>顺着两处同名函数<code>should_include_usage</code>读。<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/entrypoints/serve/utils/api_utils.py#L273-L285">vLLM的实现</a>先检查强制开关，命中就同时开启最终用量与持续统计。<a href="https://github.com/sgl-project/sglang/blob/v1.0.1/python/sglang/srt/entrypoints/openai/utils.py#L269-L287">SGLang的实现</a>先分辨请求是否明确给值，只有没给时才沿用服务默认值。于是开头那次若直接透传假值，A机多回一条空数组的用量事件，H机没有。实际排查时还要先核实部署版本、开关和线上报文。</p>
+<p>这套平台分开两个决定。<strong>内部计量要不要拿</strong>，本例两边都显式请求最终用量。<strong>客户端要不要看</strong>，按调用方选项决定。未请求展示时不向外发专门的用量事件，也不向外透传持续统计。请求展示时，把确认过的最终汇总发一次，再发正常结束标志。</p>
+<p>再试一笔账。若上游依次上报累计输出1、3，最后又汇总3，实际输出是3。加成1＋3＋3＝7会多计4个。若报文只带累计统计，须先弄清统计范围和最终确认条件。每个尝试保留来源、输入、输出、是否最终确认和结束状态。重复送达的同一条汇总只核对一次。租户最终如何结算，另按<a href="13-AI推理网关与流量治理/06-超时重试与幂等结算.md">重试与幂等结算</a>处理。</p>
+<h2>6 什么时候还能返回错误码</h2>
+<p>先看客户端是否已经收到最终响应头。如果平台还没有发出成功响应，可以根据原因选择HTTP状态码。下表是本例的映射，参考<a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15">HTTP状态码语义</a>和<a href="https://www.rfc-editor.org/rfc/rfc6585.html#section-4">429的定义</a>。机器可读的错误名称由这套平台约定。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">发生了什么</th>
+<th scope="col">对外状态和错误名</th>
+<th scope="col">应保留的判断依据</th>
+</tr></thead><tbody>
+<tr>
+<td>向这版服务传了<code>tools</code>，或输入超长</td>
+<td>400，<code>unsupported_parameter</code>或<code>context_length_exceeded</code></td>
+<td>具体字段、已公开的上限和本次长度</td>
+</tr>
+<tr>
+<td>缺少有效身份，或身份有效但无权调用</td>
+<td>401，<code>invalid_authentication</code>或403，<code>permission_denied</code></td>
+<td>认证与授权分别检查，401按协议带认证质询</td>
+</tr>
+<tr>
+<td>调用方指定的公开模型不存在</td>
+<td>404，<code>model_not_found</code></td>
+<td>查公开目录，避免把内部路径暴露出去</td>
+</tr>
+<tr>
+<td>当前调用方超出速率额度</td>
+<td>429，<code>rate_limit_exceeded</code></td>
+<td>记录受限的是谁，能给出合理等待时间时再给重试提示</td>
+</tr>
+<tr>
+<td>上游返回了无法解析的成功报文</td>
+<td>502，<code>invalid_upstream_response</code></td>
+<td>保存尝试编号、上游版本、异常字段和结构核对结果</td>
+</tr>
+<tr>
+<td>服务存在，暂时没有可接单的合格副本</td>
+<td>503，<code>service_unavailable</code></td>
+<td>查排空、发布许可和能力筛选结果</td>
+</tr>
+<tr>
+<td>等待上游响应超过期限</td>
+<td>504，<code>upstream_timeout</code></td>
+<td>定位超时发生在哪一次尝试，继续核对上游是否已停算</td>
+</tr>
+</tbody></table></div>
+<p>例如调用方传了<code>tools</code>。下面这个400在转发前就能返回，调用方能据此修改请求。</p>
+<pre tabindex="0"><code>{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "unsupported_parameter",
+    "param": "tools",
+    "message": "help-chat当前仅支持文本对话，请移除tools。"
+  }
+}
+</code></pre>
+<p>再换一个条件。平台认得<code>help-chat</code>，却把它译成了不存在的内部名字，上游返回404。此时让客户更改公开名没有用。应按平台映射配置错误处理，例如返回500和内部错误编号，查映射与实例配置。错误正文不带模型存储位置、上游地址、凭据和调用方原文。</p>
+<h3>已经发出HTTP 200以后</h3>
+<p>假设用户只读到了“已”，上游随后报错。此时无法把已发的200改成502。本例与客户端约定，若仍能写出事件，就发一条可识别的错误并中止，客户端保留已收文字，明确显示回答中断。若连接已经断开，客户端也要把缺少正常结束的流判为中断。不能补一个假的<code>stop</code>，也不能另起一次生成接在“已”后面。</p>
+<p>核对<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/entrypoints/openai/chat_completion/serving.py#L501-L520">vLLM序列化流式响应</a>和<a href="https://github.com/sgl-project/sglang/blob/v1.0.1/python/sglang/srt/entrypoints/openai/serving_chat.py#L3496-L3521">SGLang流式异常处理</a>，某些错误路径在发出错误后仍会写<code>[DONE]</code>。适配器必须记住前面出现过错误。最后一个标志只能告诉你流到了末尾，不能擦除失败记录。</p>
+<h2>7 纸上实验与面试追问</h2>
+<p>重放第4节。每次都请求展示用量，前两段正文相同，除表中给出的信息外没有其他计量凭据。先分别填“回答是否按约定收完”和“实际用量能否确认”，再核对答案。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">只改变结尾</th>
+<th scope="col">交付判断</th>
+<th scope="col">本次用量</th>
+</tr></thead><tbody>
+<tr>
+<td>读完<code>stop</code>、最终用量和<code>[DONE]</code></td>
+<td>完整结束</td>
+<td>24＋3＝27</td>
+</tr>
+<tr>
+<td>刚读到<code>stop</code>就断线</td>
+<td>知道模型的停止原因，响应仍不完整</td>
+<td>缺最终用量，待核。不能填0或把上限8当成实际输出</td>
+</tr>
+<tr>
+<td>最终用量已收到，<code>[DONE]</code>前断线</td>
+<td>流中断</td>
+<td>有可信最终汇总，仍可记录27</td>
+</tr>
+<tr>
+<td>上游只在正文后发出错误再发<code>[DONE]</code></td>
+<td>失败，不能当成正常结束</td>
+<td>没有最终用量，待核</td>
+</tr>
+</tbody></table></div>
+<p><strong>再改一次</strong>　保留全部上游事件，只把客户端的<code>include_usage</code>设为假。按第5节的转换规则，客户端会读到几项？平台记录多少？</p>
+<p>客户端读到角色、两段正文、停止原因和结束标志，共5项。平台仍从上游拿到27个词元的汇总。若实际引擎合并了正文与停止原因，事件数还会变化，交付和计量的结论保持不变。</p>
+<p><strong>面试追问　新版引擎能正确回答一道题，可以直接替换吗？</strong></p>
+<p>先用同一组已授权的合成输入，逐项比较两边的有效参数、最终输入编号、停止原因、流式和非流式结果、错误类型及用量。加上恰好达到长度上限和超出1个位置、显式假值与省略、错误后仍有结束标志、断线后用量缺失这几组反例。只对通过核验的服务、修订和运行配置开放路由。要扩大流量，还需要独立的质量和容量结果。</p>
+<p><a href="#unit-07">下一章　弹性伸缩与冷启动</a></p>
+<footer><a href="#unit-05">上一章<br><strong>05 两个副本，为什么网关查到了三条地址记录</strong></a><a href="#unit-07">下一章<br><strong>07 第60秒加上了一份副本，为什么到第120秒才追平</strong></a></footer></article>
+<article id="unit-07" data-quiz="05-面试题收集/大模型推理平台架构追问.md">
+<div class="meta"><span>弹性伸缩</span><span>第7章 / 共9章</span></div>
+<h1 tabindex="-1">07 第60秒加上了一份副本，为什么到第120秒才追平</h1><p>聊天服务<code>help-chat</code>每秒收到26条请求，原来两份副本合起来每秒能处理20条。值班同事立刻申请扩容。第60秒，第三份副本开始接单，总容量升到每秒32条。此时还有人排队吗？如果看见队列刚刚清空就撤掉第三份，会发生什么？</p>
+<p>先把发布停在第41代，三份聊天副本都用r7。这里单独演练增加同一修订的副本。给r8试跑预留的卡不能同时再借来做这道题。以下速度、时长和请求都是合成条件。</p>
+<section class="lab compile" id="try-7">
+<h2>试一试，新副本上线以后还要等多久</h2><p>从空队列开始，两份旧副本每秒共处理20条。新副本上线后再加12条每秒。按稳定速率计算，忽略波动、超时与拒绝，期间到达速率不变。</p>
+<div class="tools"><label>到达速率（条/秒）<select id="arrivalRate"><option>26</option><option>20</option><option>24</option><option>32</option><option>36</option></select></label><label>新增容量生效前（秒）<select id="scaleDelay"><option>60</option><option>30</option><option>90</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先选能放下的副本，再算它能做多少事</h2>
+<p>每份聊天副本用同一台机器上的4张独占整卡做张量并行（TP4）。4个计算进程合作生成一个回答，容量按完整副本算。先把两机的基线写下来。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">机器</th>
+<th scope="col">已经在跑的服务</th>
+<th scope="col">当前空卡</th>
+<th scope="col">一份聊天副本的持续容量</th>
+</tr></thead><tbody>
+<tr>
+<td>A机，8张A100</td>
+<td>vLLM聊天4卡，<code>search-embed</code>两份各1卡</td>
+<td class="right">2张</td>
+<td class="right">8条/秒</td>
+</tr>
+<tr>
+<td>H机，8张H200</td>
+<td>SGLang聊天4卡，<code>batch-sum</code>一份4卡</td>
+<td class="right">0张</td>
+<td class="right">12条/秒</td>
+</tr>
+</tbody></table></div>
+<p>A机的2张空卡放不下TP4。H机的批量摘要服务允许暂停，停止领新任务，等在途工作结束并确认交还4张卡，才能在这里放第二份SGLang聊天副本。先确认这次暂停不会让摘要任务错过交付时间。</p>
+<p>8和12表示在<strong>给定的输入输出长度分布、命中率与服务目标下</strong>，单份已预热副本假定能持续按要求交付的请求数。实际要像<a href="12-AI-Infra-Benchmark与性能评测实战/16-从容量复测到灰度回退.md">容量复测课</a>那样，逐档增加到达率，检查首段、完整结束、失败和队列增长。两份H机副本同机运行还要重测共享资源的影响。为方便手算，这里假定它们互不拖慢，网关也能把负载分到有余量的副本上。</p>
+<p>先让A机承担每秒8条，剩下26−8＝18条交给H机。H机每份每秒12条，18÷12＝1.5，向上取整要2份，已有1份，再补1份。这一步只够判断能否跟上持续到达，尚未回答积压多久能消掉。</p>
+<h2>2 第一个报警该看哪里</h2>
+<p>假设原来每秒发来18条，现在升到26条。网关怕把引擎压垮，仍每秒只放20条过去。两边引擎里的等待数可能一直很低。只盯引擎队列，连这次扩容需求都发现不了。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观测位置</th>
+<th scope="col">按同一服务、修订、请求类型查什么</th>
+<th scope="col">看到变化后怎样判断</th>
+</tr></thead><tbody>
+<tr>
+<td>入口</td>
+<td>每秒新到的逻辑请求、重试尝试、拒绝数</td>
+<td>入口26、派发20，先找另外6条是等待、拒绝还是取消</td>
+</tr>
+<tr>
+<td>网关队列</td>
+<td>待派发条数、最老一条已等多久、剩余首段预算</td>
+<td>队列持续增长，先核对租户限额和可用路由，避免把策略拦截当成缺卡</td>
+</tr>
+<tr>
+<td>每份引擎</td>
+<td>正在运行、正在等待、上下文缓存余量和输入输出长度</td>
+<td>只有一份排队，先检查选路和请求长短。各份都忙，再估缺口</td>
+</tr>
+<tr>
+<td>客户端</td>
+<td>首段延迟、完整结束、按时交付数</td>
+<td>扩容后仍超时，按到达时刻分组，分清旧积压和新请求</td>
+</tr>
+<tr>
+<td>节点</td>
+<td>GPU忙碌比例、显存、读盘与网络</td>
+<td>用来找瓶颈。GPU忙碌比例相同，能处理的请求数可能不同</td>
+</tr>
+</tbody></table></div>
+<p>拿两份真实的指标定义做一次查错。按<a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/v1/metrics/loggers.py#L551-L571">vLLM的等待分类</a>，<code>vllm:num_requests_waiting</code>是等待总数，按原因拆出的<code>capacity</code>和<code>deferred</code>分别指等待调度容量和受其他暂时条件限制。总数为7，其中5条等容量、2条暂缓，先查这2条是否在等适配器名额或缓存传输。</p>
+<p>再看<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/observability/metrics_collector.py#L1478-L1491">SGLang的队列统计</a>。这个修订启用优先级统计时，<code>sglang:num_queue_reqs</code>里<code>priority=""</code>是总数，还有各优先级的明细。总数9，明细6和3。若两边采样时刻相同、请求互不重叠，又只统计这两份引擎，等待数为7＋9＝16条。把总数和明细全加会错算成32条。换版本先核对指标和标签，缺样单独报警。</p>
+<p>如果输入突然从短问句换成整篇文档，26条/秒也可能需要更多卡。按长度和任务类型重新回放，结合<a href="https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/machine-learning/inference/autoscaling">推理服务的队列与批次指标</a>看排队前后的变化，避免继续套用上表的单份容量。</p>
+<h2>3 谁来改副本数</h2>
+<figure><button class="zoom" aria-label="放大图片，Ray Serve的ResNet50副本数随时间变化"><img src="https://raw.githubusercontent.com/ray-project/images/master/docs/serve/autoscaling-guide/resnet50_replicas.png" alt="Ray Serve的ResNet50副本数随时间变化" width="3280" height="1430" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>图7 · Ray Serve的ResNet50副本数随时间变化　<a href="https://raw.githubusercontent.com/ray-project/images/master/docs/serve/autoscaling-guide/resnet50_replicas.png">看原图</a> · <a href="https://docs.ray.io/en/latest/serve/autoscaling-guide.html">出处</a></figcaption></figure>
+<p>看图中绿色区域的上沿。横轴是时间，纵轴是副本数。约17时40分和17时55分附近各有一段阶梯，最后回到1份。原实验用CPU上的图像分类模型，模拟用户每次收到回答后再发下一条。它演示了控制器分次调整副本数的过程。仅凭这张图读不出用户等了多久。本课另外规定每秒固定到达26条，即使前一条没结束，下一条照样会来。</p>
+<p>在Kubernetes里，水平自动伸缩控制器（HPA）周期性取指标，计算目标副本数，通过工作负载的伸缩接口调整目标。它可以从自定义指标接口读取每个Pod的业务指标。单有引擎的<code>/metrics</code>页面还不够，需要采集指标并通过适配器把数值对应到正确的Pod。</p>
+<p>换一个独立练习。把硬件、引擎和运行配置相同的H机聊天副本放在同一个Deployment里。先假定所有Pod就绪、采样完整，暂不考虑容差、变化速率和稳定窗口。按<a href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#algorithm-details">Kubernetes的HPA算法</a>，用当前副本数乘以“当前每份平均值÷目标每份平均值”，结果向上取整。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">这次看到的在途请求</th>
+<th scope="col">每份目标</th>
+<th scope="col">初步建议</th>
+<th scope="col">还需核对什么</th>
+</tr></thead><tbody>
+<tr>
+<td>1份有15条</td>
+<td class="right">10条</td>
+<td>1×15÷10＝1.5，取2份</td>
+<td>有没有第2组4卡，启动中的申请是否已有记录</td>
+</tr>
+<tr>
+<td>2份分别有18条和2条</td>
+<td class="right">10条</td>
+<td>2×10÷10＝2，保留2份</td>
+<td>平均数正常，第一份却可能过载，先看流量分配</td>
+</tr>
+<tr>
+<td>2份分别有4条和4条</td>
+<td class="right">10条</td>
+<td>2×4÷10＝0.8，取1份</td>
+<td>其他指标是否完整，缩后是否能扛住，旧流何时退出</td>
+</tr>
+</tbody></table></div>
+<p>这里的10是每份同时承担的请求数，和每秒完成12条单位不同。配置多个指标时，HPA取各自建议中的较大值。若有指标获取失败，其余只建议缩容，本轮跳过缩容。缩容稳定窗口还会参考近期较高的建议，避免短暂低谷引发反复启停。</p>
+<p>回到双机题。这里由平台控制器按A、H两类容量算目标，协调批任务让卡，沿用<a href="#unit-03">实例控制器</a>核对申请与实际对象。HPA是上面同配置部署的另一种做法。对同一工作负载只留一个副本数写入方。即使把期望数改成2，调度器仍需找到4卡，HPA也不会替批任务保存进度。看见已申请、尚未就绪的一份，既要防止重复申请，又要继续按旧容量限制派发。</p>
+<h2>4 把冷启动的60秒拆开</h2>
+<p>冷启动指从没有现成可用的副本，到有一份能实际接流量。约定第0秒发现需求并发出动作。下表给出一次串行记录，前10秒等卡，后50秒从拿卡到可以派单。真机有些步骤可重叠，应以事件时间为准。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">从需求升高算起</th>
+<th scope="col">发生的事</th>
+<th scope="col">这段结束时还缺什么</th>
+</tr></thead><tbody>
+<tr>
+<td>0至10秒</td>
+<td>排空<code>batch-sum</code>，确认归还4卡</td>
+<td>还没启动聊天副本</td>
+</tr>
+<tr>
+<td>10至18秒</td>
+<td>完成调度、准备容器和模型卷</td>
+<td>进程还没有可用权重</td>
+</tr>
+<tr>
+<td>18至43秒</td>
+<td>读入权重，四个进程完成初始化</td>
+<td>要让四卡一起跑通代表性请求</td>
+</tr>
+<tr>
+<td>43至55秒</td>
+<td>用合成短问答和长输入做预热，核对修订、首段和完整结束</td>
+<td>新副本还没进入有效路由</td>
+</tr>
+<tr>
+<td>55至60秒</td>
+<td>检查就绪、更新端点并确认网关采用</td>
+<td>本题到第60秒才按每秒新增12条算</td>
+</tr>
+</tbody></table></div>
+<p>若第18至43秒最慢，可比较同节点已有校验通过的权重和首次读远端权重的耗时。若第43至55秒最慢，还要查初次编译、内存分配和预热覆盖的形状。只预热短输入，首个长请求仍可能遇到初始化开销。若最后5秒最慢，沿<a href="#unit-05">服务发现与端点更新</a>核对真正使用的端点。</p>
+<p>这三种准备程度价格不同。把权重预放到本地盘能省一部分读取时间，仍要拿卡、加载和预热。提前常驻一份已验收的副本要持续占4张卡。若从零份开始，必须有常驻的入口能观察到达并触发启动，还要决定第一条请求能否等到它。短时限业务遇到可预知的高峰，可以按多轮冷启动耗时的高分位提前准备，连发现、排空和路由时间一起留足。</p>
+<h2>5 手算积压，别把清空当成全部达标</h2>
+<p>把每条请求折为相同的工作量，假定没有丢弃、取消或重试，所有等待都在一个可重新派发的公共队列。为便于估算，把持续容量近似为每秒能从队列取走的条数，忽略首尾在途差异。排过长队的请求即使最终完成，也可能已经错过首段时限。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">区间</th>
+<th scope="col">新到达</th>
+<th scope="col">能从队列取走</th>
+<th scope="col">区间末积压</th>
+</tr></thead><tbody>
+<tr>
+<td>0至10秒</td>
+<td class="right">260</td>
+<td class="right">200</td>
+<td class="right">60</td>
+</tr>
+<tr>
+<td>10至60秒</td>
+<td class="right">1300</td>
+<td class="right">1000</td>
+<td class="right">360</td>
+</tr>
+<tr>
+<td>60至90秒</td>
+<td class="right">780</td>
+<td class="right">960</td>
+<td class="right">180</td>
+</tr>
+<tr>
+<td>90至120秒</td>
+<td class="right">780</td>
+<td class="right">960</td>
+<td class="right">0</td>
+</tr>
+</tbody></table></div>
+<p>前60秒，每秒欠26−20＝6条，共欠360条。此后每秒处理32条，还在不断涌入26条，只有6条余力。360÷6＝60秒，合计120秒追平。若积压已分散在旧引擎内部，第三份通常只能接新请求，不能直接取走旧引擎已接收的工作。要按每份的队列和新派发量分别估算。</p>
+<p><strong>换一个期限。</strong> 希望新副本可用后30秒内追平，至少要多少容量？360÷30＝12条/秒用来清旧账，加上持续到达的26条/秒，共要38条/秒。现有布局只有32条/秒。如果只能提前准备，把突发后等待新容量的时间从60秒缩短到30秒，峰值就变成180条，按每秒净清6条，恰好再用30秒。提前占用的4张卡也要从批处理预算里扣掉。</p>
+<p><strong>换一个发现时刻。</strong> 若晚15秒才发现，其余不变，什么时候追平？先写下新副本实际接单的时刻。再做一次独立对照，恢复原来的60秒扩容时间，把到达率提高到每秒32条，这次还有机会清空吗？</p>
+<p>在项目根目录可以用<a href="14-大模型推理平台架构/platform_lab.py">离线程序</a>复算。每条命令都从空队列开始，<code>--delay</code>填从需求升高到新容量可用的总秒数。</p>
+<pre tabindex="0"><code>python3 -B 14-大模型推理平台架构/platform_lab.py scale
+python3 -B 14-大模型推理平台架构/platform_lab.py scale --delay 75
+python3 -B 14-大模型推理平台架构/platform_lab.py scale --rate 32
+</code></pre>
+<p>第一行应得到360条、第120秒清空。第二行第75秒才加上新容量，峰值6×75＝450条，清空还要75秒，到第150秒才追平。第三行在第60秒已有（32−20）×60＝720条积压。之后每秒32条的容量全部用来接新工作，旧积压不会减少。</p>
+<p>对首段时限很紧的业务，等一分钟通常来不及。真实入口应按剩余预算、队列上限决定能否接纳，按约定拒绝或转异步，分别登记结果。此时用实际入队和退出数重算，不能把主动拒绝后少等的请求算成按时交付。</p>
+<h2>6 队列空了，能把卡还给批任务吗</h2>
+<p>第120秒若仍每秒到26条，撤掉新增副本后只剩20条/秒，10秒又积压60条。等到需求持续降到每秒16条，假定本题还要留每秒2条余量，16＋2≤20，才通过容量检查。下面按顺序核对，任何一步失败都先暂停后续动作。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">顺序</th>
+<th scope="col">要拿到的证据</th>
+<th scope="col">容易遗漏的情况</th>
+</tr></thead><tbody>
+<tr>
+<td>确认可以缩</td>
+<td>连续观察窗内需求稳定、排队消退、指标齐全，剩余副本能承接各类请求</td>
+<td>只有要退的副本装了某个适配器</td>
+</tr>
+<tr>
+<td>阻止新派发</td>
+<td>明确选定要退的实例，网关已撤下，本地也拒绝新增</td>
+<td>只改总副本数，工作负载实际删除的可能是另一份</td>
+</tr>
+<tr>
+<td>等旧请求退出</td>
+<td>等待、执行和输出连接逐项核销，超时取消得到确认</td>
+<td>客户端断开后引擎仍在计算</td>
+</tr>
+<tr>
+<td>归还并复核</td>
+<td>工作负载不会补回，进程退出，4卡释放，批任务按记录恢复</td>
+<td>摘要任务重复处理，或恢复后拖慢同机聊天</td>
+</tr>
+</tbody></table></div>
+<p>若采用HPA直接缩Deployment，要让每份可能被终止的Pod都能执行排空，并按<a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/">Kubernetes终止流程</a>给退出留足时间。若必须在删除前确认指定实例已经排空，可采用平台逐份管理的方式。缩容稳定窗口只能推迟减少副本的决定，不能替流式请求等到最后一段。</p>
+<p><strong>面试追问　控制台显示三份就绪，到第90秒仍积压360条，怎么查？</strong></p>
+<p>先对齐第60至90秒的实际入队、派发、拒绝和取消。按题设本该取走960条，若新到780条且队列不变，实际只取走780条。再分副本看新实例收到多少条，零流量就查路由和实例资格。有流量却合计只有每秒26条，就查长输入比例、预热后实际速度、同机争用和网关派发上限。最后核对用户首段与完整结束，避免把转移到引擎内部的积压当成问题已经解决。</p>
+<p><a href="#unit-08">下一章　多模型部署与资源隔离</a></p>
+<footer><a href="#unit-06">上一章<br><strong>06 同一个聊天接口，换台机器为什么就报错</strong></a><a href="#unit-08">下一章<br><strong>08 两台机器放了三种模型，来了第四种先挪谁</strong></a></footer></article>
+<article id="unit-08" data-quiz="05-面试题收集/大模型推理平台架构追问.md">
+<div class="meta"><span>多模型部署</span><span>第8章 / 共9章</span></div>
+<h1 tabindex="-1">08 两台机器放了三种模型，来了第四种先挪谁</h1><p>客服高峰需要给<code>help-chat</code>再加一份四卡副本。负责发布的同事也想用四张卡试跑r8。与此同时，批量摘要必须按时交付，检索服务要一直在线。平台上这几项申请分属不同服务，每项单独看都有道理。现在你来签字，能同时答应几项？</p>
+<p>先从第41代的r7基线重新开始。A机8张A100，用vLLM跑一份聊天。H机8张H200，用SGLang跑一份聊天。每份聊天独占同机4张整卡做TP4。下文的时间、显存、请求和容量都是教学假设。</p>
+<section class="lab compile" id="try-8">
+<h2>试一试，让甲乙丙依次访问同一个副本</h2><p>甲、乙、丙三个LoRA适配器按这个顺序访问两轮，GPU缓存起初为空。每次缺失从主存装入要40毫秒。空间不足时，淘汰未受保护且最久没有用过的一份。</p>
+<div class="tools"><label>缓存容量（份）<select id="adapterSlots"><option>2</option><option>3</option></select></label><label>甲首次装入后<select id="pinFirst"><option>正常参与淘汰</option><option>保护甲</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 把几张申请单放到同一张表里</h2>
+<p>先给每项服务写明它交付什么，什么条件下能暂停。常驻指模型留在运行中的实例里，随时可以服务。权重文件留在本地盘，进程已经退出，下次还得重新加载。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">服务</th>
+<th scope="col">此时占用</th>
+<th scope="col">本题约定</th>
+<th scope="col">挪走前先查什么</th>
+</tr></thead><tbody>
+<tr>
+<td><code>help-chat</code></td>
+<td>A机4卡，H机4卡</td>
+<td>保留两份r7，随时回答聊天</td>
+<td>用户等待时间、在途回答、剩余容量</td>
+</tr>
+<tr>
+<td><code>search-embed</code></td>
+<td>A机两份各1卡</td>
+<td>为搜索生成向量，两份都要常驻</td>
+<td>哪份在建索引，哪份能处理在线查询，输出维度和修订是否相容</td>
+</tr>
+<tr>
+<td><code>batch-sum</code></td>
+<td>H机一份4卡</td>
+<td>批量生成摘要，允许在任务边界暂停</td>
+<td>已完成到哪条，恢复要多久，最迟何时必须重新开始</td>
+</tr>
+</tbody></table></div>
+<p>A机空8−4−2＝2张，H机空8−4−4＝0张。先验算下面三种安排，假定批任务已经安全交还4卡。每行都是从基线出发的一次独立选择。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">选择</th>
+<th scope="col">A机占用</th>
+<th scope="col">H机占用</th>
+<th scope="col">现在能承诺什么</th>
+</tr></thead><tbody>
+<tr>
+<td>给r7扩容</td>
+<td class="right">6张</td>
+<td class="right">原r7占4张，新增r7占4张</td>
+<td>新副本验收并接流后，按<a href="#unit-07">伸缩练习</a>预计聊天容量为32条/秒</td>
+</tr>
+<tr>
+<td>保留原服务，试跑r8</td>
+<td class="right">6张</td>
+<td class="right">原r7占4张，试跑r8占4张</td>
+<td>r7仍按20条/秒算，r8要单独验收和分流</td>
+</tr>
+<tr>
+<td>两个动作一起做</td>
+<td class="right">6张</td>
+<td class="right">4＋4＋4＝12张</td>
+<td>H机缺4张，A机的2张也凑不出同机4卡</td>
+</tr>
+</tbody></table></div>
+<p><strong>把时间也算进去。</strong> 假设批任务从现在起还剩180秒交付，停止领新工作后10秒能归还4卡。重新拿到卡后，启动和完成剩余任务还需80秒。最迟第100秒就要把卡还给它，能借出的区间只有第10至100秒，共90秒，里面还要包括新增聊天副本的启动和退出。</p>
+<p>按第7章的高峰，新副本第60秒接单，到第100秒只消掉40×6＝240条，360条积压还剩120条。就算退出一秒都不花，借卡也撑不到第120秒。若需求仍为26条/秒，撤掉这份后队列还会重新增长。此时应暂缓试跑，核算入口能接多少、哪些工作获准延期，或者另找已验证的容量。暂停批任务需要一份按时还卡的计划。</p>
+<h2>2 哪些模型可以共用一份权重</h2>
+<p>现在接到另一个需求。售后、物流、退款三个团队都想用定制过的聊天模型。先拿到交付清单。如果三家交来三个独立模型，就分别核算权重和运行资源。如果三家都用同一个基础修订，只交了各自的LoRA适配器，才有机会共用一份基础权重。</p>
+<figure><button class="zoom" aria-label="放大图片，SageMaker在八卡实例上部署三个模型和多份适配器"><img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2024/11/26/ml-17803-ic-arch.png" alt="SageMaker在八卡实例上部署三个模型和多份适配器" width="854" height="582" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>图8 · SageMaker在八卡实例上部署三个模型和多份适配器　<a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2024/11/26/ml-17803-ic-arch.png">看原图</a> · <a href="https://aws.amazon.com/blogs/machine-learning/easily-deploy-and-manage-hundreds-of-lora-adapters-with-sagemaker-efficient-multi-adapter-inference/">出处</a></figcaption></figure>
+<p>在AWS原图里，IC指推理组件。先只数写有GPU的三个框，上方4张，左下2张，右下2张，合计8张。再沿连线看，第一排适配器都依附上方的Base IC1，下面两份依附Base IC2。每多一个适配器不会再配一套完整基础模型，也不会凭空多出一份独立吞吐。图中是SageMaker的示例，前面两机的布局仍以上表为准。</p>
+<p><a href="02-知识点/K14-LoRA怎样改变权重.md">LoRA怎样改变权重</a>讲过，计算一层时可以在原输出上加一项由两个小矩阵算出的改动。把这部分单独保存，就能在请求到来时选用对应的适配器。若已把改动合并到一份完整权重里交付，部署时按完整修订管理。向量模型、摘要模型和聊天模型也不会因为都能接收文字就自动共用基础权重。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">部署方式</th>
+<th scope="col">什么常驻</th>
+<th scope="col">来了新请求怎么做</th>
+<th scope="col">主要代价</th>
+</tr></thead><tbody>
+<tr>
+<td>每个模型独立部署</td>
+<td>基础权重和执行进程</td>
+<td>按服务、修订和能力选实例</td>
+<td>冷门模型也长期占卡</td>
+</tr>
+<tr>
+<td>多个完整模型按需置换</td>
+<td>一部分近期使用的模型</td>
+<td>能兼容多模型的服务先查本地，未命中时腾位置、加载、验收</td>
+<td>一次装入可能很慢，模型大小不一还会造成碎片</td>
+</tr>
+<tr>
+<td>同一基础模型加多份LoRA</td>
+<td>基础权重、部分适配器</td>
+<td>先校验基础修订，再选用或调入指定适配器</td>
+<td>共享批次、显存和故障影响，一份过热会拖累其他请求</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.ray.io/en/latest/serve/model-multiplexing.html">Ray Serve的模型复用示例</a>会按每份副本能缓存的模型数量，换出最久未用的模型。把这个思路用于大模型前要先问两个问题。引擎是否真的支持在一个实例里切换这些模型？最坏情况下，旧对象还没释放时，新权重和加载临时空间放不放得下？如果要靠停掉一个四卡服务再启动另一个，就按第一节的排空和重启时间计算。</p>
+<h2>3 一条指定适配器的请求怎样通过平台</h2>
+<p>假设售后团队只能使用甲适配器。用户只提交获准的服务名，平台把它解析为r7加甲的特定修订。以下步骤同样适用于只有一份基础模型、但上面挂了几十个适配器的服务。</p>
+<ol>
+<li><strong>查身份和兼容范围。</strong> 核对调用方权限、基础权重摘要、适配器版本与文件摘要、作用层、秩和分词配置。秩决定了两个小矩阵中间维度的大小。r8即使矩阵形状相同，仍需重新验证甲在r8上的效果和运行支持。</li>
+<li><strong>查实际驻留位置。</strong> 注册表证明甲已登记。主机内存有甲，说明不必再读文件。能参加当前批次，还得确认GPU位置、运行配置和批次限制。若两份副本都能运行甲，比较已命中那份的排队时间和另一份的等待加加载时间。</li>
+<li><strong>控制加载和换出。</strong> 同一副本同时来了十条要甲的请求，只发起一次相同版本的加载，其他请求按各自期限等待。还有请求在用的适配器先保留。没有可换出的位置时，限时排队、改派到兼容实例或明确拒绝。加载失败不能退回普通r7冒充售后模型。</li>
+<li><strong>把实际版本记到请求上。</strong> 固定这条流使用的基础修订和适配器修订，直到结束。共享前缀缓存时，同一段输入经过不同适配器可能生成不同的键值。核对<a href="https://docs.vllm.ai/en/stable/design/prefix_caching/">缓存键中的LoRA标识和租户隔离信息</a>，不要只比输入文本。旧标识复用前要排除误用旧缓存。</li>
+</ol>
+<p>两种引擎的参数不能按名字猜。按本课固定的<a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/config/lora.py#L40-L61">vLLM配置</a>，<code>max_loras</code>约束单批适配器数量，<code>max_cpu_loras</code>约束主机侧数量。按<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/docs/docs/advanced_features/lora.mdx#L315-L319">SGLang这一修订的说明</a>，可把常用适配器固定在GPU上，留出至少一个位置供其他请求使用。换版本重新查参数与限制。</p>
+<p>平台只让受控的管理流程选择经过校验的文件。普通推理请求不能带任意文件路径让引擎现场加载。<a href="https://docs.vllm.ai/en/stable/features/lora/">vLLM的动态加载说明</a>明确提示了这项功能的风险。需要动态管理时，先核验环境隔离与信任条件。</p>
+<h2>4 手算六次访问，为什么固定一份只省了40毫秒</h2>
+<p>换到一份独立的教学副本。基础模型已在GPU上，适配器甲、乙、丙都在主机内存里，GPU起初没有适配器。有两个等大的位置，每次调入一份增加40毫秒，已在GPU上则不增加等待。请求按甲、乙、丙、甲、乙、丙串行到来，上一条已结束才能发下一条。位置满时换出最久没有用过且未受保护的一份，这种选择方法叫LRU。</p>
+<p>先遮住后两列。表中只写本次访问后留在GPU上的适配器，括号写刚才换出了谁。右列从甲首次装入后一直保护甲。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">顺序</th>
+<th scope="col">请求</th>
+<th scope="col">不保护任何一份</th>
+<th scope="col">保护甲</th>
+</tr></thead><tbody>
+<tr>
+<td class="right">1</td>
+<td>甲</td>
+<td>甲</td>
+<td>甲</td>
+</tr>
+<tr>
+<td class="right">2</td>
+<td>乙</td>
+<td>甲、乙</td>
+<td>甲、乙</td>
+</tr>
+<tr>
+<td class="right">3</td>
+<td>丙</td>
+<td>乙、丙（换出甲）</td>
+<td>甲、丙（换出乙）</td>
+</tr>
+<tr>
+<td class="right">4</td>
+<td>甲</td>
+<td>丙、甲（换出乙）</td>
+<td>甲、丙（命中甲）</td>
+</tr>
+<tr>
+<td class="right">5</td>
+<td>乙</td>
+<td>甲、乙（换出丙）</td>
+<td>甲、乙（换出丙）</td>
+</tr>
+<tr>
+<td class="right">6</td>
+<td>丙</td>
+<td>乙、丙（换出甲）</td>
+<td>甲、丙（换出乙）</td>
+</tr>
+</tbody></table></div>
+<p>不保护时，每次想用的恰好刚被换掉，6次都要装，共240毫秒。保护甲只有第4次省掉加载，5次共200毫秒。乙、丙仍每次都等。若能放3份，无论是否保护甲，前三次装入，后三次都命中，共120毫秒。这里算的是六条请求合计增加的加载时间，没算推理、传输响应和排队。</p>
+<p><strong>那就多开一个位置？</strong> 假设基础权重、运行时、最低键值缓存（KV Cache）和安全余量都已经扣除。四个计算进程所在的卡分别剩下900、820、760、920MiB给适配器用，每个位置在每张卡上预留256MiB。两份每卡要512MiB，三份要768MiB。第三张卡还差8MiB，其他卡多出的空间用不上。要调整缓存预算，先复测长上下文并发与首段延迟，不能用适配器命中提高来证明整项服务更快。</p>
+<h2>5 哪些资源需要分开</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">做法</th>
+<th scope="col">能隔开什么</th>
+<th scope="col">仍会相互影响的地方</th>
+<th scope="col">在本例里如何选</th>
+</tr></thead><tbody>
+<tr>
+<td>不同节点</td>
+<td>进程、整卡和单机故障的影响范围</td>
+<td>共享存储、网络和入口</td>
+<td>A、H各一份聊天可分散单机故障，单机剩余容量另算</td>
+</tr>
+<tr>
+<td>同机独占不同整卡</td>
+<td>不同服务占用的GPU计算与显存</td>
+<td>主机内存、CPU、读盘和节点故障</td>
+<td>聊天和检索用不同整卡，混跑时复测</td>
+</tr>
+<tr>
+<td>同卡不同MIG实例</td>
+<td>支持的卡上按规格划分计算和显存资源</td>
+<td>整卡和节点故障，规格与通信能力限制</td>
+<td>单卡小模型装得下且验证通过后再考虑</td>
+</tr>
+<tr>
+<td>同卡使用时间切片</td>
+<td>不同进程轮流获得执行机会</td>
+<td>显存和故障没有同等隔离，尾部延迟可能升高</td>
+<td>能容忍抖动且彼此可信的低优先级工作才考虑</td>
+</tr>
+<tr>
+<td>同一引擎挂多份适配器</td>
+<td>按请求选定不同权重增量</td>
+<td>批次、显存、缓存和进程故障</td>
+<td>兼容且允许共享的团队，分别做额度和审计</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/introduction.html">NVIDIA的MIG说明</a>和<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-sharing.html">时间切片说明</a>区分了硬件划分与共享访问。调度器报出4个共享名额，不能拿来满足这里的4张独占整卡。若业务要求不同租户的数据不互见，还要分别检查身份授权、模型文件、缓存和日志访问。即使分到了不同GPU，存储凭据共用仍可能越权。</p>
+<h2>6 总容量有富余，为什么一个团队还在排队</h2>
+<p>再做一组独立实验。A、H各一份r7，假设本组加上适配器后仍能分别处理8和12条/秒。甲每秒10条，只有A机已获准运行甲。乙每秒6条，只有H机获准运行乙。总需求16条/秒，A机却每秒欠2条，30秒后甲积压60条。H机每秒有6条余力，未经授权不能直接拿来处理甲。</p>
+<p>如果允许并且已经在H机验收甲，先给乙保留每秒6条，再把甲的4条/秒分给H机。H机共收10条/秒，A机每秒接6条新请求，还能消掉2条积压。假定积压仍在A机一侧且均未过期，30秒可清空。若只分走甲的2条/秒，A机恰好收支相抵，旧积压会一直留着。</p>
+<p>这也是平台和<a href="13-AI推理网关与流量治理/03-公平排队与长短请求.md">网关公平排队</a>的分工。平台先保证各团队有能执行的副本和装入机会，网关再按预计工作量安排顺序。若热门适配器不断有新请求入批，冷门适配器即使轮到也可能没有空位。可以限制热门团队同时执行的工作，给已等很久的请求留装入机会，按团队复查最老等待、拒绝和达标率。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">现象</th>
+<th scope="col">先找的证据</th>
+<th scope="col">可以验证的调整</th>
+</tr></thead><tbody>
+<tr>
+<td>节点空闲，甲仍在等</td>
+<td>甲能用的修订、实例、加载位置和各自队列</td>
+<td>补足获准副本或调整派发，单独看甲的积压是否下降</td>
+</tr>
+<tr>
+<td>同一批适配器不停调入</td>
+<td>逐次访问顺序、换出原因和加载耗时</td>
+<td>用相同顺序对照保护与不保护，检查其他团队有没有变慢</td>
+</tr>
+<tr>
+<td>恢复批处理后聊天首段变慢</td>
+<td>同时间的读盘、网络、CPU等待和各卡负载</td>
+<td>错开批任务加载，再以同一批聊天输入对照</td>
+</tr>
+<tr>
+<td>批任务每到高峰就延期</td>
+<td>暂停次数、已完成进度和最迟还卡时刻</td>
+<td>预留不可再借的运行时段，核对最终交付和重复处理</td>
+</tr>
+</tbody></table></div>
+<p><strong>面试追问　把甲固定在两台机器上，能保证它不超时吗？</strong></p>
+<p>固定只省去一部分加载等待。两份副本仍可能被长请求占满，甲还可能受租户限额、路由或KV容量限制。先验证允许使用甲的请求能在两边拿到正确结果，再用相同到达序列比较各团队首段、完整结束和拒绝数。最后撤去一份副本，复核另一份实际能接多少，才知道这项承诺在故障时是否还能兑现。</p>
+<p><a href="#unit-09">下一章　双机发布与故障回退</a></p>
+<footer><a href="#unit-07">上一章<br><strong>07 第60秒加上了一份副本，为什么到第120秒才追平</strong></a><a href="#unit-09">下一章<br><strong>09 新版只接一成流量，为什么回退时仍会过载</strong></a></footer></article>
+<article id="unit-09" data-quiz="05-面试题收集/大模型推理平台架构追问.md">
+<div class="meta"><span>发布与回退</span><span>第9章 / 共9章</span></div>
+<h1 tabindex="-1">09 新版只接一成流量，为什么回退时仍会过载</h1><p>假设你负责今晚的发布。客服入口<code>help-chat</code>每秒收到18条同类请求，旧版r7在A机和H机上合计可持续交付20条。新版r8获准先接10%。值班同事说，“如果新版出错，把权重拨回去就行。”请先在纸上写下两件事。回退那一刻，<strong>谁接回18条请求</strong>？新版已经发出去的半句话，<strong>由谁收尾</strong>？</p>
+<p>这一章做一次完整推演。与第7章的扩容演练从同一张初始台账分别开始。H机后四卡只够二选一。这里给r8，不能同时记入r7的扩容容量。下文数字都是教学设定。</p>
+<section class="lab compile" id="try-9">
+<h2>试一试，分流可行，能保证退得回来吗</h2><p>每秒18条请求，H机腾出4卡后新增一份r8，每秒能接12条。获批的r8灰度比例上限为10%。切换假设的分流比例和旧版余量，分别检查分流与全量回退。</p>
+<div class="tools"><label>假设分给r8的比例（%）<select id="trafficPct"><option>10</option><option>0</option><option>50</option><option>80</option><option>100</option></select></label><label>r7可用容量（条/秒）<select id="oldCapacity"><option>20</option><option>17</option><option>12</option><option>8</option></select></label><button type="button">恢复题设</button></div>
+<div class="answer" aria-live="polite"></div></section><h2>1 先写下允许执行的计划</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">决策点</th>
+<th scope="col">本次约定</th>
+<th scope="col">必须停下来的情形</th>
+</tr></thead><tbody>
+<tr>
+<td>谁能操作</td>
+<td>模型负责人登记清单，发布人申请代次，值班人有停止放量和回退权限</td>
+<td>单靠客户端指定内部模型名就能跨过审批</td>
+</tr>
+<tr>
+<td>配置与功能</td>
+<td>批准H机SGLang的r8配置，复用同一公开契约，限定已验收的请求类型</td>
+<td>清单、分词结果、停止条件或用量处理与验收不符</td>
+</tr>
+<tr>
+<td>资源</td>
+<td>保留A7和H7，排空H机可延后的批摘要，再分配四卡给H8</td>
+<td>批任务没有可恢复位置，或设备未归还</td>
+</tr>
+<tr>
+<td>能力</td>
+<td>同负载下A7每秒8条、H7每秒12条，额外假定H8独立达到12条</td>
+<td>同机并跑后旧版也变慢，原容量不再可信</td>
+</tr>
+<tr>
+<td>流量</td>
+<td>第42代先让符合条件的新会话中10%试用r8</td>
+<td>超出审批比例、旧版无回退余量或关键契约失败</td>
+</tr>
+<tr>
+<td>记录</td>
+<td>保留操作号、代次、修订、端点身份、分组、错误类别和分段时间</td>
+<td>无法区分新旧样本，无法确认哪个网关已应用</td>
+</tr>
+</tbody></table></div>
+<p>同一条调用要能从统一API的请求号查到路由快照，再查到实例、运行配置和模型清单。练习只留合成标识和统计量。发布权限与调用权限分开，调用方只能看见允许使用的别名。即便有人知道内部名字，也要经过授权和能力校验。</p>
+<h2>2 从提交到第一条试用请求</h2>
+<p>下表按秒推进。假设所有回执都及时抵达，实际部署要记录每一步真实完成的时刻。第3章那组慢启动都是独立故障练习。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">相对时间</th>
+<th scope="col">实际发生的事</th>
+<th scope="col">网关此时能把新请求交给谁</th>
+</tr></thead><tbody>
+<tr>
+<td>提交前</td>
+<td>第41代，r7两份已预热。A空2卡，H空0卡</td>
+<td>A7、H7</td>
+</tr>
+<tr>
+<td>第0秒</td>
+<td>比较目标代次，提交42。暂停批摘要取新任务，记下可续跑位置</td>
+<td>仍只有A7、H7</td>
+</tr>
+<tr>
+<td>第10秒</td>
+<td>确认批任务退出、设备归还，给H8保留并分配4卡</td>
+<td>H8只占资源，还没有服务能力</td>
+</tr>
+<tr>
+<td>第40秒</td>
+<td>H8三个进程已报到，控制器重启后按稳定名称找回同一份工作负载</td>
+<td>仍不准把H8列成可用副本</td>
+</tr>
+<tr>
+<td>第60秒</td>
+<td>四个进程到齐，完成加载、预热、语义检查，发现组件发布端点</td>
+<td>允许内部探测。等待路由快照下发</td>
+</tr>
+<tr>
+<td>第60秒之后</td>
+<td>网关确认收到了正确代次，按批准的分组派单</td>
+<td>新会话按规则选r7或r8，各自只选同修订的健康端点</td>
+</tr>
+</tbody></table></div>
+<p>把发布目标与有效路由分开，可以安全地解释第40秒的状态。管理页显示期望r8，真实客户仍用r7。若这时只看管理页，误以为新版已经收了40秒流量，后面的样本量和回退判断都会算错。</p>
+<p><strong>怎么分一成？</strong> 可以把稳定的会话标识映射到100个桶，先放行其中10个。对既有对话保持原修订，避免模板与上下文中途变化。桶占一成不能保证请求也正好占一成，特别是长会话集中时。下面先用等长、独立新会话的长期平均量手算，再用真实分组计数和词元负载验收。</p>
+<h2>3 同时检查三条容量线</h2>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">计划</th>
+<th scope="col">r7需要每秒处理</th>
+<th scope="col">r8需要每秒处理</th>
+<th scope="col">判断</th>
+</tr></thead><tbody>
+<tr>
+<td>10%试用</td>
+<td>18×0.9=16.2</td>
+<td>18×0.1=1.8</td>
+<td>两组都能接，全部退回也有2条每秒余量</td>
+</tr>
+<tr>
+<td>假设放到50%</td>
+<td>9</td>
+<td>9</td>
+<td>容量够，超过本轮授权，先停下</td>
+</tr>
+<tr>
+<td>假设放到80%</td>
+<td>3.6</td>
+<td>14.4</td>
+<td>新版比容量多2.4条每秒，旧版再空也替不了它</td>
+</tr>
+<tr>
+<td>假设全量</td>
+<td>0</td>
+<td>18</td>
+<td>单份H8还差6条每秒，不能下掉两个旧副本直接切</td>
+</tr>
+</tbody></table></div>
+<p>第一条线是新版接得住，第二条线是保留的旧版接得住余下流量。第三条线最容易漏，要求<strong>回退时实际健康的旧版能接回允许进入的全部负荷</strong>。例如每秒22条、10%试用时，旧版19.8、新版2.2，两边暂时都能接，回退却要接22条。若要求无损回退，先让入口限制在安全容量，或另备旧版余量，不能仅凭前两项继续。</p>
+<p>如果试用成功，怎样真正换完？本例不能假装有第三台机器。一个可验证的方案是在低峰把获准进入的负荷降到单个健康旧副本也能承受的范围。先另做A机r8配置验收，再按新批准的比例分步迁移。举例把入口压到每秒7条，保留H7，排空并释放A7，再用它的4卡创建A8。此时H7单独能接7条，H8也能接7条。等A8实测容量、质量与故障条件均达标，才考虑切完。若计划恢复到18条，还需验证新版总容量、撤回窗口和应急限额。释放最后一个旧副本后，回退会重新包含冷启动时间。业务不允许降流或失去热备时，应延期或补充独立容量。</p>
+<h2>4 用一组小样本演示停在哪里</h2>
+<p>假设观测了1000条同类已接入请求。刚好900条旧版、100条新版，失败也保留在分母。教学约定要求结果正确、首段及时、完整结束三项都通过。另设一条硬约束，发现确定的流式协议错误立即停止放量。</p>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">修订</th>
+<th scope="col">完整且及时的正确结果</th>
+<th scope="col">超时</th>
+<th scope="col">协议错误</th>
+<th scope="col">达标比例</th>
+</tr></thead><tbody>
+<tr>
+<td>r7</td>
+<td>891</td>
+<td>9</td>
+<td>0</td>
+<td>891÷900=99%</td>
+</tr>
+<tr>
+<td>r8</td>
+<td>95</td>
+<td>3</td>
+<td>2</td>
+<td>95÷100=95%</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>986</td>
+<td>12</td>
+<td>2</td>
+<td>98.6%</td>
+</tr>
+</tbody></table></div>
+<p>整体看起来接近99%，可新版有两条流在空的<code>choices</code>用量帧上报错。先取合成夹具重放同一段上游报文，检查是服务端缺结束标记、适配器丢了帧，还是客户端解码器误读。只有对照上下游事件，才能把责任落到具体组件。这里假设复现出新版适配器违约，触发停止。小样本的4个百分点差异本身还不足以说明普遍质量变化。</p>
+<h2>5 第43代回到r7，流和卡各有自己的时钟</h2>
+<ol>
+<li>以42为前置条件提交43，目标重新指向已验证的r7配置。停止向r8派发新请求，记录各网关应用的路由代次。失联的网关在租期失效后停止沿用旧路由，不能把中央写入成功当成全局切完。</li>
+<li>重算r7的可用端点。若H7已掉线，只剩A7每秒8条，差额每秒10条。按业务优先级限流、明确拒绝或把允许异步的请求转入有上限的队列。持续一分钟不减流，积压或拒绝将达到600条。</li>
+<li>H8还有已经输出前半句的流。允许安全的流在原连接上限时完成。已经触发协议错误的流按约定显式中断，确认取消并核对用量。不能在同一连接后半段改由r7续写。排空期间要保留计算资源。</li>
+<li>旧的第42代就绪通知迟到。检查当前期望和实例身份，拒绝将H8重新放回路由。待在途和引擎占用均归零、进程退出、设备归还，再把四卡还给批摘要，从已确认的位置续跑。核验批任务没有漏处理或重复提交。</li>
+</ol>
+<p>回退后检查两类证据。一类是业务侧，r8新派单已经归零，r7在实际负荷下恢复，拒绝数被记录。另一类是资源侧，实例与设备账一致，旧事件不能复活，延后的批任务再次取得进展。两类都满足才能结束值班记录。</p>
+<h2>6 在普通电脑上重放</h2>
+<p>在本章目录下运行<a href="14-大模型推理平台架构/platform_lab.py">离线实验</a>。脚本只用Python标准库，串行模拟关键状态，不连接服务器。固定输入代表已经观察到的事件。核验清单、真实权重加载、采样器和HTTP服务不在模拟范围内。</p>
+<pre tabindex="0"><code>python3 platform_lab.py place --free 2 2
+python3 platform_lab.py scale --rate 26 --delay 60
+python3 platform_lab.py rollout
+python3 platform_lab.py rollout --lost H7
+python3 platform_lab.py rollout --pct 80
+python3 platform_lab.py rollout --rate 22
+python3 platform_lab.py rollout --rate 22 --omit-rollback-check
+</code></pre>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th scope="col">观察输出</th>
+<th scope="col">你应当能解释的原因</th>
+</tr></thead><tbody>
+<tr>
+<td>空卡2和2，新增0</td>
+<td>只在单机内部凑四卡</td>
+</tr>
+<tr>
+<td>积压360，第120秒清空</td>
+<td>这是将四卡用于扩r7的独立实验</td>
+</tr>
+<tr>
+<td>三进程时拒绝，四进程且通过探测后放行</td>
+<td>分配成功早于接流资格</td>
+</tr>
+<tr>
+<td>丢H7时，每秒另行处置10条</td>
+<td>地址去重后仅余A7，保留流的H8不能冒充r7</td>
+</tr>
+<tr>
+<td>80%时停在容量检查</td>
+<td>同时超过批准比例和新版吞吐</td>
+</tr>
+<tr>
+<td>22条时默认拦下，省略回退检查后只接回20条</td>
+<td>最后一行故意只检查当前两组容量，暴露遗漏回退预算的后果</td>
+</tr>
+</tbody></table></div>
+<p><strong>改一处再试</strong>　用18、20、22三组负荷重跑默认流程，前两组通过，最后一组应停在放量前。再把<code>route</code>里的回退保护改为强制预留每秒2条余量，即<code>rate + 2 &gt; self.capacity()</code>时拦下。此时只有18能过。若业务明确容许应急限流，还得把限多少、谁批准、怎样通知调用方写进发布计划。</p>
+<p><a href="14-大模型推理平台架构/README.md">回到九章目录</a>　·　<a href="05-面试题收集/大模型推理平台架构追问.md">九组面试追问</a></p>
+<footer><a href="#unit-08">上一章<br><strong>08 两台机器放了三种模型，来了第四种先挪谁</strong></a><a href="14-大模型推理平台架构/README.md">回到总纲<br><strong>大模型推理平台架构</strong></a></footer></article></main>
+<aside id="outline"><b>本章内容</b><nav aria-label="本章内容"></nav></aside>
+</div>
+<dialog aria-label="查看原图"><button id="close">关闭</button><div id="picture"></div></dialog>
+<script>
+'use strict';
+const find = s => document.querySelector(s);
+const units = [...document.querySelectorAll('article')];
+const links = [...document.querySelectorAll('#library nav a')];
+const input = find('#query'), menu = find('#menu'), library = find('#library');
+const dialog = find('dialog'), outline = find('#outline nav');
+const mobile = matchMedia('(max-width:850px)');
+const sections = units.map(u => [...u.querySelectorAll('h1,h2,h3,p,li,tr,figcaption,pre')]);
+const plain = s => s.toLowerCase().replace(/\s+/g,'');
+let active = 0, headings = [], pending = false, hits = [], marked;
+document.body.classList.add('ready');
+
+function showMenu(open) {
+  library.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+menu.onclick = () => showMenu(!library.classList.contains('open'));
+function setProgress() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  find('#progress').style.width = (total > 0 ? Math.max(0, Math.min(100, 100 * scrollY / total)) : 100) + '%';
+  const at = headings.filter(node => node.getBoundingClientRect().top <= 120).length - 1;
+  [...outline.children].forEach((item, i) => {
+    if (at === i) item.setAttribute('aria-current','location');
+    else item.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+function refresh() {
+  if (!pending) { pending = true; requestAnimationFrame(setProgress); }
+}
+function display() {
+  const slot = units.findIndex(u => '#' + u.id === location.hash);
+  active = slot < 0 ? 0 : slot;
+  showMenu(false);
+  units.forEach((u,i) => {
+    u.hidden = i !== active;
+    if (i === active) links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  });
+  const current = units[active], title = current.querySelector('h1');
+  find('#quiz').setAttribute('href', current.dataset.quiz);
+  document.title = title.textContent + ' · 大模型推理平台架构';
+  headings = [...current.querySelectorAll('h2')];
+  outline.replaceChildren();
+  for (const h of headings) {
+    const b = document.createElement('button');
+    b.textContent = h.textContent;
+    b.onclick = () => h.scrollIntoView({block:'start'});
+    outline.append(b);
+  }
+  const item = links[active], scroller = item.parentElement;
+  if (!mobile.matches && !item.hidden) {
+    const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + item.offsetHeight > scroller.clientHeight) scroller.scrollTop += top - 24;
+  }
+  if (marked) marked.classList.remove('hit');
+  window.scrollTo(0,0);
+  title.focus({preventScroll:true});
+  marked = hits[active];
+  if (marked && marked !== title) {
+    marked.classList.add('hit');
+    marked.scrollIntoView({block:'center'});
+  }
+  refresh();
+}
+function search() {
+  const word = plain(input.value);
+  if (marked) marked.classList.remove('hit');
+  hits = [];
+  let total = 0;
+  links.forEach((a,i) => {
+    const old = a.querySelector('small');
+    if (old) old.remove();
+    const part = word && sections[i].find(p => plain(p.textContent).includes(word));
+    const found = !word || part || plain(units[i].querySelector('.meta').textContent).includes(word);
+    a.hidden = !found;
+    if (!found) return;
+    total++;
+    if (part) {
+      hits[i] = part;
+      if (part.tagName !== 'H1') {
+        const note = document.createElement('small');
+        const text = part.textContent.replace(/\s+/g,'');
+        const start = Math.max(0, plain(text).indexOf(word) - 12);
+        note.textContent = (start ? '…' : '') + text.slice(start, start+44) + (text.length > start+44 ? '…' : '');
+        a.querySelector('span').append(note);
+      }
+    }
+  });
+  find('#count').textContent = total + '章';
+  find('#empty').hidden = total > 0;
+}
+input.oninput = search;
+input.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    const match = links.find(a => !a.hidden);
+    if (match) match.click();
+  }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && library.classList.contains('open')) {showMenu(false);menu.focus()}
+  if (e.key === '/' && !dialog.open && document.activeElement !== input && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); showMenu(true);
+  }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a && a.getAttribute('href') === location.hash && location.hash.startsWith('#unit-')) {
+    e.preventDefault(); display();
+  }
+  const zoom = e.target.closest('.zoom');
+  if (!zoom) return;
+  const enlarged = zoom.querySelector('img').cloneNode();
+  enlarged.loading = 'eager';
+  find('#picture').replaceChildren(enlarged);
+  dialog.classList.remove('full');
+  dialog.showModal();
+});
+find('#close').onclick = () => dialog.close();
+dialog.onclick = e => {
+  if (e.target === dialog) dialog.close();
+  if (e.target.tagName === 'IMG') dialog.classList.toggle('full');
+};
+window.addEventListener('hashchange',display);
+window.addEventListener('scroll',refresh,{passive:true});
+window.addEventListener('resize',refresh);
+display();
+
+;(()=>{
+const field=id=>document.getElementById(id);
+const value=id=>Number(field(id).value);
+const index=id=>field(id).selectedIndex;
+const row=(cells,tag)=>'<tr>'+cells.map(x=>'<'+tag+'>'+x+'</'+tag+'>').join('')+'</tr>';
+const explain=(title,headers,rows,note)=>'<strong>'+title+'</strong><div class="scroll" tabindex="0"><table><thead>'+
+ row(headers,'th')+'</thead><tbody>'+rows.map(v=>row(v,'td')).join('')+'</tbody></table></div><p>'+note+'</p>';
+const calculations=[
+ ()=>{
+  const embeds=value('embedCount'),state=index('chatReady'),free=4-embeds;
+  const chat=2-state;
+  return explain('A机空闲'+free+'卡，H机空闲0卡，能接单的聊天副本有'+chat+'份',
+   ['位置','聊天占卡','其他占卡','空闲卡','可接单的聊天副本'],
+   [['A100',4,embeds,free,state===2?0:1],['H200',4,4,0,state===0?1:0],['两机合计',8,embeds+4,free,chat]],
+   '两个聊天副本合计使用8张卡。预热或停止接单时进程仍可能持有设备，只有确认归还后才能增加空闲数。');
+ },
+ ()=>{
+  const valid=index('shardFour')===1,gen=value('currentGen'),fresh=gen===41;
+  const action=!valid?'拒绝登记，第四片内容不对':!fresh?'拒绝旧提交，先查最新目标':'可提交42，仍需等待实例核验';
+  return explain(action,['检查项','观察到的结果','判定'],
+   [['文件总量','4 × 8 = 32GiB','总量相符'],['不同内容的大小',valid?'32GiB':'24GiB',valid?'四片齐全':'第三片重复'],
+    ['目标代次','要求41，当前'+gen,fresh?'相符':'已变化']],
+   '只在清单合格且代次仍为41时，条件更新才有机会改变目标。'+
+   (gen===43?'即便43又指向r7，旧页面也不能覆盖这次回退。':gen===42?'按操作编号核对是否已提交过，别重复发布。':'发布目标写入成功不代表已经切换流量。'));
+ },
+ ()=>{
+  const times=[70,74,79,value('lastRank')],limit=value('releaseLimit');
+  const loaded=Math.max(...times),ready=loaded+9+2,elapsed=35+ready;
+  const delta=limit-elapsed;
+  return explain('提交后第'+elapsed+'秒通过核验，'+(delta<0?'超过期限'+(-delta)+'秒':'还剩'+delta+'秒'),
+   ['阶段完成时刻','从容器启动算（秒）','从提交算（秒）'],
+   [['容器开始运行',0,35],['最慢的rank完成',loaded,loaded+35],['预热结束',loaded+9,loaded+44],['实例核验完成',ready,elapsed]],
+   '并行加载取最大值'+loaded+'秒，不能把四段时间加起来。'+(delta<0?'超时先查各段进度，贸然重启会重新加载。':'还要等路由生效才能把这份容量算给新请求。'));
+ },
+ ()=>{
+  const a=index('drainA')===2?4:2,h=index('drainH')===2?4:0;
+  const hosts=[['A100',a],['H200',h]].map(([name,n])=>[name,n,Math.floor(n/4),n%4]);
+  const added=hosts[0][2]+hosts[1][2],left=hosts[0][3]+hosts[1][3];
+  return explain('可新增'+added+'份同机TP4，分配后还剩'+left+'卡',
+   ['位置','分配前空闲卡','可新增副本','剩余卡'],[...hosts,['两机合计',a+h,added,left]],
+   '先对每台机器的空闲卡数除以4并向下取整，再把份数相加。仍在排空的任务继续占卡。');
+ },
+ ()=>{
+  const chosen=index('slices'),draining=index('endpointH')===1;
+  const x=chosen===0||chosen===2,y=chosen===0||chosen===1;
+  const a=x?8:0,h=!draining&&(x||y)?12:0,raw=a+(Number(x)+Number(y))*(draining?0:12);
+  return explain('直接相加得'+raw+'条/秒，去重后为'+(a+h)+'条/秒',
+   ['端点','被几张切片引用','可接新请求（条/秒）'],
+   [['A',Number(x),a],['H',Number(x)+Number(y),h],['有效容量','按实例去重',a+h]],
+   draining?'H已停接新单。即使还能查到引用，也不能把12条/秒算进去。':
+   x&&y?'两个H引用落在同一份模型上，容量只计一次。':y?'删除X只撤销了X的引用，Y还保留着H。':x?'X仍列出A和H。':'没有可用端点，应停止派单。');
+ },
+ ()=>{
+  const cap=value('outputCap'),end=index('streamEnd'),known=end===0||end===2;
+  const delivery=['完整结束','交付中断','交付中断','交付失败'][end];
+  const reason=['收到用量和正常终止标记。','stop只表明生成停止，后续用量和终止标记丢失。',
+   '已收到用量，但仍缺正常终止标记。','报错后只收到终止标记，无法抹去上游错误。'][end];
+  return explain(delivery+'，预留'+(24+cap)+'个词元，'+(known?'实际共27个':'实际总量未知'),
+   ['核对项','词元数'],[['已知输入',24],['允许输出的上限',cap],['已确认输出',known?3:'未知'],['可按用量退还',known?cap-3:'待核对']],
+   reason+(known?'输入24加实际输出3，用预留量减去27，退还'+(cap-3)+'个词元。':
+   '两段正文不代表两个词元。用量缺失时不能记成零，也不能直接按上限认定实际消耗。'));
+ },
+ ()=>{
+  const rate=value('arrivalRate'),delay=value('scaleDelay');
+  const queued=Math.max(0,rate-20)*delay,net=32-rate;
+  const time=queued===0?0:net>0?queued/net:null;
+  const outcome=time===null?'积压无法清空':time===0?'没有积压':'再过'+time+'秒清空';
+  return explain('新增容量生效时积压'+queued+'条，'+outcome,
+   ['阶段','每秒到达','每秒可处理','每秒队列变化'],
+   [['原有副本',rate,20,Math.max(0,rate-20)],['扩容后仍有积压时',rate,32,queued?-net:'无积压']],
+   time===null?(net===0?'新增请求用完全部容量，积压保持不变。':'扩容后仍每秒多积压'+(-net)+'条，需要继续增容或限制进入。'):
+   queued?'优先扣掉每秒新来的'+rate+'条，每秒净消化'+net+'条。从开始计算共用'+(delay+time)+'秒。':'到达速率没有超过旧容量。真实系统还要考虑突发和时延。');
+ },
+ ()=>{
+  const slots=value('adapterSlots'),pin=index('pinFirst')===1,cache=[],rows=[];
+  let misses=0;
+  for(const key of '甲乙丙甲乙丙'){
+   const at=cache.indexOf(key);
+   let evicted='无';
+   if(at>=0)cache.splice(at,1);
+   else{
+    misses++;
+    if(cache.length===slots)evicted=cache.splice(cache.findIndex(k=>!pin||k!=='甲'),1)[0];
+   }
+   cache.push(key);
+   rows.push([rows.length+1,key,at>=0?'命中':'装入',evicted,cache.join('、'),misses*40]);
+  }
+  return explain('装入'+misses+'次，额外等待'+(misses*40)+'毫秒',
+   ['次序','适配器','动作','淘汰','缓存从旧到新','累计等待毫秒'],rows,
+   (slots===3?'三份都能留下，扩大缓存前先核实显存和KV缓存预算。':pin?'保护甲只帮到了第4次访问，乙和丙仍在争用一个位置。':'第二轮每次刚要用的适配器都被上一次访问淘汰。')+'这里仅统计加载等待。');
+ },
+ ()=>{
+  const share=value('trafficPct'),old=value('oldCapacity');
+  const next=18*share/100,prev=18*(100-share)/100;
+  const verdict=next>12?'r8超载':prev>old?'r7超载':'两边容量够用';
+  const guard=share>10?'超出获批比例':'符合比例限制';
+  const back=old>=18?'r7能接回全部请求':'全量回退还缺'+(18-old)+'条/秒';
+  return explain(verdict+'，'+guard,['场景','分配量（条/秒）','容量（条/秒）','检查'],
+   [['r8',next,12,next>12?'超载':'可承接'],['r7',prev,old,prev>old?'超载':'可承接'],['全部退到r7',18,old,old>=18?'可承接':'容量不足']],
+   'r8分到'+next+'条/秒，r7分到'+prev+'条/秒。'+back+'。'+(old<18?'先恢复旧版余量或准备限流。':'这里仅检查速率，还要核对质量和时延。'));
+ }
+];
+document.querySelectorAll('.compile').forEach((section,i)=>{
+ const refresh=()=>{section.querySelector('.answer').innerHTML=calculations[i]()};
+ section.addEventListener('change',refresh);
+ section.querySelector('button').onclick=()=>{
+  section.querySelectorAll('select').forEach(select=>select.selectedIndex=0);
+  refresh();
+ };
+ refresh();
+});
+})();
+</script>
+</body></html>
