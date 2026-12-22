@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专题02 · 从SGLang部署一个模型，读懂它和vLLM的区别</title>
+<style>
+:root{--ink:#132f32;--sub:#4a6263;--sea:#00665e;--sun:#f0b965;--line:#d3dfd9;--paper:#faf9f4}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{font:17px/1.93 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#89b4a7}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,input:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #c27623;outline-offset:3px}
+.wrap{width:min(1240px,94%);margin:auto}
+header{display:flex;align-items:center;gap:20px;justify-content:space-between;min-height:68px;font-size:14px}
+header a,nav a,.next a,.quick a{text-decoration:none}
+header b{font:700 18px/1.3 system-ui;letter-spacing:.04em}
+header span{font-weight:500;font-size:14px;border-left:1px solid var(--line);padding-left:16px;margin-left:16px}
+header div{display:flex;gap:21px;flex-wrap:wrap}
+.hero{border-radius:14px;background:#133d3e;color:#fbfcf9;display:grid;grid-template-columns:1.45fr 1fr;gap:48px;padding:38px 46px 40px}
+.hero small{font:600 13px/1.3 system-ui;letter-spacing:.1em;color:#a6dbcb}
+h1,h2,h3{line-height:1.4;text-wrap:pretty}
+h1{font-size:clamp(32px,3.3vw,50px);margin:14px 0 21px;font-weight:760;letter-spacing:-.035em}
+h1 span{color:#ffcd7b}
+.hero p{margin:10px 0 0;font-size:16px;line-height:1.85;color:#e5f2ee}
+.hero strong{color:#fff}
+.quick{display:grid;grid-template-columns:1fr 1fr;align-content:center;column-gap:16px}
+.quick b{grid-column:1/-1;color:#afdbd2;margin-bottom:5px;font-weight:550;font-size:14px}
+.quick a{display:flex;align-items:center;justify-content:space-between;gap:4px;color:white;font-size:14px;border-bottom:1px solid #437065;padding:11px 0}
+.quick a:hover,.quick small{color:#ffcd7b}
+.quick small{white-space:nowrap;font-size:12px;letter-spacing:0}
+.layout{display:grid;grid-template-columns:194px minmax(0,1fr);gap:34px;align-items:start;margin-top:30px}
+nav{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;display:grid;gap:3px;font-size:15px;padding:6px 0}
+nav a{display:block;border-radius:6px;padding:6px 13px;color:var(--sub);font-weight:500}
+nav a:first-child,nav a:last-child{font-weight:700;color:var(--ink)}
+nav small{font:13px monospace;color:#618278;margin-right:7px}
+nav a[aria-current],nav a:hover{background:#dceee6;color:#004e44}
+main{min-width:0}
+article{background:white;border:1px solid var(--line);border-radius:12px;padding:35px clamp(22px,4vw,60px);margin-bottom:28px;overflow-wrap:anywhere}
+h2{font-size:clamp(24px,2.35vw,33px);letter-spacing:-.025em;margin:0 0 22px}
+h3{font-size:21px;margin:36px 0 12px}
+p{margin:17px 0}
+code{font: .89em/1.6 "SFMono-Regular",Consolas,monospace;color:#075e60;background:#ecf5f2;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#122f36;color:#e8fff6;border-radius:8px;padding:19px 23px;font-size:15px;line-height:1.7}
+pre code{color:inherit;background:transparent;padding:0;font-size:inherit}
+.gridbox{max-width:100%;overflow:auto;margin:22px 0;border:1px solid var(--line);border-radius:8px}
+table{border-spacing:0;table-layout:fixed;width:100%;font-size:15px;line-height:1.7}
+td,th{text-align:left;vertical-align:top;padding:13px 15px}
+th{background:#e7f2ed;color:#12483e;font-weight:650}
+td{border-top:1px solid #e0e8e3}
+td:first-child{font-weight:600}
+tr:nth-child(even){background:#fafbf9}
+figure{text-align:center;margin:26px 0 16px}
+img{max-width:100%;height:auto;max-height:460px;object-fit:contain}
+.caption{text-align:center;font-size:14px;color:var(--sub);margin:7px auto}
+.tree{position:relative;margin:30px auto;background:#f7f9f5;border-radius:10px;padding:23px 16px;text-align:center;font-size:15px;line-height:1.5}
+.root{display:inline-block;padding:9px 23px;background:#124846;color:white;border-radius:7px;font-weight:bold;position:relative}
+.arms{display:flex;margin-top:30px}
+.branch{flex:1;position:relative;padding:0 7px;--arm:#036c61;--fill:#d9eee7}
+.branch:nth-child(2){--arm:#805511;--fill:#fbebc6}
+.branch:nth-child(3){--arm:#2c5794;--fill:#e2ebfa}
+.branch:nth-child(4){--arm:#87463d;--fill:#f6e3dd}
+.branch b{display:block;padding:8px 3px;color:var(--arm);background:var(--fill);border-radius:5px}
+.root:after,.branch:before,.branch:after{content:"";position:absolute;left:50%;height:15px;border-left:1px solid #8caaa2;top:100%}
+.branch:before{top:-15px}
+.branch:after{height:0;top:-15px;left:0;right:0;border-top:1px solid #8caaa2}
+.branch:first-child:after{left:50%}
+.branch:last-child:after{right:50%}
+.tips{position:relative;border-left:1px solid var(--arm);margin-left:6px;text-align:left}
+.tip{position:relative;padding:13px 0 0 13px}
+.tip:before{content:"";position:absolute;top:24px;left:0;width:9px;border-top:1px solid var(--arm)}
+.tip:last-child:after{content:"";position:absolute;top:25px;bottom:0;left:-1px;border-left:1px solid #f7f9f5}
+.tip span{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+.tip a{display:block;text-decoration:none}
+.tip strong{color:var(--arm)}
+.tip a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.lab{border-radius:8px;padding:22px 25px;background:#f8f3e6;border-left:4px solid #cc892f;margin:28px 0 18px}
+.lab h3{font-size:19px;margin:0}
+.lab p{font-size:16px;margin:8px 0}
+.lab label{display:block;font-size:15px}
+.lab b{font-size:24px;color:#965507;font-variant-numeric:tabular-nums}
+input{display:block;accent-color:#00655a;width:100%;margin:9px auto 18px}
+.options{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+button{background:white;color:#244b47;border:1px solid #8ea69f;border-radius:6px;font-weight:600;line-height:1.6;font-family:inherit;font-size:15px;padding:9px 17px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:#135652}
+output:not(:empty){display:block;margin-top:16px;border-top:1px solid #d2cabc;padding:12px 0 0;font-size:16px;font-weight:620}
+.next,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;font-weight:600}
+footer{padding:8px 0 38px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr;gap:20px}.quick{grid-template-columns:repeat(4,1fr);gap:0 22px}.layout{grid-template-columns:150px minmax(0,1fr);gap:17px}article{padding:26px}.tree{padding:18px 8px}.branch{padding:0 4px}}
+@media(max-width:850px){.layout{display:block;margin-top:10px}nav{position:static;display:flex;overflow:auto;white-space:nowrap;margin-bottom:5px;font-size:14px}nav a{padding:5px 8px}.quick{grid-template-columns:repeat(2,1fr)}.hero{padding:28px}header span{display:none}}
+@media(max-width:660px){body{font-size:16px}.wrap{width:95%}header{font-size:13px;gap:9px}header b{font-size:16px}header div{gap:13px}.hero{padding:21px 17px}.hero p{font-size:15px}h1{font-size:30px}.hero small{font-size:12px}.quick{gap:0 12px}.quick a{font-size:13px}.quick small{font-size:11px}article{padding:23px 15px}h2{font-size:24px}h3{font-size:19px}.tree{padding:16px 11px;text-align:left}.arms{display:block;margin:0 0 0 10px;padding:12px 0 0 15px;border-left:1px solid #9bad9e}.root:after,.branch:after{display:none}.branch{padding:0 0 12px}.branch:before{top:17px;left:-15px;width:15px;height:0;border-top:1px solid #9bad9e}.branch b{padding:6px 11px}.tips{display:flex;margin:0;border:none;gap:12px}.tip{flex:1;padding:8px 1px}.tip:before,.tip:after{display:none}.gridbox{border:none}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}td{padding:9px 12px}td:first-child{background:#e7f2ed;border-top:none}td[data-label]:not(:first-child):before{content:attr(data-label);display:block;color:#527572;font-size:12px;font-weight:600;margin-bottom:2px}pre{font-size:13px;padding:14px}.lab{padding:17px}}
+@media print{.layout{display:block}.hero{color:var(--ink);display:block;padding:0}.hero *{color:inherit!important}nav,.quick,.next,.options,input{display:none}article{padding:0;border:none}table,figure,.tree,.lab{break-inside:avoid}}
+.hero{background:#16384c;overflow-wrap:anywhere}.hero small,.quick b{color:#badfe6}.hero .quick a{border-color:#496775}
+.hero p a{color:#fff}.quick a:hover,.quick small{color:#ffcd7b}
+.zoom{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.zoom button{font-size:14px;padding:7px 16px}.picture{overflow:auto;max-height:76vh;overscroll-behavior:contain}
+.picture img{display:block;cursor:zoom-in;margin:auto}.picture.open img{cursor:zoom-out;max-width:1800px;max-height:none}
+.lab .scale{font-size:14px;font-weight:600;line-height:1.6;color:var(--sub);margin-top:18px}
+.pair{display:grid;grid-template-columns:7em 1fr 3em;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.pair strong{text-align:right}.pair meter{width:100%;height:22px;min-width:0;accent-color:#00665e}
+.pair meter::-webkit-meter-optimum-value{background:#00665e}.pair:last-child meter::-webkit-meter-optimum-value{background:#a45b20}
+@media(max-width:660px){.pair{font-size:13px;grid-template-columns:6em 1fr 2.5em}.tips{flex-wrap:wrap}.tip{flex:1 1 40%}.lab button{padding:10px 14px}}
+</style>
+</head>
+<body id="top"><div class="wrap">
+<header><b>AI Infra<span>专题学习</span></b><div><a href="02-知识点/专题学习/02-从SGLang部署模型学AI-Infra.md">专题原稿</a><a href="AI-Infra从零转岗学习指南.html">转岗指南</a><a href="课程全景.html">课程全景</a></div></header>
+<section class="hero"><div><small>专题 02　/　同一个模型 · 两种引擎</small><h1>从<span>SGLang</span>部署一个模型<br>读懂它和vLLM的区别</h1><p>客服系统有一份很长的退货说明。第一位顾客问“签收后几天能退”，第二位问“退货运费谁出”。两次都把说明放在问题前面。第一位等了100毫秒就看到第一段回答，第二位却等了145毫秒。你查到第二次还复用了大半段输入。</p><p><strong>既然少算了，为什么更慢？换成vLLM就能解决吗？</strong> 这节课先用SGLang跑通一条请求，再让两个引擎处理同一组输入。上面的时间是练习数据。读到第04节，你能把多等的45毫秒算清楚。读到第08节，你能说清楚两台八卡机器该怎样测、什么证据才值得换引擎。</p></div>
+<div class="quick"><b>遇到了什么问题？直接跳到那一步</b><a href="#step-01">两边如何起步 <small>↗ 01</small></a><a href="#step-02">有编号没出字 <small>↗ 02</small></a><a href="#step-03">同一份材料没命中 <small>↗ 03</small></a><a href="#step-04">长文让短答卡住 <small>↗ 04</small></a><a href="#step-05">请求结束显存还满 <small>↗ 05</small></a><a href="#step-06">吞吐高就能换吗 <small>↗ 06</small></a><a href="#step-07">八张卡怎么拆 <small>↗ 07</small></a><a href="#step-08">旧池能接得住吗 <small>↗ 08</small></a></div></section>
+<div class="layout"><nav aria-label="专题阅读顺序"><a href="#route">总图与读法</a><a href="#step-01"><small>01</small> 单卡对齐</a><a href="#step-02"><small>02</small> 跟一条请求</a><a href="#step-03"><small>03</small> 前缀分叉</a><a href="#step-04"><small>04</small> 长短请求</a><a href="#step-05"><small>05</small> 显存回收</a><a href="#step-06"><small>06</small> 公平压测</a><a href="#step-07"><small>07</small> 八卡副本</a><a href="#step-08"><small>08</small> 选型与回退</a><a href="#review">选型单与面试</a></nav>
+<main><article id="route"><h2>从哪一节开始</h2>
+<div class="tree" role="group" aria-label="同一份材料问两次"><div class="root">同一份材料问两次</div><div class="arms"><div class="branch"><b>先跑通</b><div class="tips"><div class="tip"><a href="#step-01"><strong>01 单卡启动</strong><span>确认两边读到同一个模型</span></a></div><div class="tip"><a href="#step-02"><strong>02 跟着请求走</strong><span>找出谁在排队和谁在算</span></a></div></div></div><div class="branch"><b>找到差异</b><div class="tips"><div class="tip"><a href="#step-03"><strong>03 改一个编号</strong><span>观察树分叉与整块命中</span></a></div><div class="tip"><a href="#step-04"><strong>04 插入长请求</strong><span>算清首段多等的时间</span></a></div></div></div><div class="branch"><b>比较代价</b><div class="tips"><div class="tip"><a href="#step-05"><strong>05 算显存</strong><span>看谁还在引用共享内容</span></a></div><div class="tip"><a href="#step-06"><strong>06 重新计分</strong><span>数按时完成的有效回答</span></a></div></div></div><div class="branch"><b>回到两台八卡</b><div class="tips"><div class="tip"><a href="#step-07"><strong>07 决定副本去向</strong><span>比较排队与重算的代价</span></a></div><div class="tip"><a href="#step-08"><strong>08 做选择</strong><span>确认切回旧池还能接得住</span></a></div></div></div></div></div>
+<p>先修只需要会发一次流式请求，能找到第一段文字和结束标志。专题选修，难度从入门到进阶，约160分钟。没有GPU也能先做第03到08节的纸面题和交互练习。以下命令只供已有模型和独立测试环境使用。两台服务器的显存规格、互连和吞吐都要现场核对。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>你现在要解决什么</th><th>读哪几节</th><th>完成标志</th></tr></thead><tbody><tr><td data-label="你现在要解决什么">第一次进服务进程</td><td data-label="读哪几节">01、02，共40分钟</td><td data-label="完成标志">画得出请求在哪儿变成编号，又在哪儿变回文字</td></tr><tr><td data-label="你现在要解决什么">命中了还慢，想查原因</td><td data-label="读哪几节">03、04，共45分钟</td><td data-label="完成标志">算得出能省几个位置、排队多久会抵消收益</td></tr><tr><td data-label="你现在要解决什么">准备调参或做评测</td><td data-label="读哪几节">05、06，共40分钟</td><td data-label="完成标志">能用同一批请求说明显存和按时完成数怎样变化</td></tr><tr><td data-label="你现在要解决什么">准备给两台机器分工</td><td data-label="读哪几节">07、08，共35分钟</td><td data-label="完成标志">带着一张分机型的对照表和回退条件去评审</td></tr></tbody></table></div>
+</article>
+<article id="step-01"><h2>01 先让SGLang回答一句，再换同一张卡跑vLLM</h2>
+<p>第一轮只借一张已分配的A100。把模型固定为<a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/config.json">Qwen2.5-0.5B-Instruct的同一份配置</a>。模型小，便于先验证服务和缓存。它不能代表几十B参数的模型会跑多快。之后在一张H200上完整重做一遍。</p>
+<p>先按<a href="03-经典框架与实战/README.md">共用课的环境自检</a>确认当前进程只看得到分给它的那张卡，模型、分词器和模板已经在本地。两套环境分开，用各自的<code>serve --help</code>检查选项。本课用<a href="https://github.com/sgl-project/sglang/releases/tag/v1.0.0">SGLang 1.0.0</a>和<a href="https://github.com/vllm-project/vllm/releases/tag/v0.35.0">vLLM 0.35.0</a>的Python前端路径做对照。</p>
+<p>按<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1/">SGLang 1.0的升级说明</a>，NVIDIA上的PyPI版需要支持CUDA 13的驱动和系统CUDA Toolkit 13.0或以上。使用该版本官方容器时，主机侧的CUDA要求主要落在驱动。<code>nvidia-smi</code>显示的CUDA版本不能单独证明系统装了对应工具包。先确认环境，再启动SGLang。</p>
+<pre tabindex="0"><code>REV=7ae557604adf67be50417f59c2c2f167def9a775
+HF_HUB_OFFLINE=1 sglang serve --model-path Qwen/Qwen2.5-0.5B-Instruct \
+  --revision &quot;$REV&quot; --host 127.0.0.1 --port 30000 \
+  --dtype bfloat16 --context-length 4096 --enable-metrics</code></pre>
+<p>读启动日志，看实际加载的修订、权重精度、注意力后端、KV缓存精度、每页位置数、可用词元容量和预热是否结束。权重加载完，服务还可能在编译算子或准备图回放。另开终端，在同一台机器上做下面两次请求。第一次核对名称，第二次检查服务能否读懂一段明确的说明。</p>
+<pre tabindex="0"><code>PORT=30000
+curl --noproxy 127.0.0.1 -fsS --max-time 15 &quot;http://127.0.0.1:$PORT/v1/models&quot;
+curl --noproxy 127.0.0.1 -sS -i -N --max-time 60 \
+  &quot;http://127.0.0.1:$PORT/v1/chat/completions&quot; \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;model&quot;:&quot;Qwen/Qwen2.5-0.5B-Instruct&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;练习规则规定签收后七天内能退。只回答几天。&quot;}],&quot;temperature&quot;:0,&quot;max_tokens&quot;:48,&quot;stream&quot;:true,&quot;stream_options&quot;:{&quot;include_usage&quot;:true}}&#x27;</code></pre>
+<p>看到“七天”或等价答案后继续看流尾。把内容正确、正常停止、收到<code>[DONE]</code>分别打勾。只返回角色信息时还没看到答案。若只看到模型名却没有回答，先保留错误正文，检查请求里的模型名和对话模板，再去看GPU。判读细节回<a href="02-知识点/专题学习/01-从vLLM部署模型学AI-Infra.md">专题01第02节</a>（<a href="从vLLM部署模型学AI-Infra.html#step-02">直达交互版第02节</a>）。</p>
+<p>记好结果，结束自己这次启动的测试进程，确认显存已释放。换到vLLM环境运行下列命令。把上面请求里的<code>PORT=30000</code>改成<code>PORT=8000</code>，其余输入不动。两套引擎轮流使用同一张卡，避免另一套的权重和缓存挤占空间。</p>
+<pre tabindex="0"><code>REV=7ae557604adf67be50417f59c2c2f167def9a775
+HF_HUB_OFFLINE=1 VLLM_USE_RUST_FRONTEND=0 vllm serve Qwen/Qwen2.5-0.5B-Instruct \
+  --revision &quot;$REV&quot; --tokenizer-revision &quot;$REV&quot; --host 127.0.0.1 --port 8000 \
+  --dtype bfloat16 --max-model-len 4096 \
+  --enable-prefix-caching --enable-prompt-tokens-details</code></pre>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>部署时问什么</th><th>SGLang</th><th>vLLM</th><th>怎样核对</th></tr></thead><tbody><tr><td data-label="部署时问什么">谁在接请求</td><td data-label="SGLang"><code>sglang serve --model-path</code></td><td data-label="vLLM"><code>vllm serve</code>后接模型名</td><td data-label="怎样核对">核对端口、模型列表和真实回答</td></tr><tr><td data-label="部署时问什么">一条请求最多多长</td><td data-label="SGLang"><code>--context-length</code></td><td data-label="vLLM"><code>--max-model-len</code></td><td data-label="怎样核对">模板也占位置。输入4000时，4096只剩96个位置</td></tr><tr><td data-label="部署时问什么">怎样证明复用过</td><td data-label="SGLang">本课查原生返回的<code>meta_info</code></td><td data-label="vLLM">开启前缀缓存和输入用量明细</td><td data-label="怎样核对">第03节用完全可控的编号检查</td></tr><tr><td data-label="部署时问什么">怎样做关闭复用的对照</td><td data-label="SGLang">增加<code>--disable-radix-cache</code></td><td data-label="vLLM">把启用项替换为<code>--no-enable-prefix-caching</code></td><td data-label="怎样核对">新建独立测试实例，仅改此项，核实实际后端和日志</td></tr><tr><td data-label="部署时问什么">以后想给一份模型两张卡</td><td data-label="SGLang"><code>--tp-size 2</code></td><td data-label="vLLM"><code>--tensor-parallel-size 2</code></td><td data-label="怎样核对">先做第07节的整除和通信检查</td></tr></tbody></table></div>
+<p><strong>第一次验收的陷阱</strong>　两边<code>prompt_tokens</code>都是36，只能说明长度相同。比如把“七天”换成“三天”，长度可能一样，意思已经变了。对齐模板版本、特殊词元与分词结果，再谈缓存。完整参数见<a href="https://docs.sglang.io/docs/advanced_features/server_arguments">SGLang启动参数</a>和<a href="https://docs.vllm.ai/en/v0.35.0/cli/serve/">vLLM服务参数</a>。换版本时以当前帮助和生效日志为准。</p>
+<aside class="lab" id="lab-1"><h3>动手试试 · 这组对照可靠吗</h3><p>A100只跑SGLang，H200只跑vLLM。后者首段更早，能归功于引擎吗？</p><div class="options"><button data-answer="0">能，模型相同</button><button data-answer="1">还不能</button></div><p class="reason" hidden>同时换了卡和引擎。先在同一张卡上分两次跑，固定模型修订、模板、精度、缓存状态和请求。换另一台机再做一遍。</p><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-02">下一步 · 跟一条请求 →</a></div>
+</article>
+<article id="step-02"><h2>02 从聊天窗口跟到GPU，再跟回来</h2>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.lmsys.org/images/blog/sglang-v1/serving-stack.png" alt="SGLang 1.0的路由、前端、运行时与算子" width="1860" height="1260" loading="lazy"></div></figure>
+<p class="caption">图1 · SGLang 1.0的路由、前端、运行时与算子　<a href="https://www.lmsys.org/images/blog/sglang-v1/serving-stack.png">看原图</a></p>
+<p><a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1/">SGLang 1.0架构说明</a>。先看左侧第三行的调度器与缓存，再向下看真正执行计算的算子。上方的路由器决定发给哪个副本。图中标为实验性的Rust前端默认关闭，第01节直连Python服务。</p>
+<p>请把“退货运费谁出”当作一条有编号的后台任务。浏览器等的是文字。模型接收的是一串整数，每个整数表示一个词元，也叫token。中间至少要过三关。先把消息变成编号，再等调度器分给它计算机会，最后把生成的编号拼回文字。</p>
+<div class="tree" role="group" aria-label="一条消息经过哪些地方"><div class="root">一条消息经过哪些地方</div><div class="arms"><div class="branch"><b>进入服务</b><div class="tips"><div class="tip"><strong>SGLang</strong><span>TokenizerManager准备输入</span></div><div class="tip"><strong>vLLM</strong><span>对话处理器交给AsyncLLM</span></div></div></div><div class="branch"><b>等待执行</b><div class="tips"><div class="tip"><strong>SGLang</strong><span>Scheduler组织批次交给工作进程</span></div><div class="tip"><strong>vLLM</strong><span>EngineCore按本轮预算派工</span></div></div></div><div class="branch"><b>回到客户端</b><div class="tips"><div class="tip"><strong>服务器</strong><span>采样产生编号再还原文字</span></div><div class="tip"><strong>客户端</strong><span>记录首段和结束事件</span></div></div></div></div></div>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>要找的事实</th><th>SGLang从哪里读</th><th>vLLM从哪里读</th></tr></thead><tbody><tr><td data-label="要找的事实">消息变成了哪些输入</td><td data-label="SGLang从哪里读"><a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/entrypoints/openai/serving_chat.py#L1210-L1245">对话转换</a>后到<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L1072-L1088">TokenizerManager</a></td><td data-label="vLLM从哪里读"><a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/entrypoints/openai/chat_completion/serving.py#L290-L333">对话处理</a>后由<a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/v1/engine/async_llm.py#L594-L612">AsyncLLM提交</a></td></tr><tr><td data-label="要找的事实">本轮轮到谁</td><td data-label="SGLang从哪里读"><a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/scheduler.py#L2190-L2248">调度循环</a>取请求、选批、执行、处理结果</td><td data-label="vLLM从哪里读"><a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/v1/engine/core.py#L710-L740">EngineCore.step</a>调用调度器，执行后更新状态</td></tr><tr><td data-label="要找的事实">谁真正运行模型</td><td data-label="SGLang从哪里读"><a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tp_worker.py#L680-L774">工作进程前向和采样</a></td><td data-label="vLLM从哪里读"><a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/v1/worker/gpu_worker.py#L1518-L1562">GPU Worker</a>交给模型执行器</td></tr><tr><td data-label="要找的事实">为什么有编号还没见字</td><td data-label="SGLang从哪里读"><a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/detokenizer_manager.py#L406-L440">反分词</a>处理后按请求返回</td><td data-label="vLLM从哪里读"><a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/v1/engine/async_llm.py#L801-L839">请求输出队列</a>把结果交回对话前端</td></tr></tbody></table></div>
+<p><strong>跟一次实际计算。</strong> 假设输入有513个位置，其中512个有可用的KV。KV是注意力层之前为每个位置算好的键和值。最后一个位置仍要通过各层。它算出自己的查询向量，从前面缓存的键里判断要关注谁，再把相应的值合起来。最后一层给出下一个词元的分数，采样选出一个编号。只要还要继续写，下一轮就要把新编号再送进去。</p>
+<p>这解释了两件事。省掉前512个位置的重复计算，最后一个位置仍要读历史。输出很长时，后面一轮轮生成的时间也还在。想看小矩阵怎样相乘，直接读<a href="02-知识点/K05-跟着一个词元算完一层.md">跟着一个词元算完一层</a>。想看编号到可见文字的边界，读<a href="02-知识点/K07-首个输出去哪了.md">首个输出去哪了</a>。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.lmsys.org/images/blog/sglang_v0_4/scheduler.jpg" alt="SGLang调度线程和GPU交错处理相邻批次" width="3314" height="334" loading="lazy"></div></figure>
+<p class="caption">图2 · SGLang调度线程和GPU交错处理相邻批次　<a href="https://www.lmsys.org/images/blog/sglang_v0_4/scheduler.jpg">看原图</a></p>
+<p><a href="https://www.lmsys.org/blog/2024-12-04-sglang-v0-4/">SGLang作者的调度原图</a>。沿黄色的第二批计算向上看，CPU同时在处理第一批结果和准备后面的工作。依赖上一轮输出的计算仍须等到数据就绪。图讲的是重叠方式，不能据此给两个版本排速度名次。</p>
+<p>顺着图想一个反例。第一批已经算完，CPU却忙着准备下一批，文字来不及发出去。此时只看GPU计算时间会漏掉等待。SGLang可以沿<code>event_loop_overlap</code>读结果队列，vLLM也有异步调度和批队列。上表刻意选了便于入门的路径。排查时要核对运行分支，详细调用链分别见<a href="03-经典框架与实战/SGLang/README.md">SGLang实战第二步</a>和<a href="03-经典框架与实战/vLLM/README.md">vLLM实战第一步</a>。</p>
+<aside class="lab" id="lab-2"><h3>动手试试 · 第一个编号已经出来了</h3><p>日志显示已经采样出一个token，客户端却还没收到文字。优先对齐哪两条记录？</p><div class="options"><button data-answer="0">反分词输出和流式事件</button><button data-answer="1">显存总量和峰值算力</button></div><p class="reason" hidden>一个编号可能还拼不成可见文字。按同一请求核对反分词输出和首个非空事件，才能继续查服务端缓冲或网络转发。</p><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-03">下一步 · 前缀分叉 →</a></div>
+</article>
+<article id="step-03"><h2>03 把问题往前移一个位置，缓存会少命中多少</h2>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.lmsys.org/images/blog/sglang/sharing_wide.jpg" alt="同一组例子和不同问题怎样共享开头" width="7214" height="2759" loading="lazy"></div></figure>
+<p class="caption">图3 · 同一组例子和不同问题怎样共享开头　<a href="https://www.lmsys.org/images/blog/sglang/sharing_wide.jpg">看原图</a></p>
+<p><a href="https://www.lmsys.org/blog/2024-01-17-sglang/">SGLang作者列出的四种共享方式</a>。看左上角的蓝色例子和绿色问题。把蓝色换成退货说明，绿色换成顾客各自的问题，就得到了本课的请求。再看左下角，多轮聊天多出来的历史也可能进入下一轮的共同开头。</p>
+<p><strong>先分清存放和查找。</strong> 大段KV放在显存里。引擎要先找出哪些位置已经算过，再让注意力算子读到对应的显存位置。分页管的是第二件事。RadixAttention里的基数树和vLLM自动前缀缓存的块哈希，主要在回答第一件事。两边都可以分页，也都可以跨请求复用。拿RadixAttention直接和PagedAttention比命中率，会把两个问题混在一起。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.lmsys.org/images/blog/sglang/radix_attn.jpg" alt="SGLang基数树怎样在共同开头处分叉并淘汰叶子" width="5816" height="4642" loading="lazy"></div></figure>
+<p class="caption">图4 · SGLang基数树怎样在共同开头处分叉并淘汰叶子　<a href="https://www.lmsys.org/images/blog/sglang/radix_attn.jpg">看原图</a></p>
+<p><a href="https://www.lmsys.org/blog/2024-01-17-sglang/">RadixAttention原图</a>。从第3格看到第4格，两段对话共享系统提示，用户开口时分叉。第5格橙色虚线表示一个旧分支被回收。只要还有人在读公共开头，它就有继续保留的理由。</p>
+<p><strong>SGLang怎样找。</strong> 想象先写好一串编号<code>10 20 30 40</code>，树可以把这一整段压在一条边上。第二次来了<code>10 20 30 90</code>，匹配到30时分叉。页长为1时，共同的三个位置仍指向原来的KV，树只需要把路分开。实际还要核对<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/mem_cache/radix_cache.py#L369-L407">共享范围和页对齐</a>，再看<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/mem_cache/radix_cache.py#L658-L682">分裂发生在哪一步</a>。这里读的是Python的RadixCache路径。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/assets/design/prefix_caching/example-time-5.png" alt="vLLM块表里已分配的块与可再分配的块" width="844" height="301" loading="lazy"></div></figure>
+<p class="caption">图5 · vLLM块表里已分配的块与可再分配的块　<a href="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/assets/design/prefix_caching/example-time-5.png">看原图</a></p>
+<p><a href="https://github.com/vllm-project/vllm/blob/v0.35.0/docs/design/prefix_caching.md">vLLM自动前缀缓存原图</a>。找上排的0、1号块，再看空闲队列中的2、3号块。可重新分配的块还可能带着旧标识，下一次分配前仍有机会被找到。图中一块画了4个字母，下面另设每块16个位置。</p>
+<p><strong>vLLM怎样找。</strong> 本课的普通全注意力路径把前一块的标识、本块编号以及必要的隔离信息一起算成查找用的键。第一块不一样，即使第二块碰巧一模一样，第二块携带的历史也变了。按块查到连续的已计算前缀，后面的请求就可以引用这些物理块。块表负责把逻辑顺序对到显存，详见<a href="02-知识点/K06-把缓存分成小块.md">缓存分块课</a>。</p>
+<h3>先猜再测，别让聊天模板替你改题</h3>
+<p>每组先送一条旧请求，等它结束后再送新请求。新旧各有相同的前缀和一个不同的末尾编号。假设同实例、同模型、同隔离范围、没有驱逐。以SGLang页长1和vLLM有效命中粒度16为教学假设，再补一列SGLang页长16作检验。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>相同的开头</th><th>SGLang页长1</th><th>vLLM块长16</th><th>SGLang页长16</th><th>为什么</th></tr></thead><tbody><tr><td data-label="相同的开头">31个位置</td><td data-label="SGLang页长1">31</td><td data-label="vLLM块长16">16</td><td data-label="SGLang页长16">16</td><td data-label="为什么">第二段只凑到15个</td></tr><tr><td data-label="相同的开头">32个位置</td><td data-label="SGLang页长1">32</td><td data-label="vLLM块长16">32</td><td data-label="SGLang页长16">32</td><td data-label="为什么">第二段刚好凑满</td></tr><tr><td data-label="相同的开头">33个位置</td><td data-label="SGLang页长1">33</td><td data-label="vLLM块长16">32</td><td data-label="SGLang页长16">32</td><td data-label="为什么">第三段只多了1个</td></tr><tr><td data-label="相同的开头">第一个编号就不同</td><td data-label="SGLang页长1">0</td><td data-label="vLLM块长16">0</td><td data-label="SGLang页长16">0</td><td data-label="为什么">后面的材料再长也接不上原历史</td></tr></tbody></table></div>
+<p>表里的“块长16”专指复用时按16个位置对齐。vLLM这个版本的<a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/config/cache.py#L350-L364">命中粒度定义</a>区分了块哈希粒度与实际命中对齐，有些路径允许更细的部分命中。不能只读启动参数<code>--block-size</code>就断定能复用多少。</p>
+<p>从31变成32，块长16的两列都多命中16个位置。<strong>差别来自对齐粒度。</strong> 这组数没有测量树和哈希的查找耗时。再换一道题，两次都是完全一样的32个编号，没有额外后缀。普通生成要重新取得末位分数，<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/schedule_batch.py#L1215-L1224">SGLang先限制可匹配长度</a>，<a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/v1/core/kv_cache_manager.py#L339-L355">vLLM也给最后一个位置留空间</a>。按本题假设，上限先变31，再分别对齐到31、16、16。</p>
+<p>下面的脚本分别在两个测试时段运行。SGLang用<code>ENGINE=sglang</code>，vLLM只把首行的<code>ENGINE=sglang</code>改成<code>ENGINE=vllm</code>。每组开头不同，避免上一组替下一组预热。使用保存好配置的新实例，每套只跑一次。手写编号只验证缓存，不考核文字质量。</p>
+<pre tabindex="0"><code>ENGINE=sglang python3 -B - &lt;&lt;&#x27;PY&#x27;
+import json, os, urllib.request as http
+engine = os.environ[&quot;ENGINE&quot;]
+assert engine in (&quot;sglang&quot;, &quot;vllm&quot;)
+sg = engine == &quot;sglang&quot;
+url = &quot;http://127.0.0.1:&quot; + (&quot;30000/generate&quot; if sg else &quot;8000/v1/completions&quot;)
+client = http.build_opener(http.ProxyHandler({}))
+for n in (31, 32, 33):
+    prefix = [1000 + n] + [200] * (n - 1)
+    for label, ids in ((&quot;old&quot;, prefix + [501]), (&quot;new&quot;, prefix + [502]),
+                       (&quot;control&quot;, [2000 + n] + prefix[1:] + [502])):
+        if sg:
+            data = dict(input_ids=ids, stream=False,
+                        sampling_params=dict(temperature=0, max_new_tokens=1))
+        else:
+            data = dict(model=&quot;Qwen/Qwen2.5-0.5B-Instruct&quot;, prompt=ids, add_special_tokens=False,
+                        temperature=0, max_tokens=1, stream=False)
+        req = http.Request(url, json.dumps(data).encode(),
+                           {&quot;Content-Type&quot;: &quot;application/json&quot;})
+        with client.open(req, timeout=60) as resp:
+            obj = json.load(resp)
+        usage = obj[&quot;meta_info&quot; if sg else &quot;usage&quot;]
+        details = usage if sg else usage.get(&quot;prompt_tokens_details&quot;) or {}
+        assert usage[&quot;prompt_tokens&quot;] == len(ids), &quot;check template or special tokens&quot;
+        print(engine, n, label, len(ids), details.get(&quot;cached_tokens&quot;))
+PY</code></pre>
+<p><code>old</code>先留下历史，<code>new</code>只换末尾，<code>control</code>改第一个编号。看<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/tokenizer_manager.py#L2916-L2923">SGLang原生结果</a>与<a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/entrypoints/openai/completion/serving.py#L812-L827">vLLM单条补全的输入明细</a>。输出<code>None</code>表示缺少读数，不能填0。若对照也命中，先核查是否重跑、是否确实发给同一空闲实例。若两套都命中32却耗时不同，继续查调度。这里两个接口不同，不能拿这段脚本比端到端速度。</p>
+<aside class="lab" id="lab-3"><h3>动手试试 · 第32个位置有什么特别</h3><p>题设让SGLang按1个位置一页、vLLM按16个位置一块复用。两条输入后面还有不同的内容，缓存仍在、允许共享。把开头相同的token数调到31、32、33。</p><label>当前设置 <b>31</b> 个相同位置<input type="range" min="0" max="64" step="1" value="31"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">可复用位置数</p><div class="pair"><span>页长1</span><meter min="0" max="64" value="0" aria-label="页长1的可复用位置数"></meter><strong></strong></div><div class="pair"><span>块长16</span><meter min="0" max="64" value="0" aria-label="块长16的可复用位置数"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-04">下一步 · 长短请求 →</a></div>
+</article>
+<article id="step-04"><h2>04 八个人正在等下一个字，这时来了一份长文</h2>
+<p>把调度器想成负责决定“下一轮送什么给GPU”的那段程序。八条短回答已经开始，一条新来的长文还有600个输入位置没读。长文要一次读完才轮到短答吗？把长文切开对谁有好处？</p>
+<div class="tree" role="group" aria-label="下一轮GPU处理什么"><div class="root">下一轮GPU处理什么</div><div class="arms"><div class="branch"><b>先看请求</b><div class="tips"><div class="tip"><strong>已经开始回答</strong><span>等下一个位置的计算机会</span></div><div class="tip"><strong>新来的长文</strong><span>先减掉可以复用的开头</span></div></div></div><div class="branch"><b>再看本轮</b><div class="tips"><div class="tip"><strong>SGLang</strong><span>能否组成预填充批次</span></div><div class="tip"><strong>vLLM</strong><span>运行中请求用完还剩多少预算</span></div></div></div><div class="branch"><b>最后看人</b><div class="tips"><div class="tip"><strong>等第一段的人</strong><span>关心还要排多久</span></div><div class="tip"><strong>已经看到字的人</strong><span>关心下一段会不会停太久</span></div></div></div></div></div>
+<p><strong>先读SGLang。</strong> <a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/scheduler.py#L4395-L4440">普通选批路径</a>会看是否暂缓预填充。若能组出新批次，就有机会先读一段新输入。否则可以继续处理运行中的解码。假设这次能接纳长文，分块上限128，其他预算足够，本轮先读128，还剩472。单独预填充这一轮，八条短答没有推进。开启<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/scheduler.py#L4963-L4985">混合分块</a>后，还要满足输入类型、显存等条件，短答才可能和长文一起跑。CPU和GPU的重叠与同一批里混合两种工作，是两件不同的事。</p>
+<p><strong>再读vLLM。</strong> 在V1的<a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/v1/core/sched/scheduler.py#L813-L854">运行中请求循环</a>里，先给已经在跑的请求安排工作。假设本轮有效预算是128，每条短答只需推进一个位置，没有其他限制。八条用去8，<a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/v1/core/sched/scheduler.py#L1365-L1424">等待中的长文</a>还能得到120。它还剩480个位置。运行中的请求也可能是没读完的长文，下一轮不能再把“运行中”直接等同于“短答”。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>简化的一轮</th><th>短答共推进</th><th>长文读入</th><th>长文还剩</th><th>下一步看什么</th></tr></thead><tbody><tr><td data-label="简化的一轮">SGLang这轮选到独立预填充批次</td><td data-label="短答共推进">0</td><td data-label="长文读入">128</td><td data-label="长文还剩">472</td><td data-label="下一步看什么">短答的可见文字间隔是否变长</td></tr><tr><td data-label="简化的一轮">SGLang这轮暂缓预填充，只跑解码</td><td data-label="短答共推进">8</td><td data-label="长文读入">0</td><td data-label="长文还剩">600</td><td data-label="下一步看什么">长文等了几轮才开始读</td></tr><tr><td data-label="简化的一轮">vLLM在上述假设下分配128个位置</td><td data-label="短答共推进">8</td><td data-label="长文读入">120</td><td data-label="长文还剩">480</td><td data-label="下一步看什么">长文能否持续拿到剩余预算</td></tr></tbody></table></div>
+<p><strong>这三行不能用来比速度。</strong> 前两行的128是给长文的分块上限，第三行的128是整轮预算。读128个相邻位置和给128条不同的历史各续一个位置，访存和计算量相差很大。改变上限后，看同一批短答的停顿和同一批长文的首段，才能知道谁受益。接着读<a href="02-知识点/K08-连续批处理与分块预填充.md">连续批处理与分块预填充</a>。</p>
+<h3>两组名字很像的参数，怎么用才不误伤</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>想改的行为</th><th>SGLang</th><th>vLLM</th><th>先查的风险</th></tr></thead><tbody><tr><td data-label="想改的行为">让长文少占一次计算</td><td data-label="SGLang"><code>--chunked-prefill-size</code>，另查<code>--max-prefill-tokens</code></td><td data-label="vLLM"><code>--max-num-batched-tokens</code>，核对实际调度上限</td><td data-label="先查的风险">设得太小，长文要更多轮才能读完</td></tr><tr><td data-label="想改的行为">减少同时在跑的请求</td><td data-label="SGLang"><code>--max-running-requests</code></td><td data-label="vLLM"><code>--max-num-seqs</code></td><td data-label="先查的风险">队列可能变长。请求与序列在多输出时也未必一一对应</td></tr><tr><td data-label="想改的行为">优先利用已有前缀</td><td data-label="SGLang">比较<code>--schedule-policy fcfs</code>和<code>lpm</code></td><td data-label="vLLM">保留自动前缀缓存，另看<code>--scheduling-policy</code></td><td data-label="先查的风险">缓存开关不负责把长前缀请求排到队首</td></tr><tr><td data-label="想改的行为">优先服务着急的请求</td><td data-label="SGLang">开启<code>--enable-priority-scheduling</code>后默认大值优先，方向可改</td><td data-label="vLLM"><code>priority</code>策略下小值优先</td><td data-label="先查的风险">直接照搬数字可能让优先级倒置</td></tr></tbody></table></div>
+<p>SGLang的<code>fcfs</code>按到达次序考虑请求，<code>lpm</code>会考虑哪个请求匹配得更长。<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/managers/schedule_policy.py#L237-L334">策略代码</a>里还有窗口与回退条件。优先让相似材料进来，可能让少见的问题一直等。把请求分成常见材料、罕见材料两组，分别看最慢的那批。参数以<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/arg_groups/fields/schedule.py#L27-L131">SGLang调度定义</a>、<a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/config/scheduler.py#L196-L211">vLLM调度配置</a>和<a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/v1/core/sched/scheduler.py#L148-L161">实际预算取值</a>为准。调度器之外还可能有<a href="13-AI推理网关与流量治理/03-公平排队与长短请求.md">网关排队</a>。</p>
+<h3>回到那多出来的45毫秒</h3>
+<p>把两位顾客各自的记录按请求串起来。为了手算，把首段前的时间切成三个互不重叠的区间。这里给的是假设已经拿到的逐请求记录。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>请求</th><th>入队到第一次获调度</th><th>第一次获调度到首个编号</th><th>其余时间合计</th><th>客户端首段</th></tr></thead><tbody><tr><td data-label="请求">第一次，未命中</td><td data-label="入队到第一次获调度">10毫秒</td><td data-label="第一次获调度到首个编号">75毫秒</td><td data-label="其余时间合计">15毫秒</td><td data-label="客户端首段">100毫秒</td></tr><tr><td data-label="请求">第二次，命中</td><td data-label="入队到第一次获调度">110毫秒</td><td data-label="第一次获调度到首个编号">20毫秒</td><td data-label="其余时间合计">15毫秒</td><td data-label="客户端首段">145毫秒</td></tr><tr><td data-label="请求">只把第二次排队恢复到10毫秒</td><td data-label="入队到第一次获调度">10毫秒</td><td data-label="第一次获调度到首个编号">20毫秒</td><td data-label="其余时间合计">15毫秒</td><td data-label="客户端首段">45毫秒</td></tr></tbody></table></div>
+<p>第二次从第一次获调度到拿到编号少花55毫秒，却多排了100毫秒。合起来多等45毫秒。<strong>本题能定位到排队，仍然不知道是谁把队列压长了。</strong> 下一步固定路由和前缀，单独撤掉合成的长请求，再看短答的等待是否恢复。中间区间还可能包括多轮调度，不能把它全记成GPU执行时间。</p>
+<p>要是手里只有五分钟的队列平均值，就不能把它填进第二位顾客那一行。用同一请求的事件和各端自身计时对齐，不把不同机器未经校准的时间戳相减。具体办法见<a href="12-AI-Infra-Benchmark与性能评测实战/15-五种工具的逐请求对账.md">五种工具的逐请求对账</a>。</p>
+<aside class="lab" id="lab-4"><h3>动手试试 · 一轮能读多少长文</h3><p>把vLLM一轮的预算简化为128个token。每条在生成的短答先领1个，剩下的都给那份还要读600个位置的长文。假设显存和并发名额足够。</p><label>当前设置 <b>8</b> 条短答<input type="range" min="0" max="128" step="1" value="8"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">本轮处理的位置数</p><div class="pair"><span>短答解码</span><meter min="0" max="128" value="0" aria-label="短答解码的本轮处理的位置数"></meter><strong></strong></div><div class="pair"><span>长文预填充</span><meter min="0" max="128" value="0" aria-label="长文预填充的本轮处理的位置数"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-05">下一步 · 显存回收 →</a></div>
+</article>
+<article id="step-05"><h2>05 客人已经走了，为什么显存还没降</h2>
+<p>先看两条请求都在生成时的一个瞬间。每条已有576个位置写入KV，前512个位置完全相同，后64个各自不同。单卡、全注意力、BF16的KV，本模型每个位置12KiB。推导见<a href="02-知识点/专题学习/01-从vLLM部署模型学AI-Infra.md">专题01第04节</a>（<a href="从vLLM部署模型学AI-Infra.html#step-04">直达交互版第04节</a>）。假设无页尾浪费且公共段确实只分配一次。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>时刻</th><th>必须保留的位置</th><th>对应KV</th><th>哪些空间能再给别人用</th></tr></thead><tbody><tr><td data-label="时刻">完全分开存</td><td data-label="必须保留的位置">576 × 2 = 1152</td><td data-label="对应KV">13.5MiB</td><td data-label="哪些空间能再给别人用">两个请求都在用</td></tr><tr><td data-label="时刻">两条共享开头</td><td data-label="必须保留的位置">512 + 64 + 64 = 640</td><td data-label="对应KV">7.5MiB</td><td data-label="哪些空间能再给别人用">共享节省6MiB</td></tr><tr><td data-label="时刻">第一条结束，第二条继续</td><td data-label="必须保留的位置">512 + 64 = 576</td><td data-label="对应KV">6.75MiB</td><td data-label="哪些空间能再给别人用">第一条独有的64个位置，即0.75MiB，可进入回收范围</td></tr><tr><td data-label="时刻">两条都结束，无其他引用</td><td data-label="必须保留的位置">0</td><td data-label="对应KV">0MiB必须保留</td><td data-label="哪些空间能再给别人用">引擎仍可留着旧内容，等下次命中或再分配</td></tr></tbody></table></div>
+<p>注意表头里的“必须”。一个进程可以向GPU申请一大片空间，再在内部把小块借给不同请求。请求结束时，小块先还给引擎。下一条请求能用这片空间，即使<code>nvidia-smi</code>显示的进程显存几乎没动。要判断泄漏，得在反复取消、排空后观察可用容量和活跃引用能否恢复。</p>
+<div class="tree" role="group" aria-label="同一片KV还能不能给别人用"><div class="root">同一片KV还能不能给别人用</div><div class="arms"><div class="branch"><b>活动中</b><div class="tips"><div class="tip"><strong>SGLang</strong><span>正在使用的树路径有引用保护</span></div><div class="tip"><strong>vLLM</strong><span>仍有请求引用的物理块不能覆盖</span></div></div></div><div class="branch"><b>请求结束</b><div class="tips"><div class="tip"><strong>可再次命中</strong><span>仍保有内容和有效索引</span></div><div class="tip"><strong>容量吃紧</strong><span>选择可回收项腾出位置</span></div></div></div><div class="branch"><b>容量仍不够</b><div class="tips"><div class="tip"><strong>等待增加</strong><span>新请求拿不到所需空间</span></div><div class="tip"><strong>已运行的也受影响</strong><span>检查退回或抢占和重复计算</span></div></div></div></div></div>
+<p>SGLang沿<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/mem_cache/radix_cache.py#L559-L626">树上的引用和淘汰逻辑</a>检查哪些叶子可移走。vLLM按<a href="https://docs.vllm.ai/en/v0.35.0/design/prefix_caching/">缓存块和空闲队列</a>追踪引用与重新分配。翻回图5，尝试解释一个空闲块为何还能有标识。再读<a href="02-知识点/K06-缓存复用与回收.md">缓存复用与回收</a>的反例。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>观察到的症状</th><th>SGLang先查</th><th>vLLM先查</th><th>先做的小实验</th></tr></thead><tbody><tr><td data-label="观察到的症状">刚加载就放不下</td><td data-label="SGLang先查">权重、静态空间、图回放预留</td><td data-label="vLLM先查">权重、启动分析和缓存预算</td><td data-label="先做的小实验">同一环境先查实际剩余显存，再查初始化失败位置</td></tr><tr><td data-label="观察到的症状">长问答混在一起才卡</td><td data-label="SGLang先查">可用和可回收位置、解码退回记录</td><td data-label="vLLM先查">KV占用、抢占与重算记录</td><td data-label="先做的小实验">只降低在跑数量上限，看退回是否减少，同时记排队</td></tr><tr><td data-label="观察到的症状">人已断开仍占着容量</td><td data-label="SGLang先查">取消是否到达调度器，树路径是否解锁</td><td data-label="vLLM先查">请求是否结束，块引用是否释放</td><td data-label="先做的小实验">只取消一条合成请求，观察排空后容量能否恢复</td></tr></tbody></table></div>
+<p>SGLang的<code>--mem-fraction-static</code>为权重、KV等静态部分留空间。vLLM的<code>--gpu-memory-utilization</code>限制当前实例使用的显存预算，权重、运行开销等还要从里面扣。两边都填0.85不能保证KV一样大。增加静态占比还可能挤压运行时的临时空间。按启动日志记录<strong>可用KV位置数和剩余安全空间</strong>，比较默认配置与限制到相近容量的结果时分开报告。取消过程见<a href="13-AI推理网关与流量治理/05-流式背压与取消回收.md">流式背压与取消回收</a>。</p>
+<aside class="lab" id="lab-5"><h3>动手试试 · 把相同的开头合起来存</h3><p>两条输入各有576个位置。初始前512个相同，后64个各自不同。页长1，每个位置12KiB。减小共同前缀，总长度不变。</p><label>当前设置 <b>512</b> 个相同位置<input type="range" min="0" max="512" step="1" value="512"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">占用的位置数</p><div class="pair"><span>各存一份</span><meter min="0" max="1152" value="0" aria-label="各存一份的占用的位置数"></meter><strong></strong></div><div class="pair"><span>共享前缀</span><meter min="0" max="1152" value="0" aria-label="共享前缀的占用的位置数"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-06">下一步 · 公平压测 →</a></div>
+</article>
+<article id="step-06"><h2>06 两个引擎怎样比，才能决定改哪个参数</h2>
+<p>先分开两个问题。第03节验证“这段输入能省几步”，走的是两个不同接口。现在验证“顾客多久能看完一句正确的话”，两个引擎都走同一个聊天接口，用同一台机器上的同一个客户端。先测原始配置，再一次只改一项。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>先跑哪一组</th><th>只改什么</th><th>要存哪些证据</th><th>能推翻什么判断</th></tr></thead><tbody><tr><td data-label="先跑哪一组">材料在前和问题在前</td><td data-label="只改什么">把带编号的问题移到材料前面</td><td data-label="要存哪些证据">展开后的输入长度、共同开头、每条命中数</td><td data-label="能推翻什么判断">内容一样就能命中</td></tr><tr><td data-label="先跑哪一组">第一次和后续请求</td><td data-label="只改什么">相同路由，先等上一条结束</td><td data-label="要存哪些证据">首次单列，后续逐条看复用和首段</td><td data-label="能推翻什么判断">服务预热等于材料已经算过</td></tr><tr><td data-label="先跑哪一组">并发1到并发4</td><td data-label="只改什么">新建同条件的实验，分别只开一档</td><td data-label="要存哪些证据">开始时刻、队列、首段和最大文字间隔</td><td data-label="能推翻什么判断">并发越高，每条都更快</td></tr><tr><td data-label="先跑哪一组">加入一条长文</td><td data-label="只改什么">固定短问答的到达计划</td><td data-label="要存哪些证据">长文首段、短答停顿、退回和抢占</td><td data-label="能推翻什么判断">平均吞吐能代表两类人</td></tr></tbody></table></div>
+<h3>先采一份能对账的记录</h3>
+<p>从课程根目录运行已有的<a href="03-经典框架与实战/实验/stream_bench.py">流式采样程序</a>。这里只用它内置的订单索引材料，正确答案是“订单号”。两边先各用相同且不含该材料的短句完成预热，缓存历史和测试轮次要能对应。先在SGLang的测试时段运行。</p>
+<pre tabindex="0"><code>python3 -B 03-经典框架与实战/实验/stream_bench.py \
+  --port 30000 --layout material-first --requests 8 --concurrency 1 \
+  --metrics --output a100-sglang-first-01.jsonl</code></pre>
+<p>换到同卡的vLLM测试时段，再运行下面一组。程序只创建新文件，换机、改布局和重跑时给文件换名。H200上用同样次序和相反次序各复测，A100也补齐相反次序。每次重新准备对应的初始缓存。</p>
+<pre tabindex="0"><code>python3 -B 03-经典框架与实战/实验/stream_bench.py \
+  --port 8000 --layout material-first --requests 8 --concurrency 1 \
+  --metrics --output a100-vllm-first-01.jsonl</code></pre>
+<p>第一轮看<code>status</code>和<code>finish</code>，把失败也列出来。下面的离线读数只摘出需要对照的几列。没有<code>cached_tokens</code>会显示<code>None</code>。程序没有把回答正文存入文件，质量需要用相同合成输入另行核验，不能把<code>ok</code>直接当答对。</p>
+<pre tabindex="0"><code>python3 -B - &lt;&lt;&#x27;PY&#x27;
+import json
+for name in (&quot;a100-sglang-first-01.jsonl&quot;, &quot;a100-vllm-first-01.jsonl&quot;):
+    print(name)
+    with open(name, encoding=&quot;utf-8&quot;) as f:
+        for line in f:
+            row = json.loads(line)
+            if row[&quot;kind&quot;] == &quot;request&quot;:
+                print(*(row.get(k) for k in (&quot;index&quot;, &quot;status&quot;, &quot;prompt_tokens&quot;,
+                      &quot;cached_tokens&quot;, &quot;first_ms&quot;, &quot;max_gap_ms&quot;, &quot;completion_tokens&quot;)))
+PY</code></pre>
+<p>再把<code>material-first</code>换成<code>question-first</code>，用新的两份文件。最后把并发改成4，重做这两种排列。并发4时，几条请求可能在第一条写完缓存前就到了。此时要按实际到达和命中情况看，不能把编号最小的一条以外全算成热请求。八条只够验证流程，不能靠它宣布P99更好。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>看见哪个数</th><th>它能告诉你什么</th><th>最容易读错的地方</th></tr></thead><tbody><tr><td data-label="看见哪个数"><code>first_ms</code>和<code>max_gap_ms</code></td><td data-label="它能告诉你什么">客户端等到首段非空文字的时间、相邻有效文字段的最大间隔</td><td data-label="最容易读错的地方">一个流事件可能装多个词元，最大文字间隔和逐词元延迟分开记</td></tr><tr><td data-label="看见哪个数"><code>sglang:cache_hit_rate</code></td><td data-label="它能告诉你什么">实例报告的缓存命中统计</td><td data-label="最容易读错的地方">先核对统计窗口。单条命中要回到请求明细</td></tr><tr><td data-label="看见哪个数"><code>vllm:prefix_cache_hits_total</code>和<code>vllm:prefix_cache_queries_total</code></td><td data-label="它能告诉你什么">同一实例、同一组标签的命中增量除以查询增量</td><td data-label="最容易读错的地方">检查进程重启、分母为零和延迟上报。不能直接拿累计值和另一边的当前值相减</td></tr><tr><td data-label="看见哪个数"><code>sglang:num_queue_reqs</code>和<code>vllm:num_requests_waiting</code></td><td data-label="它能告诉你什么">采样当时队列里有多少请求</td><td data-label="最容易读错的地方">采样点之间的短暂拥堵可能漏掉，更不能据此还原某条排队时间</td></tr></tbody></table></div>
+<p><strong>两个名字都像首词延迟的字段，起点还不一样。</strong> 在这两个固定版本里，启用相应统计时，<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/observability/req_time_stats.py#L512-L572">SGLang原生响应</a>的<code>first_token_latency</code>从请求创建算到首个编号，按秒记。<a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/entrypoints/generate/base/serving.py#L41-L89">vLLM单请求明细</a>的<code>time_to_first_token_ms</code>从调度算起，排队另列。即使都换成毫秒，前者也可能包含后者没算的等待。这一差异只针对这里的字段。给用户比较体验，统一采用同一客户端的首段非空文字。</p>
+<p>需要看指标定义时查<a href="https://docs.sglang.io/docs/references/production_metrics">SGLang生产指标</a>和<a href="https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/v1/metrics/loggers.py#L675-L692">vLLM计数器</a>。两套都用闭环并发4，慢的一方会晚一些才发出下一条。固定并发并不保证到达率相同。要验证同一时刻涌入的流量，回<a href="12-AI-Infra-Benchmark与性能评测实战/06-并发和到达率.md">并发和到达率</a>改用相同的发出计划，并核对实际发出时间。</p>
+<h3>把结果算成用户关心的数</h3>
+<p>换一组独立算例。两组都在60秒内提交100条，观察窗结束时结账，每条只计一次。约定首段不超过120毫秒、回答正确、完整且在窗内结束才达标。假设所有完整答案都正确，完整但超时限的都只超首段。两组代号与显卡型号、引擎无关。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>组别</th><th>提交</th><th>完整</th><th>完整但超时限</th><th>未完整</th><th>达标</th><th>每秒达标回答</th></tr></thead><tbody><tr><td data-label="组别">A组</td><td data-label="提交">100</td><td data-label="完整">96</td><td data-label="完整但超时限">6</td><td data-label="未完整">4</td><td data-label="达标">90</td><td data-label="每秒达标回答">90 ÷ 60 = 1.50</td></tr><tr><td data-label="组别">B组</td><td data-label="提交">100</td><td data-label="完整">94</td><td data-label="完整但超时限">1</td><td data-label="未完整">6</td><td data-label="达标">93</td><td data-label="每秒达标回答">93 ÷ 60 = 1.55</td></tr></tbody></table></div>
+<p>按这条标准，B组多交了3条。若要求完整率至少95%，B组先出局。若A组完整但超时限的从6降到3，两边就打平。<strong>先把不可接受的失败写清楚，再比较每秒达标数。</strong> 用<a href="12-AI-Infra-Benchmark与性能评测实战/13-同机交替与配对实验.md">同机交替实验</a>和<a href="12-AI-Infra-Benchmark与性能评测实战/14-用八对记录判断波动.md">八对记录</a>检查差距能否重复，用<a href="12-AI-Infra-Benchmark与性能评测实战/09-模型效果与质量回归.md">质量回归</a>单独验收回答。</p>
+<aside class="lab" id="lab-6"><h3>动手试试 · 多完成两条就赢了吗</h3><p>60秒内两组各提交100条。A完整96条，B完整94条。B有1条完整但超时限。只改A组完整回答中超时限的条数，试试6、3、2。</p><label>当前设置 <b>6</b> 条超时限<input type="range" min="0" max="96" step="1" value="6"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">按时且完整的条数</p><div class="pair"><span>A组</span><meter min="0" max="100" value="0" aria-label="A组的按时且完整的条数"></meter><strong></strong></div><div class="pair"><span>B组</span><meter min="0" max="100" value="0" aria-label="B组的按时且完整的条数"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-07">下一步 · 八卡副本 →</a></div>
+</article>
+<article id="step-07"><h2>07 两台八卡，先决定一份模型占几张，再决定请求去哪</h2>
+<p>假设有一台8卡A100和一台8卡H200。第一步是把同一份实验在两台机上各做一遍。假设A100只测vLLM，H200只测SGLang，差距可能来自卡、驱动、算子或缓存容量。下面这四格需要全部填完。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>同一批合成输入</th><th>SGLang测试时段</th><th>vLLM测试时段</th><th>只在本行作比较</th></tr></thead><tbody><tr><td data-label="同一批合成输入">A100同一张已分配的整卡</td><td data-label="SGLang测试时段">先测一次，再反序测一次</td><td data-label="vLLM测试时段">同样的模型和初始状态</td><td data-label="只在本行作比较">填可用KV、首段、最大停顿、每秒达标数</td></tr><tr><td data-label="同一批合成输入">H200同一张已分配的整卡</td><td data-label="SGLang测试时段">用同一份请求清单</td><td data-label="vLLM测试时段">与本行的SGLang交替测</td><td data-label="只在本行作比较">另记实际算子和显存余量，查结果是否反转</td></tr></tbody></table></div>
+<p><strong>A100上先练控制容量。</strong> 用<a href="02-知识点/K03-第一次读八卡服务器.md">第一次读八卡服务器</a>核实显存规格、整卡或切分实例、空闲空间和互连。固定并发和输出上限，把输入由短变长。若在跑数量下降、KV接近耗尽并发生退回，先降低同时在跑的请求数。若始终没有容量压力，就保留这个结果，别把卡型当成原因。</p>
+<p><strong>H200上再把两个问题拆开。</strong> 第一轮沿用相同精度、长度和并发，核对实际注意力后端和图回放。如果两台选到了不同内核，报告写明测的是各自的软件组合。第二轮在本机逐步提高并发，观察多出的可用显存是否真的能换来更多按时回答。若长回答逐步变慢，先看每步读取的历史和带宽，再查CPU发批空隙。需要时从<a href="03-经典框架与实战/从请求时间线追到GPU指令.md">请求时间线追到GPU指令</a>。</p>
+<h3>一台八卡怎样拆</h3>
+<p>张量并行简称TP。一份模型跨两张卡一起算，叫TP2。两份模型各自在一张卡上接单，叫两个单卡副本。它们都用两张卡。前者一次回答牵涉两张卡和通信，后者可以各自有一批请求与一份缓存。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>每台都假设8张整卡可用</th><th>每份模型怎样分</th><th>机内最多几份</th><th>先做哪项检查</th></tr></thead><tbody><tr><td data-label="每台都假设8张整卡可用">单卡副本</td><td data-label="每份模型怎样分">每卡14个查询头、2个KV头</td><td data-label="机内最多几份">8份</td><td data-label="先做哪项检查">模型和缓存装得下，CPU与入口也能跟上</td></tr><tr><td data-label="每台都假设8张整卡可用">TP2</td><td data-label="每份模型怎样分">每卡7个查询头、1个KV头</td><td data-label="机内最多几份">4份</td><td data-label="先做哪项检查">按拓扑选卡对，测新增通信能否换来收益</td></tr><tr><td data-label="每台都假设8张整卡可用">TP4或TP8</td><td data-label="每份模型怎样分">14个查询头无法均分</td><td data-label="机内最多几份">本课标准实现不采用</td><td data-label="先做哪项检查">不能只看服务器有几张卡</td></tr></tbody></table></div>
+<p>查<a href="https://github.com/sgl-project/sglang/blob/168f85b3a1d85935da845cef2dd7fdd777329db1/python/sglang/srt/models/qwen2.py#L175-L194">Qwen2注意力的分头代码</a>。这个小模型先用单卡，TP2作为通信代价的对照。若已分配两张互连合适的卡，只把第01节命令各自加上对应的TP2参数，复查两个工作进程确实属于同一份模型。比较时用同样两张卡的两份单卡副本作对照。<strong>两台机器共16张卡，不会自动合成一个缓存池。</strong> 更大模型另算，见<a href="02-知识点/K09-两台八卡的推理部署选择.md">两台八卡的部署选择</a>和<a href="03-经典框架与实战/两台八卡的推理实验.md">两台八卡的推理实验</a>。</p>
+<h3>副本越多，同一份说明可能被读得越多</h3>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.lmsys.org/images/blog/sglang_v0_4/cache_aware.png" alt="相同前缀分散或集中到不同工作进程" width="4455" height="2410" loading="lazy"></div></figure>
+<p class="caption">图6 · 相同前缀分散或集中到不同工作进程　<a href="https://www.lmsys.org/images/blog/sglang_v0_4/cache_aware.png">看原图</a></p>
+<p><a href="https://www.lmsys.org/blog/2024-12-04-sglang-v0-4/">SGLang作者的路由示意</a>。追踪两条蓝色请求。上半图分开，下面让相同颜色尽量去一处。这个早期例子解释选路的动机，单独启动一个推理进程不会自动得到图中的多副本路由。</p>
+<p>在一台机器放八个独立副本。假设同一段材料连续被问八次，每次都等上一条结束，起初没有缓存，忽略模板和驱逐。严格轮询一圈，每个副本都要第一次读材料。全送到同一副本，理论上后七次能复用。但八位顾客同时来，集中投递又可能让最后一位多排很久。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>两条可选路径，其他开销相同</th><th>预计排队</th><th>读入剩余内容到首个编号</th><th>合计</th></tr></thead><tbody><tr><td data-label="两条可选路径，其他开销相同">有缓存的副本</td><td data-label="预计排队">90毫秒</td><td data-label="读入剩余内容到首个编号">12毫秒</td><td data-label="合计">102毫秒</td></tr><tr><td data-label="两条可选路径，其他开销相同">空闲的冷副本</td><td data-label="预计排队">5毫秒</td><td data-label="读入剩余内容到首个编号">58毫秒</td><td data-label="合计">63毫秒</td></tr></tbody></table></div>
+<p>热副本省46毫秒计算，却多排85毫秒。这次冷副本早39毫秒。冷副本仍需63毫秒时，热副本排队低于51毫秒才更划算。实际还要考虑估计误差、隔离要求和输出负载。路由只能在允许共享的范围内选择，不能为提高命中率跨租户混用私有历史。</p>
+<div class="tree" role="group" aria-label="把下一条退货问题交给谁"><div class="root">把下一条退货问题交给谁</div><div class="arms"><div class="branch"><b>先筛掉不能接的</b><div class="tips"><div class="tip"><strong>模型与模板</strong><span>版本正确且副本就绪</span></div><div class="tip"><strong>共享边界</strong><span>租户和适配器允许复用</span></div></div></div><div class="branch"><b>再比较开销</b><div class="tips"><div class="tip"><strong>热副本</strong><span>估算多排几毫秒</span></div><div class="tip"><strong>冷副本</strong><span>估算重读要几毫秒</span></div></div></div><div class="branch"><b>最后验证</b><div class="tips"><div class="tip"><strong>每个副本分开看</strong><span>排队与命中是否符合预期</span></div><div class="tip"><strong>全部请求合起来看</strong><span>完整率和达标数有没有下降</span></div></div></div></div></div>
+<p>SGLang的<code>sgl-router</code>能在运行时之外做缓存感知选路。vLLM也可以接入掌握缓存信息的外部路由层。比较两个引擎时先固定直连，比较路由时再固定引擎。二者一起换了，就难解释收益。继续练<a href="13-AI推理网关与流量治理/04-异构路由与前缀缓存.md">异构路由与前缀缓存</a>和<a href="03-经典框架与实战/双副本排障.md">双副本排障</a>。</p>
+<aside class="lab" id="lab-7"><h3>动手试试 · 每台机器能放几份</h3><p>每台机器的8张卡都空闲。选择一份模型使用的卡数，先检查能否均分14个查询头。</p><div class="options"><button data-tp="1">TP1</button><button data-tp="2">TP2</button><button data-tp="4">TP4</button><button data-tp="8">TP8</button></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#step-08">下一步 · 选型与回退 →</a></div>
+</article>
+<article id="step-08"><h2>08 怎么选引擎，怎么知道应该停下来</h2>
+<p>现在你要给同事一个决定。先说清楚任务，再说准备改哪一处。每次只动一个因素，复测同一批数据。下表给出的是下一步实验，任何一行都不能单独证明哪套引擎更快。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>业务现象</th><th>SGLang这一轮怎么试</th><th>vLLM这一轮怎么试</th><th>什么时候撤销</th></tr></thead><tbody><tr><td data-label="业务现象">同一份说明被反复问</td><td data-label="SGLang这一轮怎么试">固定路由，从先到先服务改为最长前缀优先</td><td data-label="vLLM这一轮怎么试">固定路由，先比较自动前缀缓存开与关</td><td data-label="什么时候撤销">命中多了，罕见问题却持续超时</td></tr><tr><td data-label="业务现象">短回答常在长文到来后停顿</td><td data-label="SGLang这一轮怎么试">只减小预填充分块，再单独测混合批次</td><td data-label="vLLM这一轮怎么试">只减少本轮总预算，确认分块预填充启用</td><td data-label="什么时候撤销">短答改善但长文首段超出约定</td></tr><tr><td data-label="业务现象">并发一高就反复重算</td><td data-label="SGLang这一轮怎么试">只降低同时运行的请求上限</td><td data-label="vLLM这一轮怎么试">只降低序列上限</td><td data-label="什么时候撤销">重算少了，入口排队反而使达标数降低</td></tr><tr><td data-label="业务现象">都是长输出，首段已经很快</td><td data-label="SGLang这一轮怎么试">核实解码批次、实际后端和图回放</td><td data-label="vLLM这一轮怎么试">固定同一输出分布检查每步访存和调度</td><td data-label="什么时候撤销">只省了首段，整条完成时间没有改善</td></tr></tbody></table></div>
+<p>表中前两列的实验分别用来定位各自瓶颈。最终把各自通过质量和稳定性检查的配置带回第06节，给两边相同的资源和调参机会，再比较。原始配置的成绩也要保留。可分别回读<a href="02-知识点/K10-CUDA-Graph与推理执行.md">图回放</a>和<a href="05-面试题收集/推理性能优化追问.md">推理性能优化追问</a>。</p>
+<h3>回退也要算一次</h3>
+<p>举一个独立的上线题。现有vLLM池每秒最多稳定接20条，准备给SGLang分10%的新流量。入口每秒18条。团队约定旧池即使接回所有请求，也必须留出总容量的20%。这里的数字都是练习条件，和第06节的两组样本无关。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>状态</th><th>旧池每秒承接</th><th>允许上限</th><th>判断</th></tr></thead><tbody><tr><td data-label="状态">分出10%之后</td><td data-label="旧池每秒承接">18 × 0.9 = 16.2条</td><td data-label="允许上限">16条</td><td data-label="判断">连分流时也没留足余量</td></tr><tr><td data-label="状态">全部切回</td><td data-label="旧池每秒承接">18条</td><td data-label="允许上限">16条</td><td data-label="判断">能接下18条，只剩10%余量</td></tr><tr><td data-label="状态">把入口控制到16再切回</td><td data-label="旧池每秒承接">16条</td><td data-label="允许上限">16条</td><td data-label="判断">正好满足，仍要核实突发和在途请求</td></tr></tbody></table></div>
+<p>先不放量。要保持每秒18条入口和20%余量，旧池总能力至少要有<code>18 ÷ 0.8 = 22.5</code>条每秒。也可以先减少获准进入的请求。假如新旧两边共用同一批GPU，挪走两张卡后必须重测旧池，不能沿用原来的20。已经输出一半的流要在原副本排空或按约定终止，不能把后半句交给另一套引擎续写。</p>
+<div class="tree" role="group" aria-label="满足哪些条件才切换"><div class="root">满足哪些条件才切换</div><div class="arms"><div class="branch"><b>正确性</b><div class="tips"><div class="tip"><strong>两边读到同一份输入</strong><span>模板和精度有记录</span></div><div class="tip"><strong>用户读到完整答案</strong><span>质量和结束原因过关</span></div></div></div><div class="branch"><b>体验与成本</b><div class="tips"><div class="tip"><strong>同型号交替复测</strong><span>比较首段与达标数</span></div><div class="tip"><strong>混合请求分组看</strong><span>长文和短答都能接受</span></div></div></div><div class="branch"><b>可恢复</b><div class="tips"><div class="tip"><strong>旧池留足余量</strong><span>按挪卡后的能力计算</span></div><div class="tip"><strong>出现异常能停止</strong><span>新请求改路并排空旧流</span></div></div></div></div></div>
+<p>把切换条件放进<a href="14-大模型推理平台架构/06-统一推理API与引擎适配.md">统一推理API与引擎适配</a>，再去做<a href="14-大模型推理平台架构/09-双机发布与故障回退.md">双机发布与故障回退</a>。平台课另用大模型的四卡分组练习，这里的小模型仍按第07节的分头条件部署。</p>
+<aside class="lab" id="lab-8"><h3>动手试试 · 退回去还能留出两成吗</h3><p>旧池每秒最多接20条。给新池分10%流量，要求旧池留出总容量的20%。拖动入口总量，试试16、18、21。</p><label>当前设置 <b>18</b> 条/秒<input type="range" min="10" max="24" step="1" value="18"></label><div class="options"><button data-add="-1">减一</button><button data-add="1">加一</button><button data-add="0">复位</button></div><div class="comparison"><p class="scale">每秒请求数</p><div class="pair"><span>回退总量</span><meter min="0" max="24" value="0" aria-label="回退总量的每秒请求数"></meter><strong></strong></div><div class="pair"><span>预留后的上限</span><meter min="0" max="24" value="0" aria-label="预留后的上限的每秒请求数"></meter><strong></strong></div></div><output aria-live="polite"></output></aside>
+<div class="next"><a href="#route">回总图</a><a href="#review">下一步 · 选型单 →</a></div>
+</article>
+<article id="review"><h2>选型单与面试</h2>
+<p>拿下面四行当作交付物。没有数据就留空，并写清下一次要采什么。本课没有在A100或H200服务器上运行模型，也没有给两套引擎排出性能名次。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>要交代什么</th><th>填到什么程度才够</th></tr></thead><tbody><tr><td data-label="要交代什么">复现实验</td><td data-label="填到什么程度才够">两台机器各自的可用卡、实际显存、软件版本、模型修订、模板、精度、注意力后端、页长或命中粒度</td></tr><tr><td data-label="要交代什么">定位证据</td><td data-label="填到什么程度才够">同一请求的输入长度、命中数、队列等待、首段、最大文字间隔、完整性及独立质量检查</td></tr><tr><td data-label="要交代什么">选择依据</td><td data-label="填到什么程度才够">四格对照中逐组的失败数、每秒达标数和多轮波动，明确哪些工作负载受益，哪些受损</td></tr><tr><td data-label="要交代什么">停止条件</td><td data-label="填到什么程度才够">允许的错误和超时、旧池可用容量、切回时流量、在途流怎么处理</td></tr></tbody></table></div>
+<p><strong>面试一。为什么同样31个公共词元，一边能复用31个，另一边只复用16个？</strong> 先说清两边的实际命中粒度和剩余后缀。再用相同粒度重算，说明树和块哈希分别怎样查找。继续做<a href="05-面试题收集/推理性能优化追问.md">缓存与调度前两轮</a>。</p>
+<p><strong>面试二。明明省了55毫秒，顾客为什么多等了45毫秒？</strong> 不看表，从排队、首次调度、首个编号、可见文字四个时刻把账讲清楚。再说一个能验证长文干扰的对照。继续做<a href="05-面试题收集/从测量记录判断瓶颈.md">测量记录判断瓶颈</a>。</p>
+<p><strong>面试三。八张卡为什么不全给一份模型？</strong> 用14个查询头说明整除条件，再比较两个单卡副本与一份TP2的通信、缓存和故障范围。继续做<a href="05-面试题收集/两台八卡的选型追问.md">两台八卡的选型追问</a>。</p>
+<p><strong>下一篇</strong>　带着第07节的51毫秒分界，去<a href="03-经典框架与实战/从单卡读数到八卡服务.md">从单卡读数到八卡服务</a>检查增加副本后的实际代价。想按全课程顺序接着读，回<a href="02-知识点/转岗指南/README.md">转岗指南</a>。</p>
+</article></main></div>
+<footer><a href="#top">回到开头 ↑</a><a href="AI-Infra从零转岗学习指南.html">回到转岗指南 →</a></footer>
+</div>
+<script>
+'use strict';
+for(const figure of document.querySelectorAll('figure')){
+  const button=figure.querySelector('button'),picture=figure.querySelector('.picture'),hint=figure.querySelector('span');
+  function toggle(){
+    const open=picture.classList.toggle('open');
+    button.setAttribute('aria-expanded',String(open));
+    button.textContent=open?'收起原图':'放大原图';
+    hint.hidden=!open;
+    picture.scrollLeft=picture.scrollTop=0;
+  }
+  button.addEventListener('click',toggle);
+  picture.querySelector('img').addEventListener('click',toggle);
+}
+function result(step,x){
+  function compare(left,right){
+    const rows=document.getElementById('lab-'+step).querySelectorAll('.pair');
+    [left,right].forEach((amount,i)=>{
+      rows[i].querySelector('meter').value=amount;
+      rows[i].querySelector('strong').textContent=amount;
+    });
+  }
+  if(step===3){
+    const whole=Math.floor(x/16)*16;
+    compare(x,whole);
+    return '按页长1可复用'+x+'个位置，按块长16可复用'+whole+'个位置。'+
+      (x===whole?'刚好对齐，能复用的位置数相同。':'相差'+(x-whole)+'个位置，这部分要重新算。')+
+      '这是对齐带来的差异，不能据此推断哪台服务更快。';
+  }
+  if(step===4){
+    const room=128-x;
+    compare(x,room);
+    return '这轮给解码'+x+'个位置。'+(room?'长提示最多还能读'+room+'个位置，还剩'+(600-room)+'个。':'长提示得等下一轮，还剩600个位置。')+
+      '若SGLang按上表选了独立预填充批次，一次读128个，长文还剩472个位置，短答这一轮不推进。';
+  }
+  if(step===5){
+    const used=1152-x;
+    compare(1152,used);
+    return '两条独立存要1152个位置，合用开头后要'+used+'个，占'+used*12+'KiB（约'+
+      Number((used*12/1024).toFixed(4))+'MiB），节省'+x*12+'KiB。'+
+      '如果只结束第一条，第二条还在读，最多先回收第一条独有的'+(576-x)+'个位置。';
+  }
+  if(step===6){
+    const a=96-x,b=94-1;
+    compare(a,b);
+    return 'A组达标'+a+'/100，每秒'+(a/60).toFixed(2)+'条。B组达标93/100，每秒1.55条。'+
+      (a===b?'两组打平。':(a>b?'A':'B')+'组按时交付更多。')+
+      'A组有4条没完成，B组有6条没完成。还要检查完整率是否过线。';
+  }
+  if(step===7){
+    if(14%x)return '14个查询头除以'+x+'余'+(14%x)+'。按完整头均分，这种切法不成立。试试TP1或TP2。';
+    return '每卡'+14/x+'个查询头。按卡数算，八卡A100和八卡H200各自最多排'+8/x+'份。'+
+      (x===1?'每份有自己的缓存，同一份材料换到别的副本可能要重读。':'同一份的两张卡需要通信，先在单机内测卡间开销。')+
+      '这里只查了头数和卡数，吞吐还要逐机测。';
+  }
+  compare(x,16);
+  return '分流时旧池每秒接'+(x*0.9).toFixed(1)+'条，全部切回时每秒接'+x+'条。留出4条余量，最多能接16条。'+
+    (x>20?'全退后每秒缺'+(x-20)+'条容量。':x>16?'全退后每秒只剩'+(20-x)+'条余量，比要求少'+(x-16)+'条。':
+      '全退后每秒还有'+(20-x)+'条余量，满足预留要求。')+
+    (x>16?'先停止放量。若入口总量不变，旧池每秒至少要能接'+x/0.8+'条。':'还要检查在途请求和旧池的就绪状态。');
+}
+for(const el of document.querySelectorAll('.lab')){
+  const step=Number(el.id.slice(4)),out=el.querySelector('output'),control=el.querySelector('input'),buttons=Array.from(el.querySelectorAll('button'));
+  function update(){
+    el.querySelector('label b').textContent=control.value;
+    out.textContent=result(step,Number(control.value));
+  }
+  if(control){control.addEventListener('input',update);update()}
+  for(const button of buttons){
+    button.addEventListener('click',()=>{
+      if(control){
+        const delta=Number(button.dataset.add);
+        control.value=delta?Number(control.value)+delta:control.defaultValue;
+        update();
+      }else{
+        buttons.forEach(b=>b.setAttribute('aria-pressed',b===button?'true':'false'));
+        if(step===7)out.textContent=result(step,Number(button.dataset.tp));
+        else out.textContent=(Number(button.dataset.answer)===[1,0][step-1]?'答对了。':'再想一步。')+el.querySelector('.reason').textContent;
+      }
+    });
+  }
+}
+const sections=[...document.querySelectorAll('article')],nav=[...document.querySelectorAll('nav a')];
+function highlight(){
+ let chosen=0;
+ sections.forEach((el,i)=>{if(el.getBoundingClientRect().top<120)chosen=i});
+ nav.forEach((link,i)=>{if(i===chosen)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});
+}
+window.addEventListener('scroll',highlight,{passive:true});highlight();
+</script>
+</body>
+</html>
