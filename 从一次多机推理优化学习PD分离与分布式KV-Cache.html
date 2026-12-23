@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专题09｜从一次多机推理优化学习PD分离与分布式KV Cache</title>
+<style>
+:root{--ink:#132f32;--sub:#4a6263;--sea:#00665e;--sun:#f0b965;--line:#d3dfd9;--paper:#faf9f4}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{font:17px/1.93 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#89b4a7}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,input:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #c27623;outline-offset:3px}
+.wrap{width:min(1240px,94%);margin:auto}
+header{display:flex;align-items:center;gap:20px;justify-content:space-between;min-height:68px;font-size:14px}
+header a,nav a,.next a,.quick a{text-decoration:none}
+header b{font:700 18px/1.3 system-ui;letter-spacing:.04em}
+header span{font-weight:500;font-size:14px;border-left:1px solid var(--line);padding-left:16px;margin-left:16px}
+header div{display:flex;gap:21px;flex-wrap:wrap}
+.hero{border-radius:14px;background:#133d3e;color:#fbfcf9;display:grid;grid-template-columns:1.45fr 1fr;gap:48px;padding:38px 46px 40px}
+.hero small{font:600 13px/1.3 system-ui;letter-spacing:.1em;color:#a6dbcb}
+h1,h2,h3{line-height:1.4;text-wrap:pretty}
+h1{font-size:clamp(32px,3.3vw,50px);margin:14px 0 21px;font-weight:760;letter-spacing:-.035em}
+h1 span{color:#ffcd7b}
+.hero p{margin:10px 0 0;font-size:16px;line-height:1.85;color:#e5f2ee}
+.hero strong{color:#fff}
+.quick{display:grid;grid-template-columns:1fr 1fr;align-content:center;column-gap:16px}
+.quick b{grid-column:1/-1;color:#afdbd2;margin-bottom:5px;font-weight:550;font-size:14px}
+.quick a{display:flex;align-items:center;justify-content:space-between;gap:4px;color:white;font-size:14px;border-bottom:1px solid #437065;padding:11px 0}
+.quick a:hover,.quick small{color:#ffcd7b}
+.quick small{white-space:nowrap;font-size:12px;letter-spacing:0}
+.layout{display:grid;grid-template-columns:194px minmax(0,1fr);gap:34px;align-items:start;margin-top:30px}
+nav{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;display:grid;gap:3px;font-size:15px;padding:6px 0}
+nav a{display:block;border-radius:6px;padding:6px 13px;color:var(--sub);font-weight:500}
+nav a:first-child,nav a:last-child{font-weight:700;color:var(--ink)}
+nav small{font:13px monospace;color:#618278;margin-right:7px}
+nav a[aria-current],nav a:hover{background:#dceee6;color:#004e44}
+main{min-width:0}
+article{background:white;border:1px solid var(--line);border-radius:12px;padding:35px clamp(22px,4vw,60px);margin-bottom:28px;overflow-wrap:anywhere}
+h2{font-size:clamp(24px,2.35vw,33px);letter-spacing:-.025em;margin:0 0 22px}
+h3{font-size:21px;margin:36px 0 12px}
+p{margin:17px 0}
+code{font: .89em/1.6 "SFMono-Regular",Consolas,monospace;color:#075e60;background:#ecf5f2;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#122f36;color:#e8fff6;border-radius:8px;padding:19px 23px;font-size:15px;line-height:1.7}
+pre code{color:inherit;background:transparent;padding:0;font-size:inherit}
+.gridbox{max-width:100%;overflow:auto;margin:22px 0;border:1px solid var(--line);border-radius:8px}
+table{border-spacing:0;table-layout:fixed;width:100%;font-size:15px;line-height:1.7}
+td,th{text-align:left;vertical-align:top;padding:13px 15px}
+th{background:#e7f2ed;color:#12483e;font-weight:650}
+td{border-top:1px solid #e0e8e3}
+td:first-child{font-weight:600}
+tr:nth-child(even){background:#fafbf9}
+figure{text-align:center;margin:26px 0 16px}
+img{max-width:100%;height:auto;max-height:460px;object-fit:contain}
+.caption{text-align:center;font-size:14px;color:var(--sub);margin:7px auto}
+.tree{position:relative;margin:30px auto;background:#f7f9f5;border-radius:10px;padding:23px 16px;text-align:center;font-size:15px;line-height:1.5}
+.root{display:inline-block;padding:9px 23px;background:#124846;color:white;border-radius:7px;font-weight:bold;position:relative}
+.arms{display:flex;margin-top:30px}
+.branch{flex:1;position:relative;padding:0 7px;--arm:#036c61;--fill:#d9eee7}
+.branch:nth-child(2){--arm:#805511;--fill:#fbebc6}
+.branch:nth-child(3){--arm:#2c5794;--fill:#e2ebfa}
+.branch:nth-child(4){--arm:#87463d;--fill:#f6e3dd}
+.branch b{display:block;padding:8px 3px;color:var(--arm);background:var(--fill);border-radius:5px}
+.root:after,.branch:before,.branch:after{content:"";position:absolute;left:50%;height:15px;border-left:1px solid #8caaa2;top:100%}
+.branch:before{top:-15px}
+.branch:after{height:0;top:-15px;left:0;right:0;border-top:1px solid #8caaa2}
+.branch:first-child:after{left:50%}
+.branch:last-child:after{right:50%}
+.tips{position:relative;border-left:1px solid var(--arm);margin-left:6px;text-align:left}
+.tip{position:relative;padding:13px 0 0 13px}
+.tip:before{content:"";position:absolute;top:24px;left:0;width:9px;border-top:1px solid var(--arm)}
+.tip:last-child:after{content:"";position:absolute;top:25px;bottom:0;left:-1px;border-left:1px solid #f7f9f5}
+.tip span{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+.tip a{display:block;text-decoration:none}
+.tip strong{color:var(--arm)}
+.tip a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.lab{border-radius:8px;padding:22px 25px;background:#f8f3e6;border-left:4px solid #cc892f;margin:28px 0 18px}
+.lab h3{font-size:19px;margin:0}
+.lab p{font-size:16px;margin:8px 0}
+.lab label{display:block;font-size:15px}
+.lab b{font-size:24px;color:#965507;font-variant-numeric:tabular-nums}
+input{display:block;accent-color:#00655a;width:100%;margin:9px auto 18px}
+.options{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+button{background:white;color:#244b47;border:1px solid #8ea69f;border-radius:6px;font-weight:600;line-height:1.6;font-family:inherit;font-size:15px;padding:9px 17px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:#135652}
+output:not(:empty){display:block;margin-top:16px;border-top:1px solid #d2cabc;padding:12px 0 0;font-size:16px;font-weight:620}
+.next,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;font-weight:600}
+footer{padding:8px 0 38px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr;gap:20px}.quick{grid-template-columns:repeat(4,1fr);gap:0 22px}.layout{grid-template-columns:150px minmax(0,1fr);gap:17px}article{padding:26px}.tree{padding:18px 8px}.branch{padding:0 4px}}
+@media(max-width:850px){.layout{display:block;margin-top:10px}nav{position:static;display:flex;overflow:auto;white-space:nowrap;margin-bottom:5px;font-size:14px}nav a{padding:5px 8px}.quick{grid-template-columns:repeat(2,1fr)}.hero{padding:28px}header span{display:none}}
+@media(max-width:660px){body{font-size:16px}.wrap{width:95%}header{font-size:13px;gap:9px}header b{font-size:16px}header div{gap:13px}.hero{padding:21px 17px}.hero p{font-size:15px}h1{font-size:30px}.hero small{font-size:12px}.quick{gap:0 12px}.quick a{font-size:13px}.quick small{font-size:11px}article{padding:23px 15px}h2{font-size:24px}h3{font-size:19px}.tree{padding:16px 11px;text-align:left}.arms{display:block;margin:0 0 0 10px;padding:12px 0 0 15px;border-left:1px solid #9bad9e}.root:after,.branch:after{display:none}.branch{padding:0 0 12px}.branch:before{top:17px;left:-15px;width:15px;height:0;border-top:1px solid #9bad9e}.branch b{padding:6px 11px}.tips{display:flex;margin:0;border:none;gap:12px}.tip{flex:1;padding:8px 1px}.tip:before,.tip:after{display:none}.gridbox{border:none}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}td{padding:9px 12px}td:first-child{background:#e7f2ed;border-top:none}td[data-label]:not(:first-child):before{content:attr(data-label);display:block;color:#527572;font-size:12px;font-weight:600;margin-bottom:2px}pre{font-size:13px;padding:14px}.lab{padding:17px}}
+@media print{.layout{display:block}.hero{color:var(--ink);display:block;padding:0}.hero *{color:inherit!important}nav,.quick,.next,.options,input{display:none}article{padding:0;border:none}table,figure,.tree,.lab{break-inside:avoid}}
+.zoom{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.zoom button{font-size:14px;padding:7px 16px}.picture{overflow:auto;max-height:76vh;overscroll-behavior:contain}
+.picture img{display:block;cursor:zoom-in;margin:auto}.picture.open img{cursor:zoom-out;max-width:1800px;max-height:none}
+.lab .scale{font-size:14px;font-weight:600;line-height:1.6;color:var(--sub);margin-top:18px}
+.pair{display:grid;grid-template-columns:7em 1fr 3em;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.pair strong{text-align:right}.pair meter{width:100%;height:22px;min-width:0;accent-color:#00665e}
+.pair meter::-webkit-meter-optimum-value{background:#00665e}.pair:last-child meter::-webkit-meter-optimum-value{background:#a45b20}
+@media(max-width:660px){.pair{font-size:13px;grid-template-columns:6em 1fr 2.5em}.tips{flex-wrap:wrap}.tip{flex:1 1 40%}.lab button{padding:10px 14px}}
+[hidden]{display:none!important}
+:root{--ink:#132e3c;--paper:#f5f6f2;--sea:#04655e;--line:#d5e2de;--pf:#167b71;--dc:#5165ad;--wt:#e8b861;--rp:#ba5143}
+.hero{background:#102e3b;grid-template-columns:1.22fr 1fr;padding:clamp(22px,3.5vw,44px);gap:clamp(24px,3.2vw,42px);align-items:center}
+.hero h1{font-size:clamp(27px,3.06vw,44px);line-height:1.35}.hero p{line-height:1.78}
+.jump,.cap,.key,.metrics,.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.jump{margin-top:24px;gap:16px}.jump a{font-size:15px;color:#e4f8f6}.jump a:first-child{color:#102e3b;background:#ffcf80;font-weight:700;text-decoration:none;padding:8px 16px;border-radius:6px}
+.demo{padding:22px 24px 16px;border:1px solid #466371;background:#183d4d;border-radius:12px;min-width:0;--pf:#5bd0b3;--dc:#8facee;--wt:#ffcc79;--rp:#ff896e}
+.cap{justify-content:space-between;gap:6px}.cap span{font-size:13px;color:#c3dbdf}.demo p{font-size:14px;color:#cee6e7}
+.demo button{color:#c2f2e6;border-color:#7fb5b3;background:transparent;padding:8px 12px;font-size:14px}.demo button:hover{background:#daf9ef;color:#103a37}
+#mini-score{font-size:23px;font-weight:700;color:#ffda9d}
+nav a{padding-block:4px}.zoom{margin-top:24px}.picture img{width:auto;max-height:520px}.picture.open img{max-width:none}
+.lab{border:1px solid #cadfd9;background:#eff6f3;border-top:4px solid var(--sea);padding:21px 23px;border-radius:10px;scroll-margin-top:15px}
+.lab small{font-size:13px;letter-spacing:.1em;color:#176759;font-weight:700}.lab h3{font-size:22px;margin-top:4px}
+.lab button,.quiz button{padding:7px 13px}.lab button[aria-pressed=true]{background:#135852;color:white}.lab .options{margin:12px 0;gap:7px}
+.lab output{border-color:#b6d1c8}.work{margin-top:16px;font-variant-numeric:tabular-nums;line-height:1.6;min-width:0}
+.work label{font-weight:600;margin:12px 0 0}.work label span{float:right;color:#006657}.work input{min-height:23px;margin:3px 0 8px}
+.quiz{margin:25px 0 28px;padding-bottom:21px;border-bottom:1px solid var(--line)}.quiz h3{font-size:19px;margin:0}.quiz p{padding:12px 16px;background:#fff2dc;font-size:16px}
+.quiz p.good{background:#e2f4ea}.quiz strong{display:block}
+.work .note,.work .hint{font-size:14px;color:#36575b;margin:10px 0;line-height:1.7}
+.work .hint{background:#fff8e9;border-left:3px solid #d59a32;padding:10px 12px;color:#69411b}
+.key{font-size:13px;gap:4px 16px;margin:12px 0}.key span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--tone);margin-right:5px}
+.pf{--tone:var(--pf)}.dc{--tone:var(--dc)}.wt{--tone:var(--wt)}.rp{--tone:var(--rp)}
+.tape{border-radius:8px;margin:14px 0;padding:14px;background:white;border:1px solid var(--line)}
+.trackrow{display:grid;align-items:center;grid-template-columns:2.6em minmax(0,1fr) 3.6em;gap:8px;font-size:13px;margin:6px 0}
+.trackrow>span:last-child{text-align:right}.rail{height:18px;position:relative;border-radius:3px;background:repeating-linear-gradient(90deg,#78979924 0 1px,transparent 1px 25%),#edf2f1}
+.rail i,.rail em,.rail u{display:block;position:absolute;top:0;bottom:0}
+.rail i{background:var(--tone);box-shadow:inset 1px 0 #ffffff66}.rail em{z-index:2;background:#edf2f1bd;right:0;transition:left .26s}.rail u{z-index:3;top:-4px;bottom:-4px;width:2px;background:#112f3e;transition:left .26s}
+.demo .rail{background:#315363;height:19px}.demo .trackrow{margin:8px 0;grid-template-columns:1.7em minmax(0,1fr) 2.4em}.demo .key{color:#d6eeed}
+#glance{margin:16px 0 18px}.ticks{display:flex;justify-content:space-between;font-size:11px}.fail{color:#a23f29;font-weight:650}.demo .fail{color:#ffbe9f}.ok{color:var(--sea);font-weight:650}.demo .ok{color:#92efce}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
+.metrics>div{padding:9px 11px;background:#fff;border:1px solid #dbe8e3;border-radius:6px}.metrics span{display:block;font-size:13px;color:#4d6366}.metrics strong{font-size:22px;line-height:1.5;color:#0e504b}
+.controlset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+.work details{margin:14px 0;border-top:1px solid #cadbd7;padding-top:12px}.work summary{cursor:pointer;font-size:15px;font-weight:650}
+.work .matrix{display:grid;gap:5px;grid-template-columns:repeat(8,minmax(0,1fr));margin:16px 0}
+.work .matrix>*{font-size:14px;text-align:center;padding:7px 1px;background:white;border:1px solid #c2d8d3;border-radius:5px;transition:background .26s}
+.work .matrix .filled{background:#12685d;color:#fff}.work .matrix .pending{background:#ffdfac;color:#483011}
+.work .matrix button[aria-pressed=true]{outline:3px solid #2c4765;outline-offset:1px}
+.work .matrix button:hover{color:#112e3b;background:#ceedec}
+.work .strip08{display:flex;overflow:hidden;white-space:nowrap;background:#dce6e5;height:20px;border-radius:4px;margin:7px 0}
+.strip08>span{display:block;height:100%;background:var(--tone);transition:width .22s}
+.work .ledger{background:#fff;font-size:14px;line-height:1.75;border:1px solid #cbdfd9;border-radius:8px;overflow:hidden;margin-top:12px}
+.ledger>div{display:grid;grid-template-columns:6em 1fr;gap:10px;padding:6px 11px;border-bottom:1px solid #e0ebe6}
+.ledger>div:last-child{border-bottom:none}.ledger>div:first-child{background:#1e4c54;color:white}.ledger strong{font-size:14px}
+.work .report{font-size:14px;overflow:hidden;margin:10px 0;background:white;border:1px solid var(--line);border-radius:6px}
+.report>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;text-align:center;padding:6px 3px;border-bottom:1px solid #e4ebe9}
+.report>div:first-child{background:#daeae5;font-weight:650}.report>div:last-child{border:0}
+#lab-8 .tape .rail{cursor:crosshair}.copy{margin-bottom:6px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr}.demo{padding:16px 21px}}
+@media(max-width:660px){header div{gap:10px}header a:first-child{display:none}.hero{padding:20px 15px;gap:21px}.hero h1{font-size:clamp(23px,6.85vw,30px)}.hero p{font-size:15px}.jump{gap:10px}.jump a{font-size:14px}.demo{padding:14px}.hero .demo p{font-size:13px}.demo .cap span{font-size:12px}#mini-score{font-size:19px}.demo button{font-size:13px;padding:7px}.lab{padding:16px 11px}.lab h3{font-size:19px}.lab .options{gap:5px}.work button,.quiz button{font-size:14px;padding:7px 9px}.metrics span{font-size:12px}.metrics strong{font-size:17px}.metrics>div{padding:6px}.work label{font-size:14px}.controlset{column-gap:12px}.controlset label span{float:none;margin-left:5px}.tape{padding:10px 6px}.trackrow{grid-template-columns:2.2em minmax(0,1fr) 2.6em;gap:3px;font-size:12px}.key{gap:5px 10px;font-size:12px}.ledger>div{grid-template-columns:4.5em 1fr;font-size:13px;gap:5px;padding:6px}.ledger strong{font-size:13px}.work .report{font-size:12px}.work .matrix{gap:3px}.work .matrix>*{font-size:12px}.tips .tip a span{display:inline;margin-left:8px}.ticks{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.rail u,.rail em,.strip08>span,.work .matrix>*{transition:none}}
+@media print{.demo,.work,.copy,.hero a,.zoom{display:none}.quiz p[hidden]{display:block}pre{white-space:pre-wrap}}
+:root{--ink:#172d42;--wire:#9460ae}
+.hero{background:#102339}.demo{background:#173550;border-color:#45627b;--wire:#e1a9ee}
+.hero h1{font-size:clamp(28px,3.15vw,46px);line-height:1.27;letter-spacing:-.025em}.hero h1 span{color:#81e5d0}
+.hero .jump a:first-child{background:#99ebd7}
+.bridge,.twins{display:grid;grid-template-columns:minmax(0,1fr) 26% minmax(0,1fr);align-items:center}
+.twins{grid-template-columns:1fr 1fr;gap:14px}.server{border-radius:8px;padding:12px;background:#fff;color:var(--tone);text-align:center;border:1px solid var(--tone)}
+.demo .server{background:#112941;padding:12px 7px}.server strong,.server span{display:block}.server strong{font-size:20px;line-height:1.38}.server span{font-size:13px}
+.slots,.slots span{display:flex;gap:4px;justify-content:center}.slots{margin-top:10px}.slots span{gap:2px;padding:3px;border:1px solid #a0bccc69;border-radius:3px;flex:1}.slots i{height:20px;flex:1;background:var(--tone);border-radius:1px}
+.pairtone{--tone:#6c537f}.path{text-align:center;font-size:13px;color:#f1d4fb;font-variant-numeric:tabular-nums}
+.path i{display:block;position:relative;height:4px;background:#976cac7a;margin:7px 0;overflow:hidden}
+.path i:before{content:'';position:absolute;left:-28%;top:0;height:100%;width:28%;background:#ebc2ff;animation:transfer09 1.5s ease-in-out 3}
+@keyframes transfer09{to{transform:translateX(465%)}}
+.demo .path small{font-size:11px;color:inherit;letter-spacing:0}
+.callouts{display:flex;justify-content:space-between;font-size:13px;flex-wrap:wrap;gap:4px;color:#cfe3f3}.demo .trackrow{grid-template-columns:1.4em minmax(0,1fr) 3em}
+.net{--tone:var(--wire)}.lab{border-left:1px solid #cadfd9}.work .metrics strong{overflow-wrap:anywhere;font-size:clamp(16px,1.46vw,21px)}
+.work .trackrow{grid-template-columns:3em minmax(0,1fr) 4.2em}
+.headrow{display:flex;gap:4px;margin:6px 0}.headrow>div{flex:1;text-align:center;background:#fff;padding:4px 2px;border-top:3px solid var(--tone);color:var(--tone);font-size:14px}
+.headrow>div>div{display:flex}.headrow span{flex:1;background:var(--tone);color:white;margin:2px;border-radius:3px}
+.bench{border:1px solid #c7dad8;border-radius:7px;overflow:hidden;background:#dfeee9}
+.bench>button,.bench>div{display:grid;grid-template-columns:1.3fr repeat(6,minmax(0,1fr));align-items:center;gap:2px;width:100%;padding:10px 4px;font-size:14px;text-align:center;border:0;border-radius:0}
+.bench>button{border-top:1px solid #d8e7e4}.bench>button:focus-visible{outline-offset:-3px}.bench span{overflow-wrap:anywhere}
+#lab-9 .bench button:not([aria-pressed=true]):hover{background:#cde8e3;color:#14333e}
+#lab-9 .bench button{padding:10px 4px}#lab-9 .rail u{transition:none}
+.work .matrix button[aria-pressed=true].pending{background:#fcba6e;color:#482919}
+#lab-9 .ticks{gap:6px;text-align:center}.lab .options button{font-size:14px}
+@media(max-width:720px){
+ .twins{gap:7px}.server{padding:9px 5px}.slots{gap:2px}.slots span{gap:1px;padding:2px}
+ .server strong{font-size:17px}.demo .server{padding:9px 4px}.path,.callouts{font-size:11px}.demo .path small{font-size:10px}
+ .bench>div{display:none}.bench button{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px}
+ .bench span:first-child{grid-column:1/-1;text-align:left;padding-left:8px}.bench span:not(:first-child):before{content:attr(data-col);display:block;font-size:11px;font-weight:400}
+ .headrow span{margin:1px}.headrow>div{font-size:12px}.work .metrics strong{font-size:14px}.work .trackrow{gap:4px}
+ .work .matrix button{padding:7px 0}.hero h1{font-size:clamp(23px,6.85vw,30px)}#lab-9 .controlset{column-gap:8px}
+}
+@media(prefers-reduced-motion:reduce){.path i:before{animation:none;left:33%}}
+</style></head>
+<body id="top"><div class="wrap">
+<header><b>AI Infra<span>专题学习　/　09</span></b><div><a href="02-知识点/专题学习/09-从一次多机推理优化学习PD分离与分布式KV-Cache.md">专题原稿</a><a href="AI-Infra全课程.html">全课程</a><a href="AI-Infra从零转岗学习指南.html">转岗指南</a></div></header>
+<section class="hero"><div><small>专题 09　 /　 12 课　·　2 小时 30 分　·　进阶选修</small>
+<h1>从一次多机推理优化<br><span>学习PD分离与<br>分布式KV Cache</span></h1><p>客服机器人读完一份长工单，立刻回了个“您”。顾客等了半秒，才看见后面的“好”。监控却显示首字比昨天快了。第二个字去哪儿了？</p><p>让8卡A100和8卡H200交换一次工作。沿着第5条工单，去找它在哪台机器上读完、经过哪条链路、卡在哪一轮解码。最后关掉模拟器里的一台机器，看看哪些回答还能接着写。</p>
+<div class="jump"><a href="#step-01">从第01课开始　→</a><a href="#lab-9">打开双机模拟器</a><a href="#route">总图</a></div></div>
+<div class="demo"><div class="cap"><strong>第5条工单</strong><span>合成回放 · 相对到达时刻</span></div>
+<div id="glance"></div><div class="cap"><span id="mini-score" aria-live="polite"></span><button id="swap" aria-pressed="false">交换两机分工 ⇄</button></div>
+<p id="explain"></p></div></section>
+<div class="layout"><nav aria-label="专题阅读顺序"><a href="#route">总图与读法</a><a href="#step-01"><small>01</small>为什么拆开</a><a href="#step-02"><small>02</small>谁发出甲</a><a href="#step-03"><small>03</small>一块有多大</a><a href="#step-04"><small>04</small>命中与复用</a><a href="#step-05"><small>05</small>显存到显存</a><a href="#step-06"><small>06</small>网络排队</a><a href="#step-07"><small>07</small>跨机调度</a><a href="#step-08"><small>08</small>框架实现</a><a href="#step-09"><small>09</small>双机模拟器</a><a href="#step-10"><small>10</small>达标与成本</a><a href="#step-11"><small>11</small>故障接管</a><a href="#step-12"><small>12</small>真机复测</a><a href="#review">复盘与面试</a></nav><main><article id="route"><h2>从哪里开始</h2>
+<div class="tree" role="group" aria-label="从一台读到另一台写"><div class="root">从一台读到另一台写</div><div class="arms"><div class="branch"><b>跟着一条工单</b><div class="tips"><div class="tip"><a href="#step-01"><strong>01 要不要拆</strong><span>拆掉同批干扰也多了一次交接</span></a></div><div class="tip"><a href="#step-02"><strong>02 甲和乙</strong><span>谁选出第一个词元</span></a></div><div class="tip"><a href="#step-03"><strong>03 搬多少</strong><span>从一层的键和值算到两张卡</span></a></div></div></div><div class="branch"><b>让两端读到同一段历史</b><div class="tips"><div class="tip"><a href="#step-04"><strong>04 分布式缓存</strong><span>目录有记录不等于数据能直接读</span></a></div><div class="tip"><a href="#step-05"><strong>05 RDMA</strong><span>两块显存之间谁在搬</span></a></div><div class="tip"><a href="#step-06"><strong>06 网络排队</strong><span>第三条为什么先超时</span></a></div></div></div><div class="branch"><b>给两台机器分工</b><div class="tips"><div class="tip"><a href="#step-07"><strong>07 跨机调度</strong><span>一起选择读者和写者</span></a></div><div class="tip"><a href="#step-08"><strong>08 两套实现</strong><span>顺着代理和接收队列读源码</span></a></div><div class="tip"><a href="#step-09"><strong>09 双机模拟器</strong><span>交换角色并回放每一条</span></a></div></div></div><div class="branch"><b>验收这次优化</b><div class="tips"><div class="tip"><a href="#step-10"><strong>10 性能和成本</strong><span>每千条按时答完花多少</span></a></div><div class="tip"><a href="#step-11"><strong>11 故障接管</strong><span>已经发出的半句话怎么办</span></a></div><div class="tip"><a href="#step-12"><strong>12 上机复测</strong><span>留下足够做回退决定的证据</span></a></div></div></div></div></div>
+<p><strong>进阶选修，约150分钟。</strong> 前三课30分钟，04～06课40分钟，07～09课45分钟，最后三课35分钟。上机时间另计。先看<a href="02-知识点/专题学习/07-从一次推理服务优化学习KV-Cache与前缀缓存.md">专题07的前缀缓存</a>、<a href="02-知识点/专题学习/08-从一次推理服务排队优化学习连续批处理与调度.md">专题08的批内调度</a>和<a href="02-知识点/K07-预填充与解码分离.md">K07的两个词元</a>。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>拿哪份数据做题</th><th>要回答的问题</th><th>不能混用的条件</th></tr></thead><tbody><tr><td data-label="拿哪份数据做题">K07的单请求</td><td data-label="要回答的问题">首字提前18毫秒，第二个词元为什么反而晚了</td><td data-label="不能混用的条件">原题把排队收益给定，解码一步12毫秒</td></tr><tr><td data-label="拿哪份数据做题">本专题的32条工单</td><td data-label="要回答的问题">分给谁，在哪儿排队，成本怎么算</td><td data-label="不能混用的条件">独立的合成服务时间，按请求到达顺序计算</td></tr><tr><td data-label="拿哪份数据做题">第11课的一次中断</td><td data-label="要回答的问题">已经发了一半，能不能重试</td><td data-label="不能混用的条件">单独演练，备用实例和恢复耗时不计入前面两机的成本</td></tr><tr><td data-label="拿哪份数据做题">自己做的真机记录</td><td data-label="要回答的问题">哪些假设在实际环境成立</td><td data-label="不能混用的条件">未测的地方留空，不用课堂数字代填</td></tr></tbody></table></div>
+<p>全文把输入提示叫工单。甲、乙表示前两个输出词元，实际分词未必一字一个词元。读者在HTML里可以播放时间线、改变参数和制造故障。普通文章保留完整题设和复算步骤。</p>
+<div class="next"><a href="#top">回到开头</a><a href="#step-01">下一步 · 为什么拆开 →</a></div></article>
+<article id="step-01"><h2>01 为什么刚学会把请求放在一起，又要把它们分开</h2>
+<p>回到<a href="从一次推理服务排队优化学习连续批处理与调度.html#lab-8">专题08第08课</a>。一条长输入正在读，几条短回答正在逐词往外发。让长输入每轮只读一小段，老用户的停顿缩短了，长文却可能更晚读完。把每轮工作量调大，又可能让已经开口的回答停得太久。</p>
+<p>拆开试一次。预填充端简称P端，负责读提示词。解码端简称D端，接着生成。两边各有可以执行模型的权重。P读工单时，大量输入位置都已知，可以组织较大的矩阵运算。D写下一步时，得先等上一步选出新编号，还得访问权重和已有历史。两类工作需要的批次、显存空间和延迟目标可能相差很大。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>请求在什么地方</th><th>同一副本读写，也叫混部</th><th>跨机PD分离</th></tr></thead><tbody><tr><td data-label="请求在什么地方">入口</td><td data-label="同一副本读写，也叫混部">选一个既能读又能写的副本</td><td data-label="跨机PD分离">选一对能互相交接的副本，必要时先留接收位置</td></tr><tr><td data-label="请求在什么地方">读完输入</td><td data-label="同一副本读写，也叫混部">历史已经在本地</td><td data-label="跨机PD分离">历史在P端，D端还得确认缺哪几块</td></tr><tr><td data-label="请求在什么地方">继续回答</td><td data-label="同一副本读写，也叫混部">等本副本下一轮</td><td data-label="跨机PD分离">等数据就绪，还得等D端调度</td></tr><tr><td data-label="请求在什么地方">负载突然变化</td><td data-label="同一副本读写，也叫混部">资源可在同一池内调整</td><td data-label="跨机PD分离">可能一端正闲，另一端排长队</td></tr></tbody></table></div>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://raw.githubusercontent.com/ai-dynamo/dynamo/main/docs/fern/assets/img/architecture.png" alt="NVIDIA Dynamo中的请求处理、控制以及存储与事件" width="2000" height="2000" loading="lazy"></div></figure>
+<p class="caption">图1 · NVIDIA Dynamo官方仓库原图 · NVIDIA Dynamo中的请求处理、控制以及存储与事件　<a href="https://raw.githubusercontent.com/ai-dynamo/dynamo/main/docs/fern/assets/img/architecture.png">看原图</a> · <a href="https://github.com/ai-dynamo/dynamo/blob/main/docs/fern/assets/img/architecture.png">出处</a></p>
+<p>看图时先找接收请求的前端、执行模型的工作进程、保存状态或传递事件的组件。问自己，入口收到一个“块已经就绪”的事件，等于入口机器也存了一份几百MiB的键值吗？事件只需说明去哪里找。大块数据可以让两个执行端直接交换。这幅图用Dynamo讲系统分工，后面会单独看两套推理引擎的实现。</p>
+<p>两台服务器合起来有16张卡。本题每两张卡协作跑一个模型副本，即两路张量并行（TP2）。A100机上的四份叫A1～A4，H200上的四份叫H1～H4。混部时有八份都能接完整工单。分开以后只有四份专门读、四份专门写。若突然全是长回答，读端空闲的卡不会自动出现在写端。</p>
+<p><strong>先找拆分理由。</strong> 如果独立回放长文时读得快，单独运行短回答时也流畅，混在一起却频繁出现停顿，值得测一次隔离。如果主要时间花在入口限流、分词或客户端接收，先把那段查清。加一条传输链路解决不了入口的积压。</p>
+<aside class="lab" id="lab-1"><small>动手实验　/　01</small><h3>给16张卡分配工作</h3><p>每两格代表协作的两张卡。切换分工，看哪些组可以接下一条新输入，哪些可以继续写。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 分成四读四写，八条长回答在等，能同时让八组接着写吗？</h3><div class="options"><button>能</button><button>只能四组</button></div><p hidden role="status"><strong></strong>本题每组一条通道。改变角色还要考虑权重、状态和接管安排。</p></aside>
+<div class="next"><a href="#route">← 总图与读法</a><a href="#step-02">下一步 · 谁发出甲 →</a></div></article>
+<article id="step-02"><h2>02 先盯住甲和乙，分清谁算、谁发、谁在等</h2>
+<p>工单有8192个输入位置。读完最后一个位置，模型给出下一个词元的分数。采样器从中选出甲。假设甲的编号是17。现在问你，P端有没有这个新编号自己的键和值？</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/key-value-caching_.png" alt="从读入提示到逐步生成时缓存的变化" width="619" height="424" loading="lazy"></div></figure>
+<p class="caption">图2 · NVIDIA技术博客原图 · 从读入提示到逐步生成时缓存的变化　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/key-value-caching_.png">看原图</a> · <a href="https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/">出处</a></p>
+<p>没有。输入的KV到第8192位为止。编号17是这次算出来的结果，还没作为新输入进入模型。下一步要把17放在第8193位，读前面的历史，写下这一位的KV，再选出乙。要让D端接手，光告诉它“接下来是17”还不够。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>交给D端的东西</th><th>缺了它会怎样</th></tr></thead><tbody><tr><td data-label="交给D端的东西">匹配的模型、输入编号、位置和请求配置</td><td data-label="缺了它会怎样">同一串文字经过不同模板可能已经分词不同</td></tr><tr><td data-label="交给D端的东西">各层可用的历史KV和本地页表</td><td data-label="缺了它会怎样">无法在正确位置读到此前的键和值</td></tr><tr><td data-label="交给D端的东西">已经选出的甲，或重新得到首词元的办法</td><td data-label="缺了它会怎样">仅有历史KV不包含最后一个位置的完整输出分数</td></tr><tr><td data-label="交给D端的东西">已交付的输出数、采样和停止条件</td><td data-label="缺了它会怎样">可能重复发送、超出长度或错过停止标记</td></tr><tr><td data-label="交给D端的东西">本次尝试的标识与交接完成状态</td><td data-label="缺了它会怎样">可能把上一轮重试的迟到数据交给新请求</td></tr></tbody></table></div>
+<h3>三种交付路径</h3>
+<p>第一种，P选出甲马上通过网关发给顾客，D接手后发乙。第二种，P还是先选甲，网关按住不发，等D准备好才发。第三种，代理只带回交接信息，D补算输入的末尾，再选出给顾客的甲。第三种要另算补算时间。模拟器的“先发甲”和“等D就绪”演示前两种策略，不能拿它们直接给框架贴标签。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/itl-average-time-between-consecutive-token-generations.png" alt="连续生成词元之间的时间间隔" width="1999" height="915" loading="lazy"></div></figure>
+<p class="caption">图3 · NVIDIA技术博客原图 · 连续生成词元之间的时间间隔　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/itl-average-time-between-consecutive-token-generations.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></p>
+<p>先用K07的小题校表。混部在118毫秒发甲、130毫秒发乙。拆开后P在100毫秒读完，D端不排队，搬1GiB要41.667毫秒，固定开销1.5毫秒，续写12毫秒。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>交付办法</th><th>顾客收到甲</th><th>顾客收到乙</th><th>甲到乙间隔</th></tr></thead><tbody><tr><td data-label="交付办法">混部</td><td data-label="顾客收到甲">118</td><td data-label="顾客收到乙">130</td><td data-label="甲到乙间隔">12</td></tr><tr><td data-label="交付办法">拆开，先发甲</td><td data-label="顾客收到甲">100</td><td data-label="顾客收到乙">155.167</td><td data-label="甲到乙间隔">55.167</td></tr><tr><td data-label="交付办法">拆开，等交接结束再发甲</td><td data-label="顾客收到甲">143.167</td><td data-label="顾客收到乙">155.167</td><td data-label="甲到乙间隔">12</td></tr></tbody></table></div>
+<p>单位均为毫秒。最后两行的乙同时到。第二行的首词元延迟（TTFT）更好看，第三行的第一个词元间隔更好看。只有把甲和乙都标在同一条时间轴上，才能看出等待挪到了哪里。拿服务端词元时间算间隔时，记得客户端一次可能收到多个词元。没有逐词时间戳就报告内容段间隔。</p>
+<aside class="lab" id="lab-2"><small>动手实验　/　02</small><h3>把两次交付放在同一条时间轴</h3><p>沿用K07的小题，切换交付时机。拖到130毫秒，看顾客已经收到了几个词元。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 把甲暂存到交接结束，乙会提前吗？</h3><div class="options"><button>不会</button><button>提前43毫秒</button></div><p hidden role="status"><strong></strong>甲晚了，乙仍在155.167毫秒到。</p></aside>
+<div class="next"><a href="#step-01">← 为什么拆开</a><a href="#step-03">下一步 · 一块有多大 →</a></div></article>
+<article id="step-03"><h2>03 一份工单到底要跨机传多少数据</h2>
+<p>现在选用<a href="02-知识点/K07-预填充与解码分离.md">K07</a>的32层教学模型。它和专题07、08里那份80层模型不同。假设因果全注意力、每层8个KV头、每头128维，键和值都用BF16，每个数2字节。以下全都按实际存储的KV头数算。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>从一个位置往上乘</th><th>计算</th><th>结果</th></tr></thead><tbody><tr><td data-label="从一个位置往上乘">一个头的一对键和值</td><td data-label="计算">128个元素乘2份乘2字节</td><td data-label="结果">512字节</td></tr><tr><td data-label="从一个位置往上乘">一层的全部KV头</td><td data-label="计算">512乘8</td><td data-label="结果">4KiB</td></tr><tr><td data-label="从一个位置往上乘">32层</td><td data-label="计算">4KiB乘32</td><td data-label="结果">128KiB</td></tr><tr><td data-label="从一个位置往上乘">16个位置组成一块</td><td data-label="计算">128KiB乘16</td><td data-label="结果">2MiB</td></tr><tr><td data-label="从一个位置往上乘">8192个输入位置</td><td data-label="计算">512块乘2MiB</td><td data-label="结果">1024MiB</td></tr></tbody></table></div>
+<p>这是整份副本合计的逻辑数据量。两卡均分8个KV头且不复制，每卡只持有4个头，每卡每块1MiB。P的两张卡各有512MiB。若两边TP布局相同，可以各自去找对面的对应分片。两条流共交付1GiB，不会因为用了两张卡就变成2GiB。</p>
+<h3>顺着一个具体的块走</h3>
+<p>按1开始计数。输入第6145～6160位同属逻辑块385。P端可能把它放在自己第51号物理块，D端可能给了203号。哪怕两边都刚好拿到51，也不能据此认定内容一样。要找对的是同一段逻辑位置、同一层、同一组KV头。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>逻辑块385的哪一部分</th><th>P端读哪里</th><th>D端写哪里</th><th>本题字节数</th></tr></thead><tbody><tr><td data-label="逻辑块385的哪一部分">第1～32层，头1～4</td><td data-label="P端读哪里">P的第0张卡，物理块51</td><td data-label="D端写哪里">D的第0张卡，物理块203</td><td data-label="本题字节数">1MiB</td></tr><tr><td data-label="逻辑块385的哪一部分">第1～32层，头5～8</td><td data-label="P端读哪里">P的第1张卡，物理块51</td><td data-label="D端写哪里">D的第1张卡，物理块203</td><td data-label="本题字节数">1MiB</td></tr></tbody></table></div>
+<p>如果D端改成TP4，每张卡分两个头，原来一张卡上的四个头要交给两张卡。内存布局若把不同头的片段交错存放，可能得分段传、重新排列或专门转换。先核对连接器支持矩阵。两端块大小、缓存精度、层顺序或模型结构不兼容时，不能靠改个地址接着用。</p>
+<p>换回80层、其余条件不变，每个位置就有320KiB，全输入2.5GiB。多出的1.5GiB来自层数。输出上限32也要给D端预留空间，但未来还没有算出的KV不计入这次输入的传输。上机前另核滑动窗口、混合层、压缩或KV头复制，不能只凭模型参数总量估算。</p>
+<aside class="lab" id="lab-3"><small>动手实验　/　03</small><h3>跟着KV头拆一份工单</h3><p>默认两端各用两张卡。把D改成四张，看看原来P端的一片要交给谁。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 本题TP2两卡均分，物理块51每卡装多少？</h3><div class="options"><button>1MiB</button><button>2MiB</button></div><p hidden role="status"><strong></strong>完整块2MiB，八个头各分四个。</p></aside>
+<div class="next"><a href="#step-02">← 谁发出甲</a><a href="#step-04">下一步 · 命中与复用 →</a></div></article>
+<article id="step-04"><h2>04 为什么P端命中75%，线上仍然搬了整整1GiB</h2>
+<p>设前6144个位置是共用手册，后2048个位置才是本单问题。P端刚处理过同一本手册，它能少读开头384块。D端如果刚启动，手里一个块都没有。轮到D选乙时，它仍然需要完整的8192个位置。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.lmsys.org/images/blog/sglang/radix_attn.jpg" alt="RadixAttention的节点分叉和释放" width="5816" height="4642" loading="lazy"></div></figure>
+<p class="caption">图4 · SGLang作者技术博客原图 · RadixAttention的节点分叉和释放　<a href="https://www.lmsys.org/images/blog/sglang/radix_attn.jpg">看原图</a> · <a href="https://www.lmsys.org/blog/2024-01-17-sglang/">出处</a></p>
+<p>沿图上的树从根走，遇到第一处分叉就停。两份提示末尾即使又出现相同的字，之前读过的上下文不同，后面的键和值也可能不同。实际服务还要验证租户共享范围、模型修订、适配器、模板、位置和缓存格式。未经授权的请求即使前缀相同也不能共用。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>P端已有</th><th>D端有可用且受保护的前缀</th><th>传输路径能否跳过已有部分</th><th>P还要读多少新输入</th><th>跨机载荷</th></tr></thead><tbody><tr><td data-label="P端已有">无</td><td data-label="D端有可用且受保护的前缀">无</td><td data-label="传输路径能否跳过已有部分">能</td><td data-label="P还要读多少新输入">8192个</td><td data-label="跨机载荷">1024MiB</td></tr><tr><td data-label="P端已有">6144个</td><td data-label="D端有可用且受保护的前缀">无</td><td data-label="传输路径能否跳过已有部分">能</td><td data-label="P还要读多少新输入">2048个</td><td data-label="跨机载荷">1024MiB</td></tr><tr><td data-label="P端已有">无</td><td data-label="D端有可用且受保护的前缀">6144个</td><td data-label="传输路径能否跳过已有部分">能</td><td data-label="P还要读多少新输入">8192个</td><td data-label="跨机载荷">256MiB</td></tr><tr><td data-label="P端已有">6144个</td><td data-label="D端有可用且受保护的前缀">6144个</td><td data-label="传输路径能否跳过已有部分">不能</td><td data-label="P还要读多少新输入">2048个</td><td data-label="跨机载荷">1024MiB</td></tr></tbody></table></div>
+<p>表里把普通预填充工作与命中末尾的补算分开。真实路径如果要补算末位，另外计。D端声称有384块，也要等它查到、锁住并确认能省掉传输。只要目录落后于一次驱逐，就得重新算缺口。</p>
+<h3>分布式KV Cache里到底存了几份</h3>
+<p>一种做法是P临时保留这次工单的缓存，D直接接走缺的部分，收到完成确认就释放。这能解决交接。另一种做法是把可复用的历史放到分层缓存里，下一轮换个副本也能找。两者可以一起用，也能各自单独运行。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>在哪里找到</th><th>能立刻交给注意力算子吗</th><th>还差哪一步</th></tr></thead><tbody><tr><td data-label="在哪里找到">D本机显存</td><td data-label="能立刻交给注意力算子吗">布局和权限相符、页被保护且已可见时可以</td><td data-label="还差哪一步">把页表接到本次请求</td></tr><tr><td data-label="在哪里找到">D本机主存</td><td data-label="能立刻交给注意力算子吗">通常还不能</td><td data-label="还差哪一步">先搬到GPU，核对可用页数</td></tr><tr><td data-label="在哪里找到">P端或其他副本的显存</td><td data-label="能立刻交给注意力算子吗">本题中不能</td><td data-label="还差哪一步">确认持有者还活着，预留目的页，再传</td></tr><tr><td data-label="在哪里找到">共享存储</td><td data-label="能立刻交给注意力算子吗">通常还不能</td><td data-label="还差哪一步">先查对象和版本，再读回、校验并装入</td></tr><tr><td data-label="在哪里找到">路由器中的目录项</td><td data-label="能立刻交给注意力算子吗">不能</td><td data-label="还差哪一步">它只是线索，向实际持有者确认</td></tr></tbody></table></div>
+<p>读<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/hicache_design.mdx">SGLang的HiCache设计</a>。常见的一级显存和二级主存各自属于一个实例，第三级能否跨实例复用取决于存储后端与配置。Mooncake传输引擎负责移动数据，使用它并不自动拥有一份共享存储。</p>
+<p>两张卡并行预取相同的10个逻辑块。第一张卡只连续取回前8块，第二张只取回前6块。对需要两片齐全的前缀，最多共同承认6块。第7块哪怕已经到了一半，也不能宣布整块可用。等待剩余分片还是放弃预取转回计算，可以比较两个预计完成时刻。HiCache的预取策略和一次PD交接失败时的处理规则要分别查。</p>
+<div class="tree" role="group" aria-label="D端拿到一个命中通知"><div class="root">D端拿到一个命中通知</div><div class="arms"><div class="branch"><b>先验身份</b><div class="tips"><div class="tip"><strong>共享权限与模型修订一致</strong><span>再检查输入编号与位置</span></div><div class="tip"><strong>持有者仍在当前代次</strong><span>旧地址过期就重新查询</span></div></div></div><div class="branch"><b>再验数据</b><div class="tips"><div class="tip"><strong>哪些连续块在本机可用</strong><span>必须凑齐各层各分片</span></div><div class="tip"><strong>是否真的跳过搬运</strong><span>用实际传输字节复核</span></div></div></div><div class="branch"><b>最后验生命周期</b><div class="tips"><div class="tip"><strong>本次使用期间受保护</strong><span>避免读取中途被回收</span></div><div class="tip"><strong>算子和传输均已结束</strong><span>才允许重新分配</span></div></div></div></div></div>
+<aside class="lab" id="lab-4"><small>动手实验　/　04</small><h3>分别预热两端</h3><p>先只预热P，再预热D。关掉跳过传输的能力，确认命中到底省了什么。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 两端都热，但传输路径不跳过，跨机搬多少？</h3><div class="options"><button>256MiB</button><button>1024MiB</button></div><p hidden role="status"><strong></strong>少算的输入不一定能从传输清单里删掉。</p></aside>
+<div class="next"><a href="#step-03">← 一块有多大</a><a href="#step-05">下一步 · 显存到显存 →</a></div></article>
+<article id="step-05"><h2>05 网卡怎么把A100显存里的块交给H200</h2>
+<p>把第385块的前一半交给对面。最容易想象的办法是A100先复制到主机内存，主机发给对面，对面再从主机内存复制进H200。两头的主存带宽、复制和同步都要花时间。能不能让网卡直接读第一块显存，再让对端网卡直接写第二块显存？</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2020/10/gdr-direct-connection-for-gpus-1.png" alt="两台主机的GPU显存、主机内存、PCIe与网络适配器" width="660" height="315" loading="lazy"></div></figure>
+<p class="caption">图5 · 英伟达网络I/O技术博客原图 · 两台主机的GPU显存、主机内存、PCIe与网络适配器　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2020/10/gdr-direct-connection-for-gpus-1.png">看原图</a> · <a href="https://developer.nvidia.com/blog/accelerating-io-in-the-modern-data-center-network-io/">出处</a></p>
+<p>先用手指沿图中的PCIe连线走。远程直接内存访问（RDMA）解决网卡怎样按授权访问两端内存。GPUDirect RDMA让受支持的GPU显存也能走这条路。只看到网卡在做RDMA，仍有可能搬的是主机缓冲区。NVLink在这道双机题中帮助机内GPU交换数据，跨服务器的那一段还得看网卡、线缆和交换机。</p>
+<h3>先把接收位置谈妥</h3>
+<p>假设用可靠连接上的远程写。D端给第385块预留物理块203。注册内存区域（MR）让设备知道可以访问哪一段、允许做什么。连接双方通过受保护的控制通道交换必要的地址、范围和访问授权。建立队列对（QP）后，工作请求才能交给正确的队列。注册和建连通常尽量复用。不要让每个小块都重新走一遍。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2022/11/communication-bottlenecks-cpu-proxy-b.png" alt="CPU代理提交网络任务时工作队列、门铃和显存数据各走哪条路" width="1473" height="779" loading="lazy"></div></figure>
+<p class="caption">图6 · 英伟达NVSHMEM技术博客原图 · CPU代理提交网络任务时工作队列、门铃和显存数据各走哪条路　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2022/11/communication-bottlenecks-cpu-proxy-b.png">看原图</a> · <a href="https://developer.nvidia.com/blog/improving-network-performance-of-hpc-systems-using-nvidia-magnum-io-nvshmem-and-gpudirect-async/">出处</a></p>
+<p>图里用CPU代理发起任务。CPU把说明这次搬哪段的工作队列项（WQE）准备好，敲门铃通知网卡。CPU可以参与发命令，整块KV仍能绕过CPU内存。连接器和平台不同，提交者也会不同。读图时把“谁下令”和“谁搬字节”分开。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>顺序</th><th>谁在做什么</th><th>走早一步会怎样</th></tr></thead><tbody><tr><td data-label="顺序">1</td><td data-label="谁在做什么">P确认生成该段KV的GPU工作已完成，保护源块</td><td data-label="走早一步会怎样">网卡可能读到上一份工单的残留</td></tr><tr><td data-label="顺序">2</td><td data-label="谁在做什么">确认D的目标范围、分片和本轮请求仍有效</td><td data-label="走早一步会怎样">正确数据写进错误的页</td></tr><tr><td data-label="顺序">3</td><td data-label="谁在做什么">P提交写，源网卡经PCIe读显存，经网络发出</td><td data-label="走早一步会怎样">同一条PCIe上行还可能被其他卡争用</td></tr><tr><td data-label="顺序">4</td><td data-label="谁在做什么">对侧网卡按授权写入相应显存，传输层报告完成</td><td data-label="走早一步会怎样">只看到本端完成队列项（CQE），对端应用可能还不知道该读</td></tr><tr><td data-label="顺序">5</td><td data-label="谁在做什么">接收端核对本轮全部必要分片，按平台要求完成可见性同步，再调度GPU</td><td data-label="走早一步会怎样">正在运行的算子未必能按顺序看见外部写入</td></tr><tr><td data-label="顺序">6</td><td data-label="谁在做什么">确认旧传输和读取都结束，双方按各自引用释放页面</td><td data-label="走早一步会怎样">迟到的写可能破坏下一个请求</td></tr></tbody></table></div>
+<p>普通RDMA WRITE通常不会给对端应用送来一条接收完成通知。可以另发有序通知，或用带立即数的写并备好接收工作请求。换成RDMA READ，由D端发起读取并在本地等完成。大块数据的方向照样是P到D。哪一侧负责通知持有者解除保护，取决于传输协议。不要把这张写操作表硬套到拉取路径。</p>
+<p>看<a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html">NVIDIA对同步与内存顺序的说明</a>和<a href="https://docs.nvidia.com/rdma-aware-networks-programming-user-manual-1-7.pdf#page=21">RDMA操作手册</a>，再对照<a href="06-智算硬件与系统架构/09-智算网络与RDMA/04-从A100显存到H200显存的64MiB.md">一份64MiB的跨机传输</a>。先追一页，再追一次请求。这里两端都要完整接收自己的那一片，没做求和，也不用套用<a href="02-知识点/K17.md">K17</a>的AllReduce流量公式。</p>
+<h3>为什么平均带宽没法告诉你哪张卡拖了后腿</h3>
+<p>让两片同时出发，各搬512MiB。第一片的独立有效带宽16GiB/s，第二片只有8GiB/s。第一片31.25毫秒到，第二片62.5毫秒才到。统一算一次1.5毫秒准备时间，D端最早在64毫秒后拿齐。若简单把两个速率相加算出43.167毫秒，相当于假设快的那条路还可以分担慢路的剩余工作。这需要额外的分流能力。</p>
+<p>找原因时，从GPU到网卡逐对核对PCIe交换机、根复合体和NUMA归属。再看是否发生主存中转、交换机排队和重传。对RoCEv2，查同一时间窗的ECN标记、拥塞通知、速率变化和PFC暂停。对InfiniBand，查对应端口的发送等待和错误。只看一个累积计数，无法证明刚才这一条工单被堵过。</p>
+<aside class="lab" id="lab-5"><small>动手实验　/　05</small><h3>等最慢的一片</h3><p>同时传输两份512MiB。改变慢路的有效带宽，播放到第一片抵达，观察D此时能不能读。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 第一片已经写入，第二片还在传，能让依赖整块的算子开工吗？</h3><div class="options"><button>能</button><button>还得等</button></div><p hidden role="status"><strong></strong>必要分片齐全且对GPU可见，才够用。</p></aside>
+<div class="next"><a href="#step-04">← 命中与复用</a><a href="#step-06">下一步 · 网络排队 →</a></div></article>
+<article id="step-06"><h2>06 数一数，为什么第三条工单就开始卡</h2>
+<p>把双卡当成一次完整交接来测。这里的24GiB/s表示扣除固定准备时间以后，整条路径交付有效KV的速度，已经考虑两片都要到齐。1GiB是1073741824字节。24GiB/s约合206.16Gb/s，单个标称200Gb/s的口连理论上限都不够。这里假设有更快或多路可用的网络，实际机器请填测量值。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.cisco.com/c/dam/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-wp.docx/_jcr_content/renditions/nexus-9000-ai-networking-wp_15.png" alt="四条流经过等价多路径时落到三条上行" width="1206" height="984" loading="lazy"></div></figure>
+<p class="caption">图7 · 思科Nexus 9000白皮书图16 · 四条流经过等价多路径时落到三条上行　<a href="https://www.cisco.com/c/dam/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-wp.docx/_jcr_content/renditions/nexus-9000-ai-networking-wp_15.png">看原图</a> · <a href="https://www.cisco.com/c/en/us/products/collateral/networking/cloud-networking-switches/nexus-9000-switches/nexus-9000-ai-networking-wp.html">出处</a></p>
+<p>看图中四条流各走了哪条线。两条流可能被分到同一条上行，另一路依然很闲。散列分流、路由和其他任务都会影响实际带宽。四个P副本不能各拿一遍整机的24GiB/s。</p>
+<p>现在用一个容易手算的网络模型。一次只服务一条工单，按P完成先后排队。准备1.5毫秒，搬1GiB再花41.667毫秒。每隔32毫秒来一单，A端四个副本轮流读，每份读128毫秒。H端续写一步5毫秒。P读完就发甲。前三条都能立刻找到空闲的D。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>第几条</th><th>到达</th><th>甲发出</th><th>开始交接</th><th>交接完成</th><th>乙发出</th><th>甲到乙</th></tr></thead><tbody><tr><td data-label="第几条">1</td><td data-label="到达">0</td><td data-label="甲发出">128</td><td data-label="开始交接">128</td><td data-label="交接完成">171.167</td><td data-label="乙发出">176.167</td><td data-label="甲到乙">48.167</td></tr><tr><td data-label="第几条">2</td><td data-label="到达">32</td><td data-label="甲发出">160</td><td data-label="开始交接">171.167</td><td data-label="交接完成">214.333</td><td data-label="乙发出">219.333</td><td data-label="甲到乙">59.333</td></tr><tr><td data-label="第几条">3</td><td data-label="到达">64</td><td data-label="甲发出">192</td><td data-label="开始交接">214.333</td><td data-label="交接完成">257.500</td><td data-label="乙发出">262.500</td><td data-label="甲到乙">70.500</td></tr></tbody></table></div>
+<p>从第二行开始，链路每次多欠11.167毫秒。第三条的甲只等了128毫秒，乙却已经错过65毫秒的间隔目标。看这三个请求的TTFT曲线，根本看不见积压。</p>
+<h3>拆成两条能用的算式</h3>
+<pre tabindex="0"><code>本条开始传的时刻 = 本条P结束与上一条传完，取较晚值
+本条开始写的时刻 = 本条传完与选中D空闲，取较晚值
+先发甲时，甲到乙 = 等网络 + 实际交接 + 等D + 写一步</code></pre>
+<p>这里时间轴从同一个零点开始。真实服务可能按层边算边传。假设后半段计算占40毫秒，其中有25毫秒和搬运重叠，顺序相加就会多记25毫秒。先标出第一片何时能走、最后一片何时可读，再算真正挡在下一步前面的时间。若测得的带宽已经包含整段准备时间，把模拟器的固定开销改成0，避免再收一次。</p>
+<aside class="lab" id="lab-6"><small>动手实验　/　06</small><h3>第三条的乙为什么晚了</h3><p>播放前三条的计算与交接。每行共用同一时钟。换成48毫秒间隔再看金色的等待。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 间隔32毫秒、交接43.167毫秒，第三条等网络多久？</h3><div class="options"><button>22.333毫秒</button><button>11.167毫秒</button></div><p hidden role="status"><strong></strong>前两次各积累约11.167毫秒。</p></aside>
+<div class="next"><a href="#step-05">← 显存到显存</a><a href="#step-07">下一步 · 跨机调度 →</a></div></article>
+<article id="step-07"><h2>07 一次给工单挑两台机器</h2>
+<p>D1手里有手册的75%，D2是冷的。D1需要11.917毫秒就能拿齐缺口，D2需要43.167毫秒。你会把下一条交给谁？先看它们各自还要写多久。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>从P完成起算</th><th>交给D1，命中75%</th><th>交给D2，没命中</th></tr></thead><tbody><tr><td data-label="从P完成起算">最早拿齐</td><td data-label="交给D1，命中75%">11.917毫秒</td><td data-label="交给D2，没命中">43.167毫秒</td></tr><tr><td data-label="从P完成起算">现有工作还得占用解码通道</td><td data-label="交给D1，命中75%">60毫秒</td><td data-label="交给D2，没命中">8毫秒</td></tr><tr><td data-label="从P完成起算">有独立接收空间，最早开写</td><td data-label="交给D1，命中75%">60毫秒</td><td data-label="交给D2，没命中">43.167毫秒</td></tr><tr><td data-label="从P完成起算">写一步5毫秒后，乙到达</td><td data-label="交给D1，命中75%">65毫秒</td><td data-label="交给D2，没命中">48.167毫秒</td></tr></tbody></table></div>
+<p>热副本省了31.25毫秒的传输，却晚交付16.833毫秒。把D1剩余工作缩到20毫秒，再选一次。如果D1必须等旧请求写完才有空页接收，连这20毫秒都没法和传输重叠。评估排队要看正在等哪一种资源。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2022/02/rail-optimized-network-topology.png" alt="两台八卡节点的同编号网卡怎样接入叶交换机和上层网络" width="1652" height="783" loading="lazy"></div></figure>
+<p class="caption">图8 · 英伟达NCCL技术博客原图 · 两台八卡节点的同编号网卡怎样接入叶交换机和上层网络　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2022/02/rail-optimized-network-topology.png">看原图</a> · <a href="https://developer.nvidia.com/blog/doubling-all2all-performance-with-nvidia-collective-communication-library-2-12/">出处</a></p>
+<p>沿图从一台服务器的网卡走到另一台。先选拓扑允许、分片布局匹配的一对，再估这条路上还排着多少字节。实际两台八卡机未必各有八张对称网卡。把拓扑图当成读图练习，不能直接当成机器清单。</p>
+<div class="tree" role="group" aria-label="入口要选一对副本"><div class="root">入口要选一对副本</div><div class="arms"><div class="branch"><b>先排除不能接的</b><div class="tips"><div class="tip"><strong>版本或布局不合</strong><span>换组合或走混部</span></div><div class="tip"><strong>缺接收页或链路失效</strong><span>暂停派发并重新取状态</span></div></div></div><div class="branch"><b>再估真正开写的时刻</b><div class="tips"><div class="tip"><strong>P排队加未命中计算</strong><span>得到可以传的时刻</span></div><div class="tip"><strong>链路空闲和D端就绪</strong><span>分清可重叠的等待</span></div></div></div><div class="branch"><b>最后做一次确认</b><div class="tips"><div class="tip"><strong>拿到有期限的接收许可</strong><span>才把负载算到该副本</span></div><div class="tip"><strong>同时保留超时和取消</strong><span>避免两边一直占着页</span></div></div></div></div></div>
+<h3>为什么P还有空卡也得停下来</h3>
+<p>一个H端写通道要做31步，每步5毫秒。四个通道每秒约能接完25.81条。A端四个读通道每秒能读31.25条。共享链路在这组参数下每秒能交接23.17条。如果入口每秒送进31.25条，即便没人报错，没传完的KV也会越积越多。每压一条就多保留约1GiB源数据。</p>
+<p>可以把还剩的接收页、允许在途的字节和D的空位做成准入条件。先在入口短暂等待，到期限就明确拒绝或转给还有余量的混部副本。给长请求留等待上限和轮转机会，避免短工单一直插队。状态通知过期、多个入口同时看中同一张卡时，必须以实际预留结果为准。下一课看这件事在代码里放在哪一步。</p>
+<aside class="lab" id="lab-7"><small>动手实验　/　07</small><h3>给热副本一个竞争对手</h3><p>固定P完成时刻。调节热副本还要忙多久，再试着让它等到空闲才预留接收页。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · D1还忙60毫秒，D2只忙8毫秒，能并行接收，谁先发乙？</h3><div class="options"><button>热的D1</button><button>冷的D2</button></div><p hidden role="status"><strong></strong>D2能在48.167毫秒交付，D1要65毫秒。</p></aside>
+<div class="next"><a href="#step-06">← 网络排队</a><a href="#step-08">下一步 · 框架实现 →</a></div></article>
+<article id="step-08"><h2>08 同一条工单，分别跟进vLLM和SGLang</h2>
+<p>先看入口向谁要答案，再看D端怎样知道数据到了。这里固定两段可以回看的代码，vLLM v0.35.0的NIXL集成测试代理、SGLang v1.0.0路由器与常规生成路径。换代理、连接器、推测解码或版本，都要重查。两套实现都能用NIXL，看到库名还分不出谁选了甲。</p>
+<h3>在vLLM里追踪交接参数</h3>
+<p>打开<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/tests/v1/kv_connector/nixl_integration/toy_proxy_server.py">测试代理</a>，找<code>kv_transfer_params</code>。代理先给P一个只要求生成一个词元的请求。它读回传输参数，交给D继续执行。客户端收到的是D请求的响应流。P做过一次采样，不代表顾客已经看到这次采样。</p>
+<p>顺着<a href="https://docs.vllm.ai/en/v0.35.0/features/nixl_connector_usage/">NIXL连接器说明</a>选拉取方式。这里<code>NixlConnector</code>指向<code>NixlPullConnector</code>。D侧拿到远端信息，为本地缺口分配块，发起异步加载。看<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/sched/scheduler.py">调度器</a>里的<code>WAITING_FOR_REMOTE_KVS</code>。这条请求尚未具备运行条件时，调度器可以继续处理别的请求。</p>
+<p>在普通生成路径里，假如缓存一直覆盖到最后一个输入位置，D仍需要得到采样用的分数。调度器会给末位留下补算工作。现在知道为什么仅凭“命中8192个位置”不能把D端首字计算记成零了。若要模拟这条路径，需要给交接完成后再加末位计算与采样，不能直接用第09课的“等D就绪”读数替代。</p>
+<h3>在SGLang里追踪一次配对</h3>
+<p>打开<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/sgl-router/src/server/routes/chat/forward.rs">路由器转发逻辑</a>，找<code>bootstrap_room</code>。把它理解成一次交接的配对号。路由器把同一笔请求的两端关联起来，P任务和面向客户端的D响应分开处理。配对号不是显存地址，也不等于可以跨请求共享的前缀标识。</p>
+<p>在<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/disaggregation/prefill.py">P端</a>找<code>next_token_id</code>，看选出的编号怎样进入输出和交接元数据。再看<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/disaggregation/decode.py">D端</a>的预分配与传输队列。D校验配对、取得首词元并接续生成。P可以选出甲，由D这一路把它送出去。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>排查问题</th><th>vLLM这条路径</th><th>SGLang这条路径</th></tr></thead><tbody><tr><td data-label="排查问题">代理拿什么把两端连起来</td><td data-label="vLLM这条路径">从P响应取交接参数交给D</td><td data-label="SGLang这条路径">发往两侧的请求有相同配对号和引导信息</td></tr><tr><td data-label="排查问题">首字慢，先把哪段单列</td><td data-label="vLLM这条路径">代理等P、D等待远端KV、末位计算和首段转发</td><td data-label="SGLang这条路径">引导配对、目的页预留、传输完成、首编号提交和转发</td></tr><tr><td data-label="排查问题">D端有空闲算力却不接活</td><td data-label="vLLM这条路径">查等待远端块的状态与完成通知</td><td data-label="SGLang这条路径">分清还在等接收位置，还是已有位置在等传输</td></tr><tr><td data-label="排查问题">两端TP不同</td><td data-label="vLLM这条路径">对照<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/docs/features/nixl_connector_compatibility.md">连接器兼容表</a>核对布局与方向</td><td data-label="SGLang这条路径">在<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/disaggregation/mooncake/conn.py">Mooncake连接逻辑</a>核对KV头切片与实际限制</td></tr><tr><td data-label="排查问题">遇到坏块或失败</td><td data-label="vLLM这条路径">区分远端加载失败、请求失败和已经断开的流</td><td data-label="SGLang这条路径">区分配对过期、预留不足、传输失败和流中断</td></tr></tbody></table></div>
+<h3>预留得太早会怎样</h3>
+<p>假如P要读2秒，D端从第0秒就把接收空间划给它。前两秒这片显存不能服务其他请求。好处是P可以在计算期间逐步交接。反过来，等P完成才申请位置，D端少占一段时间，P却要多保留数据，还可能在读完才发现对端已满。</p>
+<p><a href="https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/pd_disaggregation.mdx">SGLang这版的PD文档</a>把默认策略称为<code>early</code>。<code>prefill_complete</code>要两侧共同配置，要求Mooncake、Python引导注册服务，以及注意力TP、CP和流水线并行规模都为1等条件。本题按注意力TP2举例，不能照搬这个开关。vLLM也要核对具体传输后端。即便选了UCX，仍要查实际走的设备、协议和计数。调整NCCL的集合通信参数，未必碰到传KV的这条路。</p>
+<div class="tree" role="group" aria-label="首字慢先去哪里找"><div class="root">首字慢先去哪里找</div><div class="arms"><div class="branch"><b>看代理</b><div class="tips"><div class="tip"><strong>等P返回后才调D吗</strong><span>量出两个请求起点</span></div><div class="tip"><strong>哪一路在写客户端</strong><span>找到第一个非空内容</span></div></div></div><div class="branch"><b>看接收端</b><div class="tips"><div class="tip"><strong>还在等本地页吗</strong><span>看预分配队列和空闲块</span></div><div class="tip"><strong>已经开始传了吗</strong><span>比对首次提交与最后完成</span></div></div></div><div class="branch"><b>看计算</b><div class="tips"><div class="tip"><strong>谁交出第一个编号</strong><span>对照P输出与D接收</span></div><div class="tip"><strong>D还要补算吗</strong><span>单列末位计算和采样</span></div></div></div></div></div>
+<aside class="lab" id="lab-8"><small>动手实验　/　08</small><h3>逐步对照两个代理</h3><p>依次查看同一请求的控制信息、KV和首词元。步骤表达依赖关系，实际传输可能和计算重叠。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · vLLM测试代理向P要一个词元，谁的响应流送到客户端？</h3><div class="options"><button>D</button><button>P</button></div><p hidden role="status"><strong></strong>代理从P拿交接信息，再转发D端响应。</p></aside>
+<div class="next"><a href="#step-07">← 跨机调度</a><a href="#step-09">下一步 · 双机模拟器 →</a></div></article>
+<article id="step-09"><h2>09 交换两台机器的分工，再点开第5条工单</h2>
+<p><a href="从一次多机推理优化学习PD分离与分布式KV-Cache.html#lab-9">在HTML里打开模拟器</a>。先猜猜，H200读得快，把读交给它是不是最划算？下面的所有数字都是为了手算构造的，未在两台机器上跑过。两台机都假设模型和工作空间能装进每组两卡，已预热，四组互不抢计算资源。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>可改条件</th><th>课堂起点</th><th>含义</th></tr></thead><tbody><tr><td data-label="可改条件">请求</td><td data-label="课堂起点">32条，每48毫秒一条</td><td data-label="含义">从0开始，末条在1488毫秒到达，持续送入，不等上一条答完</td></tr><tr><td data-label="可改条件">输入与输出</td><td data-label="课堂起点">8192进，32出</td><td data-label="含义">包括甲在内一共32个输出，所以D只再做31步</td></tr><tr><td data-label="可改条件">A100整机</td><td data-label="课堂起点">四组TP2，每组读128毫秒，续写一步9毫秒</td><td data-label="含义">单组读完空出来就能读下一条，混部要等写完</td></tr><tr><td data-label="可改条件">H200整机</td><td data-label="课堂起点">四组TP2，每组读80毫秒，续写一步5毫秒</td><td data-label="含义">每组同一时刻服务一个请求，简化真实批内调度</td></tr><tr><td data-label="可改条件">网络</td><td data-label="课堂起点">有效24GiB/s，固定1.5毫秒</td><td data-label="含义">共享一条按序服务的路径，别的请求可以同时计算</td></tr><tr><td data-label="可改条件">解码所在副本的前缀</td><td data-label="课堂起点">默认冷，支持跳过已命中的完整块</td><td data-label="含义">分离时P固定冷，混部时本地命中会减少预填充工作</td></tr><tr><td data-label="可改条件">交付</td><td data-label="课堂起点">先发甲</td><td data-label="含义">可改为等D真正能开写再发，乙和结束时刻不变</td></tr></tbody></table></div>
+<p>每次选最早空闲的通道，已闲的优先挑闲得最久的，完全相同按A1到A4再H1到H4。分离时P、网络、D各排各的队。读完不占计算通道，源页仍要保护。预填充按未命中长度线性缩放，续写每步耗时固定。这项实验让单条请求顺序经历三段，不模拟层间流水、显存用尽、真实连续批处理或不同长度混排。默认有足够缓冲，长队在真机上很可能更早触发限流。</p>
+<h3>第一轮，先看谁把甲发得快</h3>
+<p>选“H读 A写”，点第5条。第1条在0到，80读完，123.167传完。A1还得写31步，共279毫秒，到402.167才空出来。第2、3、4条占了另外三个A端通道。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>第5条的动作</th><th>从首条到达起，毫秒</th><th>为什么</th></tr></thead><tbody><tr><td data-label="第5条的动作">进入系统</td><td data-label="从首条到达起，毫秒">192</td><td data-label="为什么">前面有四个48毫秒间隔</td></tr><tr><td data-label="第5条的动作">H1读完，发甲</td><td data-label="从首条到达起，毫秒">272</td><td data-label="为什么">刚才只花80毫秒</td></tr><tr><td data-label="第5条的动作">传完</td><td data-label="从首条到达起，毫秒">315.167</td><td data-label="为什么">链路没有排队</td></tr><tr><td data-label="第5条的动作">A1终于空闲</td><td data-label="从首条到达起，毫秒">402.167</td><td data-label="为什么">数据到了，还等87毫秒</td></tr><tr><td data-label="第5条的动作">发乙</td><td data-label="从首条到达起，毫秒">411.167</td><td data-label="为什么">甲后139.167毫秒，已经超标</td></tr><tr><td data-label="第5条的动作">答完</td><td data-label="从首条到达起，毫秒">681.167</td><td data-label="为什么">从到达到结束489.167毫秒</td></tr></tbody></table></div>
+<p>交换成“A读 H写”。第5条在320毫秒读完，363.167毫秒传完，H1早在326.167毫秒就空出来。乙在368.167到。甲晚了48毫秒，乙反倒早了43毫秒。首字优化和用户感到流畅有时朝两个方向走。</p>
+<h3>第二轮，把压力逐次加上去</h3>
+<p>只把间隔改成32毫秒。A读H写仅2条达标，点第3条，核对第06课的70.5毫秒。把带宽改成40GiB/s，交接只要26.5毫秒，32条中仍只有8条达标。第5条起，四个D通道每128毫秒就要再接一轮，上一轮却要155毫秒才写完。网络放开了，等待移到了写端。</p>
+<p>再把“先发甲”换成“等D就绪”。此时有12条达标。观察同一条请求的乙和结束时刻，一毫秒也没提前。达标数变好，是因为两项独立门槛允许在不同位置等待。上线验收时还要检查到乙的总时间和后面每一段停顿，防止一项指标掩盖另一项。</p>
+<h3>第三轮，改变缓存条件</h3>
+<p>保持32毫秒到达，带宽调回24GiB/s。把可用前缀调到75%，再关闭跳过传输。盯着分离方案的实际字节和网络等待。混部副本本地有这段历史，少掉的是读；分离方案中即使D报命中，传输实现不跳过，仍要搬满1GiB。若想只研究传输开关，保持相同分工、相同命中，别顺手把混部当成另一次对照。</p>
+<aside class="lab" id="lab-9"><small>动手实验　/　09</small><h3>哪台读，哪台写</h3><p>同一组输入同时跑五种分工。选一行，再点工单编号，把等待拆开看。每次改条件会重算整批，下面的播放只回放选中工单。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 默认H读A写第5条，交接后87毫秒去了哪里？</h3><div class="options"><button>等链路</button><button>等A1</button></div><p hidden role="status"><strong></strong>第1条要到402.167毫秒才释放A1。</p></aside>
+<div class="next"><a href="#step-08">← 框架实现</a><a href="#step-10">下一步 · 达标与成本 →</a></div></article>
+<article id="step-10"><h2>10 把延迟、能接的单量和花的钱放在同一张表里</h2>
+<p>先恢复课堂起点。客户要求甲在220毫秒内，乙离甲不超过65毫秒，整条在600毫秒内结束。三项对同一条都成立才算一条达标。每列P95单独排序，32条取第31小的值，三列可能来自不同请求。别把三个P95相加。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>分工</th><th>首字P95，毫秒</th><th>甲乙间隔P95，毫秒</th><th>全程P95，毫秒</th><th>达标条数</th><th>每秒达标</th><th>每千条达标，元</th></tr></thead><tbody><tr><td data-label="分工">两机混部</td><td data-label="首字P95，毫秒">128</td><td data-label="甲乙间隔P95，毫秒">9</td><td data-label="全程P95，毫秒">407</td><td data-label="达标条数">32</td><td data-label="每秒达标">17.325</td><td data-label="每千条达标，元">1.732</td></tr><tr><td data-label="分工">A读H写</td><td data-label="首字P95，毫秒">128</td><td data-label="甲乙间隔P95，毫秒">48.167</td><td data-label="全程P95，毫秒">326.167</td><td data-label="达标条数">32</td><td data-label="每秒达标">17.639</td><td data-label="每千条达标，元">1.701</td></tr><tr><td data-label="分工">H读A写</td><td data-label="首字P95，毫秒">80</td><td data-label="甲乙间隔P95，毫秒">661.167</td><td data-label="全程P95，毫秒">1011.167</td><td data-label="达标条数">4</td><td data-label="每秒达标">1.601</td><td data-label="每千条达标，元">18.744</td></tr><tr><td data-label="分工">仅A混部</td><td data-label="首字P95，毫秒">1633</td><td data-label="甲乙间隔P95，毫秒">9</td><td data-label="全程P95，毫秒">1912</td><td data-label="达标条数">4</td><td data-label="每秒达标">1.176</td><td data-label="每千条达标，元">8.500</td></tr><tr><td data-label="分工">仅H混部</td><td data-label="首字P95，毫秒">381</td><td data-label="甲乙间隔P95，毫秒">5</td><td data-label="全程P95，毫秒">536</td><td data-label="达标条数">16</td><td data-label="每秒达标">7.905</td><td data-label="每千条达标，元">2.530</td></tr></tbody></table></div>
+<p>这张表里的“每秒达标”指从第一条到达到最后一条答完这段时间内，达标条数除以秒数。它包括刚开始没填满和最后排空的时间。每48毫秒来一条约等于每秒20.83条，短窗口算出的17.639不能拿来当稳态容量。</p>
+<h3>让账单经得起复算</h3>
+<p>假设占用整台八卡A每小时36元，整台八卡H每小时72元。这是练习单价，实际可以用租用单价，也可以用折旧、功耗、制冷和运维分摊。两机参与就算两机全程，包含空等。单机方案假设另一台可以释放给别的任务。两台都已包月且空闲不能回收，就要再按同样的固定机群算一次。</p>
+<pre tabindex="0"><code>本批花费 = 占用整机每小时合计价 × 总毫秒 ÷ 3600000 + 交接GiB × 每GiB额外单价
+每千条达标成本 = 本批花费 × 1000 ÷ 达标条数</code></pre>
+<p>A读H写的末条在1814.167毫秒结束，两台合计108元每小时，这批花约0.054425元。32条全过，折合每千条1.701元。若另收每GiB 0.001元，这批搬32GiB，多花0.032元，每千条就到2.701元，超过混部。内网若已含在设备分摊里，保持额外费用为0。没人按时拿到答案时，单位成本无定义。</p>
+<p>把输出改成8，其他保持默认。五组都能按时答完。仅A混部只要约0.525元每千条，若H也不能退租，改按两台算就约1.574元。能否释放闲机，足以改变选择。对长回答，再加看每百万有效输出词元的费用，避免用一条短回答和一份长报告直接比单价。</p>
+<p><strong>给这批工单的结论。</strong> 默认两种方案全部达标。A读H写的全程P95更短，甲后却要多等约39毫秒，每千条只便宜约0.031元。如果没有证据证明混部干扰确实影响客户，这点差价很难单独支撑新增的跨机依赖。先做混部基线，保留一条能回去的路。</p>
+<aside class="lab" id="lab-10"><small>动手实验　/　10</small><h3>把空闲的机器也算进来</h3><p>固定32条和48毫秒间隔。修改输出长度和流量费用，看看闲机能否退租如何改变选择。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 一批无人按时收到完整答案，每千条达标花多少？</h3><div class="options"><button>无定义</button><button>0元</button></div><p hidden role="status"><strong></strong>有费用但达标分母为零。</p></aside>
+<div class="next"><a href="#step-09">← 双机模拟器</a><a href="#step-11">下一步 · 故障接管 →</a></div></article>
+<article id="step-11"><h2>11 在140毫秒切断D端，已经说出口的“您”怎么办</h2>
+<p>单独取第一条A读H写的工单。128毫秒发甲，171.167毫秒接好，176.167毫秒发乙，326.167毫秒答完。现在让D端在140毫秒掉线，只有一部分数据到过对面。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://learn.microsoft.com/en-us/azure/architecture/patterns/_images/retry-pattern.png" alt="一次服务调用失败后的重试路径" width="608" height="361" loading="lazy"></div></figure>
+<p class="caption">图9 · Microsoft Azure架构中心原图 · 一次服务调用失败后的重试路径　<a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/_images/retry-pattern.png">看原图</a> · <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/retry">出处</a></p>
+<p>这张图画的是调用失败后的重试。流式推理多了一件事。旧调用可能已经把半句话送到客户端。若网关重发整条工单，新实例又生成一个开头，用户可能看到“您您好”，甚至前后回答互相冲突。</p>
+<h3>先判断损失发生在哪一段</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>发生了什么</th><th>可以做的事</th><th>不能假设的事</th></tr></thead><tbody><tr><td data-label="发生了什么">还没发出任何内容，P不可用</td><td data-label="可以做的事">取消旧尝试，在时限和重试次数内改走健康混部</td><td data-label="不能假设的事">原来所有缓存仍然有效</td></tr><tr><td data-label="发生了什么">P已完成，D还没收齐</td><td data-label="可以做的事">保护仍存活的源页，确认旧传输已结束，重新申请接收页或放弃重算</td><td data-label="不能假设的事">收到一半就能解码</td></tr><tr><td data-label="发生了什么">交接已完整提交，P离线</td><td data-label="可以做的事">若D持有全部状态且不再依赖P，让它写完，停止向故障P派新单</td><td data-label="不能假设的事">P故障必然打断所有正在写的流</td></tr><tr><td data-label="发生了什么">D离线，用户已见内容</td><td data-label="可以做的事">确认输出边界和续写状态，能核验才接续，否则返回明确中断</td><td data-label="不能假设的事">普通HTTP重试能恢复随机采样和已交付内容</td></tr><tr><td data-label="发生了什么">链路持续失败</td><td data-label="可以做的事">暂停这对副本，缩减准入，切换已验证的本地混部</td><td data-label="不能假设的事">剩余八卡自然能接住原来的全部流量</td></tr></tbody></table></div>
+<p>vLLM的<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/kv_transfer.py">传输配置</a>中，<code>kv_load_failure_policy</code>默认<code>fail</code>，可以针对支持的加载失败显式选择<code>recompute</code>。这解决的是某些块没能加载的问题。它不负责替网关拼回已经断开的客户响应。</p>
+<h3>按时间算一次接管</h3>
+<p>假设有独立的健康H混部备用副本，已装好模型且没有排队。故障发生到可重新开工要80毫秒。它用80毫秒重读提示，再用每步5毫秒把确认过的输出编号作为历史喂回去。已经见过的编号不能再发。这台备用资源专为演练假设，没在第10课的账单里。若整台H机器失联且只有原来两台，就没有这份H备用，必须另测A混部。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>切断时刻与已交付内容</th><th>处理</th><th>下一次可发</th><th>结束时刻</th></tr></thead><tbody><tr><td data-label="切断时刻与已交付内容">140毫秒，按住甲，顾客尚未看到内容</td><td data-label="处理">隔离旧尝试后冷重算</td><td data-label="下一次可发">300毫秒发甲</td><td data-label="结束时刻">455毫秒</td></tr><tr><td data-label="切断时刻与已交付内容">140毫秒，甲已发，无法核验状态</td><td data-label="处理">明确中断</td><td data-label="下一次可发">无</td><td data-label="结束时刻">未完成</td></tr><tr><td data-label="切断时刻与已交付内容">140毫秒，已确认甲及必要状态</td><td data-label="处理">喂回甲，抑制重复输出</td><td data-label="下一次可发">305毫秒发乙</td><td data-label="结束时刻">455毫秒</td></tr><tr><td data-label="切断时刻与已交付内容">300毫秒，已确认26个</td><td data-label="处理">喂回26个，再交付第27个</td><td data-label="下一次可发">590毫秒</td><td data-label="结束时刻">615毫秒</td></tr></tbody></table></div>
+<p>第三行在600毫秒内写完，甲到乙却等了177毫秒。第一行的甲也错过了220毫秒。系统恢复、按时结束、客户全程达标是三件事。已经发出的部分可能仍在网络里，普通流式连接未必知道客户看到第几个。没有可靠的确认边界，就不要承诺无缝续写。</p>
+<h3>旧包迟到了怎么办</h3>
+<p>让每次交接带上请求标识、尝试代次和块范围。重试时先撤销旧尝试的输出权。新一轮用独立空间，拒绝旧代次的完成通知。仅仅丢掉通知拦不住已经提交的DMA写入。等传输层确认旧访问结束或安全失效，再回收旧页。最后核对占用数量有没有回落。</p>
+<div class="tree" role="group" aria-label="只让一份回答继续"><div class="root">只让一份回答继续</div><div class="arms"><div class="branch"><b>先隔离</b><div class="tips"><div class="tip"><strong>停止派新单与旧流输出</strong><span>确认故障影响哪对副本</span></div><div class="tip"><strong>旧页暂不复用</strong><span>排空在途操作再回收</span></div></div></div><div class="branch"><b>再看用户见过多少</b><div class="tips"><div class="tip"><strong>未交付且仍有余量</strong><span>有限重试并计入原时限</span></div><div class="tip"><strong>已交付部分</strong><span>核对编号与采样状态</span></div></div></div><div class="branch"><b>最后恢复流量</b><div class="tips"><div class="tip"><strong>对不上就明确中断</strong><span>防止重复执行外部动作</span></div><div class="tip"><strong>幸存节点单独复测</strong><span>按剩余容量逐步放开</span></div></div></div></div></div>
+<p>确认状态至少要核对输入与输出编号、模板和模型版本、采样参数、随机状态、停止条件以及约束解码进度。如果已经触发外部工具，还要靠业务幂等记录避免重复执行。即使恢复了随机状态，不同内核或批次也可能产生不同的后续词元。不能承诺后半句和原先一定逐字相同。</p>
+<aside class="lab" id="lab-11"><small>动手实验　/　11</small><h3>切断第一条工单的D端</h3><p>从一次冷请求开始，不继承第09课设置。先确认已经交付的内容，再决定是否允许续写。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 140毫秒中断，已发甲且能续写，455毫秒结束就全程达标吗？</h3><div class="options"><button>达标</button><button>间隔超标</button></div><p hidden role="status"><strong></strong>甲在128毫秒，乙在305毫秒，停顿177毫秒。</p></aside>
+<div class="next"><a href="#step-10">← 达标与成本</a><a href="#step-12">下一步 · 真机复测 →</a></div></article>
+<article id="step-12"><h2>12 把课堂推演换成两台八卡机上的证据</h2>
+<p>先读<a href="02-知识点/K09-两台八卡的推理部署选择.md">K09的双机部署选择</a>。下列是隔离测试环境的实验安排。只用合成编号和长度，不在共享服务上制造拥塞、拔线或杀进程。先做离线回放，测试资源和扰动窗口另行确认。</p>
+<h3>第一步，给四组TP2找路</h3>
+<p>每台分别记录卡型、可用显存、GPU之间的连线和最接近的网卡。不能从“A100”推断是40GB还是80GB、PCIe还是SXM。H200也要确认具体形态。先按<a href="06-智算硬件与系统架构/13-智算网络与高速互连实战/05-从GPU找到物理网口.md">从GPU找到物理网口</a>给两机做本地映射。可在已授权的实验机读下面几项，只保留匿名组号和关系。</p>
+<pre tabindex="0"><code>nvidia-smi --query-gpu=index,name,memory.total --format=csv
+nvidia-smi topo -m
+numactl --hardware
+rdma link show</code></pre>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>需要确认</th><th>怎么读</th><th>这一步还证明不了什么</th></tr></thead><tbody><tr><td data-label="需要确认">模型能否在两机各放四组</td><td data-label="怎么读">各组按单卡权重、运行空间、KV和峰值中转核算，取最紧的一张</td><td data-label="这一步还证明不了什么">把整机显存加起来不能证明单组放得下</td></tr><tr><td data-label="需要确认">路径是否对称</td><td data-label="怎么读">把GPU对、最近网口、PCIe层级和NUMA对应起来</td><td data-label="这一步还证明不了什么">设备可见不能证明连接器用了这张网卡</td></tr><tr><td data-label="需要确认">是否真的走了显存直传</td><td data-label="怎么读">核对连接器日志、内存类型、主机复制轨迹和端口字节增量</td><td data-label="这一步还证明不了什么">只看网络速率分不出主存中转</td></tr><tr><td data-label="需要确认">故障时剩几组</td><td data-label="怎么读">查混部入口、模型是否就绪、预留页与备用资源</td><td data-label="这一步还证明不了什么">能拉起进程不能证明能承接当前流量</td></tr></tbody></table></div>
+<h3>第二步，分开校准三段时间</h3>
+<p>用相同模型修订、精度、输入编号、输出长度、TP布局和预热方式。固定缓存条件，先逐机读同一条8192输入，再让它们分别续写31步。用独立时间戳分出排队、实际预填充、首次采样和后续步骤。取稳定重复值填进第09课。不要把含网络等待的客户端TTFT填进P的执行时间。输出长度变化后每一步可能越来越慢，需重新取样。</p>
+<p>然后按<a href="06-智算硬件与系统架构/13-智算网络与高速互连实战/08-实测一对端口的带宽与延迟.md">实测一对端口的带宽与延迟</a>，从单对、双片到四组并发，两个方向分别量。在同一条件下若256MiB需14毫秒、1024MiB需51.5毫秒，两次之差是0.75GiB除以0.0375秒，得20GiB/s。代回小样本，固定开销为14减12.5，约1.5毫秒。这只是演算。换若干大小复查，若残差很大，按大小和并发分组，放弃一条直线拟合。</p>
+<h3>第三步，留下一条可以复算的记录</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>记录端</th><th>最少要有的事件</th><th>用来排除什么误判</th></tr></thead><tbody><tr><td data-label="记录端">入口</td><td data-label="最少要有的事件">原定发送、实际接收、派发、首个非空内容、第二段、结束或错误</td><td data-label="用来排除什么误判">发压端自己变慢，或首个事件只带角色</td></tr><tr><td data-label="记录端">P端</td><td data-label="最少要有的事件">进入队列、开读、结束、各分片就绪、释放</td><td data-label="用来排除什么误判">把排队记成计算，把保留源页当泄漏</td></tr><tr><td data-label="记录端">传输</td><td data-label="最少要有的事件">配对完成、提交、字节、各片完成、目的端可读</td><td data-label="用来排除什么误判">把最后一片落后误认成D计算慢</td></tr><tr><td data-label="记录端">D端</td><td data-label="最少要有的事件">申请页、确认、开写、交付首编号、续写、取消和回收</td><td data-label="用来排除什么误判">拿到地址就算写端就绪</td></tr><tr><td data-label="记录端">成本与可靠性</td><td data-label="最少要有的事件">窗口、占机数、流量、达标数、拒绝、断流、重试次数</td><td data-label="用来排除什么误判">只算成功的快请求，漏掉失败和备用资源</td></tr></tbody></table></div>
+<p>每条用匿名请求号和尝试号关联。单机内用单调时钟算时长。跨机先确认时钟同步误差，没对齐就用同一观察端的往返时长和两侧各自的阶段耗时。相差3毫秒而时钟误差有5毫秒，不能据此断定网络倒退。</p>
+<h3>第四步，按问题安排对照</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>轮次</th><th>保持什么一样</th><th>只改什么</th><th>看到什么才继续</th></tr></thead><tbody><tr><td data-label="轮次">一</td><td data-label="保持什么一样">同一批输入、同一时序、冷缓存</td><td data-label="只改什么">混部、A读H写、H读A写</td><td data-label="看到什么才继续">逐条核对甲、乙、结束、错误和实际字节</td></tr><tr><td data-label="轮次">二</td><td data-label="保持什么一样">固定分工和同一批工单</td><td data-label="只改什么">只预热P、只预热D、双端预热</td><td data-label="看到什么才继续">把少算的时间和少传的字节分列</td></tr><tr><td data-label="轮次">三</td><td data-label="保持什么一样">固定冷热和长度分布</td><td data-label="只改什么">缩短到达间隔，再单独改变输出长度</td><td data-label="看到什么才继续">找出最先持续增长的队列和恢复所需时间</td></tr><tr><td data-label="轮次">四</td><td data-label="保持什么一样">相同服务目标和失败统计</td><td data-label="只改什么">隔离环境模拟交接失败，分别只留A或H提供服务</td><td data-label="看到什么才继续">不重复输出、无旧块污染、能拒绝超额请求并回收显存</td></tr></tbody></table></div>
+<p>按<a href="12-AI-Infra-Benchmark与性能评测实战/13-同机交替与配对实验.md">同机交替与配对实验</a>重复交替顺序，报告每轮差值和波动。给拒绝和中断保留分母。先约定全程达标率、最大停顿、失败率、单位成本和切回条件。任何一次发现跨请求串数据、重复输出或旧页仍被写入，先停止扩大试验范围。复核<a href="12-AI-Infra-Benchmark与性能评测实战/16-从容量复测到灰度回退.md">容量复测与灰度回退</a>再做决定。</p>
+<aside class="lab" id="lab-12"><small>动手实验　/　12</small><h3>用两次传输反推有效带宽</h3><p>两次测量分别搬256MiB和1GiB。改动耗时，判断这组读数能不能用同一条直线解释。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 相同路径两种载荷的时间差能消去什么？</h3><div class="options"><button>相同固定开销</button><button>队列中的随机波动</button></div><p hidden role="status"><strong></strong>还要多次复测，并用更多长度检查是否近似线性。</p></aside>
+<div class="next"><a href="#step-11">← 故障接管</a><a href="#review">下一步 · 复盘与面试 →</a></div></article>
+<article id="review"><h2>复盘与面试</h2>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>面试官追问</th><th>先拿哪一笔账回答</th><th>再追一步</th></tr></thead><tbody><tr><td data-label="面试官追问">P命中75%，为什么传输字节没降</td><td data-label="先拿哪一笔账回答">D可能一块都没有</td><td data-label="再追一步">即使有，连接器能否跳过并保护它</td></tr><tr><td data-label="面试官追问">两张卡各走一条高速链路，为什么还是慢</td><td data-label="先拿哪一笔账回答">512MiB的慢片要62.5毫秒</td><td data-label="再追一步">看每片最后就绪时间与PCIe路径</td></tr><tr><td data-label="面试官追问">换H读以后首字更快，为什么用户投诉</td><td data-label="先拿哪一笔账回答">第5条在等A1释放的87毫秒里，甲已经发了</td><td data-label="再追一步">把交付甲的策略固定再对比</td></tr><tr><td data-label="面试官追问">带宽加到40GiB/s还不够吗</td><td data-label="先拿哪一笔账回答">26.5毫秒已小于到达间隔32毫秒</td><td data-label="再追一步">四个写通道每轮需要155毫秒</td></tr><tr><td data-label="面试官追问">加载失败就重算，能保证不断流吗</td><td data-label="先拿哪一笔账回答">先问旧流已经交付几个词元</td><td data-label="再追一步">核对旧代次、接收页、采样状态和原时限</td></tr><tr><td data-label="面试官追问">最后选哪一个方案</td><td data-label="先拿哪一笔账回答">说出达标条数和每千条成本，再说额外网络费</td><td data-label="再追一步">备用机器从哪里来，坏掉一半还能接几条</td></tr></tbody></table></div>
+<p>交一份练习时，附上同一批请求的两种分工、最先超标的工单、一次只改一个条件的复算，以及一条明确的回退理由。接着做<a href="05-面试题收集/推理性能优化追问.md">推理性能优化追问</a>，下一篇读<a href="14-大模型推理平台架构/09-双机发布与故障回退.md">双机发布与故障回退</a>。<a href="02-知识点/转岗指南/README.md">回到转岗指南</a>。</p>
+<div class="next"><a href="#step-12">← 真机复测</a><a href="#route">回总图 ↑</a></div></article></main></div>
+<footer><a href="#top">回到开头 ↑</a><a href="AI-Infra从零转岗学习指南.html">回到转岗指南 →</a></footer></div>
+<script>
+'use strict';
+for(const figure of document.querySelectorAll('figure')){
+  const button=figure.querySelector('button'),picture=figure.querySelector('.picture'),hint=figure.querySelector('span');
+  function toggle(){
+    const open=picture.classList.toggle('open');
+    button.setAttribute('aria-expanded',String(open));
+    button.textContent=open?'收起原图':'放大原图';
+    hint.hidden=!open;
+    picture.scrollLeft=picture.scrollTop=0;
+  }
+  button.addEventListener('click',toggle);
+  picture.querySelector('img').addEventListener('click',toggle);
+}
+
+function add(parent,tag,txt,cls){
+  const node=document.createElement(tag);
+  if(txt)node.textContent=txt;
+  if(cls)node.className=cls;
+  parent.append(node);
+  return node;
+}
+const work=lab=>lab.querySelector('.work'), out=lab=>lab.querySelector('output');
+const view=lab=>add(work(lab),'div');
+function range(lab,label,min,max,value,step,unit){
+  const parent=add(work(lab),'label',label);
+  const num=add(parent,'span');
+  const r=add(parent,'input');
+  Object.assign(r,{type:'range',min,max,step,value});
+  r.setAttribute('aria-label',label);
+  function update(){
+    num.textContent=r.value+unit;
+    r.setAttribute('aria-valuetext',num.textContent);
+  }
+  r.addEventListener('input',update);
+  update();
+  return r;
+}
+function choices(lab,entries,initial,onSelect){
+  const group=add(work(lab),'div','','options');
+  const select=key=>Array.from(group.children).forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.key===key)));
+  for(const [key,title] of entries){
+    const btn=add(group,'button',title);
+    btn.dataset.key=key;
+    btn.onclick=()=>{select(key);onSelect(key)};
+  }
+  select(initial);
+}
+function bars(box,rows,max){
+  box.replaceChildren();
+  for(const [name,value,label] of rows){
+    const row=add(box,'div','','pair');
+    add(row,'span',name);
+    const scale=add(row,'meter');
+    scale.max=max;scale.value=value;scale.setAttribute('aria-label',name+label);
+    add(row,'strong',String(label));
+  }
+}
+function player(lab,control,delay,increment){
+  const controls=add(work(lab),'div','','options');
+  const play=add(controls,'button','播放');
+  let clock;
+  function move(v){
+    control.value=v;
+    control.dispatchEvent(new Event('input'));
+  }
+  function stop(){
+    clearInterval(clock);clock=null;play.textContent='播放';
+  }
+  function tick(){
+    move(+control.value+increment);
+    if(+control.value>=+control.max)stop();
+  }
+  play.onclick=()=>{
+    if(clock){stop();return}
+    if(+control.value>=+control.max)move(+control.min);
+    play.textContent='暂停';
+    clock=setInterval(tick,delay);
+  };
+  add(controls,'button','前进一步').onclick=()=>{stop();tick()};
+  add(controls,'button','回到起点').onclick=()=>{stop();move(+control.min)};
+  document.addEventListener('visibilitychange',stop);
+  window.addEventListener('hashchange',stop);
+  control.addEventListener('pointerdown',stop);
+  return stop;
+}
+
+
+// 单向共享链路＋每个TP2副本一条服务通道。所有时长用毫秒，载荷用MiB。
+const PD=(()=>{
+ const base={n:32,interval:32,input:8192,output:32,bw:24,hit:0,hold:false,skip:true,
+   aP:128,hP:80,aD:9,hD:5,aPrice:36,hPrice:72,tariff:0,setup:1.5};
+ const names={mix:'两机混部',ah:'A读 H写',ha:'H读 A写',a:'仅A混部',h:'仅H混部'};
+ const q=(xs,f=.95)=>[...xs].sort((a,b)=>a-b)[Math.ceil(xs.length*f)-1];
+ const cost=(t,a,h,gb,fee)=>t*(a+h)/3600000+gb*fee;
+ const wire=(mib,bw,setup=1.5)=>setup+mib*1000/(1024*bw);
+ const pageCount=(len,hit)=>Math.floor(len*hit/100/16);
+ const kv=(len,hit,skip=true)=>2*(Math.ceil(len/16)-(skip?pageCount(len,hit):0));
+ const pool=machine=>Array.from({length:4},(_,i)=>({id:machine.toUpperCase()+(i+1),machine,free:0}));
+ const next=xs=>xs.reduce((a,b)=>a.free<=b.free?a:b);
+ function run(mode,opts={}){
+   const c={...base,...opts};
+   if(!Object.hasOwn(names,mode)||c.n<1||c.input<16||c.input%16||c.hit<0||c.hit>=100||
+      c.output<2||c.bw<=0||c.interval<0)throw Error('检查实验参数');
+   const split=mode==='ah'||mode==='ha',one=mode==='a'||mode==='h';
+   const main=pool(mode==='mix'?'a':mode[0]);
+   const readers=mode==='mix'?[...main,...pool('h')]:main;
+   const writers=split?pool(mode[1]):readers;
+   const payload=split?kv(c.input,c.hit,c.skip):0;
+   const localTokens=split?0:pageCount(c.input,c.hit)*16;
+   let free=0;
+   const rows=[];
+   for(let i=0;i<c.n;i++){
+     const at=c.interval*i;
+     // 分离时P池同构、按最早空闲分配，等长输入保证提交顺序就是P完成顺序。
+     const p=next(readers),ps=Math.max(at,p.free);
+     const pe=ps+c[p.machine+'P']*(c.input-localTokens)/8192;
+     const xs=split?Math.max(pe,free):pe;
+     const xe=split?xs+wire(payload,c.bw,c.setup):pe;
+     if(split)free=xe;
+     const d=split?next(writers):p,ds=Math.max(xe,d.free);
+     const step=c[d.machine+'D'],second=ds+step,end=ds+(c.output-1)*step;
+     p.free=pe;d.free=end;
+     const first=c.hold?ds:pe;
+     const ttft=first-at,gap=second-first,e2e=end-at;
+     const ok=ttft<=220+1e-8&&gap<=65+1e-8&&e2e<=600+1e-8;
+     rows.push({id:i+1,at,p:p.id,ps,pe,xs,xe,d:d.id,ds,first,second,end,ttft,gap,e2e,ok});
+   }
+   const wall=Math.max(...rows.map(x=>x.end)),pass=rows.filter(x=>x.ok).length;
+   const gib=payload*c.n/1024;
+   const money=cost(wall,mode==='h'?0:c.aPrice,mode==='a'?0:c.hPrice,gib,c.tariff);
+   const stat=k=>q(rows.map(r=>r[k]));
+   return {mode,c,rows,wall,pass,gib,payload,money,rate:1000*c.n/wall,good:1000*pass/wall,
+    unit:pass?1000*money/pass:null,ttft:stat('ttft'),gap:stat('gap'),e2e:stat('e2e'),
+    net:split?c.n*wire(payload,c.bw,c.setup)/wall:0,split,one};
+ }
+ function compare(c){return Object.keys(names).map(mode=>run(mode,c))}
+ function recovery({when=120,standby=80,limit=600,hold=false,verified=false}={}){
+   // 丢失D端时，先封住旧尝试的输出，再用隔离的备用实例重算。无跨尝试状态时不能续流。
+   const r=run('ah',{n:1,hold}).rows[0];
+   const times=[r.first,...Array.from({length:31},(_,i)=>r.second+i*5)];
+   const visible=times.filter(t=>t<=when).length;
+   if(visible===32)return {state:'done',visible,end:r.end,r};
+   if(visible&&!verified)return {state:'stop',visible,end:when,r};
+   const start=when+standby,gen=start+80+visible*5;
+   const end=gen+(31-visible)*5;
+   return {state:end<=limit?'ok':'late',visible,start,gen,end,r};
+ }
+ return {base,names,wire,kv,pageCount,run,compare,q,cost,recovery};
+})();
+
+(()=>{
+const el=id=>document.getElementById(id),lab=n=>el('lab-'+n);
+const fmt=(n,d=3)=>n==null?'—':String(+n.toFixed(d)), ms=n=>fmt(n)+'毫秒';
+const show=(l,s)=>out(l).textContent=s;
+const note=(e,s,cls='note')=>add(e,'div',s,cls);
+const def={...PD.base,interval:48};
+const node=id=>id[0]==='A'?'A100':'H200';
+function cards(e,items){
+ const box=add(e,'div','','metrics');
+ for(const [name,val] of items){
+   const cell=add(box,'div');add(cell,'span',name);add(cell,'strong',String(val));
+ }
+}
+function legend(e,items){
+ const box=add(e,'div','','key');
+ for(const [name,cls] of items)add(box,'span',name,cls);
+}
+function stripe(e,data,max){
+ const track=add(e,'div','','strip08');
+ for(const [v,cls] of data)add(track,'span','',cls).style.width=100*v/max+'%';
+}
+function log(e,data){
+ const b=add(e,'div','','ledger');
+ for(const [title,s] of data){
+   const row=add(b,'div');add(row,'strong',title);add(row,'span',s);
+ }
+}
+function track(e,name,parts,max,last,t=null){
+ const row=add(e,'div','','trackrow');add(row,'span',name);
+ const bar=add(row,'div','','rail');
+ for(const [a,b,cls] of parts){
+   if(b<=a)continue;
+   const fill=add(bar,'i','',cls);
+   Object.assign(fill.style,{left:a*100/max+'%',width:(b-a)*100/max+'%'});
+   fill.title=ms(a)+' → '+ms(b);
+ }
+ if(t!=null){
+   const edge=Math.min(t/max,1)*100+'%';
+   add(bar,'em').style.left=edge;add(bar,'u').style.left=edge;
+ }
+ add(row,'span',String(last));return bar;
+}
+function line(r,origin=0){
+ const a=[r.at,r.ps,r.pe,r.xs,r.xe,r.ds,r.end].map(x=>x-origin);
+ return ['wt','pf','wt','net','wt','dc'].map((c,i)=>[a[i],a[i+1],c]);
+}
+const colors=[['等待','wt'],['读输入','pf'],['传KV','net'],['继续写','dc']];
+function stage(r,t){
+ return t<r.at?'尚未到达':t<r.ps?'等P':t<r.pe?'正在读':t<r.xs?'等链路':t<r.xe?'正在交接':t<r.ds?'等D':t<r.end?'正在写':'回答完成';
+}
+function on(rs,draw){for(const r of rs)r.addEventListener('input',draw);draw()}
+function set(r,v){r.value=v;r.dispatchEvent(new Event('input'))}
+function boxes(e,device,role,cls){
+ const box=add(e,'div','','server '+cls);add(box,'strong',device);add(box,'span',role);
+ const slots=add(box,'div','','slots');
+ for(let i=1;i<=4;i++){
+   const pair=add(slots,'span');pair.title='第'+i+'组 · TP2';
+   add(pair,'i');add(pair,'i');
+ }
+}
+function bridge(e,r){
+ const b=add(e,'div','','bridge');
+ boxes(b,node(r.p),'读 · P','pf');const path=add(b,'div','','path');
+ add(path,'span','1 GiB');add(path,'i');add(path,'small','43.167 ms');
+ boxes(b,node(r.d),'写 · D','dc');
+}
+{
+ const btn=el('swap');
+ function draw(){
+   const flip=btn.getAttribute('aria-pressed')==='true',box=el('glance');
+   const r=PD.run(flip?'ah':'ha',def).rows[4];
+   box.replaceChildren();bridge(box,r);
+   legend(box,colors);
+   track(box,'05',line(r,r.at),500,fmt(r.e2e,1));
+   const ticks=add(box,'div','','callouts');
+   for(const [n,v] of [['甲',r.ttft],['乙',r.second-r.at],['答完',r.e2e]])add(ticks,'span',n+' '+ms(v));
+   el('mini-score').textContent='甲到乙 '+ms(r.gap);
+   el('explain').textContent=flip?'A100多读了48毫秒。H200在数据到达前已经空闲，顾客反而早43毫秒看见乙。':'H200先读完了。等数据到了A100，第1条还要写87毫秒。点一下交换两机分工。';
+ }
+ btn.onclick=()=>{btn.setAttribute('aria-pressed',String(btn.getAttribute('aria-pressed')!=='true'));draw()};draw();
+}
+{
+ const l=lab(1);choices(l,Object.entries(PD.names).slice(0,3),'mix',draw);
+ const e=view(l);e.className='twins';
+ function draw(m){
+   e.replaceChildren();
+   for(const [k,h] of [['a','A100'],['h','H200']]){
+     const both=m==='mix',p=m[0]===k;
+     boxes(e,h,both?'四组读写':p?'四组读':'四组写',both?'pairtone':p?'pf':'dc');
+   }
+   show(l,m==='mix'?'八组都能接完整工单。正在写的组还不能读新单。':'四读四写。只剩长回答时，四个读通道会闲下来。');
+ }
+ draw('mix');
+}
+{
+ const l=lab(2),t=range(l,'从到达到现在',0,160,130,1,'毫秒');player(l,t,100,2);
+ const e=view(l);
+ on([t],()=>{
+   const v=+t.value,edge=100+PD.wire(1024,24),rows=[['混部',118,130],['先发',100,edge+12],['后发',edge,edge+12]];
+   e.replaceChildren();legend(e,[['等甲','pf'],['甲到乙','dc']]);
+   for(const [n,a,b] of rows)track(e,n,[[0,a,'pf'],[a,b,'dc']],160,v<a?'未发':v<b?'甲':'甲乙',v);
+   show(l,v<100?'还没人开口。':v<118?'先发甲的顾客最早看见第一个编号。':v<130?'混部也发了甲，拆开的两组仍在交接。':v<edge?'混部已到乙，后发的一组还没开口。':v<edge+12?'两种交付都已发甲，接下来都要等同一次计算。':'三组都到了乙。等D就绪只改变了甲的交付时刻。');
+ });
+}
+{
+ const l=lab(3),len=range(l,'输入位置',16,16384,8192,16,'个');
+ let tp=2;choices(l,[['2','D端TP2'],['4','D端TP4'],['8','D端TP8']],'2',k=>{tp=+k;draw()});
+ const e=view(l);
+ function draw(){
+   const size=PD.kv(+len.value,0);e.replaceChildren();
+   cards(e,[['逻辑整块数',+len.value/16],['整份MiB',size],['D每卡MiB',size/tp]]);
+   for(const [name,count] of [['P',2],['D',tp]]){
+     const row=add(e,'div','','headrow');
+     for(let i=0;i<count;i++){
+       const item=add(row,'div','',i<count/2?'pf':'dc');
+       add(item,'strong',name+i);const heads=add(item,'div');
+       for(let j=1;j<=8/count;j++)add(heads,'span',String(i*8/count+j));
+     }
+   }
+   show(l,'小格是KV头编号。P0的头1～4分给'+tp/2+'张D卡，P1同理。总字节数保持不变，实际支持与否另查。');
+ }
+ on([len],draw);
+}
+{
+ const l=lab(4),p=range(l,'P有的前缀',0,75,75,25,'%'),d=range(l,'D有的前缀',0,75,0,25,'%');
+ let skip=true;choices(l,[['y','跳过已有块'],['n','仍然全传']],'y',k=>{skip=k==='y';draw()});
+ const e=view(l);
+ function draw(){
+   const mib=PD.kv(8192,+d.value,skip),left=8192*(1-p.value/100);
+   e.replaceChildren();legend(e,[['P新读','pf'],['D已有','dc'],['实际要传','net']]);
+   for(const [name,a,b,c] of [['读',left,8192,'pf'],['已有',d.value*10.24,1024,'dc'],['搬',mib,1024,'net']])track(e,name,[[0,a,c]],b,fmt(a));
+   show(l,'P新读'+left+'个位置。D已有'+fmt(d.value*10.24)+'MiB。跨机仍需传'+mib+'MiB，耗时'+ms(PD.wire(mib,24))+'。');
+ }
+ on([p,d],draw);
+}
+{
+ const l=lab(5),b=range(l,'第二路带宽',4,24,8,1,' GiB/s'),t=range(l,'交接时钟',0,128,35,1,'毫秒');
+ player(l,t,95,1);const e=view(l);
+ on([b,t],()=>{
+   e.replaceChildren();const v=+t.value,times=[16,+b.value].map(x=>PD.wire(512,x));
+   legend(e,[['准备','wt'],['传输','net']]);
+   times.forEach((x,i)=>track(e,'片'+(i+1),[[0,1.5,'wt'],[1.5,x,'net']],128,fmt(x,2),v));
+   const total=Math.max(...times);
+   cards(e,[['已抵达',times.filter(x=>x<=v).length+' / 2'],['拿齐需时',ms(total)],['仍需等待',ms(Math.max(0,total-v))]]);
+   show(l,v<total?'还有片未到。单片完成不能解锁整块读取。':'都已送达。核对代次、分片和可见性同步完成后才可读。');
+ });
+}
+{
+ const l=lab(6),a=range(l,'到达间隔',16,48,32,4,'毫秒'),t=range(l,'统一时钟',0,280,200,1,'毫秒');
+ player(l,t,80,3);const e=view(l);
+ on([a,t],()=>{
+   const rows=PD.run('ah',{n:3,output:2,interval:+a.value}).rows;
+   e.replaceChildren();legend(e,colors);
+   for(const r of rows)track(e,'单'+r.id,line(r),280,+t.value>=r.second?'甲乙':+t.value>=r.first?'甲':'未发',+t.value);
+   show(l,'第3条此刻'+stage(rows[2],+t.value)+'。整次回放中，它等链路'+ms(rows[2].xs-rows[2].pe)+'，甲乙间隔'+ms(rows[2].gap)+'。');
+ });
+}
+{
+ const l=lab(7),t=range(l,'热副本剩余工作',0,96,60,1,'毫秒');let reserve=true;
+ choices(l,[['y','有独立接收页'],['n','写完才接收']],'y',k=>{reserve=k==='y';draw()});const e=view(l);
+ function draw(){
+   const eta=[];e.replaceChildren();legend(e,[['先等空页','wt'],['交接','net'],['等解码','rp'],['写一步','dc']]);
+   for(const [name,busy,mib] of [['热',+t.value,256],['冷',8,1024]]){
+     const a=reserve?0:busy,b=a+PD.wire(mib,24),c=Math.max(b,busy);
+     track(e,name,[[0,a,'wt'],[a,b,'net'],[b,c,'rp'],[c,c+5,'dc']],120,fmt(c+5,2));eta.push(c+5);
+   }
+   show(l,'乙到达用时，热副本'+ms(eta[0])+'，冷副本'+ms(eta[1])+'。'+(eta[0]<eta[1]?'选热副本。':'选冷副本。'));
+ }
+ on([t],draw);
+}
+{
+ const l=lab(8),t=range(l,'交接步骤',1,5,1,1,' / 5');player(l,t,2300,1);const e=view(l);
+ const rows=[
+ ['入口配对','先向P请求一个词元。','把同一配对号交给两端。'],
+ ['定位缓存','代理取回传输参数并交给D。','D预分配接收页，P准备源数据。'],
+ ['交接','D发起拉取，等待远端块可用。','P交出KV和含首编号的元数据。'],
+ ['得到甲','普通全命中时D也要为采样补算末位。','D核对交接，取出P选的甲。'],
+ ['客户端','代理转发D响应，随后继续写。','D侧响应流发出内容并继续写。']
+ ];
+ on([t],()=>{
+   e.replaceChildren();const i=+t.value-1;stripe(e,[[i+1,'pf']],5);
+   log(e,[['第'+(i+1)+'步',rows[i][0]],['vLLM',rows[i][1]],['SGLang',rows[i][2]]]);
+   show(l,['一个等P的返回，一个让两侧按编号会合。','接收许可和远端描述都属于控制信息。','传输未完成，不能提前宣布缓存可读。','看到甲在P算过，还要追到它是否被D采用。','两路最终都可以从D转发给客户，内部路径不同。'][i]);
+ });
+}
+{
+ const l=lab(9),w=work(l);
+ let mode='ha',id=5,opt={...def},results,focus,r;
+ const buttons={},inputs={};
+ const presets=add(w,'div','','options');
+ for(const [title,patch,m,i] of [['恢复课堂起点',{},'ha',5],['网络排队',{interval:32},'ah',3],['写端积压',{interval:32,bw:40},'ah',5],['手册已热',{interval:32,hit:75},'ah',5],['短回答',{output:8},'a',1]]){
+   add(presets,'button',title).onclick=()=>{
+     opt={...def,...patch};mode=m;id=i;resetting=true;
+     for(const [k,slider] of Object.entries(inputs))set(slider,opt[k]);
+     resetting=false;
+     calculate();
+   };
+ }
+ function fields(parent,defs){
+   const grid=add(parent,'div','','controlset');
+   for(const [k,label,min,max,step,unit] of defs){
+     const slider=range(l,label,min,max,opt[k],step,unit);
+     grid.append(slider.parentNode);
+     inputs[k]=slider;
+     slider.oninput=()=>{if(resetting)return;opt[k]=+slider.value;calculate()};
+   }
+ }
+ let resetting=false;
+ fields(w,[['n','工单数',1,64,1,'条'],['interval','到达间隔',0,96,4,'毫秒'],['input','输入长度',1024,16384,1024,'个'],['output','输出长度',2,128,1,'个'],['bw','有效带宽',4,64,1,' GiB/s'],['hit','可用前缀',0,75,25,'%']]);
+ function toggle(k,a,b){
+   const opts=add(w,'div','','options');
+   buttons[k]=[a,b].map((name,i)=>{
+     const btn=add(opts,'button',name);
+     btn.onclick=()=>{opt[k]=!!i;calculate()};return btn;
+   });
+ }
+ toggle('skip','仍然全传','跳过已有块');toggle('hold','先发甲','等D就绪');
+ const detail=add(w,'details');add(detail,'summary','校准时间与价格 · 两台各四组TP2');
+ fields(detail,[['aP','A读8192个',20,400,1,'毫秒'],['hP','H读8192个',20,400,1,'毫秒'],['aD','A写一步',1,30,.5,'毫秒'],['hD','H写一步',1,30,.5,'毫秒'],['setup','固定交接',0,10,.5,'毫秒'],['tariff','流量单价',0,.02,.0001,'元/GiB'],['aPrice','A整机',0,240,1,'元/时'],['hPrice','H整机',0,240,1,'元/时']]);
+ note(detail,'时间和价格均为假设。P端固定冷。分离时前缀只作用于D接收，混部时减少本地预填充。每张卡每块1MiB。');
+ note(w,'点一行换分工。前三个时间列为P95，单位毫秒。达标要求首字≤220、甲乙间隔≤65、全程≤600。');
+ const table=view(l);table.className='bench';
+ const overview=view(l),summary=note(w,'','hint');
+ note(w,'选择工单查看时间线。绿色通过，橙色超标，深色边框标出当前工单。');
+ const matrix=add(w,'div','','matrix'),title=add(w,'strong'),gantt=add(w,'div','','tape');
+ const t=range(l,'从本单到达起',0,500,0,1,'毫秒');
+ const controls=add(w,'div','','options'),play=add(controls,'button','播放');
+ let timer;
+ function stop(){clearInterval(timer);timer=null;play.textContent='播放'}
+ play.onclick=()=>{
+   if(timer){stop();return}
+   if(+t.value>=+t.max)set(t,0);
+   play.textContent='暂停';
+   timer=setInterval(()=>{
+     set(t,+t.value+Math.ceil(+t.max/90));
+     if(+t.value>=+t.max)stop();
+   },70);
+ };
+ add(controls,'button','前进一步').onclick=()=>{stop();set(t,+t.value+1)};
+ add(controls,'button','回到起点').onclick=()=>{stop();set(t,0)};
+ t.addEventListener('pointerdown',stop);
+ window.addEventListener('hashchange',stop);
+ document.addEventListener('visibilitychange',stop);
+ const phase=note(w,'','hint'),durations=view(l);
+ const save=add(w,'div','','options'),baseline=note(w,'');
+ let frozen;
+ add(save,'button','记住当前结果').onclick=()=>{frozen=focus;compare()};
+ add(save,'button','清除对照').onclick=()=>{frozen=null;compare()};
+ function compare(){
+   if(!frozen){baseline.textContent='仅在此页面暂存，修改一项后可对照两轮结果。';return}
+   const delta=Object.keys(inputs).filter(k=>frozen.c[k]!==opt[k]).map(k=>inputs[k].getAttribute('aria-label')+' '+frozen.c[k]+' → '+opt[k]);
+   if(frozen.c.skip!==opt.skip)delta.push('跳过已有块开关变化');
+   if(frozen.c.hold!==opt.hold)delta.push('交付时机变化');
+   baseline.textContent='上次 '+PD.names[frozen.mode]+'，达标 '+frozen.pass+'/'+frozen.c.n+'，甲乙P95 '+ms(frozen.gap)+'，每千条 '+fmt(frozen.unit)+'元。现在 '+PD.names[mode]+'，达标 '+focus.pass+'/'+opt.n+'，甲乙P95 '+ms(focus.gap)+'，每千条 '+fmt(focus.unit)+'元。'+(delta.length?delta.join('，'):'条件相同。');
+ }
+ const titles=['分工','首字','甲乙','全程','达标','条/秒','元/千条'];
+ function renderBoard(){
+   table.replaceChildren();
+   const head=add(table,'div');titles.forEach(n=>add(head,'span',n));
+   for(const x of results){
+     const row=add(table,'button');
+     row.setAttribute('aria-pressed',String(mode===x.mode));
+     row.onclick=()=>{mode=x.mode;choose()};
+     const values=[PD.names[x.mode],fmt(x.ttft,1),fmt(x.gap,1),fmt(x.e2e,1),x.pass+'/'+opt.n,fmt(x.good),fmt(x.unit)];
+     values.forEach((s,i)=>add(row,'span',s).dataset.col=titles[i]);
+     row.setAttribute('aria-label',values.map((v,i)=>titles[i]+v).join('，'));
+   }
+ }
+ function calculate(){
+   for(const [k,list] of Object.entries(buttons))list.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===+opt[k])));
+   results=PD.compare(opt);id=Math.min(id,opt.n);choose();
+ }
+ function choose(){
+   focus=results.find(x=>x.mode===mode);
+   renderBoard();overview.replaceChildren();
+   cards(overview,[['每单交接',focus.payload+' MiB'],['总传输',fmt(focus.gib)+' GiB'],['本批费用',fmt(focus.money,5)+'元'],['全部条/秒',fmt(focus.rate)],['达标条/秒',fmt(focus.good)],['路径忙碌',fmt(focus.net*100,1)+'%']]);
+   const late=focus.rows.find(x=>!x.ok);
+   summary.textContent=PD.names[mode]+' · 从0到'+ms(focus.wall)+'。'+(late?'最早编号的超标工单是第'+late.id+'条。':'全批按时答完。')+(focus.unit==null?'没有达标请求，单位成本无定义。':'')+' 路径忙碌比例含交接准备。';
+   matrix.replaceChildren();
+   for(const x of focus.rows){
+     const b=add(matrix,'button',String(x.id),x.ok?'filled':'pending');
+     b.setAttribute('aria-label','工单'+x.id+(x.ok?'达标':'超标'));b.onclick=()=>{id=x.id;select()};
+   }
+   select();compare();
+ }
+ function select(){
+   stop();r=focus.rows[id-1];
+   Array.from(matrix.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===id)));
+   title.textContent='第'+id+'条 · '+r.p+(focus.split?' → '+r.d:' 本地读写')+' · '+(r.ok?'达标':'超标');
+   durations.replaceChildren();
+   const rows=[['绝对时间','从第1条到达起，单位毫秒'],['到达',fmt(r.at)],['P读',fmt(r.ps)+' → '+fmt(r.pe)+'，先等'+ms(r.ps-r.at)]];
+   if(focus.split)rows.push(['交接',fmt(r.xs)+' → '+fmt(r.xe)+'，等网络'+ms(r.xs-r.pe)+'，传输含准备'+ms(r.xe-r.xs)]);
+   rows.push(['D写',fmt(r.ds)+' → '+fmt(r.end)+'，等写端'+ms(r.ds-r.xe)],['交付','甲 '+fmt(r.first)+'，乙 '+fmt(r.second)+'，结束 '+fmt(r.end)]);
+   log(durations,rows);
+   const misses=['首字','甲乙间隔','全程'].filter((_,i)=>[r.ttft,r.gap,r.e2e][i]>[220,65,600][i]+1e-8);
+   show(l,'首字'+ms(r.ttft)+'，甲乙间隔'+ms(r.gap)+'，全程'+ms(r.e2e)+'。'+(misses.length?misses.join('、')+'超标。':'三项均在时限内。'));
+   t.max=Math.ceil(r.e2e);set(t,t.max);
+ }
+ function paint(){
+   const v=+t.value,now=r.at+v;
+   const prev=focus.rows.slice(Math.max(0,id-5),id);
+   // 尽量同时看见前一位占用同一写通道的请求。
+   const before=focus.rows.slice(0,id-1).reverse().find(x=>x.d===r.d);
+   if(before&&!prev.includes(before))prev.unshift(before);
+   const origin=prev[0].at,max=Math.max(...prev.map(x=>x.end))-origin;
+   gantt.replaceChildren();legend(gantt,colors);
+   for(const x of prev)track(gantt,'#'+x.id,line(x,origin),max,x.d,now-origin);
+   const axis=add(gantt,'div','','ticks');
+   add(axis,'span',ms(origin));add(axis,'span','同一时钟 · 右侧为写端');add(axis,'span',ms(max+origin));
+   const delivered=now<r.first?'还没发甲':now<r.second?'已发甲，等乙':'甲乙都已发';
+   phase.textContent='第'+id+'条 · '+ms(now)+'时'+stage(r,now)+'，'+delivered+'。'+(before?'同一写端上次在'+ms(before.end)+'释放。':'本批第一次使用这个写端。');
+ }
+ t.oninput=paint;
+ // 缩放回放速度，保留逐毫秒拖动。
+ const speed=controls;
+ add(speed,'button','跳到甲').onclick=()=>{stop();set(t,Math.ceil(r.ttft))};
+ add(speed,'button','跳到乙').onclick=()=>{stop();set(t,Math.ceil(r.second-r.at))};
+
+ calculate();
+}
+{
+ const l=lab(10),len=range(l,'本轮输出',2,64,32,1,'个'),fee=range(l,'每GiB额外费用',0,.005,0,.0001,'元');
+ let fixed=false;choices(l,[['n','闲机可释放'],['y','两台都计费']],'n',k=>{fixed=k==='y';draw()});const e=view(l);
+ function draw(){
+   const rows=PD.compare({...def,output:+len.value,tariff:+fee.value}).map(x=>{
+     const raw=fixed?PD.cost(x.wall,36,72,x.gib,0):x.money-x.gib*fee.value;
+     return {...x,compute:x.pass?1000*raw/x.pass:0,netFee:x.pass?1000*x.gib*fee.value/x.pass:0,price:x.pass?1000*(raw+x.gib*fee.value)/x.pass:null};
+   });
+   const max=Math.max(.001,...rows.map(x=>x.price||0));
+   e.replaceChildren();legend(e,[['整机费用','pf'],['流量费用','net']]);
+   for(const x of rows){
+     note(e,PD.names[x.mode]+' · 达标 '+x.pass+'/32 · '+(x.pass?fmt(x.price)+'元/千条':'单位成本无定义'));
+     stripe(e,[[x.compute,'pf'],[x.netFee,'net']],max);
+   }
+   const best=rows.filter(x=>x.pass===32).sort((a,b)=>a.price-b.price)[0];
+   show(l,best?'只比较全批达标的分工，最低为'+PD.names[best.mode]+'，每千条约'+fmt(best.price)+'元。':'没有方案全批达标，先查瓶颈，再比较成本。');
+ }
+ on([len,fee],draw);
+}
+{
+ const l=lab(11),t=range(l,'在何时切断D端',0,340,140,1,'毫秒'),s=range(l,'切换耗时',0,240,80,5,'毫秒');
+ let hold=false,verified=false;
+ choices(l,[['n','先发甲'],['y','等D就绪']],'n',k=>{hold=k==='y';draw()});
+ choices(l,[['n','无法核验交付状态'],['y','已核验，可续写']],'n',k=>{verified=k==='y';draw()});
+ const e=view(l);
+ function draw(){
+   const when=+t.value,x=PD.recovery({when,standby:+s.value,hold,verified}),r=x.r;
+   e.replaceChildren();const blocked=x.state==='stop',done=x.state==='done';
+   const max=Math.max(650,x.end),segments=[[0,Math.min(when,r.end),'pf']];
+   if(!blocked&&!done)segments.push([when,x.start,'wt'],[x.start,x.start+80,'net'],[x.start+80,x.gen,'rp'],[x.gen,x.end,'dc']);
+   legend(e,[['原请求','pf'],['切换','wt'],['重读','net'],['喂回已发编号','rp'],['新输出','dc']]);
+   track(e,'正常',[[0,r.end,'pf']],max,fmt(r.end,1));track(e,'实际',segments,max,blocked?'中断':fmt(x.end,1));
+   const next=done||blocked?'—':ms(x.gen);
+   cards(e,[['切断前已发',x.visible+'个'],['下次发出',next],['完成',blocked?'未完成':ms(x.end)]]);
+   if(done||blocked){show(l,done?'切断时已经答完，不需要重试。':'先阻止旧流继续发送。已见内容的边界或采样状态无法确认，明确中断，避免重复开头。');return}
+   const last=x.visible>1?r.second+5*(x.visible-2):r.first;
+   const wait=x.visible?x.gen-last:x.gen;
+   const reasons=[];
+   if((x.visible?r.first:x.gen)>220)reasons.push('首字晚');
+   if(x.visible&&wait>65)reasons.push(x.visible===1?'甲乙超时':'中途停顿超过65毫秒');
+   if(x.end>600)reasons.push('全程超时');
+   show(l,(x.visible?'抑制前'+x.visible+'个编号，距上一次交付':'冷重算，到首字')+'等了'+ms(wait)+'。'+(reasons.join('，')||'本次恢复满足时限')+'。假定独立备用H实例就绪，额外检查中途最长间隔。');
+ }
+ on([s,t],draw);
+}
+{
+ const l=lab(12),a=range(l,'256MiB耗时',1,70,14,.5,'毫秒'),b=range(l,'1GiB耗时',5,160,51.5,.5,'毫秒');const e=view(l);
+ on([a,b],()=>{
+   const delta=b.value-a.value,rate=750/delta,setup=a.value-delta/3;
+   e.replaceChildren();
+   if(delta<=0||setup<0){
+     show(l,delta<=0?'大载荷没有多花时间。先核对计时、命中、重叠与队列。':'拟合出了负的固定开销。检查并发或路径变化，换更多大小复测。');return;
+   }
+   legend(e,[['固定耗时','wt'],['净传输','net']]);
+   for(const [name,val] of [['256',+a.value],['512',setup+delta*2/3],['1024',+b.value]])track(e,name,[[0,setup,'wt'],[setup,val,'net']],+b.value,fmt(val,2));
+   cards(e,[['有效GiB/s',fmt(rate)],['固定耗时',ms(setup)],['预测512MiB',ms(setup+delta*2/3)]]);
+   show(l,'用512MiB另测一次，对照中间那条预测。再按A到H、H到A和并发数量分别校准。');
+ });
+}
+})();
+
+for(const quiz of document.querySelectorAll('.quiz')){
+  const buttons=quiz.querySelectorAll('button'),msg=quiz.querySelector('p');
+  buttons.forEach((button,i)=>button.onclick=()=>{
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===button)));
+    const ok=i===Number(quiz.dataset.correct);
+    msg.classList.toggle('good',ok);
+    msg.querySelector('strong').textContent=ok?'答对了。':'再想一步。';
+    msg.hidden=false;
+  });
+}
+for(const pre of document.querySelectorAll('pre')){
+  const btn=document.createElement('button');
+  btn.textContent='复制代码';btn.className='copy';pre.before(btn);
+  btn.onclick=async()=>{
+    try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='已复制'}
+    catch{
+      const range=document.createRange();range.selectNodeContents(pre);
+      const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+      btn.textContent='已选中，请按系统快捷键复制';
+    }
+  };
+}
+const chapters=[...document.querySelectorAll('article')],links=[...document.querySelectorAll('nav a')];
+function mark(){
+  const n=Math.max(0,chapters.filter(el=>el.getBoundingClientRect().top<=window.innerHeight*.27).length-1);
+  links.forEach((a,i)=>{
+    if(i===n&&!a.hasAttribute('aria-current')){
+      a.setAttribute('aria-current','location');
+      const nav=a.parentNode;
+      if(nav.scrollHeight>nav.clientHeight)nav.scrollTop=Math.max(0,a.offsetTop-nav.clientHeight/2);
+      if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,a.offsetLeft-nav.clientWidth/2);
+    }
+    if(i!==n)a.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('resize',mark);
+mark();
+
+</script></body></html>
