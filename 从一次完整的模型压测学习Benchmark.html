@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专题05｜从一次完整的模型压测学习AI Infra Benchmark</title>
+<style>
+:root{--ink:#132f32;--sub:#4a6263;--sea:#00665e;--sun:#f0b965;--line:#d3dfd9;--paper:#faf9f4}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{font:17px/1.93 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#89b4a7}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,input:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #c27623;outline-offset:3px}
+.wrap{width:min(1240px,94%);margin:auto}
+header{display:flex;align-items:center;gap:20px;justify-content:space-between;min-height:68px;font-size:14px}
+header a,nav a,.next a,.quick a{text-decoration:none}
+header b{font:700 18px/1.3 system-ui;letter-spacing:.04em}
+header span{font-weight:500;font-size:14px;border-left:1px solid var(--line);padding-left:16px;margin-left:16px}
+header div{display:flex;gap:21px;flex-wrap:wrap}
+.hero{border-radius:14px;background:#133d3e;color:#fbfcf9;display:grid;grid-template-columns:1.45fr 1fr;gap:48px;padding:38px 46px 40px}
+.hero small{font:600 13px/1.3 system-ui;letter-spacing:.1em;color:#a6dbcb}
+h1,h2,h3{line-height:1.4;text-wrap:pretty}
+h1{font-size:clamp(32px,3.3vw,50px);margin:14px 0 21px;font-weight:760;letter-spacing:-.035em}
+h1 span{color:#ffcd7b}
+.hero p{margin:10px 0 0;font-size:16px;line-height:1.85;color:#e5f2ee}
+.hero strong{color:#fff}
+.quick{display:grid;grid-template-columns:1fr 1fr;align-content:center;column-gap:16px}
+.quick b{grid-column:1/-1;color:#afdbd2;margin-bottom:5px;font-weight:550;font-size:14px}
+.quick a{display:flex;align-items:center;justify-content:space-between;gap:4px;color:white;font-size:14px;border-bottom:1px solid #437065;padding:11px 0}
+.quick a:hover,.quick small{color:#ffcd7b}
+.quick small{white-space:nowrap;font-size:12px;letter-spacing:0}
+.layout{display:grid;grid-template-columns:194px minmax(0,1fr);gap:34px;align-items:start;margin-top:30px}
+nav{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;display:grid;gap:3px;font-size:15px;padding:6px 0}
+nav a{display:block;border-radius:6px;padding:6px 13px;color:var(--sub);font-weight:500}
+nav a:first-child,nav a:last-child{font-weight:700;color:var(--ink)}
+nav small{font:13px monospace;color:#618278;margin-right:7px}
+nav a[aria-current],nav a:hover{background:#dceee6;color:#004e44}
+main{min-width:0}
+article{background:white;border:1px solid var(--line);border-radius:12px;padding:35px clamp(22px,4vw,60px);margin-bottom:28px;overflow-wrap:anywhere}
+h2{font-size:clamp(24px,2.35vw,33px);letter-spacing:-.025em;margin:0 0 22px}
+h3{font-size:21px;margin:36px 0 12px}
+p{margin:17px 0}
+code{font: .89em/1.6 "SFMono-Regular",Consolas,monospace;color:#075e60;background:#ecf5f2;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#122f36;color:#e8fff6;border-radius:8px;padding:19px 23px;font-size:15px;line-height:1.7}
+pre code{color:inherit;background:transparent;padding:0;font-size:inherit}
+.gridbox{max-width:100%;overflow:auto;margin:22px 0;border:1px solid var(--line);border-radius:8px}
+table{border-spacing:0;table-layout:fixed;width:100%;font-size:15px;line-height:1.7}
+td,th{text-align:left;vertical-align:top;padding:13px 15px}
+th{background:#e7f2ed;color:#12483e;font-weight:650}
+td{border-top:1px solid #e0e8e3}
+td:first-child{font-weight:600}
+tr:nth-child(even){background:#fafbf9}
+figure{text-align:center;margin:26px 0 16px}
+img{max-width:100%;height:auto;max-height:460px;object-fit:contain}
+.caption{text-align:center;font-size:14px;color:var(--sub);margin:7px auto}
+.tree{position:relative;margin:30px auto;background:#f7f9f5;border-radius:10px;padding:23px 16px;text-align:center;font-size:15px;line-height:1.5}
+.root{display:inline-block;padding:9px 23px;background:#124846;color:white;border-radius:7px;font-weight:bold;position:relative}
+.arms{display:flex;margin-top:30px}
+.branch{flex:1;position:relative;padding:0 7px;--arm:#036c61;--fill:#d9eee7}
+.branch:nth-child(2){--arm:#805511;--fill:#fbebc6}
+.branch:nth-child(3){--arm:#2c5794;--fill:#e2ebfa}
+.branch:nth-child(4){--arm:#87463d;--fill:#f6e3dd}
+.branch b{display:block;padding:8px 3px;color:var(--arm);background:var(--fill);border-radius:5px}
+.root:after,.branch:before,.branch:after{content:"";position:absolute;left:50%;height:15px;border-left:1px solid #8caaa2;top:100%}
+.branch:before{top:-15px}
+.branch:after{height:0;top:-15px;left:0;right:0;border-top:1px solid #8caaa2}
+.branch:first-child:after{left:50%}
+.branch:last-child:after{right:50%}
+.tips{position:relative;border-left:1px solid var(--arm);margin-left:6px;text-align:left}
+.tip{position:relative;padding:13px 0 0 13px}
+.tip:before{content:"";position:absolute;top:24px;left:0;width:9px;border-top:1px solid var(--arm)}
+.tip:last-child:after{content:"";position:absolute;top:25px;bottom:0;left:-1px;border-left:1px solid #f7f9f5}
+.tip span{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+.tip a{display:block;text-decoration:none}
+.tip strong{color:var(--arm)}
+.tip a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.lab{border-radius:8px;padding:22px 25px;background:#f8f3e6;border-left:4px solid #cc892f;margin:28px 0 18px}
+.lab h3{font-size:19px;margin:0}
+.lab p{font-size:16px;margin:8px 0}
+.lab label{display:block;font-size:15px}
+.lab b{font-size:24px;color:#965507;font-variant-numeric:tabular-nums}
+input{display:block;accent-color:#00655a;width:100%;margin:9px auto 18px}
+.options{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+button{background:white;color:#244b47;border:1px solid #8ea69f;border-radius:6px;font-weight:600;line-height:1.6;font-family:inherit;font-size:15px;padding:9px 17px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:#135652}
+output:not(:empty){display:block;margin-top:16px;border-top:1px solid #d2cabc;padding:12px 0 0;font-size:16px;font-weight:620}
+.next,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;font-weight:600}
+footer{padding:8px 0 38px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr;gap:20px}.quick{grid-template-columns:repeat(4,1fr);gap:0 22px}.layout{grid-template-columns:150px minmax(0,1fr);gap:17px}article{padding:26px}.tree{padding:18px 8px}.branch{padding:0 4px}}
+@media(max-width:850px){.layout{display:block;margin-top:10px}nav{position:static;display:flex;overflow:auto;white-space:nowrap;margin-bottom:5px;font-size:14px}nav a{padding:5px 8px}.quick{grid-template-columns:repeat(2,1fr)}.hero{padding:28px}header span{display:none}}
+@media(max-width:660px){body{font-size:16px}.wrap{width:95%}header{font-size:13px;gap:9px}header b{font-size:16px}header div{gap:13px}.hero{padding:21px 17px}.hero p{font-size:15px}h1{font-size:30px}.hero small{font-size:12px}.quick{gap:0 12px}.quick a{font-size:13px}.quick small{font-size:11px}article{padding:23px 15px}h2{font-size:24px}h3{font-size:19px}.tree{padding:16px 11px;text-align:left}.arms{display:block;margin:0 0 0 10px;padding:12px 0 0 15px;border-left:1px solid #9bad9e}.root:after,.branch:after{display:none}.branch{padding:0 0 12px}.branch:before{top:17px;left:-15px;width:15px;height:0;border-top:1px solid #9bad9e}.branch b{padding:6px 11px}.tips{display:flex;margin:0;border:none;gap:12px}.tip{flex:1;padding:8px 1px}.tip:before,.tip:after{display:none}.gridbox{border:none}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}td{padding:9px 12px}td:first-child{background:#e7f2ed;border-top:none}td[data-label]:not(:first-child):before{content:attr(data-label);display:block;color:#527572;font-size:12px;font-weight:600;margin-bottom:2px}pre{font-size:13px;padding:14px}.lab{padding:17px}}
+@media print{.layout{display:block}.hero{color:var(--ink);display:block;padding:0}.hero *{color:inherit!important}nav,.quick,.next,.options,input{display:none}article{padding:0;border:none}table,figure,.tree,.lab{break-inside:avoid}}
+.zoom{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.zoom button{font-size:14px;padding:7px 16px}.picture{overflow:auto;max-height:76vh;overscroll-behavior:contain}
+.picture img{display:block;cursor:zoom-in;margin:auto}.picture.open img{cursor:zoom-out;max-width:1800px;max-height:none}
+.lab .scale{font-size:14px;font-weight:600;line-height:1.6;color:var(--sub);margin-top:18px}
+.pair{display:grid;grid-template-columns:7em 1fr 3em;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.pair strong{text-align:right}.pair meter{width:100%;height:22px;min-width:0;accent-color:#00665e}
+.pair meter::-webkit-meter-optimum-value{background:#00665e}.pair:last-child meter::-webkit-meter-optimum-value{background:#a45b20}
+@media(max-width:660px){.pair{font-size:13px;grid-template-columns:6em 1fr 2.5em}.tips{flex-wrap:wrap}.tip{flex:1 1 40%}.lab button{padding:10px 14px}}
+.hero{background:#102f36;gap:36px;grid-template-columns:1.45fr 1fr;color:#fff}
+.hero h1{font-size:clamp(30px,3.2vw,48px);line-height:1.22;letter-spacing:-.025em}
+.hero .start{display:inline-block;margin-top:20px;color:#143538;background:#ffce80;border-radius:6px;padding:8px 18px;font-size:16px;font-weight:700;text-decoration:none}
+.compare{align-self:center;border:1px solid #49696f;padding:20px 25px;border-radius:9px;background:#163b41;font-size:14px}
+.compare h3{display:flex;align-items:center;justify-content:space-between;gap:1em;margin:0 0 19px;font-size:15px}
+.compare h3:nth-of-type(2){margin-top:20px;border-top:1px solid #49696f;padding-top:17px}
+.compare h3 em{font:700 21px system-ui;color:#9ae3d1}
+.compare h3:last-of-type em{color:#ffce80}
+.ratio{display:grid;grid-template-columns:3em 1fr 4em;align-items:center;gap:6px;font-size:14px;font-variant-numeric:tabular-nums}
+.ratio strong{text-align:right}.ratio i{display:block;background:#89cec1;height:11px;border-radius:2px}
+.ratio:nth-of-type(odd) i{background:#87a6ab}.ratio:last-child i{background:#ffce80}
+article{scroll-margin-top:6px}nav a{padding-block:4px}.hero p{line-height:1.72}
+.lab{background:#f1f7f5;border:1px solid #c7dfd7;border-top:4px solid #12665c}
+.lab small{color:#31635d;letter-spacing:.08em;font-weight:700}
+.lab h3{font-size:22px;margin-top:3px}.work{margin-top:16px}
+.lab label{font-weight:600}.lab label span{float:right;color:#136456;font-variant-numeric:tabular-nums}
+.lab input{min-height:23px}.lab input:disabled{opacity:.45}
+.work>div:not(.options){margin-top:19px}.pair{grid-template-columns:7.5em minmax(0,1fr) 6.7em;line-height:1.45;min-height:32px}
+.pair strong{font-weight:600}.pair meter{height:24px}
+.quiz{margin:24px 0 32px;padding:18px 0 24px;border-bottom:1px solid var(--line)}
+.quiz h3{font-size:18px;margin:0}.quiz p{background:#fff5e2;padding:15px;font-size:16px}
+.quiz p.good{background:#eaf6f0}.quiz strong{display:block}
+.benchlist{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:18px}
+.benchlist span{display:block;text-align:center;font-size:14px;padding:8px 0;border:1px solid #c6d6ce;border-radius:5px;background:white}
+.benchlist span.ok{color:#12564b;background:#d8eee7}.benchlist span.late{color:#784907;background:#fff0ce}.benchlist span.fail{color:#892918;background:#ffe6df}
+.benchlist em{display:block;font:700 20px system-ui}
+.steps{margin-top:15px}.steps div{padding:6px 12px;margin:4px 0;border-left:3px solid #bdcbc7;font-size:15px;opacity:.64}
+.steps .past{opacity:1;border-color:#178170}.steps .live{color:#fff;background:#14554e;border-color:#ffce80;opacity:1}
+.track{position:relative;background:#deebe8;height:19px;min-width:0}
+.track i{position:absolute;top:0;height:100%;background:#197a70}.track .wait{background:#e2a440}
+.trackrow{display:grid;align-items:center;grid-template-columns:2em minmax(0,1fr) 6em;gap:7px;font-size:14px;line-height:1.9}
+.trackrow span:last-child{text-align:right}
+.lab output{border-color:#bdd7ce}.lab [aria-pressed=true]{background:#12544e;color:white}
+.lab input{margin-bottom:12px}.copy{margin-bottom:8px}
+pre{tab-size:4;overflow:auto;white-space:pre}
+@media(max-width:1040px){.hero{grid-template-columns:1fr;gap:20px}.compare{width:100%}}
+@media(max-width:660px){.hero h1{font-size:clamp(24px,6.8vw,32px)}.hero{gap:16px}.compare{padding:16px}header a:first-child{display:none}.pair{font-size:13px;grid-template-columns:5.8em minmax(0,1fr) 6em;gap:4px}.benchlist{grid-template-columns:repeat(3,1fr)}.tips{display:grid;grid-template-columns:1fr;gap:2px}.tip{display:flex;position:relative;align-items:baseline;gap:8px;flex-wrap:wrap}.tip a{display:block}.tip span{margin:0}.tips .tip a span{display:inline;margin-left:8px}.lab h3{font-size:19px}.lab{padding:16px 12px}.options button{padding:8px 11px}.trackrow{font-size:13px}.hero p{line-height:1.65}.lab label span{float:none;margin-left:6px}.steps div{font-size:14px}}
+@media print{pre{white-space:pre-wrap}.compare,.work,.hero .start,.copy{display:none}.quiz p[hidden]{display:block}}
+</style></head>
+<body id="top"><div class="wrap">
+<header><b>AI Infra<span>专题学习　/　05</span></b><div><a href="02-知识点/专题学习/05-从一次完整的模型压测学习Benchmark.md">专题原稿</a><a href="AI-Infra全课程.html">全课程</a><a href="AI-Infra从零转岗学习指南.html">转岗指南</a></div></header>
+<section class="hero"><div><small>专题 05　 /　 12 课　·　约 4 小时　·　进阶选修</small>
+<h1>从一次完整的模型压测<br><span>学习AI Infra Benchmark</span></h1><p>服务升级后，GPU一直很忙，每秒输出从490个词元涨到588个。可客服同事说，能在两秒内拿到完整答复、又不用久等第一句话的人反而少了。两边都拿得出记录。今晚还换版本吗？</p><p>这12课用四小时带你做一次判断。手算一条流，写一个能识别断流的采集程序，再为八卡A100和八卡H200设计对照实验。所有数字都来自合成练习，没用真实用户请求，也没有在服务器上跑压测。</p>
+<a class="start" href="#step-01">从第01课开始　→</a></div>
+<div class="compare" aria-label="20秒合成对照，两个版本各发100条">
+<h3>每秒输出的词元数 <em>+20%</em></h3>
+<div class="ratio">旧版<i style="width:83.333%"></i><strong>490</strong></div>
+<div class="ratio">新版<i style="width:100%"></i><strong>588</strong></div>
+<h3>每秒按时交付的回答 <em>−16.7%</em></h3>
+<div class="ratio">旧版<i style="width:100%"></i><strong>4.5</strong></div>
+<div class="ratio">新版<i style="width:83.333%"></i><strong>3.75</strong></div></div></section>
+<div class="layout"><nav aria-label="专题阅读顺序"><a href="#route">总图与读法</a><a href="#step-01"><small>01</small>换版报告</a><a href="#step-02"><small>02</small>请求时间线</a><a href="#step-03"><small>03</small>算达标吞吐</a><a href="#step-04"><small>04</small>并发与排队</a><a href="#step-05"><small>05</small>构造样本</a><a href="#step-06"><small>06</small>异步采集</a><a href="#step-07"><small>07</small>工具对账</a><a href="#step-08"><small>08</small>两机对照</a><a href="#step-09"><small>09</small>多卡扩展</a><a href="#step-10"><small>10</small>引擎评测</a><a href="#step-11"><small>11</small>瓶颈定位</a><a href="#step-12"><small>12</small>容量与成本</a><a href="#review">复盘与面试</a></nav><main><article id="route"><h2>从哪里开始</h2>
+<div class="tree" role="group" aria-label="今晚能换版本吗"><div class="root">今晚能换版本吗</div><div class="arms"><div class="branch"><b>读懂请求</b><div class="tips"><div class="tip"><a href="#step-01"><strong>01 看报告</strong><span>数字为什么打架</span></a></div><div class="tip"><a href="#step-02"><strong>02 追一条流</strong><span>用户何时看到字</span></a></div><div class="tip"><a href="#step-03"><strong>03 算吞吐</strong><span>哪几条按时交付</span></a></div></div></div><div class="branch"><b>做出工具</b><div class="tips"><div class="tip"><a href="#step-04"><strong>04 排队</strong><span>谁在决定发送时间</span></a></div><div class="tip"><a href="#step-05"><strong>05 配样本</strong><span>长输入配多长输出</span></a></div><div class="tip"><a href="#step-06"><strong>06 写采集器</strong><span>断流也要留一行</span></a></div></div></div><div class="branch"><b>公平比较</b><div class="tips"><div class="tip"><a href="#step-07"><strong>07 校准工具</strong><span>统一首段定义</span></a></div><div class="tip"><a href="#step-08"><strong>08 换服务器</strong><span>把版本差异拆出来</span></a></div><div class="tip"><a href="#step-09"><strong>09 加卡</strong><span>从一批算到整机</span></a></div></div></div><div class="branch"><b>做上线决定</b><div class="tips"><div class="tip"><a href="#step-10"><strong>10 比引擎</strong><span>先检查关键回答</span></a></div><div class="tip"><a href="#step-11"><strong>11 找瓶颈</strong><span>哪一段能省50毫秒</span></a></div><div class="tip"><a href="#step-12"><strong>12 定容量</strong><span>故障时谁接手</span></a></div></div></div></div></div>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>时间</th><th>动手做什么</th><th>做完应能交出什么</th></tr></thead><tbody><tr><td data-label="时间">第01～03课，45分钟</td><td data-label="动手做什么">先遮住结论，用笔给六条请求打勾</td><td data-label="做完应能交出什么">一张从原始事件算到达标吞吐的表</td></tr><tr><td data-label="时间">第04～06课，70分钟</td><td data-label="动手做什么">调到达间隔、换长短配对、修复一条断流</td><td data-label="做完应能交出什么">一份发压计划和一段可运行的Python程序</td></tr><tr><td data-label="时间">第07～09课，65分钟</td><td data-label="动手做什么">对账、同机换版、改变每份模型用的卡数</td><td data-label="做完应能交出什么">两台服务器的对照表和八卡分组方案</td></tr><tr><td data-label="时间">第10～12课，60分钟</td><td data-label="动手做什么">排除不合格版本、拆慢请求、演练少一台机器</td><td data-label="做完应能交出什么">一份写明证据、风险和回退条件的发布意见</td></tr></tbody></table></div>
+<p>这是一条进阶选修路线。能看懂HTTP请求和简单Python循环就能开始。没用过协程，读到第06课先翻<a href="02-知识点/K01.md">K01</a>。不清楚一份模型怎样跨卡运行，到第09课再读<a href="02-知识点/专题学习/04-从部署70B模型学AI-Infra.md">专题04第04节</a>（<a href="从部署70B模型学AI-Infra.html#step-04">直达交互版第04节</a>）。想单独查指标和实验细节，可以打开<a href="12-AI-Infra-Benchmark与性能评测实战/README.md">性能评测原课</a>。</p>
+<p>请在草稿纸上分开记几份材料。开头和结尾用同一份100条换版记录。中间的六条流用来校验算法，四条工具记录用来对齐计时，八卡实验用来选部署方式，最后的双机复测另算接收预算。每一组都有自己的样本数、观察时间和目的，跨组相加会把结论带偏。</p>
+<div class="next"><a href="#top">回到开头</a><a href="#step-01">下一步 · 换版报告 →</a></div></article>
+<article id="step-01"><h2>01 GPU利用率到了100%，为什么用户还在等</h2>
+<p>想象你负责一个客服助手。坐在屏幕前的人关心两件事，按下回车后多久看到第一句，多久才能复制整段答案。值班同事看到GPU利用率100%，说明采样时卡一直有活干。排在队尾的人可能连第一步计算都没轮到。</p>
+<p>看<a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">NVIDIA对GPU利用率的定义</a>。这里专指<code>nvidia-smi</code>的GPU利用率，统计采样时段里至少有一个内核在执行的时间占比。就算一个内核只用到部分计算资源，只要它一直运行，这项读数也能很高。要查谁在等，还得回到一条条请求。下面的换版记录没有附带GPU采样，不能从吞吐反推它的利用率。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/event-timeline-benchmarking-run.png" alt="基准测试中各请求的起止时刻" width="624" height="166" loading="lazy"></div></figure>
+<p class="caption">图1 · NVIDIA技术博客原图 · 基准测试中各请求的起止时刻　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/event-timeline-benchmarking-run.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></p>
+<p>跟一条横线从起点看到终点，再找整轮的左右边界。多条线重叠，不能把它们的时长相加当分母。</p>
+<h3>用同一把尺子量两版</h3>
+<p>两版在同一台机器上分开跑。各观察20秒，发100条请求，每条输入1024个词元。第0毫秒发第一条，以后每隔180毫秒发一条，第100条在17.82秒发出。余下的时间留给收尾，所有结局都在窗口内。这里按整个窗口算平均每秒发起5条，连续发送期间的节奏约为每秒5.56条。</p>
+<p>客服先写下验收条件。发出后不超过500毫秒读到有效正文，不超过2000毫秒收到完整回答。两个计时器都从发出开始，同一条要同时过关。超时和只答半句都算失败。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>20秒里的结果</th><th>旧版</th><th>新版</th></tr></thead><tbody><tr><td data-label="20秒里的结果">完整回答，每条输出长度</td><td data-label="旧版">98条，每条100词元</td><td data-label="新版">98条，每条120词元</td></tr><tr><td data-label="20秒里的结果">首段晚，结尾按时</td><td data-label="旧版">8条</td><td data-label="新版">15条</td></tr><tr><td data-label="20秒里的结果">首段按时，结尾晚</td><td data-label="旧版">0条</td><td data-label="新版">8条</td></tr><tr><td data-label="20秒里的结果">超时</td><td data-label="旧版">2条</td><td data-label="新版">2条</td></tr><tr><td data-label="20秒里的结果">两项都过且完整</td><td data-label="旧版">90条</td><td data-label="新版">75条</td></tr></tbody></table></div>
+<p>先算机器交了多少字。旧版98×100÷20=490词元/秒，新版98×120÷20=588词元/秒。再算人拿到了多少份按时交付的回答。旧版90÷20=4.5条/秒，新版75÷20=3.75条/秒。<strong>新版每份答案多写了20%，按时交付的份数却少了六分之一。</strong></p>
+<p>有人提议把输出强行截到100个词元再比。可以另做一轮固定生成步数的实验，用来比较执行速度。上线判断还得保留正常停止的那一轮。用户索要三个操作步骤，截到第二步就停，不能算交付成功。</p>
+<h3>先写一句可推翻的判断</h3>
+<p>假设新版变慢全是排队造成的。找出新版那8条收尾晚的请求，第一段都在300毫秒到达，完整结束却用了2300毫秒。就算前面的300毫秒全省掉，后段仍要2000毫秒。先去查解码、合并发送和末尾等待，别急着加机器。第11课会把这个方法用在另一条慢请求上。</p>
+<aside class="lab" id="lab-1"><small>动手实验　/　01</small><h3>换个分母再比一次</h3><p>保持20秒和两版各100条请求不变，看看哪个指标会改变你的发布意见。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 新版按时交付的回答少了多少？</h3><div class="options"><button>少了15%</button><button>少了约16.7%</button></div><p hidden role="status"><strong></strong>每100次尝试少15条，达标率下降15个百分点。和原来的90份相比，少了15÷90。</p></aside>
+<div class="next"><a href="#route">← 总图与读法</a><a href="#step-02">下一步 · 请求时间线 →</a></div></article>
+<article id="step-02"><h2>02 跟一条请求走，看哪个时刻用户才读到字</h2>
+<p>你把“退款要几天”发给服务。连接已建立，服务回了HTTP响应头。页面此刻可以显示“正在回答”，但还没有一个字可读。我们在客户端放一只单调时钟，记录解析出各类事件的时刻。页面实际绘制还可能更晚，本题用客户端首次读到非空白正文近似用户看到的时间。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/end-to-end-request-latency.png" alt="一次推理请求的端到端延迟拆分" width="1999" height="670" loading="lazy"></div></figure>
+<p class="caption">图2 · NVIDIA技术博客原图 · 一次推理请求的端到端延迟拆分　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/end-to-end-request-latency.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></p>
+<p>手指先停在首个输出，再移到最右端。两次停表解决的是两个问题。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>相对发出时间</th><th>客户端收到什么</th><th>到这一刻能确认什么</th></tr></thead><tbody><tr><td data-label="相对发出时间">0毫秒</td><td data-label="客户端收到什么">发出请求A</td><td data-label="到这一刻能确认什么">本次计时开始</td></tr><tr><td data-label="相对发出时间">40毫秒</td><td data-label="客户端收到什么">HTTP响应头</td><td data-label="到这一刻能确认什么">连接有响应，还不知道答案</td></tr><tr><td data-label="相对发出时间">70毫秒</td><td data-label="客户端收到什么">角色标记</td><td data-label="到这一刻能确认什么">知道谁在说话，仍无正文</td></tr><tr><td data-label="相对发出时间">300毫秒</td><td data-label="客户端收到什么">第一段，1个词元</td><td data-label="到这一刻能确认什么">第一次读到字</td></tr><tr><td data-label="相对发出时间">320毫秒</td><td data-label="客户端收到什么">第二段，1个词元</td><td data-label="到这一刻能确认什么">距上次刷新20毫秒</td></tr><tr><td data-label="相对发出时间">620毫秒</td><td data-label="客户端收到什么">第三段，3个词元</td><td data-label="到这一刻能确认什么">又等了300毫秒，累计5个词元</td></tr><tr><td data-label="相对发出时间">660毫秒</td><td data-label="客户端收到什么">正常停止标记<code>stop</code></td><td data-label="到这一刻能确认什么">知道为何停止</td></tr><tr><td data-label="相对发出时间">700毫秒</td><td data-label="客户端收到什么">流结束标记<code>[DONE]</code></td><td data-label="到这一刻能确认什么">按本题约定可以交付</td></tr></tbody></table></div>
+<h3>等第一句话时，服务器做了什么</h3>
+<p>入口检查请求，把对话套进模型使用的模板，再切成词元编号。调度器得等本轮能腾出计算量和缓存位置，才把它和其他请求组成一批。模型先读入提示，算出各层要保存的键和值，后续生成可以复用它们。这段叫预填充。模型根据最后位置的输出选出第一个新词元，服务再把能显示的文字送回客户端。</p>
+<p>接下来每一步把新词元接回已有上下文，算下一个词元。一次网络事件可以攒好几个词元一起发。也可能一个词元解码后还拼不出完整字符。只拿客户端时间线，能证明页面等了多久，却不能直接读出GPU每一步算了多久。</p>
+<div class="tree" role="group" aria-label="同一条请求的两本记录"><div class="root">同一条请求的两本记录</div><div class="arms"><div class="branch"><b>客户端</b><div class="tips"><div class="tip"><strong>发出到正文</strong><span>含网络和排队</span></div><div class="tip"><strong>正文到结束</strong><span>看停顿和收尾</span></div></div></div><div class="branch"><b>服务端</b><div class="tips"><div class="tip"><strong>入队到获准执行</strong><span>找同一请求的等待</span></div><div class="tip"><strong>执行到发送</strong><span>查预填充和逐步生成</span></div></div></div></div></div>
+<p>给这条请求补一条证据。假设服务端同一请求的入队和开始执行相距180毫秒。这180毫秒包含在首段300毫秒里。剩下120毫秒还含网络、处理和缓冲。拿两台未校时机器各自的绝对时间相减，甚至可能算出负延迟。先在各自时钟上取时长，再按请求编号核对两端范围。</p>
+<aside class="lab" id="lab-2"><small>动手实验　/　02</small><h3>停在哪一步，才读到答案</h3><p>拖动时钟或逐步播放。末尾一次到了三个词元，别把收到的每个事件都当作一次生成。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 最后正文在620毫秒，交付何时结束？</h3><div class="options"><button>700毫秒</button><button>620毫秒</button></div><p hidden role="status"><strong></strong>本题要求正常停止且收到流结束标志。最后一段正文到了以后还要等80毫秒。</p></aside>
+<div class="next"><a href="#step-01">← 换版报告</a><a href="#step-03">下一步 · 算达标吞吐 →</a></div></article>
+<article id="step-03"><h2>03 六条请求，为什么有四种每秒吞吐</h2>
+<p>拿上一课的A做第一行。先算首次可见正文延迟，英文常写TTFT，本题是300毫秒。最后正文在620毫秒，去掉第一个词元后还剩4个，平均每个花了(620−300)÷4=80毫秒，这里把它记作TPOT。把结束标志算进去会得出100毫秒，平白让每个词元背上20毫秒收尾时间。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/itl-average-time-between-consecutive-token-generations.png" alt="连续生成词元之间的时间间隔" width="1999" height="915" loading="lazy"></div></figure>
+<p class="caption">图3 · NVIDIA技术博客原图 · 连续生成词元之间的时间间隔　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/itl-average-time-between-consecutive-token-generations.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></p>
+<p>数数相邻词元间有几个空隙。五个词元只有四个间隔。再想想网络把三枚词元一起送来会丢掉什么。</p>
+<p>相邻词元的间隔常写作ITL。A的客户端只看见两段间隔，20和300毫秒。如果末尾三个词元全在最后一刻算完，和它们陆续算完、攒在一起发，客户端记录可以完全相同。报告里要把可见段间隔和逐词元间隔分栏。F只有一个词元，后面没有间隔，TPOT留空。不同工具怎么算，读<a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">NVIDIA的指标示例</a>后再用第07课校准。</p>
+<h3>先用手指按住每一行，再求和</h3>
+<p>以下是<a href="12-AI-Infra-Benchmark与性能评测实战/05-读懂流式推理指标.md">流式指标原课</a>的四秒小样本。每个时间都从该行发出算起，全在窗口内结束。服务协议要求有效正文、正常停止和流结束标志齐全。把第01课的两条时间线也拿过来。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>请求</th><th>首段毫秒</th><th>结束或断开毫秒</th><th>计入完整输出的词元</th><th>这条算不算达标</th></tr></thead><tbody><tr><td data-label="请求">A</td><td data-label="首段毫秒">300</td><td data-label="结束或断开毫秒">700</td><td data-label="计入完整输出的词元">5</td><td data-label="这条算不算达标">算</td></tr><tr><td data-label="请求">B</td><td data-label="首段毫秒">500</td><td data-label="结束或断开毫秒">2000</td><td data-label="计入完整输出的词元">10</td><td data-label="这条算不算达标">算，刚好踩线</td></tr><tr><td data-label="请求">C</td><td data-label="首段毫秒">510</td><td data-label="结束或断开毫秒">1500</td><td data-label="计入完整输出的词元">8</td><td data-label="这条算不算达标">首段慢10毫秒</td></tr><tr><td data-label="请求">D</td><td data-label="首段毫秒">480</td><td data-label="结束或断开毫秒">2100</td><td data-label="计入完整输出的词元">12</td><td data-label="这条算不算达标">结束慢100毫秒</td></tr><tr><td data-label="请求">E</td><td data-label="首段毫秒">100</td><td data-label="结束或断开毫秒">900</td><td data-label="计入完整输出的词元">0</td><td data-label="这条算不算达标">中途断流</td></tr><tr><td data-label="请求">F</td><td data-label="首段毫秒">200</td><td data-label="结束或断开毫秒">400</td><td data-label="计入完整输出的词元">1</td><td data-label="这条算不算达标">算</td></tr></tbody></table></div>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>报告写的名字</th><th>分子怎样取</th><th>除以4秒的结果</th></tr></thead><tbody><tr><td data-label="报告写的名字">发起QPS</td><td data-label="分子怎样取">试过就算，含失败</td><td data-label="除以4秒的结果">1.5条/秒</td></tr><tr><td data-label="报告写的名字">完整成功QPS</td><td data-label="分子怎样取">A、B、C、D、F</td><td data-label="除以4秒的结果">1.25条/秒</td></tr><tr><td data-label="报告写的名字">输出TPS</td><td data-label="分子怎样取">完整成功的5+10+8+12+1</td><td data-label="除以4秒的结果">9词元/秒</td></tr><tr><td data-label="报告写的名字">达标吞吐Goodput</td><td data-label="分子怎样取">A、B、F。按时且完整</td><td data-label="除以4秒的结果">0.75条/秒</td></tr></tbody></table></div>
+<p>有个常见误算。完整的五条里，四条首段按时，四条结尾按时。慢的偏偏是不同的两条。取两列较小值会算出四条，逐行求交集才得到三条。这里还没判答案对错，质量有单独的题卷。</p>
+<h3>P95变小也可能让更多人等太久</h3>
+<p>成功首段排序是200、300、480、500、510毫秒。用最近秩法，5×95%向上取整，取第5个，P95为510毫秒。换到第01课的98条成功记录，取第94个。旧版第91～98条都是650毫秒，新版第84～98条都是580毫秒。P95改善了70毫秒，超过500毫秒的人却从8个变成15个。<strong>分位数告诉你排到某个位置要等多久，固定时限告诉你有多少人等过了头。</strong> 六条样本用来学算法，不能拿它预测线上长尾。</p>
+<aside class="lab" id="lab-3"><small>动手实验　/　03</small><h3>哪些请求能同时通过</h3><p>先放宽首段，再放宽结束。时间戳不变，E始终断流。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 给F的TPOT填什么？</h3><div class="options"><button>0毫秒</button><button>留空</button></div><p hidden role="status"><strong></strong>只输出1个词元，去掉首个词元就没有可供计算的间隔。</p></aside>
+<div class="next"><a href="#step-02">← 请求时间线</a><a href="#step-04">下一步 · 并发与排队 →</a></div></article>
+<article id="step-04"><h2>04 并发固定，为什么越慢越测不出压力</h2>
+<p>先把模型想成只有一个窗口的办事处。每份业务固定办120毫秒，先到先办。10个人分别在第0、100、200毫秒一路到900毫秒进门。没人因为看到队伍长就晚出门。第一个人刚走，下一个已经等了20毫秒。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>编号</th><th>进门</th><th>开始办</th><th>办完</th><th>等待</th><th>进门到办完</th></tr></thead><tbody><tr><td data-label="编号">1</td><td data-label="进门">0</td><td data-label="开始办">0</td><td data-label="办完">120</td><td data-label="等待">0</td><td data-label="进门到办完">120</td></tr><tr><td data-label="编号">2</td><td data-label="进门">100</td><td data-label="开始办">120</td><td data-label="办完">240</td><td data-label="等待">20</td><td data-label="进门到办完">140</td></tr><tr><td data-label="编号">3</td><td data-label="进门">200</td><td data-label="开始办">240</td><td data-label="办完">360</td><td data-label="等待">40</td><td data-label="进门到办完">160</td></tr><tr><td data-label="编号">10</td><td data-label="进门">900</td><td data-label="开始办">1080</td><td data-label="办完">1200</td><td data-label="等待">180</td><td data-label="进门到办完">300</td></tr></tbody></table></div>
+<p>表中单位都是毫秒。每次开始时间取“自己进门”和“上个人办完”中较晚的那个。每来一个人，多欠20毫秒。第10个人排了9次差额。持续到达每秒10条，窗口长期最多每秒办1000÷120≈8.33条。发完这10条会排空，持续发下去就会越积越多。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/llm-fig-1-png.webp" alt="并发增加时吞吐和延迟的变化" width="876" height="539" loading="lazy"></div></figure>
+<p class="caption">图4 · NVIDIA技术博客原图 · 并发增加时吞吐和延迟的变化　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/llm-fig-1-png.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-inference-benchmarking-how-much-does-your-llm-inference-cost/">出处</a></p>
+<p>沿并发增加的方向看，找到吞吐增长变缓、等待仍在增加的区域。图里的转折点只属于该次实验。</p>
+<h3>谁决定下一条什么时候来</h3>
+<p>固定一个客户，收到回答马上发下一条，叫闭环。第10条到1080毫秒才发出，仍在1200毫秒完成，测出来每条都只用120毫秒。两次实验结束时刻相同，一次有人等了300毫秒，一次没人排队。真实客户有没有在前一条完成前就按下发送键，决定你该用哪种发法。</p>
+<p>按时刻表发叫开环。要模拟外面持续进来的请求，保留计划时刻、真正发出时刻和结束时刻。连接池只允许一条在途时，即使定时器响了，第二条也可能到120毫秒才出去。此时从实发算只花120毫秒，从计划算却花140毫秒。先报发压端迟到了20毫秒。</p>
+<div class="tree" role="group" aria-label="压力真的到了吗"><div class="root">压力真的到了吗</div><div class="arms"><div class="branch"><b>发压端</b><div class="tips"><div class="tip"><strong>计划与实发</strong><span>查客户端迟到</span></div><div class="tip"><strong>实发与入队</strong><span>查入口拒绝或重试</span></div></div></div><div class="branch"><b>服务端</b><div class="tips"><div class="tip"><strong>等待是否累积</strong><span>按连续窗口读队列</span></div><div class="tip"><strong>最后一条何时结束</strong><span>单列排空时间</span></div></div></div></div></div>
+<h3>用并发数检查账能不能对上</h3>
+<p>假设一个稳定运行的服务，长时间每秒平均完成8条，每条从进入到离开平均0.75秒。每秒总共占了8×0.75=6个请求秒，平均有6条在系统里，包含等待和执行。这就是小法则常用的形式。若只数排队的人，右边也只乘平均排队时间。不能拿P95代替均值，也不能把持续积压时的发起速率当完成速率。</p>
+<p>八卡推理会把多条请求放进同一次计算，服务时间还会随批次变化。上面的办事窗口用来理解排队。给两台八卡定容量要逐档发、看实发、看排空，做法在<a href="12-AI-Infra-Benchmark与性能评测实战/06-并发和到达率.md">并发和到达率</a>。在交互练习里把窗口数加到两个，先猜第10个人还用不用排队。</p>
+<aside class="lab" id="lab-4"><small>动手实验　/　04</small><h3>十个人要等多久</h3><p>每份固定处理120毫秒。金色表示等待，绿色表示办理。切换发法，看第10个人什么时候进门。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 连续等间隔发，单窗口每份耗时120毫秒。间隔改成90毫秒，第10份要排多久？</h3><div class="options"><button>270毫秒</button><button>300毫秒</button></div><p hidden role="status"><strong></strong>首份无需等待。后面每份多等30毫秒，第10份等9×30毫秒。</p></aside>
+<div class="next"><a href="#step-03">← 算达标吞吐</a><a href="#step-05">下一步 · 构造样本 →</a></div></article>
+<article id="step-05"><h2>05 两份压测数据平均长度相同，哪份会被拒绝</h2>
+<p>有人从客服业务里抄了两个数字，平均输入4608个词元，平均输出预算576个。然后随机拼接输入和输出。假设服务按输入加输出预算检查，每条最多8704个位置。把下表的最后一列遮住，先替网关做一次判断。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>样本</th><th>一半请求</th><th>另一半请求</th><th>超过上限的比例</th></tr></thead><tbody><tr><td data-label="样本">甲</td><td data-label="一半请求">短问短答，1024+128</td><td data-label="另一半请求">长文长答，8192+1024</td><td data-label="超过上限的比例">50%</td></tr><tr><td data-label="样本">乙</td><td data-label="一半请求">短问长答，1024+1024</td><td data-label="另一半请求">长文短答，8192+128</td><td data-label="超过上限的比例">0%</td></tr></tbody></table></div>
+<p>甲的长文要9216个位置，差512个。乙最长只要8320个。即使你把输入和输出各画一张分布图，它们也会一模一样。<strong>要保留的是同一条请求里输入和输出的搭配。</strong> 截到能装下再测，记得另列截断率，否则少答半篇也能被写成性能提升。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image5-5.webp" alt="AIPerf生成的输入序列长度分布" width="1880" height="880" loading="lazy"></div></figure>
+<p class="caption">图5 · NVIDIA技术博客原图 · AIPerf生成的输入序列长度分布　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image5-5.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/benchmarking-llm-inference-at-scale-with-aiperf/">出处</a></p>
+<p>先读输入长度的横轴。即使输入分布完全吻合，仍要问长输入后面接的是哪种回答。</p>
+<h3>做一份别人能重放的样本</h3>
+<p>先做20条合成请求。每组五条，前四条是输入1024、最多输出128的咨询，最后一条是输入4096、最多输出64的材料判断。重复四组。按实际聊天模板拼好后用目标分词器再数一次，长度不合的重做。保留两个版本完全相同的词元编号或能复现它们的生成规则。第12课的容量题沿用这个比例，和上面甲乙两组分开。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>固定什么</th><th>怎么在本地造出来</th><th>跑完核对什么</th></tr></thead><tbody><tr><td data-label="固定什么">到达时间</td><td data-label="怎么在本地造出来">第一轮每100毫秒发1条，第二轮每500毫秒同时发5条，观察都到第2秒并追完结局</td><td data-label="跑完核对什么">同样是20条，哪一轮短问题排到了长材料后面</td></tr><tr><td data-label="固定什么">共享前缀</td><td data-label="怎么在本地造出来">做两份等长样本，一份开头完全一致，一份开头就不同</td><td data-label="跑完核对什么">确认实际词元前缀、是否启用复用、命中量和缓存起点</td></tr><tr><td data-label="固定什么">输出长度</td><td data-label="怎么在本地造出来">固定步数看执行，再按正常停止看交付</td><td data-label="跑完核对什么">区分预算与生成数，保留停止原因</td></tr><tr><td data-label="固定什么">答案质量</td><td data-label="怎么在本地造出来">给材料埋入合成订单金额与日期，另存正确答案</td><td data-label="跑完核对什么">有没有答错金额，或把日期截掉</td></tr></tbody></table></div>
+<p>先固定前缀，只换到达节奏。下一轮固定到达节奏，只换前缀。若两项一起换，即使首段快了，也说不清是少排了队还是少算了一段提示。每轮分开预热，把预热用的前缀和正式样本隔开，并确认开始时有无残留缓存。</p>
+<p>原始对话、凭据、内部地址都不必进入练习。留下合成样本编号、相对发出时刻、长度配对、模板版本、采样参数与结束条件。接下来用六条已知结局的样本验收采集程序，再让它接新的数据。想继续练长短请求混合，回到<a href="12-AI-Infra-Benchmark与性能评测实战/08-让压测负载贴近业务.md">让压测负载贴近业务</a>。</p>
+<aside class="lab" id="lab-5"><small>动手实验　/　05</small><h3>同样两列，换一种配对</h3><p>每组各两条。只改变输出预算配给谁，再调一调总长度上限。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 把上限提高到9000，甲的长文能通过吗？</h3><div class="options"><button>能</button><button>还差216个位置</button></div><p hidden role="status"><strong></strong>输入8192加预算1024等于9216，仍会超限。</p></aside>
+<div class="next"><a href="#step-04">← 并发与排队</a><a href="#step-06">下一步 · 异步采集 →</a></div></article>
+<article id="step-06"><h2>06 手写异步流式压测工具，先让它识别半截回答</h2>
+<p>假设你写了个脚本，每读到一条正文就把成功数加一。拿<a href="12-AI-Infra-Benchmark与性能评测实战/05-读懂流式推理指标.md">四秒里的六条请求</a>验收，A会被算成三次成功，E明明断了，也贡献了一次。程序跑得越快，错得越多。先给每条请求一个独立的记录本，让它从头跟到尾，最后只交一行结果。</p>
+<h3>把一段流拆成能处理的事件</h3>
+<p>A的三次正文分别携带1、1、3个词元。E在100毫秒已经有字，到900毫秒却断了。把E收到的第一段留给排障，算完整回答吞吐时不给它记功。这两件事可以同时做到。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>看到什么</th><th>这一条请求记什么</th><th>还不能下什么结论</th></tr></thead><tbody><tr><td data-label="看到什么">响应头、角色或空白</td><td data-label="这一条请求记什么">继续读</td><td data-label="还不能下什么结论">用户已经看到字</td></tr><tr><td data-label="看到什么">第一份非空白正文</td><td data-label="这一条请求记什么">记一次首段时刻</td><td data-label="还不能下什么结论">回答能收完整</td></tr><tr><td data-label="看到什么">后续正文</td><td data-label="这一条请求记什么">累加题设给出的新增词元数</td><td data-label="还不能下什么结论">一个事件恰好生成一个词元</td></tr><tr><td data-label="看到什么"><code>stop</code></td><td data-label="这一条请求记什么">记下模型正常停止</td><td data-label="还不能下什么结论">客户端已经拿到流结束标志</td></tr><tr><td data-label="看到什么"><code>[DONE]</code>或断开</td><td data-label="这一条请求记什么">结合先前记录决定成败，保留耗时</td><td data-label="还不能下什么结论">只要断开得快就算成功</td></tr></tbody></table></div>
+<p>下面的程序只用Python标准库。在Python 3.9或更高版本的环境里，把代码保存为<code>replay.py</code>，执行<code>python3 replay.py</code>。它把六条请求放在同一个四秒窗口的起点，时间用预先写好的毫秒数。你可以在没有GPU、没有推理服务的电脑上先检查统计逻辑。</p>
+<pre tabindex="0"><code>import asyncio
+
+# 每项是（相对发送的毫秒数，事件类型，本段新增词元数）
+def normal(first, end, count):
+    body = [(first, &quot;text&quot;, 1)]
+    if count &gt; 1:
+        body.append((end - 100, &quot;text&quot;, count - 1))
+    return body + [(end - 40, &quot;stop&quot;, 0), (end, &quot;[DONE]&quot;, 0)]
+
+cases = {
+    &quot;A&quot;: [(300, &quot;text&quot;, 1), (320, &quot;text&quot;, 1), (620, &quot;text&quot;, 3),
+          (660, &quot;stop&quot;, 0), (700, &quot;[DONE]&quot;, 0)],
+    &quot;B&quot;: normal(500, 2000, 10),
+    &quot;C&quot;: normal(510, 1500, 8),
+    &quot;D&quot;: normal(480, 2100, 12),
+    &quot;E&quot;: [(100, &quot;text&quot;, 1), (900, &quot;cut&quot;, 0)],
+    &quot;F&quot;: normal(200, 400, 1),
+}
+
+async def stream(events):
+    for event in [(40, &quot;headers&quot;, 0), (70, &quot;role&quot;, 0)] + events:
+        await asyncio.sleep(0)
+        yield event
+
+async def collect(name, events):
+    first = None
+    tokens = 0
+    stopped = False
+    async for ms, kind, count in stream(events):
+        if kind == &quot;text&quot;:
+            if first is None:
+                first = ms
+            tokens += count
+        elif kind == &quot;stop&quot;:
+            stopped = True
+        elif kind in (&quot;[DONE]&quot;, &quot;cut&quot;):
+            ok = kind == &quot;[DONE]&quot; and stopped and first is not None
+            good = ok and first &lt;= 500 and ms &lt;= 2000
+            return name, first, ms, ok, good, tokens if ok else 0
+    raise ValueError(&quot;回放缺少终态 &quot; + name)
+
+async def main():
+    rows = await asyncio.gather(*(collect(k, v) for k, v in cases.items()))
+    for row in rows:
+        print(*row)
+    assert max(r[2] for r in rows) &lt;= 4000
+    print(&quot;成功QPS&quot;, sum(r[3] for r in rows) / 4)
+    print(&quot;Goodput&quot;, sum(r[4] for r in rows) / 4)
+    print(&quot;输出TPS&quot;, sum(r[5] for r in rows) / 4)
+
+asyncio.run(main())</code></pre>
+<p><code>gather</code>让六个采集协程一起工作。A读到一段就用<code>sleep(0)</code>交还执行权，B可以接着读。六个协程各自保有自己的<code>first</code>，E的首段不会抢走A的时间。打印顺序按传给<code>gather</code>的顺序排列。你看到A排在B前面，不能由此判断它先完成。</p>
+<p>代码里的毫秒数是<strong>回放刻度</strong>。B、C、D的中间片段和额外的角色事件是为了让程序能回放而补的示例，原表只约束它们的首段、终态和词元数。用这些中间片段推断真实的卡顿分布会出错。四秒也是题设规定的观察窗，不能拿电脑跑完这段代码的几毫秒来除。</p>
+<p>各行依次打印请求名、首段毫秒数、终态毫秒数、是否成功、是否达标、计入吞吐的词元数。F只生成一个词元，能算首段和总耗时，算不出首段之后每个词元平均花了多久。这个值应留空。</p>
+<div class="tree" role="group" aria-label="一条流只交一行"><div class="root">一条流只交一行</div><div class="arms"><div class="branch"><b>接收事件</b><div class="tips"><div class="tip"><strong>第一次非空</strong><span>锁定首段</span></div><div class="tip"><strong>后续正文</strong><span>累计词元</span></div></div></div><div class="branch"><b>结算状态</b><div class="tips"><div class="tip"><strong>正常结束</strong><span>检查两道时限</span></div><div class="tip"><strong>超时或断流</strong><span>留下失败行</span></div></div></div></div></div>
+<h3>做三个改动，看看脚本会不会误判</h3>
+<p>每次从原版出发，只改一处。先算一遍，再运行检查。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>改动</th><th>应该看到什么</th><th>能查出哪类错</th></tr></thead><tbody><tr><td data-label="改动">原样运行</td><td data-label="应该看到什么">成功QPS为1.25，Goodput为0.75，输出TPS为9</td><td data-label="能查出哪类错">成功、达标和词元三个分子有没有混用</td></tr><tr><td data-label="改动">把B的500改成501</td><td data-label="应该看到什么">成功数不变，Goodput降到0.5</td><td data-label="能查出哪类错">是否逐条判定两道时限</td></tr><tr><td data-label="改动">把E整行改为<code>&quot;E&quot;: normal(100, 900, 1),</code></td><td data-label="应该看到什么">Goodput升到1，输出TPS升到9.25</td><td data-label="能查出哪类错">能否区分正常的短回答与只收到一个词元就断开的流</td></tr><tr><td data-label="改动">只删掉A的<code>(660, &quot;stop&quot;, 0),</code></td><td data-label="应该看到什么">A虽收到结束标志也失败，输出TPS降到7.75</td><td data-label="能查出哪类错">是否核对正常停止的证据</td></tr></tbody></table></div>
+<h3>换成真正的客户端</h3>
+<p>沿着<a href="03-经典框架与实战/实验/stream_bench.py">原课采样程序</a>读三处。先看<code>events</code>怎样等到空行才拼出一条SSE事件，再看<code>read_stream</code>怎样跳过空正文、检查结束原因，最后看<code>request</code>怎样在开始和结束时读取同一个单调时钟。原程序用线程驱动阻塞式HTTP读取。若直接把这种读取塞进上面的协程，A等网络时可能把B也堵住。自写异步版本时应换成能让出执行权的网络读取。</p>
+<p>原程序的<code>first_ms</code>已经是相对发送的毫秒数，<code>start_s</code>和<code>end_s</code>却是相对整轮起点的秒数。请求耗时要算<code>(end_s - start_s) * 1000</code>，包含客户端收尾。若想单独测量收到<code>[DONE]</code>的时刻，就在识别该事件的分支另记时间。原程序按最早发出到最晚结束计算吞吐，和本题固定四秒的算法分开报告。</p>
+<aside class="lab" id="lab-6"><small>动手实验　/　06</small><h3>E收完后多交付几条</h3><p>重放六条记录。只给E补上正常停止和结束标志，保留一枚正文词元。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · A的第三次正文带3个词元，采集程序应增加几次请求成功？</h3><div class="options"><button>立刻加一次</button><button>等整条流结束再判</button></div><p hidden role="status"><strong></strong>正文只增加词元计数。结束后每条请求最多贡献一次成功。</p></aside>
+<div class="next"><a href="#step-05">← 构造样本</a><a href="#step-07">下一步 · 工具对账 →</a></div></article>
+<article id="step-07"><h2>07 vLLM Bench和GenAI-Perf给的首词不同，先用一条流校表</h2>
+<p>准备把同一份测量方案搬到两台八卡机器上。A100沿用了上个月的工具，H200刚换客户端。如果前一份报告在看到答案时停表，后一份在看到推理片段时停表，哪怕两边收到完全相同的事件，也能凭空多出一次“提速”。先固定服务与输入，换客户端，看看时间差能不能用一条原始记录解释。</p>
+<h3>把计时器交给三个人</h3>
+<p>这一节换用<a href="12-AI-Infra-Benchmark与性能评测实战/15-五种工具的逐请求对账.md">逐请求对账课</a>的独立四题样例。这里的A是另一道题，不与上一节的六条相加。它在发出后70毫秒送来角色，200毫秒送来推理片段，600毫秒才送来第一段最终回答，820毫秒正常停止，900毫秒收到结束标志。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>谁在看</th><th>第一次满足什么条件</th><th>相对发送耗时</th><th>按500毫秒首段目标判断</th></tr></thead><tbody><tr><td data-label="谁在看">负责解析消息的同事</td><td data-label="第一次满足什么条件">拼好第一条完整事件</td><td data-label="相对发送耗时">70毫秒</td><td data-label="按500毫秒首段目标判断">只知道流通了</td></tr><tr><td data-label="谁在看">负责模型执行的同事</td><td data-label="第一次满足什么条件">收到第一份推理或回答内容</td><td data-label="相对发送耗时">200毫秒</td><td data-label="按500毫秒首段目标判断">已见到内容，但用户可能看不到</td></tr><tr><td data-label="谁在看">只显示最终回答的界面</td><td data-label="第一次满足什么条件">拿到首段非空白答案</td><td data-label="相对发送耗时">600毫秒</td><td data-label="按500毫秒首段目标判断">晚了100毫秒</td></tr></tbody></table></div>
+<p>按<a href="https://docs.nvidia.com/aiperf/v0.15.0/getting-started/migrating-from-gen-ai-perf">NVIDIA的AIPerf v0.15.0迁移说明</a>，在工具能区分推理和答案的条件下，这条流的AIPerf TTFT可记200毫秒，TTFO记600毫秒。拿后者去对照GenAI-Perf的TTFT。如果两类内容混在一个文本字段里，只有一个汇总数字，就没有足够信息还原分界点。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image4-8.webp" alt="AIPerf汇总表里的不同测量单位" width="1999" height="639" loading="lazy"></div></figure>
+<p class="caption">图6 · NVIDIA技术博客原图 · AIPerf汇总表里的不同测量单位　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image4-8.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/benchmarking-llm-inference-at-scale-with-aiperf/">出处</a></p>
+<p>先划出单位，再找统计量。每秒词元数、每秒请求数和毫秒不能放在同一列比较。</p>
+<h3>到哪里找原始证据</h3>
+<p>先记录工具版本、请求类型和实际参数。vLLM与SGLang按原课固定版本，NVIDIA和EvalScope的在线资料要对照本机版本复核。命令全例留在<a href="12-AI-Infra-Benchmark与性能评测实战/07-用五种工具交叉验证.md">五种客户端原课</a>。下面把检查顺序改成一次交接时该索取的东西。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>收到的报告</th><th>先索取什么</th><th>对着A核对</th></tr></thead><tbody><tr><td data-label="收到的报告"><a href="https://docs.vllm.ai/en/v0.35.0/cli/bench/serve/">vLLM Bench v0.35.0</a></td><td data-label="先索取什么">用<code>--save-result --save-detailed</code>保存的明细与发送清单</td><td data-label="对着A核对">按编号找回实发与首词，确认适配器在哪个事件停表，不能从列名猜</td></tr><tr><td data-label="收到的报告"><a href="https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/perf_analyzer/genai-perf/README.html">GenAI-Perf</a></td><td data-label="先索取什么"><code>--profile-export-file</code>指向的记录</td><td data-label="对着A核对">时刻能否对应到具体的响应类型，缺字段就补采</td></tr><tr><td data-label="收到的报告">AIPerf</td><td data-label="先索取什么">同条请求的TTFT与TTFO</td><td data-label="对着A核对">两列相差400毫秒的原因是否能在事件里找到</td></tr><tr><td data-label="收到的报告"><a href="https://raw.githubusercontent.com/sgl-project/sglang/v1.0.0/python/sglang/benchmark/serving.py">SGLang v1.0.0</a></td><td data-label="先索取什么"><code>--output-file</code>和<code>--output-details</code>留下的明细</td><td data-label="对着A核对">先定位本轮，再按请求逐条展开，别把一行当一条请求</td></tr><tr><td data-label="收到的报告"><a href="https://raw.githubusercontent.com/modelscope/evalscope/main/docs/en/user_guides/stress_test/parameters.md">EvalScope</a></td><td data-label="先索取什么"><code>--outputs-dir</code>下的实际输出</td><td data-label="对着A核对">按发送清单找回失败行，检查中断前是否已写入</td></tr></tbody></table></div>
+<h3>少一条记录，达标吞吐为什么还能算对</h3>
+<p>在课程根目录执行以下两行。第二条故意删掉一条合成记录，预期会报错。脚本复制同一批事件给五个观察者，不要求装五套客户端，也不读取厂商原始文件。</p>
+<pre tabindex="0"><code>python3 12-AI-Infra-Benchmark与性能评测实战/trace_audit.py
+python3 12-AI-Infra-Benchmark与性能评测实战/trace_audit.py --fault missing</code></pre>
+<p>先看第一条输出的<code>by_tool</code>，任选一组，<code>counts</code>里的<code>packet</code>、<code>any_text</code>、<code>visible</code>依次是3、3、2。切换停表事件后，A掉出了达标组。B刚好达标，D也达标，C虽然200毫秒就有正文，最后却超时。每轮四秒只交付两条符合要求的回答，Goodput为0.5。五组数据来自同一份样例，不可相加当作一台服务器的吞吐。</p>
+<p>再看第二条的<code>缺失记录 vllm/C</code>。少了C，剩下三条仍能算出相同的达标吞吐，成功率却会从3/4变成3/3。即使五份报告碰巧都漏了C，发送前保存的四个编号仍能揭穿这个错误。这就是为什么要先拿清单对每一份报告，再比较各份报告。</p>
+<p>给下一节留一份可以复用的实验记录。两个机型都用同一版采集端，同一组样本编号，固定模板、停止条件和计时起止点。出错时只保存必要的事件类型、时刻和状态。若仍然缺少计时证据，就在比较表里留空，等补齐再判断哪台机器快。</p>
+<aside class="lab" id="lab-7"><small>动手实验　/　07</small><h3>同一条流，三种停表时刻</h3><p>切换停表规则，观察独立四题里有几道能过500毫秒的首段要求并按时完成。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 缺失超时的C，哪项会虚高？</h3><div class="options"><button>成功率</button><button>每秒按时回答数</button></div><p hidden role="status"><strong></strong>漏掉失败行，成功率会从3/4变成3/3。固定四秒的达标吞吐仍是2÷4。</p></aside>
+<div class="next"><a href="#step-06">← 异步采集</a><a href="#step-08">下一步 · 两机对照 →</a></div></article>
+<article id="step-08"><h2>08 换了服务器，也换了版本，快的180毫秒算谁的</h2>
+<p>客服同事拿来两张截图。同样八条咨询，A100机器用旧版花了800毫秒，H200机器用新版只花620毫秒。他问，既然升级有这么大收益，今晚能把A100上的服务也一起换掉吗？</p>
+<p>先补测最有用的一格。<strong>如果今晚还用A100，真正想知道的是它跑新版要多久。</strong> 这一步不用等两台八卡都空出来。先在每台机器各选一张条件合适的卡，轮流装入同一模型的两个服务版本。</p>
+<h3>先让同一批活儿有可比性</h3>
+<p>从这里到第11课是一组新的合成实验。沿用客服场景，假设有一个两台机器都支持的8B级稠密指令模型，使用BF16权重，先验证单卡能放下这一批输入、输出所需的缓存和运行工作区。机器各有八张卡，实际显存规格、切分状态、互连和空闲量都要现场核实。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>开测前做什么</th><th>留下什么证据</th><th>不满足时怎么办</th></tr></thead><tbody><tr><td data-label="开测前做什么">挑一组独占测试卡</td><td data-label="留下什么证据">卡型、整卡或切分实例、可用显存、功率限制、进程和卡的对应关系</td><td data-label="不满足时怎么办">共享时有其他作业进出，单列这轮，另约独占窗口</td></tr><tr><td data-label="开测前做什么">确认卡之间怎样连接</td><td data-label="留下什么证据">组内各卡的相对位置、进程绑定、实际选用的通信路径</td><td data-label="不满足时怎么办">两卡组与四卡组走了不同链路，把拓扑差别写入报告</td></tr><tr><td data-label="开测前做什么">锁定每次要算的内容</td><td data-label="留下什么证据">同一权重修订、输入词元编号、精度、每条固定生成步数、缓存起点</td><td data-label="不满足时怎么办">某个版本提前停止，先查停止条件，不能拿少算的时间报加速</td></tr><tr><td data-label="开测前做什么">热身后清空积压</td><td data-label="留下什么证据">模型已就绪、图捕获或编译已完成、同样的预热形状、测量前无排队</td><td data-label="不满足时怎么办">首次启动耗时另交一份报告，别混进稳态样本</td></tr></tbody></table></div>
+<p><a href="02-知识点/K03-第一次读八卡服务器.md">第一次读八卡服务器</a>讲卡号与设备的对应关系。<a href="12-AI-Infra-Benchmark与性能评测实战/03-从单链路到集合通信.md">从单链路到集合通信</a>讲怎样读拓扑矩阵。先按原课列出两个机内分组，暂时没有跨机通信。</p>
+<h3>先拿一张卡算显存</h3>
+<p>把8B近似为80亿个参数，每个参数用2字节，权重约为160亿字节，除以1024的三次方得到14.90GiB。假设模型有32层，每层8个键值头，每头128维，键和值各一份，元素也占2字节。一个位置的缓存就要32×8×128×2×2=131072字节，即128KiB。保留8192个位置的一条对话要1GiB。</p>
+<p>假设单卡可分配40GiB，另留5GiB给运行开销。扣掉权重后约剩20.10GiB，理想情况下能放20条这样的对话，长度翻倍就只剩10条。这里给的是算术上限。实际还看分块取整、临时峰值、引擎预留与调度限制。练习中的可用量不代表你那台机器的显存规格。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.itl.nist.gov/div898/handbook/eda/section3/gif/runseq.gif" alt="按采集顺序检查测量值的变化" width="380" height="280" loading="lazy"></div></figure>
+<p class="caption">图7 · NIST统计手册原图 · 按采集顺序检查测量值的变化　<a href="https://www.itl.nist.gov/div898/handbook/eda/section3/gif/runseq.gif">看原图</a> · <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda33p.htm">出处</a></p>
+<p>先按采集顺序看数据是否一段高、一段低。若先旧后新，恰好碰上机器升温，升级差值就混入了时间变化。</p>
+<h3>把两张截图补成四格</h3>
+<p>每轮只跑一份模型，八条请求一起交给已就绪的引擎。从开始处理这一批，量到最后一条完成规定的生成步数并确认设备已做完。这里没有后续请求插队，也不计外部网关和客户端收尾。这是整批执行用时，不能直接当用户的首字延迟。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>同一批8条，单卡执行</th><th>旧版</th><th>新版</th><th>在本机换版本省了多久</th></tr></thead><tbody><tr><td data-label="同一批8条，单卡执行">A100机器</td><td data-label="旧版">800毫秒</td><td data-label="新版">760毫秒</td><td data-label="在本机换版本省了多久">40毫秒</td></tr><tr><td data-label="同一批8条，单卡执行">H200机器</td><td data-label="旧版">640毫秒</td><td data-label="新版">620毫秒</td><td data-label="在本机换版本省了多久">20毫秒</td></tr></tbody></table></div>
+<p>回到原来的180毫秒。先给A100换版本，省40毫秒。再把新版移到H200机器，另省140毫秒。换个顺序，旧版先换机器省160毫秒，在H200上再换版本省20毫秒。两条路都能算到620毫秒，升级收益却相差一倍。<strong>给A100排升级计划时，该带走的是40毫秒这个待复测的数。</strong> 两台主机的CPU、内存、软件栈也可能不同，跨机差值还不能全记在GPU名下。</p>
+<p>接着把两版的先后顺序调过来，在同一张卡上再测。保留每一对差值，按<a href="12-AI-Infra-Benchmark与性能评测实战/13-同机交替与配对实验.md">同机交替</a>安排多个时段，再用<a href="12-AI-Infra-Benchmark与性能评测实战/14-用八对记录判断波动.md">八对记录</a>判断能否排除先后顺序的影响。两台机器各出一份结果。轮到多卡时，每个并行度也照样补齐四格。</p>
+<aside class="lab" id="lab-8"><small>动手实验　/　08</small><h3>单卡还放得下几条对话</h3><p>固定8B模型的BF16权重和5GiB运行预留，试着把每条对话占用的词元数翻倍。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 只给A100升级版本，同一批预计能省多少？</h3><div class="options"><button>180毫秒</button><button>40毫秒</button></div><p hidden role="status"><strong></strong>先在同一台A100上比800和760。跨机差值混入了机器差异，仍要交替复测。</p></aside>
+<div class="next"><a href="#step-07">← 工具对账</a><a href="#step-09">下一步 · 多卡扩展 →</a></div></article>
+<article id="step-09"><h2>09 八张卡一起跑最快，为什么客服高峰却想拆成四组</h2>
+<p>先把版本固定回A100机器上的旧版。张量并行度TP指一份模型由几张卡一起算。TP2时，一层里的大矩阵分到两张卡上，各算一部分，再按这层的切法交换结果，才能把下一层需要的数据交齐。多加卡既能分走计算，也会让一条请求等更多参与者。</p>
+<h3>只改卡数，看同一批能提前多久</h3>
+<p>延续第08课的八条固定工作量，分别给同一份模型1、2、4、8张卡。无论给几张，总共都算这八条。这种测法叫强扩展。每个并行度先查分片能否整除、实际使用的卡数和输出步数，确认这轮工作没有缩水。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>一份模型用卡数</th><th>整批用时</th><th>加速比</th><th>并行效率</th><th>这一批占用的卡秒</th></tr></thead><tbody><tr><td data-label="一份模型用卡数">TP1</td><td data-label="整批用时">800毫秒</td><td data-label="加速比">1.00倍</td><td data-label="并行效率">100%</td><td data-label="这一批占用的卡秒">0.80</td></tr><tr><td data-label="一份模型用卡数">TP2</td><td data-label="整批用时">460毫秒</td><td data-label="加速比">1.74倍</td><td data-label="并行效率">87.0%</td><td data-label="这一批占用的卡秒">0.92</td></tr><tr><td data-label="一份模型用卡数">TP4</td><td data-label="整批用时">300毫秒</td><td data-label="加速比">2.67倍</td><td data-label="并行效率">66.7%</td><td data-label="这一批占用的卡秒">1.20</td></tr><tr><td data-label="一份模型用卡数">TP8</td><td data-label="整批用时">260毫秒</td><td data-label="加速比">3.08倍</td><td data-label="并行效率">38.5%</td><td data-label="这一批占用的卡秒">2.08</td></tr></tbody></table></div>
+<p>拿TP4练一遍。原先800毫秒，现在300毫秒，加速比是800÷300，约2.67。理想均分到四张卡应达到4倍，实际只拿到2.67÷4，约66.7%。四张卡一起占了0.3秒，按分配时间计费就要算1.2卡秒。这个效率只衡量相对单卡的加速，不能拿来代替GPU利用率。</p>
+<p>从TP4升到TP8，整批只提前40毫秒，卡秒却多了0.88。想追究差额，记下每轮通信次数、消息大小和真正挡住下一步的等待时间。即使没有通信，矩阵切得更窄也可能使单卡算得不够饱。看<a href="02-知识点/专题学习/04-从部署70B模型学AI-Infra.md">专题04第04节</a>（<a href="从部署70B模型学AI-Infra.html#step-04">直达交互版第04节</a>）的切分例子，再回到这里读这个差值。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer.nvidia.com/blog/wp-content/uploads/2018/09/IntraNodeBW-625x432.png" alt="同一节点内集合通信的带宽曲线" width="625" height="432" loading="lazy"></div></figure>
+<p class="caption">图8 · NVIDIA技术博客原图 · 同一节点内集合通信的带宽曲线　<a href="https://developer.nvidia.com/blog/wp-content/uploads/2018/09/IntraNodeBW-625x432.png">看原图</a> · <a href="https://developer.nvidia.com/blog/scaling-deep-learning-training-nccl/">出处</a></p>
+<p>对照消息大小和带宽，找出小消息还跑不到峰值的区间。原图的机器和链路只用来读趋势。</p>
+<h3>卡一共只有八张，换一道题</h3>
+<p>八张卡可以组成四个TP2副本，每个副本都装一份完整模型，由组内两张卡分摊。现在有四批不相干的咨询，就能同时交给四组去算。假设每组总能凑齐八条，互不干扰，上一批刚完下一批就接上，四组每0.46秒能处理32条，折合每秒69.57条。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>同机八卡怎么分</th><th>独立副本数</th><th>按固定批次折算的每秒条数</th></tr></thead><tbody><tr><td data-label="同机八卡怎么分">TP1</td><td data-label="独立副本数">8</td><td data-label="按固定批次折算的每秒条数">80.00</td></tr><tr><td data-label="同机八卡怎么分">TP2</td><td data-label="独立副本数">4</td><td data-label="按固定批次折算的每秒条数">69.57</td></tr><tr><td data-label="同机八卡怎么分">TP4</td><td data-label="独立副本数">2</td><td data-label="按固定批次折算的每秒条数">53.33</td></tr><tr><td data-label="同机八卡怎么分">TP8</td><td data-label="独立副本数">1</td><td data-label="按固定批次折算的每秒条数">30.77</td></tr></tbody></table></div>
+<p>这张表里，TP1占了便宜，因为题目保证每个副本一开工就有一整批活儿。实际请求有长有短，还会挤到同一秒。假如八个副本里有六个各等一个慢回答，另外两个不断接到新请求，平均分配的假设就要重新检查。而且，一个回答赶不上时限，即便最后算完了，客服也不能把它记作按时交付。</p>
+<div class="tree" role="group" aria-label="八张卡怎么分"><div class="root">八张卡怎么分</div><div class="arms"><div class="branch"><b>看一份模型</b><div class="tips"><div class="tip"><strong>固定八条</strong><span>比完成时间和卡秒</span></div><div class="tip"><strong>改并行度</strong><span>先查切分和通信</span></div></div></div><div class="branch"><b>看一台主机</b><div class="tips"><div class="tip"><strong>改副本数</strong><span>让所有卡参加</span></div><div class="tip"><strong>同一到达清单</strong><span>看每秒按时交付</span></div></div></div></div></div>
+<h3>让请求按时刻表自己来</h3>
+<p>改用整机服务，八张卡全部参加。固定一份320条的合成清单，前6秒发完，后2秒收尾，观察窗共8秒。各布局都从相同的缓存条件起跑，采用相同的分流规则。允许自然结束与连续批处理。假设所有请求在窗内都有最终状态，超时与拒绝也各占一行。下面直接给出这次回放的计数，不能从上一张表推出来。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>布局</th><th>按时完整交付</th><th>达标率</th><th>Goodput，条/秒</th></tr></thead><tbody><tr><td data-label="布局">TP1，8副本</td><td data-label="按时完整交付">280</td><td data-label="达标率">87.50%</td><td data-label="Goodput，条/秒">35.00</td></tr><tr><td data-label="布局">TP2，4副本</td><td data-label="按时完整交付">304</td><td data-label="达标率">95.00%</td><td data-label="Goodput，条/秒">38.00</td></tr><tr><td data-label="布局">TP4，2副本</td><td data-label="按时完整交付">296</td><td data-label="达标率">92.50%</td><td data-label="Goodput，条/秒">37.00</td></tr><tr><td data-label="布局">TP8，1副本</td><td data-label="按时完整交付">222</td><td data-label="达标率">69.38%</td><td data-label="Goodput，条/秒">27.75</td></tr></tbody></table></div>
+<p>TP2这一轮多交付了24条，比TP1每秒多3条。要解释为什么，先按副本拆开看等待人数、实际批量和长输入占比，再按输入长度分组比较首段。八秒足够让你复算，持续容量还要拉长测量、提高到达率并检查积压。若换成单卡装不下的70B模型，TP1一栏应填“不可运行”，以实际能运行的最小组为参照重新算加速比，见<a href="02-知识点/专题学习/04-从部署70B模型学AI-Infra.md">专题04第05节</a>（<a href="从部署70B模型学AI-Infra.html#step-05">直达交互版第05节</a>）。</p>
+<aside class="lab" id="lab-9"><small>动手实验　/　09</small><h3>八张卡怎么分，按时交付最多</h3><p>切换一份模型用的卡数。折线来自320条合成请求的8秒整机回放。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 哪种分组占用的卡秒最少？</h3><div class="options"><button>TP1</button><button>TP8</button></div><p hidden role="status"><strong></strong>TP1占0.80卡秒。TP8完成早，八卡合计却用了2.08卡秒。</p></aside>
+<div class="next"><a href="#step-08">← 两机对照</a><a href="#step-10">下一步 · 引擎评测 →</a></div></article>
+<article id="step-10"><h2>10 vLLM、SGLang、TensorRT-LLM怎样用同一张答卷</h2>
+<p>现在把A100机器固定为四个TP2副本，轮流换三套引擎。客户问的是同一笔订单，三边都答“已退款”，有一边只用三个词元，另一边把退款流程也复述了一遍。能立刻拿两边的完成时间比引擎快慢吗？</p>
+<p>先决定测什么。要比较相同计算量下的执行速度，回到第08课固定生成步数。要选客服服务，就允许各自生成到约定的停止条件，检查答案是否完整、是否答对。多输出的词元和因此增加的等待都要保留。</p>
+<h3>第一轮把服务条件对齐</h3>
+<p>从<a href="02-知识点/专题学习/04-从部署70B模型学AI-Infra.md">专题04第03节</a>（<a href="从部署70B模型学AI-Infra.html#step-03">直达交互版第03节</a>）回看启动与验收方法。这里换用三边都已验证支持的同一8B级模型，按它的快照与上下文重新设置，别把70B的启动参数照搬过来。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>环节</th><th>三边都交什么</th><th>不一致时怎么拆开查</th></tr></thead><tbody><tr><td data-label="环节">从客户端到输入</td><td data-label="三边都交什么">模型修订、分词器、对话模板、输入词元编号和停止符</td><td data-label="不一致时怎么拆开查">同一句话的输入不同，先查是否重复套了模板</td></tr><tr><td data-label="环节">模型怎样执行</td><td data-label="三边都交什么">引擎版本、执行后端、权重和KV精度、实际并行组</td><td data-label="不一致时怎么拆开查">若一边经过量化或模型转换，保留转换记录，单独列为另一种部署方案</td></tr><tr><td data-label="环节">请求怎样进批</td><td data-label="三边都交什么">每轮可处理的词元数、同时在跑的序列数、可用KV位置、缓存命中记录</td><td data-label="不一致时怎么拆开查">同名参数未必约束同一件事，核对引擎启动日志和实际批次</td></tr><tr><td data-label="环节">用户怎样收到答案</td><td data-label="三边都交什么">同一到达计划、端点协议、客户端、首段判定、完整结束和超时规则</td><td data-label="不一致时怎么拆开查">抽一条流回放，先排除空事件和提前关流</td></tr></tbody></table></div>
+<p>先用没有可复用长前缀的样本，再用重复客服手册开头的样本。固定每轮预热方式、公共前缀长度和请求顺序，分别记同一前缀第一次和再次出现时去了哪个副本。请求被分给另一个空副本，即使文本一模一样，也可能要重新处理输入。三套引擎的缓存机制可分别回看<a href="02-知识点/专题学习/01-从vLLM部署模型学AI-Infra.md">vLLM</a>、<a href="02-知识点/专题学习/02-从SGLang部署模型学AI-Infra.md">SGLang</a>和<a href="02-知识点/专题学习/03-从TensorRT-LLM部署模型学AI-Infra.md">TensorRT-LLM</a>。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/Sample-Pareto-png.webp" alt="在多种部署配置之间寻找帕累托前沿" width="1506" height="899" loading="lazy"></div></figure>
+<p class="caption">图9 · NVIDIA技术博客原图 · 在多种部署配置之间寻找帕累托前沿　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/Sample-Pareto-png.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-inference-benchmarking-how-much-does-your-llm-inference-cost/">出处</a></p>
+<p>选定一条延迟限制，再在满足要求的点里比较吞吐。放宽限制，值得复测的配置可能跟着变。</p>
+<h3>第二轮让各家调优，再决定留谁复测</h3>
+<p>固定同样八张卡、同样的调优次数和时间预算。把调参数用的请求与最后验收的请求分开。每台服务器分别轮换三套引擎的测试顺序，记录每轮结果，不能只留下最快的一轮。</p>
+<p>先练一次匿名判卷。沿用320条、8秒的到达计划，甲是上一节的TP2记录。另出20道必须保留订单编号的关键题，提前约定全部答对才能进入下一轮。表中的甲乙丙不对应任何真实引擎排名。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>方案</th><th>完整成功</th><th>按时完整</th><th>Goodput，条/秒</th><th>独立关键题</th></tr></thead><tbody><tr><td data-label="方案">甲</td><td data-label="完整成功">318</td><td data-label="按时完整">304</td><td data-label="Goodput，条/秒">38.00</td><td data-label="独立关键题">20/20</td></tr><tr><td data-label="方案">乙</td><td data-label="完整成功">318</td><td data-label="按时完整">296</td><td data-label="Goodput，条/秒">37.00</td><td data-label="独立关键题">20/20</td></tr><tr><td data-label="方案">丙</td><td data-label="完整成功">317</td><td data-label="按时完整">310</td><td data-label="Goodput，条/秒">38.75</td><td data-label="独立关键题">19/20</td></tr></tbody></table></div>
+<p>丙按时交付最多，却把一道关键题的订单号写错了。先按<a href="12-AI-Infra-Benchmark与性能评测实战/09-模型效果与质量回归.md">逐题核对方法</a>复现这道题。独立质量卷里的错误没有对应到320条流量中的某一条，不能直接从310里扣1。甲与乙的成功数相等，差在完整但迟到的回答。甲有14条，乙有22条。现在最值得调出的是这两组迟到记录。</p>
+<aside class="lab" id="lab-10"><small>动手实验　/　10</small><h3>哪套引擎值得先复测</h3><p>三套方案都用了四组TP2。独立关键题必须全对，再按每秒达标数排复测顺序。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 丙错了1道关键题，能把310条直接改成309条吗？</h3><div class="options"><button>不能</button><button>可以</button></div><p hidden role="status"><strong></strong>题卷和压测清单独立。无法把这道错误定位到某份按时交付的回答。</p></aside>
+<div class="next"><a href="#step-09">← 多卡扩展</a><a href="#step-11">下一步 · 瓶颈定位 →</a></div></article>
+<article id="step-11"><h2>11 首段慢了50毫秒，先查哪个环节</h2>
+<p>取甲的一条迟到请求。它在1500毫秒时正常收完，也有结束原因和流结束标记，但首段用了550毫秒。监控说GPU很忙，开发同事建议先换更快的矩阵乘法内核。先给这个建议算一道题。</p>
+<h3>把一条请求的550毫秒分给四段</h3>
+<p>假设下表的事件已经按同一请求编号关联，时钟也已校准。四段首尾相接，互不重叠。真实系统如果没有跨机对时证据，优先取同一进程的计时差，把对不齐的部分标成未知。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>事件</th><th>相对实际发出时刻</th><th>刚才这段花了多久</th></tr></thead><tbody><tr><td data-label="事件">客户端计划发出</td><td data-label="相对实际发出时刻">−80毫秒</td><td data-label="刚才这段花了多久">实发比计划晚80毫秒，另记</td></tr><tr><td data-label="事件">客户端实际发出</td><td data-label="相对实际发出时刻">0毫秒</td><td data-label="刚才这段花了多久">本题TTFT起点</td></tr><tr><td data-label="事件">进入引擎队列</td><td data-label="相对实际发出时刻">30毫秒</td><td data-label="刚才这段花了多久">到达并入队30毫秒</td></tr><tr><td data-label="事件">被选中处理</td><td data-label="相对实际发出时刻">350毫秒</td><td data-label="刚才这段花了多久">等待调度320毫秒</td></tr><tr><td data-label="事件">首个输出词元可用</td><td data-label="相对实际发出时刻">510毫秒</td><td data-label="刚才这段花了多久">预填充到首词元可用160毫秒</td></tr><tr><td data-label="事件">客户端读到第一份可见正文</td><td data-label="相对实际发出时刻">550毫秒</td><td data-label="刚才这段花了多久">组装、传输与读取共40毫秒</td></tr></tbody></table></div>
+<p>假设改内核能让整个160毫秒的阶段少花25%，其他段完全不变，首段仍要510毫秒。要让它刚好达到500毫秒，若只改这一段，至少得省31.25%。若只缩短排队，320毫秒降到270毫秒就够了。若等待减半，首段为390毫秒。这些是估算收益的假设。实际改动会改变后续请求的排队，必须回放整批验证。</p>
+<p>还有80毫秒去了哪里？按计划发送到首段是630毫秒，按实际发出到首段是550毫秒。前者提醒你先查发压端。漏掉计划中的高峰，服务看起来反而更轻松。先核对连接池、事件循环和实际发出曲线，再拿这轮数据给引擎排位。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/time-to-first-token-process.png" alt="首个词元生成之前的处理过程" width="1999" height="646" loading="lazy"></div></figure>
+<p class="caption">图10 · NVIDIA技术博客原图 · 首个词元生成之前的处理过程　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/time-to-first-token-process.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></p>
+<p>沿请求抵达后到生成首词的过程找等待发生的位置。再对照本题的客户端边界。</p>
+<div class="tree" role="group" aria-label="首段超过500毫秒"><div class="root">首段超过500毫秒</div><div class="arms"><div class="branch"><b>先核对计时</b><div class="tips"><div class="tip"><strong>计划到实发</strong><span>排除发压端迟到</span></div><div class="tip"><strong>实发到首段</strong><span>分开等队和执行</span></div></div></div><div class="branch"><b>再查资源</b><div class="tips"><div class="tip"><strong>一组排队</strong><span>查分流与缓存</span></div><div class="tip"><strong>多组排队</strong><span>查前批计算和通信</span></div></div></div></div></div>
+<h3>队列最长，原因还得往前一批找</h3>
+<p>排队的320毫秒里，这条请求还没开始算。该查的是当时占着资源的其他请求。先比较四个副本的同一时段。若只有一组积压，查分流和缓存亲和性。若四组都排队，看前一批在等谁。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>怀疑什么</th><th>去哪里找证据</th><th>下一轮只改什么</th></tr></thead><tbody><tr><td data-label="怀疑什么">长输入占满一轮调度</td><td data-label="去哪里找证据">首段变慢时，逐轮核对新输入占用的位置、等待条数和可用KV块</td><td data-label="下一轮只改什么">保持请求顺序，调整分块预填充预算，同时看短问首段和长问完成时间</td></tr><tr><td data-label="怀疑什么">矩阵计算太慢</td><td data-label="去哪里找证据">在设备时间线上找到真正挡住下一步的算子，再核对相同精度下的运算量和计算吞吐</td><td data-label="下一轮只改什么">固定形状与输入，只换这个算子的实现，复查输出误差</td></tr><tr><td data-label="怀疑什么">显存搬运太慢</td><td data-label="去哪里找证据">核对该算子的实际显存读写量、带宽和缓存命中，区分显存装得满与读得慢</td><td data-label="下一轮只改什么">固定同一组输入，对照能减少中间张量读写的实现</td></tr><tr><td data-label="怀疑什么">卡之间互相等待</td><td data-label="去哪里找证据">对齐各卡进入集合通信的时刻，查看迟到的卡此前在算什么，扣掉与计算重叠的区间</td><td data-label="下一轮只改什么">保持TP2和消息大小，换一组已核实连接路径的卡再测</td></tr><tr><td data-label="怀疑什么">客户端或代理攒住了输出</td><td data-label="去哪里找证据">对照服务首段写出和客户端读到的片段边界，检查相邻事件是否被合并</td><td data-label="下一轮只改什么">保持服务端和请求不变，在隔离环境里只改变代理缓冲设置</td></tr></tbody></table></div>
+<p>看见卡在通信里待了很久，尤其容易误判。假设一张卡比另一张早80毫秒到达，等到同伴后两卡再用20毫秒完成交换。先到的卡看起来花了100毫秒。即使把真正交换的20毫秒砍半，在这个顺序下也只省10毫秒。下一步要回查迟到那张卡的前一个算子。</p>
+<p>先用<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/02-用Nsight-Systems找空隙.md">Nsight Systems找时间空隙</a>，再挑出一个具体内核，沿<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/03-Roofline与分层流量.md">计算与访存上限</a>核对。采集计数器时可能需要<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html">重放内核</a>。定位完成后关掉采集，重新跑原来的请求表，看整窗多交付了多少条，检查慢请求有没有转移到另一类用户。单条请求解释了这一条为什么迟到，整批能否上线还要独立验收。</p>
+<aside class="lab" id="lab-11"><small>动手实验　/　11</small><h3>从哪一段省下50毫秒</h3><p>只缩短一个阶段，其余用时不变。看看首段能不能赶在500毫秒内到达。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 把160毫秒的预填充阶段缩短四分之一，首段能达标吗？</h3><div class="options"><button>恰好达标</button><button>仍差10毫秒</button></div><p hidden role="status"><strong></strong>省了40毫秒，首段从550降到510毫秒。换一个阶段还要重算。</p></aside>
+<div class="next"><a href="#step-10">← 引擎评测</a><a href="#step-12">下一步 · 容量与成本 →</a></div></article>
+<article id="step-12"><h2>12 今晚能换版本吗，关掉一台还能接多少</h2>
+<p>把第01课那张表拿回来。你已经知道同一秒能多出多少字，也知道完整交付了几份。轮到你签发布意见，还缺两件事。新版有没有把关键问题答错？切换时，剩下的机器够不够用？</p>
+<h3>第一关，复算报告，决定是否进入灰度</h3>
+<p>在课程根目录打开终端。下面两行用的是同一套<a href="12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py">离线评测程序</a>，不用连服务。先看普通报告，再让程序替发布流程判一次。第二行预期返回状态码1，表示这份样本应该拦下。</p>
+<pre tabindex="0"><code>python3 12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py
+python3 12-AI-Infra-Benchmark与性能评测实战/benchmark_lab.py --gate</code></pre>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>看哪个字段</th><th>旧版</th><th>新版</th><th>怎么解释</th></tr></thead><tbody><tr><td data-label="看哪个字段"><code>p95_ms</code></td><td data-label="旧版">650</td><td data-label="新版">580</td><td data-label="怎么解释">成功请求的首段P95缩短了70毫秒</td></tr><tr><td data-label="看哪个字段"><code>pass_count</code></td><td data-label="旧版">90</td><td data-label="新版">75</td><td data-label="怎么解释">按时且完整的回答少了15条</td></tr><tr><td data-label="看哪个字段"><code>valid_tokens</code></td><td data-label="旧版">9000</td><td data-label="新版">9000</td><td data-label="怎么解释">90×100和75×120相同，不能据此说交付一样多</td></tr><tr><td data-label="看哪个字段"><code>correct</code></td><td data-label="旧版">84</td><td data-label="新版">84</td><td data-label="怎么解释">独立的100道质量题，要继续逐题比</td></tr><tr><td data-label="看哪个字段"><code>critical_lost</code></td><td data-label="旧版">以旧版为准</td><td data-label="新版">题号0～7</td><td data-label="怎么解释">原来答对的8道关键题都退步了</td></tr></tbody></table></div>
+<p>两版共同答对76道。新版新答对8道，同时失去8道，余下8道都答错。若丢掉的题是退货金额，新答对的是称呼格式，业务很难接受这样的交换。保留旧版，分开查8道关键题与23条完整但迟到的回答。质量卷和流量表独立，不能用75减8来猜既正确又按时的份数。</p>
+<p>想验证两条拦截理由能不能单独生效，再运行一次，把<code>--first-ms 600 --end-ms 2400 --gate</code>接在脚本名后。新版98条完整回答这次都踩在线内，旧版仍是90条，程序仍会因关键题退步而暂停。这里只是在测试判定程序，不能把放宽后的时限当成新版提速。</p>
+<h3>第二关，每千条按时交付要花多少</h3>
+<p>假设两版占用同样资源，连同主机的费用合计每小时36元。观察20秒花36×20÷3600=0.2元。旧版每千条按时完整交付约为0.2÷90×1000=2.22元，新版约为0.2÷75×1000=2.67元，贵了20%。若只有每小时账单，就除以同一小时内真正达标的条数，再乘1000。零条达标时直接写未交付，别写成本为零。</p>
+<p>这是一道短窗口练习。若整机包月、夜间闲置、还常驻一份备用模型，就把相应时段的闲置和备用开销计入。想报“每千条按时且正确”的成本，必须把质量判断落到同一批请求上。独立题卷可以阻止发布，无法直接填这个分母。</p>
+<h3>第三关，找出复测过的容量</h3>
+<p>下面另起<a href="12-AI-Infra-Benchmark与性能评测实战/16-从容量复测到灰度回退.md">双机容量练习</a>。只用已经验收的稳定版，假设两台机器各自有一份能独立服务的八卡模型。沿用第05课每五条里四短一长的比例。第09课那组8秒回放回答的是选哪种布局去复测，这里才开始测持续到达。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image6-2.webp" alt="同一目标到达率下请求的实际发出时刻" width="1880" height="920" loading="lazy"></div></figure>
+<p class="caption">图11 · NVIDIA技术博客原图 · 同一目标到达率下请求的实际发出时刻　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image6-2.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/benchmarking-llm-inference-at-scale-with-aiperf/">出处</a></p>
+<p>看累计实发线何时偏离计划。即使末尾追平，中途的压力也可能已经变样。</p>
+<p>每档做两轮，每轮连续三个60秒窗口。按实发时刻分组，跨窗结束的请求仍归原窗，等结局确定再算。每窗成功至少99%，按时完整至少95%。起点和三个窗末的等待数若连续三次增加，判这一轮失败。停发后3秒内还必须排空。两轮都通过才保留该档。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>机器</th><th>通过的每秒到达数</th><th>更高一档为什么没过</th><th>留20%余量后</th></tr></thead><tbody><tr><td data-label="机器">八卡A100</td><td data-label="通过的每秒到达数">8、10</td><td data-label="更高一档为什么没过">12条/秒的第二轮，第二窗达标680条，至少需要684条</td><td data-label="留20%余量后">8条/秒</td></tr><tr><td data-label="机器">八卡H200</td><td data-label="通过的每秒到达数">12、15</td><td data-label="更高一档为什么没过">18条/秒的第二轮，队列从0到2、4、6，排空要3.4秒</td><td data-label="留20%余量后">12条/秒</td></tr></tbody></table></div>
+<p>A100在10和12之间还有没有余地？没测11，就不能宣称10是物理极限。先用复测通过的最高档做计划。两台合起来每秒计划接20条，还要同时回放，确认网关和共享资源也接得住。若承诺任一台离开时仍能接单，只能按较小的8条/秒做预算。</p>
+<p>现在每秒来16条。平时按2比3分，A100接6.4，H200接9.6。摘掉H200后每秒缺8条，拖一分钟就多480条。切换前要么降到低峰再做，要么事先安排限流、异步或备用资源。把接收请求的预算和能否保住正在生成的回答分开写。</p>
+<div class="tree" role="group" aria-label="签字前看四份证据"><div class="root">签字前看四份证据</div><div class="arms"><div class="branch"><b>版本合格吗</b><div class="tips"><div class="tip"><strong>按时完整</strong><span>逐条交集再除以时间</span></div><div class="tip"><strong>关键题</strong><span>新错一题也要查</span></div></div></div><div class="branch"><b>故障接得住吗</b><div class="tips"><div class="tip"><strong>正常分流</strong><span>同时回放再看共享瓶颈</span></div><div class="tip"><strong>少一台</strong><span>查接收缺口和在途回答</span></div></div></div></div></div>
+<h3>最后一道值班题</h3>
+<p>假设以后有一版修复了问题，已通过独立复测。挑每秒6条的低峰，旧版A100独立能接住。让H200新版先接10%，10分钟实际收到360条，完整355条，按时343条。你给它加流量吗？</p>
+<p>至少要完整357条、按时342条。前一项差2条。停止扩大，把新请求切回已验证的旧版，核对新版本不再接收请求。让已经开始的流结束，单独记录断流，不自动重发半截回答。看旧版的队列和成功率恢复，再查新版这5条为何失败。这个演习和开头被拦住的版本分开，不能先把问题版本放出去再等用户验证。</p>
+<aside class="lab" id="lab-12"><small>动手实验　/　12</small><h3>停掉一台，还能接多少</h3><p>另用容量课的合成数据。两台都能独立回答，八卡A100和八卡H200分别通过了每秒10条和15条的到达率复测。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 低峰灰度中，360条里355条成功、343条按时。继续放量吗？</h3><div class="options"><button>退回旧版</button><button>继续放量</button></div><p hidden role="status"><strong></strong>完整成功最少需要357条。按时数达到了342条的要求，成功数仍差2条。</p></aside>
+<div class="next"><a href="#step-11">← 瓶颈定位</a><a href="#review">下一步 · 复盘与面试 →</a></div></article>
+<article id="review"><h2>复盘与面试</h2>
+<p>试着合上报告，用一分钟向值班同事解释决定。下面这段可以用来对照。</p>
+<p><strong>今晚保留旧版。</strong> 同样20秒发100条，新版每秒多写98个词元，按时完整交付却少了15份。每千份达标成本从约2.22元升到2.67元。另有8道关键题原本正确、现在答错。先复现这8道题，再把15条首段慢和8条收尾慢的请求分开查。同机交替复测，通过后再做双机回放和单机接管演练。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>面试官追问</th><th>先说出哪一步</th><th>去哪里复练</th></tr></thead><tbody><tr><td data-label="面试官追问">只给首段和结束的P95，能算达标率吗</td><td data-label="先说出哪一步">要同一条请求的两段结果与最终状态</td><td data-label="去哪里复练"><a href="从一次完整的模型压测学习Benchmark.html#step-03">第03课</a></td></tr><tr><td data-label="面试官追问">按每秒10条发，服务端为何只看见8条</td><td data-label="先说出哪一步">先对计划、实发和入队三个时刻，查缺失和迟到</td><td data-label="去哪里复练"><a href="从一次完整的模型压测学习Benchmark.html#step-04">第04课</a></td></tr><tr><td data-label="面试官追问">新版快180毫秒，能否两台都升级</td><td data-label="先说出哪一步">在原机器上补测新版，另一台也跑两版</td><td data-label="去哪里复练"><a href="从一次完整的模型压测学习Benchmark.html#step-08">第08课</a></td></tr><tr><td data-label="面试官追问">TP8比TP2单批快，为什么先复测TP2</td><td data-label="先说出哪一步">八卡只能放一个TP8，四个TP2能同时服务不同批次，还要查达标率</td><td data-label="去哪里复练"><a href="从一次完整的模型压测学习Benchmark.html#step-09">第09课</a></td></tr><tr><td data-label="面试官追问">最慢的环节一定最值得优化吗</td><td data-label="先说出哪一步">先算它能省多少，再查上游是否决定了这段等待</td><td data-label="去哪里复练"><a href="从一次完整的模型压测学习Benchmark.html#step-11">第11课</a></td></tr></tbody></table></div>
+<p>最后给自己留一份空白报告。填上软硬件版本、每组用卡、样本和发送计划、观察窗口、成功与达标数、关键题变化、队列和排空时间、成本与发布决定。没有证据的格子写“未测”。下一步读<a href="12-AI-Infra-Benchmark与性能评测实战/16-从容量复测到灰度回退.md">从容量复测到灰度回退</a>的逐窗记录，自己挑出两轮失败的实验，再回<a href="02-知识点/转岗指南/README.md">学习指南</a>。</p>
+<div class="next"><a href="#step-12">← 容量与成本</a><a href="#route">回总图 ↑</a></div></article></main></div>
+<footer><a href="#top">回到开头 ↑</a><a href="AI-Infra从零转岗学习指南.html">回到转岗指南 →</a></footer></div>
+<script>
+'use strict';
+for(const figure of document.querySelectorAll('figure')){
+  const button=figure.querySelector('button'),picture=figure.querySelector('.picture'),hint=figure.querySelector('span');
+  function toggle(){
+    const open=picture.classList.toggle('open');
+    button.setAttribute('aria-expanded',String(open));
+    button.textContent=open?'收起原图':'放大原图';
+    hint.hidden=!open;
+    picture.scrollLeft=picture.scrollTop=0;
+  }
+  button.addEventListener('click',toggle);
+  picture.querySelector('img').addEventListener('click',toggle);
+}
+
+// 专题05的合成实验。时间戳用毫秒，速率用每秒条数或词元数。
+const Bench = (() => {
+  // 调整两道时限，不改动请求的时间戳。E修复后是一条正常的单词元回答。
+  function stream(first = 500, end = 2000, repair = false) {
+    const rows = [
+      ["A", 300, 700, 5],
+      ["B", 500, 2000, 10],
+      ["C", 510, 1500, 8],
+      ["D", 480, 2100, 12],
+      ["E", 100, 900, 1],
+      ["F", 200, 400, 1],
+    ].map(([id, visible, finish, count]) => {
+      const ok = id !== "E" || Boolean(repair);
+      const pass = ok && visible <= first && finish <= end;
+      return {id, ok, pass, first: visible, end: finish, tokens: ok ? count : 0};
+    });
+    const success = rows.filter(row => row.ok).length;
+    const pass = rows.filter(row => row.pass).length;
+    const tps = rows.reduce((total, row) => total + row.tokens, 0) / 4;
+    return {rows, success, pass, tps, goodput: pass / 4};
+  }
+
+  // 每条请求交给最早空闲的服务位，同时空闲时取编号较小的服务位。
+  function queue(gap = 100, time = 120, workers = 1, closed = false) {
+    if (!Number.isInteger(workers) || workers < 1) {
+      throw new RangeError("服务位数须为正整数");
+    }
+    const free = Array(Math.min(workers, 10)).fill(0);
+    const rows = [];
+    for (let i = 0; i < 10; i++) {
+      const sent = closed && i > 0 ? rows[i - 1].end : i * gap;
+      const lane = free.indexOf(Math.min(...free));
+      const start = Math.max(sent, free[lane]);
+      const end = start + time;
+      free[lane] = end;
+      rows.push({sent, start, end, wait: start - sent, lane});
+    }
+    return rows;
+  }
+
+  // 只在求整条请求数时向下取整，避免用展示用的近似值做显存预算。
+  function memory(gib = 40, context = 8192) {
+    if (!(context > 0)) throw new RangeError("上下文长度须为正数");
+    const weights = 16e9 / 2 ** 30;
+    const kv = context * 128 / 2 ** 20;
+    const slots = Math.max(0, Math.floor((gib - weights - 5) / kv));
+    return {weights, kv, slots};
+  }
+
+  // time来自单组固定八条，pass来自整机八秒320条的另一轮回放。
+  function tp(n) {
+    const index = [1, 2, 4, 8].indexOf(n);
+    if (index < 0) throw new RangeError("TP只支持1、2、4、8");
+    const time = [800, 460, 300, 260][index];
+    const pass = [280, 304, 296, 222][index];
+    const ideal = (8 / n) * 8 * 1000 / time;
+    const speedup = 800 / time;
+    return {time, ideal, pass, speedup, efficiency: speedup / n};
+  }
+
+  function capacity(demand = 16, reserve = 20, mode = "both") {
+    if (!["both", "a", "h"].includes(mode)) throw new RangeError("未知的在线机器组合");
+    const aLimit = 10 * (100 - reserve) / 100;
+    const hLimit = 15 * (100 - reserve) / 100;
+    const limit = mode === "a" ? aLimit : mode === "h" ? hLimit : aLimit + hLimit;
+    const accepted = Math.min(demand, limit);
+    // 两机同时在线按2:3分流。故障保障始终以较小的单机上限为准。
+    const a = mode === "both" ? accepted * 2 / 5 : mode === "a" ? accepted : 0;
+    const h = mode === "both" ? accepted * 3 / 5 : mode === "h" ? accepted : 0;
+    return {a, h, miss: demand - accepted, safe: Math.min(aLimit, hLimit)};
+  }
+
+  return {stream, queue, memory, tp, capacity};
+})();
+
+function add(parent,tag,txt,cls){
+  const node=document.createElement(tag);
+  if(txt)node.textContent=txt;
+  if(cls)node.className=cls;
+  parent.append(node);
+  return node;
+}
+const work=lab=>lab.querySelector('.work'), out=lab=>lab.querySelector('output');
+const view=lab=>add(work(lab),'div');
+function range(lab,label,min,max,value,step,unit){
+  const parent=add(work(lab),'label',label);
+  const num=add(parent,'span');
+  const r=add(parent,'input');
+  Object.assign(r,{type:'range',min,max,step,value});
+  r.setAttribute('aria-label',label);
+  function update(){
+    num.textContent=r.value+unit;
+    r.setAttribute('aria-valuetext',num.textContent);
+  }
+  r.addEventListener('input',update);
+  update();
+  return r;
+}
+function choices(lab,entries,initial,onSelect){
+  const group=add(work(lab),'div','','options');
+  const select=key=>Array.from(group.children).forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.key===key)));
+  for(const [key,title] of entries){
+    const btn=add(group,'button',title);
+    btn.dataset.key=key;
+    btn.onclick=()=>{select(key);onSelect(key)};
+  }
+  select(initial);
+}
+function bars(box,rows,max){
+  box.replaceChildren();
+  for(const [name,value,label] of rows){
+    const row=add(box,'div','','pair');
+    add(row,'span',name);
+    const scale=add(row,'meter');
+    scale.max=max;scale.value=value;scale.setAttribute('aria-label',name+label);
+    add(row,'strong',String(label));
+  }
+}
+function player(lab,control,delay,increment){
+  const controls=add(work(lab),'div','','options');
+  const play=add(controls,'button','播放');
+  let clock;
+  function move(v){
+    control.value=v;
+    control.dispatchEvent(new Event('input'));
+  }
+  function stop(){
+    clearInterval(clock);clock=null;play.textContent='播放';
+  }
+  function tick(){
+    move(+control.value+increment);
+    if(+control.value>=+control.max)stop();
+  }
+  play.onclick=()=>{
+    if(clock){stop();return}
+    if(+control.value>=+control.max)move(+control.min);
+    play.textContent='暂停';
+    clock=setInterval(tick,delay);
+  };
+  add(controls,'button','前进一步').onclick=()=>{stop();tick()};
+  add(controls,'button','回到起点').onclick=()=>{stop();move(+control.min)};
+  document.addEventListener('visibilitychange',stop);
+  window.addEventListener('hashchange',stop);
+  control.addEventListener('pointerdown',stop);
+  return stop;
+}
+
+{
+  const lab=document.querySelector('#lab-1');
+  const sets={
+    tokens:[490,588,'词元/秒','完整回答同为98条，新版每条多写20个词元。'],
+    count:[4.5,3.75,'条/秒','两版都按20秒观察，按时完整交付从90条减到75条。'],
+    price:[200/90,200/75,'元','假设每小时36元，20秒花0.2元。每千条按时交付的成本上升20%。']
+  };
+  function render(key){
+    const [old,now,unit,why]=sets[key];
+    bars(box,[['旧版',old,+old.toFixed(2)+unit],['新版',now,+now.toFixed(2)+unit]],Math.max(old,now));
+    out(lab).textContent=why;
+  }
+  choices(lab,[['tokens','输出TPS'],['count','达标吞吐'],['price','每千条成本']],'tokens',render);
+  const box=view(lab);
+  render('tokens');
+}
+
+{
+  const lab=document.querySelector('#lab-2');
+  const events=[[0,'发出请求',0],[40,'收到HTTP响应头',0],[70,'角色标记',0],[300,'首段正文',1],
+    [320,'第二段正文',2],[620,'第三段合并了3个词元',5],[660,'正常停止',5],[700,'收到结束标志',5]];
+  const clock=range(lab,'请求时钟',0,700,0,10,'毫秒');
+  player(lab,clock,80,10);
+  const panel=view(lab);panel.className='steps';
+  const lines=events.map(([t,name])=>add(panel,'div',t+'毫秒　'+name));
+  function render(){
+    const now=+clock.value;
+    const index=events.filter(row=>row[0]<=now).length-1;
+    lines.forEach((el,i)=>{el.className=i===index?'live':i<index?'past':''});
+    const [t,name,n]=events[index];
+    out(lab).textContent=now<300?'尚未看到正文。':now===700?'5个词元已交付。首段300毫秒，最后正文620毫秒，完整结束700毫秒。':
+      '已读到'+n+'个词元。'+(index===4?'距上段正文已过'+(now-t)+'毫秒。':'等待后续事件。');
+  }
+  clock.oninput=render;render();
+}
+
+function showResponses(lab,box,stream){
+  box.className='benchlist';box.replaceChildren();
+  for(const row of stream.rows){
+    const cell=add(box,'span','',row.pass?'ok':row.ok?'late':'fail');
+    add(cell,'em',row.id);
+    cell.append(row.pass?'达标':row.ok?'迟到':'断流');
+  }
+  out(lab).textContent='完整'+stream.success+'条，达标'+stream.pass+'条。每秒达标'+stream.goodput+'条，每秒输出'+stream.tps+'个词元。';
+}
+{
+  const lab=document.querySelector('#lab-3');
+  const first=range(lab,'首段时限',100,800,500,10,'毫秒'),end=range(lab,'完整结束时限',400,2500,2000,50,'毫秒');
+  const box=view(lab);
+  function render(){showResponses(lab,box,Bench.stream(+first.value,+end.value))}
+  first.oninput=end.oninput=render;render();
+}
+{
+  const lab=document.querySelector('#lab-4');
+  let closed=false, workers=1, rows=[];
+  choices(lab,[['open','按时发出'],['closed','一人答完再发']],'open',key=>{closed=key==='closed';configure()});
+  choices(lab,[['1','一个窗口'],['2','两个窗口'],['3','三个窗口']],'1',key=>{workers=+key;configure()});
+  const gap=range(lab,'到达间隔',40,200,100,10,'毫秒'),clock=range(lab,'回放时刻',0,1200,1200,10,'毫秒');
+  const stop=player(lab,clock,80,20);
+  const box=view(lab);
+  function configure(){
+    stop();gap.disabled=closed;
+    rows=Bench.queue(+gap.value,120,workers,closed);
+    clock.max=rows[9].end;clock.value=clock.max;
+    clock.dispatchEvent(new Event('input'));
+  }
+  function render(){
+    const t=+clock.value, last=rows[9];
+    box.replaceChildren();
+    rows.forEach(({sent,start,end,lane},i)=>{
+      const line=add(box,'div','','trackrow');
+      add(line,'span',String(i+1));
+      const track=add(line,'div','','track');
+      function seg(a,b,cls){
+        const band=add(track,'i','',cls);
+        band.style.left=100*a/last.end+'%';
+        band.style.width=100*Math.max(0,Math.min(t,b)-a)/last.end+'%';
+      }
+      seg(sent,start,'wait');seg(start,end,'served');
+      add(line,'span',t<sent?'未到':t<start?'排队中':t<end?'窗口'+(lane+1):'等了'+(start-sent)+'ms');
+    });
+    const waiting=rows.filter(r=>r.sent<=t&&t<r.start).length;
+    const active=rows.filter(r=>r.start<=t&&t<r.end).length;
+    out(lab).textContent='当前'+waiting+'条排队，'+active+'条办理中。第10条在'+last.sent+'毫秒发出，等待'+last.wait+'毫秒，共耗时'+(last.end-last.sent)+'毫秒。';
+  }
+  gap.oninput=configure;clock.oninput=render;configure();
+}
+{
+  const lab=document.querySelector('#lab-5');
+  let a=true;
+  choices(lab,[['a','甲 · 长文长答'],['b','乙 · 长文短答']],'a',k=>{a=k==='a';render()});
+  const cap=range(lab,'总长度上限',7680,9728,8704,128,'个位置'),box=view(lab);
+  function render(){
+    const limit=+cap.value,lens=a?[1152,9216]:[2048,8320];
+    bars(box,[['短输入',lens[0],lens[0]+'个位置'],['长输入',lens[1],lens[1]+'个位置'],['上限',limit,limit+'个位置']],9728);
+    out(lab).textContent=lens[1]>limit?'一半请求被拒绝。长输入这一条还差'+(lens[1]-limit)+'个位置。':'两条都能通过。最长的一条还余'+(limit-lens[1])+'个位置。';
+  }
+  cap.oninput=render;render();
+}
+{
+  const lab=document.querySelector('#lab-6');
+  choices(lab,[['broken','原记录 · 断流'],['repaired','补齐结束标志']],'broken',key=>showResponses(lab,box,Bench.stream(500,2000,key==='repaired')));
+  const box=view(lab);showResponses(lab,box,Bench.stream());
+}
+{
+  const lab=document.querySelector('#lab-7');
+  const events=[['角色',70],['推理片段',200],['最终正文',600]];
+  function render(key){
+    bars(box,events.map(([label,t],i)=>[(i===+key?'✓ ':'')+label,t,t+'毫秒']),600);
+    out(lab).textContent='A停表于'+events[key][1]+'毫秒。'+(key==='2'?'按可见正文算，B和D达标，每秒0.5条。':'提前停表把A也算了进去，得到每秒0.75条。');
+  }
+  choices(lab,events.map(([label],i)=>[String(i),label]),'2',render);
+  const box=view(lab);render('2');
+}
+for(const quiz of document.querySelectorAll('.quiz')){
+  const buttons=quiz.querySelectorAll('button'),msg=quiz.querySelector('p');
+  buttons.forEach((button,i)=>button.onclick=()=>{
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===button)));
+    const ok=i===Number(quiz.dataset.correct);
+    msg.classList.toggle('good',ok);
+    msg.querySelector('strong').textContent=ok?'答对了。':'再想一步。';
+    msg.hidden=false;
+  });
+}
+for(const pre of document.querySelectorAll('pre')){
+  const btn=document.createElement('button');
+  btn.textContent='复制代码';btn.className='copy';pre.before(btn);
+  btn.onclick=async()=>{
+    try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='已复制'}
+    catch{
+      const range=document.createRange();range.selectNodeContents(pre);
+      const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+      btn.textContent='已选中，请按系统快捷键复制';
+    }
+  };
+}
+const chapters=[...document.querySelectorAll('article')],links=[...document.querySelectorAll('nav a')];
+function mark(){
+  const n=Math.max(0,chapters.filter(el=>el.getBoundingClientRect().top<=window.innerHeight*.27).length-1);
+  links.forEach((a,i)=>{
+    if(i===n&&!a.hasAttribute('aria-current')){
+      a.setAttribute('aria-current','location');
+      const nav=a.parentNode;
+      if(nav.scrollHeight>nav.clientHeight)nav.scrollTop=Math.max(0,a.offsetTop-nav.clientHeight/2);
+      if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,a.offsetLeft-nav.clientWidth/2);
+    }
+    if(i!==n)a.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('resize',mark);
+mark();
+
+// 08 单卡显存。每条对话按输入和生成合计长度占用独立的KV缓存。
+{
+  const lab = document.querySelector('#lab-8');
+  const gib = range(lab, '单卡可用显存', 16, 144, 40, 1, 'GiB');
+  const context = range(lab, '每条对话占用', 1024, 131072, 8192, 1024, '词元');
+  const box = view(lab);
+  function render() {
+    const total = Number(gib.value);
+    const {weights, kv, slots} = Bench.memory(total, Number(context.value));
+    const available = total - weights - 5;
+    bars(box, [
+      ['模型权重', weights, weights.toFixed(2) + 'GiB'],
+      ['运行预留', 5, '5GiB'],
+      ['可分给KV', Math.max(0, available), Math.max(0, available).toFixed(2) + 'GiB'],
+    ], total);
+    lab.querySelector('output').textContent = available < 0
+      ? '连权重和运行预留都还差' + (-available).toFixed(2) + 'GiB。缩短对话也解决不了。'
+      : '每个词元占128KiB，每条对话用' + kv + 'GiB。按完整条数向下取整，可放' + slots +
+        '条，还剩' + (available - kv * slots).toFixed(2) + 'GiB。这里只算显存，能否按时答完要另测。';
+  }
+  gib.addEventListener('input', render);
+  context.addEventListener('input', render);
+  render();
+}
+
+// 09 横轴按四种布局分类，纵轴只画整机回放的Goodput。
+{
+  const lab = document.querySelector('#lab-9');
+  const data = [1, 2, 4, 8].map((n, i) => {
+    const result = Bench.tp(n);
+    return {n, ...result, rate: result.pass / 8, x: 54 + i * 77};
+  });
+  choices(lab, data.map(d => [String(d.n), 'TP' + d.n]), '2', render);
+  const box = view(lab);
+  const y = rate => 176 - rate * 3.25;
+  const label = data.map(d => 'TP' + d.n + '每秒' + d.rate + '条').join('，');
+  function render(key) {
+    const selected = data.find(d => d.n === Number(key));
+    const ticks = [0, 10, 20, 30, 40].map(rate =>
+      `<path d="M30 ${y(rate)} H314" stroke="currentColor" opacity=".17"/>
+       <text text-anchor="end" x="25" y="${y(rate) + 4}">${rate}</text>`).join('');
+    const dots = data.map(d => {
+      const active = d === selected;
+      return `<g text-anchor="middle" font-weight="${active ? 800 : 500}">
+        <circle cx="${d.x}" cy="${y(d.rate)}" r="${active ? 6 : 4}"
+                fill="${active ? '#f0b965' : 'white'}" stroke="#00665e" stroke-width="2"/>
+        <text x="${d.x}" y="${y(d.rate) - 11}">${d.rate}</text>
+        <text x="${d.x}" y="196">TP${d.n}</text></g>`;
+    }).join('');
+    box.innerHTML = `<svg viewBox="0 0 320 226" style="display:block;width:100%;max-width:520px;height:auto;margin:auto"
+      role="img" aria-label="整机达标吞吐。按一份模型的用卡数分组，${label}。当前选中TP${selected.n}。"
+      fill="currentColor" font-size="13">
+      <text x="5" y="16">整机达标吞吐（条/秒）</text>
+      ${ticks}<polyline fill="none" stroke="#00665e" stroke-width="2.5"
+        points="${data.map(d => d.x + ',' + y(d.rate)).join(' ')}"/>${dots}
+      <text x="160" y="219" text-anchor="middle">一份模型的用卡数（张）</text>
+    </svg>`;
+    lab.querySelector('output').textContent = `TP${selected.n}可分成${8 / selected.n}组。固定八条时，一组用${selected.time}毫秒，整机满批折算每秒${selected.ideal.toFixed(2)}条。换成按时到达的请求，320条中${selected.pass}条按时答完，整机每秒达标${selected.rate}条。`;
+  }
+  render('2');
+}
+
+// 10 关键题单独判卷，不能把它的错题数从压力回放中扣掉。
+{
+  const lab = document.querySelector('#lab-10');
+  const results = [
+    {key: '甲', complete: 318, pass: Bench.tp(2).pass, quality: 20},
+    {key: '乙', complete: 318, pass: 296, quality: 20},
+    {key: '丙', complete: 317, pass: 310, quality: 19},
+  ];
+  choices(lab, [['all', '看成绩'], ...results.map(d => [d.key, '选' + d.key])], 'all', render);
+  const box = view(lab);
+  const best = Math.max(...results.filter(d => d.quality === 20).map(d => d.pass));
+  function render(key) {
+    bars(box, results.map(d => [
+      d.key + ' ' + d.quality + '/20', d.pass / 8, (d.pass / 8).toFixed(2) + '条/秒'
+    ]), 40);
+    const output = lab.querySelector('output');
+    const d = results.find(item => item.key === key);
+    if (!d) {
+      output.textContent = '左边看关键题答对几道，右边看整机每秒按时答完几条。先选一家复测。';
+      return;
+    }
+    const reason = d.quality < 20
+      ? '关键题只对了19道。先复现订单号出错的那道题，不能用吞吐抵扣。'
+      : d.pass === best
+        ? '先复测甲。它和乙都通过质量检查，甲每秒多交付1条。换个顺序再跑，看看差距能否复现。'
+        : '乙通过了质量检查，但同样的8秒里甲多交付8条，按约定先复测甲。';
+    output.textContent = `${key}完整成功${d.complete}条，其中${d.complete - d.pass}条迟到。${reason}`;
+  }
+  render('all');
+}
+
+// 11 仅改一段，保持首段到结束之间的950毫秒不变。
+{
+  const lab = document.querySelector('#lab-11');
+  const stages = [['入队前', 30], ['排队', 320], ['预填充等', 160], ['传输读取', 40]];
+  let index = 1;
+  choices(lab, stages.map(([name], i) => [String(i), name]), '1', key => {
+    index = Number(key);
+    saved.max = stages[index][1];
+    saved.value = Math.min(Number(saved.value), Number(saved.max));
+    saved.dispatchEvent(new Event('input'));
+  });
+  const saved = range(lab, '这一段少花', 0, stages[index][1], 0, 5, '毫秒');
+  const box = view(lab);
+  function render() {
+    const cut = Number(saved.value);
+    const times = stages.map(([name, old], i) => {
+      const ms = old - (i === index ? cut : 0);
+      return [name, ms, ms + '毫秒'];
+    });
+    bars(box, times, 320);
+    const first = times.reduce((sum, row) => sum + row[1], 0);
+    const status = first > 500 ? '还要再省' + (first - 500) + '毫秒。'
+      : first === 500 ? '刚好达标，500毫秒也算通过。' : '两道时限都通过。';
+    lab.querySelector('output').textContent = `从实发起算，首段${first}毫秒，完整结束${first + 950}毫秒。${status}若从计划发出算起，首段要${first + 80}毫秒，另含发压迟到的80毫秒。`;
+  }
+  saved.addEventListener('input', render);
+  render();
+}
+
+// 12 此处只测算接收预算，不把它计作达标吞吐。
+{
+  const lab = document.querySelector('#lab-12');
+  let mode = 'both';
+  choices(lab, [['both', '两台在线'], ['a', '只剩A100'], ['h', '只剩H200']], mode, key => {
+    mode = key;
+    render();
+  });
+  const demand = range(lab, '每秒新请求', 0, 30, 16, 1, '条');
+  const reserve = range(lab, '每台预留', 0, 100, 20, 5, '%');
+  const box = view(lab);
+  const rate = n => Number(n.toFixed(2)) + '条/秒';
+  function render() {
+    const total = Number(demand.value);
+    const {a, h, miss, safe} = Bench.capacity(total, Number(reserve.value), mode);
+    bars(box, [
+      ['A100接收', a, rate(a)],
+      ['H200接收', h, rate(h)],
+      ['需分流', miss, rate(miss)],
+    ], Math.max(total, 1));
+    const gap = miss > 0
+      ? `若把缺口全放进队列，1分钟会积压${Math.round(miss * 60)}条，需提前限流或转异步。`
+      : '当前能接下全部新请求。';
+    lab.querySelector('output').textContent = `当前合计接收${rate(a + h)}。${gap}要保证任意一台停机后都能接住核心流量，最多可承诺${rate(safe)}。`;
+  }
+  demand.addEventListener('input', render);
+  reserve.addEventListener('input', render);
+  render();
+}
+
+</script></body></html>
