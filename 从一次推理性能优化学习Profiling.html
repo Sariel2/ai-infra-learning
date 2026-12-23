@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专题06｜从一次推理性能优化学习Profiling</title>
+<style>
+:root{--ink:#132f32;--sub:#4a6263;--sea:#00665e;--sun:#f0b965;--line:#d3dfd9;--paper:#faf9f4}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{font:17px/1.93 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#89b4a7}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,input:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #c27623;outline-offset:3px}
+.wrap{width:min(1240px,94%);margin:auto}
+header{display:flex;align-items:center;gap:20px;justify-content:space-between;min-height:68px;font-size:14px}
+header a,nav a,.next a,.quick a{text-decoration:none}
+header b{font:700 18px/1.3 system-ui;letter-spacing:.04em}
+header span{font-weight:500;font-size:14px;border-left:1px solid var(--line);padding-left:16px;margin-left:16px}
+header div{display:flex;gap:21px;flex-wrap:wrap}
+.hero{border-radius:14px;background:#133d3e;color:#fbfcf9;display:grid;grid-template-columns:1.45fr 1fr;gap:48px;padding:38px 46px 40px}
+.hero small{font:600 13px/1.3 system-ui;letter-spacing:.1em;color:#a6dbcb}
+h1,h2,h3{line-height:1.4;text-wrap:pretty}
+h1{font-size:clamp(32px,3.3vw,50px);margin:14px 0 21px;font-weight:760;letter-spacing:-.035em}
+h1 span{color:#ffcd7b}
+.hero p{margin:10px 0 0;font-size:16px;line-height:1.85;color:#e5f2ee}
+.hero strong{color:#fff}
+.quick{display:grid;grid-template-columns:1fr 1fr;align-content:center;column-gap:16px}
+.quick b{grid-column:1/-1;color:#afdbd2;margin-bottom:5px;font-weight:550;font-size:14px}
+.quick a{display:flex;align-items:center;justify-content:space-between;gap:4px;color:white;font-size:14px;border-bottom:1px solid #437065;padding:11px 0}
+.quick a:hover,.quick small{color:#ffcd7b}
+.quick small{white-space:nowrap;font-size:12px;letter-spacing:0}
+.layout{display:grid;grid-template-columns:194px minmax(0,1fr);gap:34px;align-items:start;margin-top:30px}
+nav{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;display:grid;gap:3px;font-size:15px;padding:6px 0}
+nav a{display:block;border-radius:6px;padding:6px 13px;color:var(--sub);font-weight:500}
+nav a:first-child,nav a:last-child{font-weight:700;color:var(--ink)}
+nav small{font:13px monospace;color:#618278;margin-right:7px}
+nav a[aria-current],nav a:hover{background:#dceee6;color:#004e44}
+main{min-width:0}
+article{background:white;border:1px solid var(--line);border-radius:12px;padding:35px clamp(22px,4vw,60px);margin-bottom:28px;overflow-wrap:anywhere}
+h2{font-size:clamp(24px,2.35vw,33px);letter-spacing:-.025em;margin:0 0 22px}
+h3{font-size:21px;margin:36px 0 12px}
+p{margin:17px 0}
+code{font: .89em/1.6 "SFMono-Regular",Consolas,monospace;color:#075e60;background:#ecf5f2;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#122f36;color:#e8fff6;border-radius:8px;padding:19px 23px;font-size:15px;line-height:1.7}
+pre code{color:inherit;background:transparent;padding:0;font-size:inherit}
+.gridbox{max-width:100%;overflow:auto;margin:22px 0;border:1px solid var(--line);border-radius:8px}
+table{border-spacing:0;table-layout:fixed;width:100%;font-size:15px;line-height:1.7}
+td,th{text-align:left;vertical-align:top;padding:13px 15px}
+th{background:#e7f2ed;color:#12483e;font-weight:650}
+td{border-top:1px solid #e0e8e3}
+td:first-child{font-weight:600}
+tr:nth-child(even){background:#fafbf9}
+figure{text-align:center;margin:26px 0 16px}
+img{max-width:100%;height:auto;max-height:460px;object-fit:contain}
+.caption{text-align:center;font-size:14px;color:var(--sub);margin:7px auto}
+.tree{position:relative;margin:30px auto;background:#f7f9f5;border-radius:10px;padding:23px 16px;text-align:center;font-size:15px;line-height:1.5}
+.root{display:inline-block;padding:9px 23px;background:#124846;color:white;border-radius:7px;font-weight:bold;position:relative}
+.arms{display:flex;margin-top:30px}
+.branch{flex:1;position:relative;padding:0 7px;--arm:#036c61;--fill:#d9eee7}
+.branch:nth-child(2){--arm:#805511;--fill:#fbebc6}
+.branch:nth-child(3){--arm:#2c5794;--fill:#e2ebfa}
+.branch:nth-child(4){--arm:#87463d;--fill:#f6e3dd}
+.branch b{display:block;padding:8px 3px;color:var(--arm);background:var(--fill);border-radius:5px}
+.root:after,.branch:before,.branch:after{content:"";position:absolute;left:50%;height:15px;border-left:1px solid #8caaa2;top:100%}
+.branch:before{top:-15px}
+.branch:after{height:0;top:-15px;left:0;right:0;border-top:1px solid #8caaa2}
+.branch:first-child:after{left:50%}
+.branch:last-child:after{right:50%}
+.tips{position:relative;border-left:1px solid var(--arm);margin-left:6px;text-align:left}
+.tip{position:relative;padding:13px 0 0 13px}
+.tip:before{content:"";position:absolute;top:24px;left:0;width:9px;border-top:1px solid var(--arm)}
+.tip:last-child:after{content:"";position:absolute;top:25px;bottom:0;left:-1px;border-left:1px solid #f7f9f5}
+.tip span{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+.tip a{display:block;text-decoration:none}
+.tip strong{color:var(--arm)}
+.tip a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.lab{border-radius:8px;padding:22px 25px;background:#f8f3e6;border-left:4px solid #cc892f;margin:28px 0 18px}
+.lab h3{font-size:19px;margin:0}
+.lab p{font-size:16px;margin:8px 0}
+.lab label{display:block;font-size:15px}
+.lab b{font-size:24px;color:#965507;font-variant-numeric:tabular-nums}
+input{display:block;accent-color:#00655a;width:100%;margin:9px auto 18px}
+.options{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+button{background:white;color:#244b47;border:1px solid #8ea69f;border-radius:6px;font-weight:600;line-height:1.6;font-family:inherit;font-size:15px;padding:9px 17px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:#135652}
+output:not(:empty){display:block;margin-top:16px;border-top:1px solid #d2cabc;padding:12px 0 0;font-size:16px;font-weight:620}
+.next,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;font-weight:600}
+footer{padding:8px 0 38px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr;gap:20px}.quick{grid-template-columns:repeat(4,1fr);gap:0 22px}.layout{grid-template-columns:150px minmax(0,1fr);gap:17px}article{padding:26px}.tree{padding:18px 8px}.branch{padding:0 4px}}
+@media(max-width:850px){.layout{display:block;margin-top:10px}nav{position:static;display:flex;overflow:auto;white-space:nowrap;margin-bottom:5px;font-size:14px}nav a{padding:5px 8px}.quick{grid-template-columns:repeat(2,1fr)}.hero{padding:28px}header span{display:none}}
+@media(max-width:660px){body{font-size:16px}.wrap{width:95%}header{font-size:13px;gap:9px}header b{font-size:16px}header div{gap:13px}.hero{padding:21px 17px}.hero p{font-size:15px}h1{font-size:30px}.hero small{font-size:12px}.quick{gap:0 12px}.quick a{font-size:13px}.quick small{font-size:11px}article{padding:23px 15px}h2{font-size:24px}h3{font-size:19px}.tree{padding:16px 11px;text-align:left}.arms{display:block;margin:0 0 0 10px;padding:12px 0 0 15px;border-left:1px solid #9bad9e}.root:after,.branch:after{display:none}.branch{padding:0 0 12px}.branch:before{top:17px;left:-15px;width:15px;height:0;border-top:1px solid #9bad9e}.branch b{padding:6px 11px}.tips{display:flex;margin:0;border:none;gap:12px}.tip{flex:1;padding:8px 1px}.tip:before,.tip:after{display:none}.gridbox{border:none}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}td{padding:9px 12px}td:first-child{background:#e7f2ed;border-top:none}td[data-label]:not(:first-child):before{content:attr(data-label);display:block;color:#527572;font-size:12px;font-weight:600;margin-bottom:2px}pre{font-size:13px;padding:14px}.lab{padding:17px}}
+@media print{.layout{display:block}.hero{color:var(--ink);display:block;padding:0}.hero *{color:inherit!important}nav,.quick,.next,.options,input{display:none}article{padding:0;border:none}table,figure,.tree,.lab{break-inside:avoid}}
+.zoom{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.zoom button{font-size:14px;padding:7px 16px}.picture{overflow:auto;max-height:76vh;overscroll-behavior:contain}
+.picture img{display:block;cursor:zoom-in;margin:auto}.picture.open img{cursor:zoom-out;max-width:1800px;max-height:none}
+.lab .scale{font-size:14px;font-weight:600;line-height:1.6;color:var(--sub);margin-top:18px}
+.pair{display:grid;grid-template-columns:7em 1fr 3em;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.pair strong{text-align:right}.pair meter{width:100%;height:22px;min-width:0;accent-color:#00665e}
+.pair meter::-webkit-meter-optimum-value{background:#00665e}.pair:last-child meter::-webkit-meter-optimum-value{background:#a45b20}
+@media(max-width:660px){.pair{font-size:13px;grid-template-columns:6em 1fr 2.5em}.tips{flex-wrap:wrap}.tip{flex:1 1 40%}.lab button{padding:10px 14px}}
+#lab-7 .options,#lab-9 .options{margin:9px 0 14px;gap:7px}
+#lab-7 .options button,#lab-9 .options button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#lab-7 .picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center;font-size:14px;line-height:1.45}
+#lab-7 .picks>div>div{margin:4px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;align-items:center;background:#fff;color:#506562;border:1px solid #cddcd8;border-radius:5px;padding:6px}
+#lab-7 .picks>div>.keep{background:#d3ede3;border-color:#287e6e;color:#105044}
+#lab-7 .picks span{font-size:13px}
+#lab-7 code.filter{display:block;padding:9px 11px;margin-top:12px;font-size:13px;color:#134a46;background:#e1eeea;overflow-wrap:anywhere;white-space:normal;line-height:1.55}
+#lab-8 .rooftimes{line-height:1.45;font-variant-numeric:tabular-nums;font-size:15px}
+#lab-8 .rooftimes>div>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin:13px 0 7px}
+#lab-8 .limittrack{position:relative;background:#d8e6e2;border-radius:3px}
+#lab-8 .limittrack span{display:block;height:15px;border-radius:3px;background:#53817b;transition:width .34s ease}
+#lab-8 .constraint .limittrack span{background:#de9b34}
+#lab-8 .constraint strong{color:#804804}
+#lab-8 .observed .limittrack span{background:#105950}
+#lab-8 .limittrack::after{content:"";position:absolute;left:60%;top:-2px;bottom:-2px;border-left:2px dashed #122f31;box-shadow:-1px 0 #fff}
+#lab-8 .timeaxis{display:flex;justify-content:space-between;position:relative;margin-top:6px;line-height:1.15;font-size:12px}
+#lab-8 .timeaxis span{width:0;display:flex;justify-content:center}
+#lab-8 .timeaxis span:nth-child(4){color:#804804;font-weight:700}
+#lab-8 .rooftimes p{font-size:14px}
+#lab-9 .sectorgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font:600 13px/1.4 system-ui;color:#355754;text-align:center}
+#lab-9 .sectorgrid>div{padding:4px 5px 7px;background:white;border:1px solid #ccded9;border-radius:5px}
+#lab-9 .sectorgrid>div>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;margin-top:3px}
+#lab-9 .sectorgrid i{display:block;height:12px;background:#deebe6;border-radius:2px}
+#lab-9 .sectorgrid i.visited{background:#11685f}
+#lab-9 .sectorgrid i.latest{background:#ffcb75;outline:1px solid #935b0b}
+#lab-9 .laneread{font-size:15px;line-height:1.6;min-height:3.2em;color:#125650;font-variant-numeric:tabular-nums}
+@media(max-width:660px){
+  #lab-7 .picks>div>div{grid-template-columns:1fr 1fr;padding:5px 2px;font-size:13px}
+  #lab-7 .picks>div>div span:first-child{grid-column:1/-1}
+  #lab-7 .picks>div>div span:last-child{font-size:12px}
+  #lab-8 .rooftimes{font-size:14px}
+  #lab-9 .sectorgrid{grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px;gap:4px}
+  #lab-9 .sectorgrid>div{padding:3px 3px 5px}
+  #lab-9 .sectorgrid>div>div{gap:1px}
+}
+@media(max-width:390px){
+  #lab-9 .sectorgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+  #lab-8 .limittrack span{transition:none}
+}
+[hidden]{display:none!important}:root{--ink:#182f42;--sea:#00645d;--night:#112d43;--blue:#27768a;--green:#027569;--amber:#c9831d;--orange:#bd6230;--mist:#e6f0f2;--paper:#f7f7f2;--line:#d4dedf}
+.hero{background:var(--night);grid-template-columns:1.23fr 1fr;gap:clamp(24px,3vw,46px);align-items:center;padding:40px clamp(24px,3.2vw,48px);overflow-wrap:anywhere}
+.hero h1{font-size:clamp(31px,3.2vw,46px);line-height:1.3;margin:16px 0 18px;letter-spacing:-.025em}
+.hero p{font-size:16px;line-height:1.78}.hero .start{display:inline-block;background:#f8c371;color:#102c40;font-weight:700;text-decoration:none;padding:9px 19px;border-radius:6px;margin-top:22px;font-size:16px}
+.hero .secondary{color:#f4fbfa;margin-left:19px;font-size:14px;white-space:nowrap}
+.scope{padding:23px 24px 20px;background:#173951;border:1px solid #4b6b7e;border-radius:10px;min-width:0;font-size:15px;color:#f5fafc}
+.scope h3{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 13px;font-size:16px}
+.scope h3 span{font-size:12px;color:#bad6dd;font-weight:500}
+.scope strong{color:#ffd289;font-weight:700;font-size:30px;font-variant-numeric:tabular-nums}
+.scope .first{display:flex;justify-content:space-between;align-items:center;padding:6px 0 0;border-top:1px solid #466479;gap:6px}
+.scope button{font-size:14px;line-height:1.4;border:1px solid #84afa9;color:#b9ecdf;background:transparent;padding:8px 12px}
+.scope button:hover,.scope button[aria-pressed=true]{background:#c6eee1;color:#122f43}
+.scope p{font-size:14px;color:#c7dbe3;line-height:1.65}
+nav a{padding-block:4px}article{scroll-margin-top:6px}
+pre{tab-size:4;overflow:auto;white-space:pre}
+.copy{margin-bottom:6px}
+.zoom{margin-top:26px}
+.picture img{width:auto;max-height:500px}.picture.open img{max-width:none}
+.lab{background:#f0f6f6;border:1px solid #c6dddc;border-top:4px solid var(--green);padding:24px 26px}
+.lab small{font-size:13px;color:#24665e;font-weight:700;letter-spacing:.09em}
+.lab h3{font-size:22px;margin-top:3px}
+.lab output{border-color:#b5d3ce;font-size:16px}
+.work{margin-top:17px}.lab input{min-height:23px;margin:6px 0 13px}
+.lab label{margin-top:16px;font-weight:600}.lab label span{float:right;color:#025c53;font-variant-numeric:tabular-nums}
+.lab .options{margin-block:15px;gap:8px}.lab button{padding:8px 14px}
+.lab button[aria-pressed=true]{color:white;background:#12554f}
+.work>div:not(.options){margin-top:18px}
+.quiz{margin:23px 0 27px;padding:14px 0 24px;border-bottom:1px solid var(--line)}
+.quiz h3{font-size:19px;margin:0}
+.quiz p{background:#fff4e1;padding:13px 16px;font-size:16px}.quiz p.good{background:#e4f3ed}.quiz strong{display:block}
+.axis,.lane{display:grid;grid-template-columns:5.4em minmax(0,1fr);align-items:center;gap:8px;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;margin:7px 0}
+.scale,.strip{position:relative;min-width:0}.axis .scale{height:24px}.scale span{position:absolute;top:1px;transform:translateX(-50%);font-size:12px;white-space:nowrap}
+.scale span:first-child{transform:none}.scale span:last-child{transform:translateX(-100%)}
+.strip{height:30px;background:repeating-linear-gradient(90deg,#c9dce2 0 1px, transparent 1px 25%),#e0ecef;border-radius:4px}
+.strip .band{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;color:white;background:var(--band);border-radius:3px;font-weight:650;font-size:13px}
+.band.part{color:#004740;background:#b5ded2}
+.band.wait,.band.hold{color:#38260e;background:repeating-linear-gradient(120deg,#f9c577 0 6px,#ffda98 6px 11px)}
+.band.empty{color:#5b411c;background:#f7e2c1}
+.lens{position:absolute;top:-4px;bottom:-4px;width:2px;background:#931b3d;box-shadow:0 0 0 1px white;z-index:2}
+.strip .future{opacity:.24}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;line-height:1.65;padding-top:6px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:2px;background:var(--band)}
+.exec{--band:var(--green)}.copying{--band:#506999}.reduce{--band:#944c43}.host{--band:var(--blue)}.wait,.hold{--band:#edb75d}.part{--band:#b5ded2}.empty{--band:#f1d39c}
+.scope .lane,.scope .axis{grid-template-columns:4em minmax(0,1fr);margin:9px 0}
+.scope .strip{background:#284d65}
+.scope .exec{--band:#59baab}.scope .copying{--band:#88adde}.scope .reduce{--band:#e59383}.scope .strip .band{color:#102d38}
+.scope .legend{margin:10px 0 17px;color:#e9f0f1;gap:5px 12px}.scope .scale{color:#cfdfed}
+.scope .band{transition:left .32s ease,width .32s ease}
+.pair{grid-template-columns:6.9em minmax(0,1fr) 6.6em;min-height:35px}.pair meter{height:24px}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:14px;line-height:1.6}
+.stages>div{padding:14px 5px;border:1px solid #bbcfd0;border-radius:6px;text-align:center;background:white}
+.stages .on{background:#deefea;border-color:#428272}.stages .now{background:#14554e;color:white}
+.stages strong,.stages span{display:block}.stages strong{font-size:16px}
+.lab .numrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.numrow span{font-size:14px;display:block;font-weight:500}
+.numrow strong{display:block;font-size:24px;line-height:1.3;font-variant-numeric:tabular-nums;color:#104d49}
+.lab .result{font-size:15px;color:#3c595c;line-height:1.66}
+.lab .gridbox{background:white;margin:18px 0 0}.lab .gridbox td,.lab .gridbox th{padding:10px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr;gap:21px}.scope{padding:20px 24px}.scope .first{justify-content:flex-start;gap:22px}.scope .axis,.scope .lane{grid-template-columns:5em minmax(0,1fr)}}
+@media(max-width:660px){.hero{padding:22px 16px}.hero h1{font-size:clamp(25px,7.1vw,32px)}.hero p{font-size:15px}.scope{padding:15px 13px}.scope h3{font-size:15px}.scope h3 span{font-size:11px}.scope .first{gap:8px;justify-content:space-between;flex-wrap:wrap}.scope strong{font-size:23px}.scope button{padding:7px 10px;font-size:13px}.scope .legend{gap:5px 10px}.scope .axis,.scope .lane{grid-template-columns:3.5em minmax(0,1fr);gap:5px}.scope p{font-size:13px}
+header div{gap:10px}header a:first-child{display:none}.tips{display:grid;grid-template-columns:1fr;gap:4px}.tips .tip a span{display:inline;margin-left:9px}.lab{padding:15px 12px}.lab h3{font-size:19px}.lab .options{gap:6px}.lab button,.quiz button{padding:8px 10px;font-size:14px}.lab label span{float:none;margin-left:7px}.lab .axis,.lab .lane{grid-template-columns:4.6em minmax(0,1fr);gap:5px;font-size:12px}.axis .scale span{font-size:11px}.strip .band{font-size:11px}.stages{grid-template-columns:repeat(2,1fr)}.numrow span{font-size:12px}.numrow strong{font-size:19px}.pair{font-size:12px;grid-template-columns:5.8em minmax(0,1fr) 6em}.lab .legend{font-size:12px;gap:5px 10px}.work{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.scope .band{transition:none}}
+@media print{pre{white-space:pre-wrap}.scope,.copy,.hero a{display:none}.quiz p[hidden]{display:block}.work,figure .zoom{display:none}}
+</style></head>
+<body id="top"><div class="wrap">
+<header><b>AI Infra<span>专题学习　/　06</span></b><div><a href="02-知识点/专题学习/06-从一次推理性能优化学习Profiling.md">专题原稿</a><a href="AI-Infra全课程.html">全课程</a><a href="AI-Infra从零转岗学习指南.html">转岗指南</a></div></header>
+<section class="hero"><div><small>专题 06　 /　 12 课　·　4 小时 30 分　·　进阶选修</small>
+<h1>从一次推理性能优化<br><span>学习Profiling</span></h1><p>一条客服请求，等了550毫秒才看到第一个字。打开两张卡的时间线，第一张卡在通信里待了50毫秒，第二张只用了20毫秒。要是把链路提速一倍，能赶上500毫秒的目标吗？</p><p>用12课跟完这次排查。先用PyTorch Profiler认出算子，拿Nsight Systems找出哪张卡在等，再用Nsight Compute看一个内核到底搬了多少数据。主案例和双机成绩都是合成练习，配套探针只做小规模计算，不需要下载模型。</p>
+<a class="start" href="#step-01">从第01课开始　→</a><a class="secondary" href="#route">查看总图</a></div>
+<div class="scope"><h3>两张卡，谁在等谁？<span>合成回放 · 毫秒</span></h3>
+<div id="mini-trace"></div><div class="first"><strong id="first" aria-live="polite">550毫秒</strong><button id="mini-switch" aria-pressed="false">把拷贝提前</button></div>
+<p id="mini-note">0号卡先到，等了30毫秒才开始共同交换。</p></div></section>
+<div class="layout"><nav aria-label="专题阅读顺序"><a href="#route">总图与读法</a><a href="#step-01"><small>01</small>首段延迟</a><a href="#step-02"><small>02</small>CUDA执行</a><a href="#step-03"><small>03</small>算子与调用</a><a href="#step-04"><small>04</small>PyTorch采集</a><a href="#step-05"><small>05</small>Systems追踪</a><a href="#step-06"><small>06</small>双卡依赖</a><a href="#step-07"><small>07</small>Compute筛选</a><a href="#step-08"><small>08</small>分层流量</a><a href="#step-09"><small>09</small>线程与扇区</a><a href="#step-10"><small>10</small>NCCL等待</a><a href="#step-11"><small>11</small>两台八卡</a><a href="#step-12"><small>12</small>复测与决策</a><a href="#review">复盘与面试</a></nav><main><article id="route"><h2>从哪里开始</h2>
+<div class="tree" role="group" aria-label="这50毫秒从哪里省"><div class="root">这50毫秒从哪里省</div><div class="arms"><div class="branch"><b>先定计时边界</b><div class="tips"><div class="tip"><a href="#step-01"><strong>01 跟住请求</strong><span>谁在什么时候收到什么</span></a></div><div class="tip"><a href="#step-02"><strong>02 读懂CUDA流</strong><span>提交与完成差多久</span></a></div><div class="tip"><a href="#step-03"><strong>03 找到算子</strong><span>分开自身和子调用</span></a></div></div></div><div class="branch"><b>再找依赖</b><div class="tips"><div class="tip"><a href="#step-04"><strong>04 动手采一小段</strong><span>看预热和采集窗口</span></a></div><div class="tip"><a href="#step-05"><strong>05 追踪启动</strong><span>关联CPU和GPU</span></a></div><div class="tip"><a href="#step-06"><strong>06 对齐两张卡</strong><span>下一步究竟要等谁</span></a></div></div></div><div class="branch"><b>深入单个内核</b><div class="tips"><div class="tip"><a href="#step-07"><strong>07 锁定目标</strong><span>选同一次调用</span></a></div><div class="tip"><a href="#step-08"><strong>08 算时间下界</strong><span>分清算力与两层流量</span></a></div><div class="tip"><a href="#step-09"><strong>09 改访问顺序</strong><span>一个线程束读几个扇区</span></a></div></div></div><div class="branch"><b>回到整个服务</b><div class="tips"><div class="tip"><a href="#step-10"><strong>10 查通信</strong><span>分开等同伴和交换</span></a></div><div class="tip"><a href="#step-11"><strong>11 双机对照</strong><span>分组轮换和复测</span></a></div><div class="tip"><a href="#step-12"><strong>12 决定是否保留</strong><span>看整批能否按时答完</span></a></div></div></div></div></div>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>进阶选修，约270分钟</th><th>这一段做什么</th><th>合上页面能独立交出的东西</th></tr></thead><tbody><tr><td data-label="进阶选修，约270分钟">01～03课，55分钟</td><td data-label="这一段做什么">重建请求，再量一小段CUDA工作</td><td data-label="合上页面能独立交出的东西">一张写清计时起点、终点和单位的表</td></tr><tr><td data-label="进阶选修，约270分钟">04～06课，70分钟</td><td data-label="这一段做什么">用小探针找算子，再把两张卡排到同一把尺子上</td><td data-label="合上页面能独立交出的东西">从主机调用追到设备执行的一组证据</td></tr><tr><td data-label="进阶选修，约270分钟">07～09课，80分钟</td><td data-label="这一段做什么">在显存、缓存、算力之间找限制</td><td data-label="合上页面能独立交出的东西">一次优化前后的字节数、时间和正确性检查</td></tr><tr><td data-label="进阶选修，约270分钟">10～12课，65分钟</td><td data-label="这一段做什么">核对通信，设计两台八卡的复测</td><td data-label="合上页面能独立交出的东西">一份能说明保留什么、还差什么的结论</td></tr></tbody></table></div>
+<p>先读懂<a href="02-知识点/专题学习/05-从一次完整的模型压测学习Benchmark.md">专题05第11课</a>的请求计时表。没接触过CUDA，遇到线程束、核函数或设备流，先翻<a href="11-机器学习与深度学习基础/PyTorch底层执行原理/03-从ATen到CUDA内核.md">从ATen到CUDA内核</a>。原有<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/README.md">GPU性能分析与调优七课</a>追的是训练步。这次换成推理，终点是用户读到正文，查完还要看其他请求有没有被挤慢。</p>
+<p>有三份材料要分开。第一份是延续上个专题的慢请求，下面叫它R17。第二份是第04课的小程序，专门用来练采集。第三份是第11课的整机回放。你能从时间线算出R17最多可以提前多少，却没法据此推出整台服务器能多接几条请求。</p>
+<div class="next"><a href="#top">回到开头</a><a href="#step-01">下一步 · 首段延迟 →</a></div></article>
+<article id="step-01"><h2>01 先找到慢的那条请求</h2>
+<p>客服点下发送，要看一句“退款已到账”。服务日志显示，模型只用了160毫秒就产出了第一个词元。客户端却等了550毫秒。两个同事都说自己按了秒表，问题出在他们从哪里开始计时。</p>
+<h3>画时间线前，先认人</h3>
+<p>推理引擎会把多条请求放进一个批次。R17可能与三条别人的请求一起处理提示，之后又和另一些请求一起生成。一个矩阵乘法同时为四条请求干活。把它的时间除以四，分摊成本时也许有用，却说不出R17什么时候能往下走。四个人都得等这次计算交出结果。</p>
+<p>给练习加几个能对上的编号。它们只是本页的合成标签，真实系统的字段名可能不同。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>到哪里看</th><th>本题留下什么</th><th>接下来按什么找</th></tr></thead><tbody><tr><td data-label="到哪里看">客户端</td><td data-label="本题留下什么">请求R17，实发0，首段550，正常结束1500</td><td data-label="接下来按什么找">入口收到的同一个追踪编号</td></tr><tr><td data-label="到哪里看">网关与引擎</td><td data-label="本题留下什么">R17进第2个副本，30入队，350被选中</td><td data-label="接下来按什么找">在哪一轮调度里处理了它的首段输入</td></tr><tr><td data-label="到哪里看">调度记录</td><td data-label="本题留下什么">第42批含R17，末段预填充交给一组两卡</td><td data-label="接下来按什么找">这组的两个工作进程各自处理哪一段</td></tr><tr><td data-label="到哪里看">设备记录</td><td data-label="本题留下什么">组内进程编号0和1，各使用一张GPU</td><td data-label="接下来按什么找">同一批的范围名、设备流、启动和后续依赖</td></tr></tbody></table></div>
+<p>第2个副本属于上个专题里方案甲的四个副本。真实采集可以只留随机编号、长度档、小批次成员和阶段名。别把用户原文、模型路径、访问凭据写进时间线。跨进程找不到对应批次时，就把这段记为未确认，别凭两个时间接近去认领一个内核。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/time-to-first-token-process.png" alt="首个词元生成之前的处理过程" width="1999" height="646" loading="lazy"></div></figure>
+<p class="caption">图1 · NVIDIA技术博客原图 · 首个词元生成之前的处理过程　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/time-to-first-token-process.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></p>
+<p>跟着原图走到第一个词元。回到下面的表，另找出客户端什么时候读到了它。两个位置之间还隔着一段传输。</p>
+<h3>从550毫秒里圈出能解释的部分</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>相对实际发出</th><th>发生什么</th><th>上一段占多久</th></tr></thead><tbody><tr><td data-label="相对实际发出">−80毫秒</td><td data-label="发生什么">计划发送</td><td data-label="上一段占多久">发压端迟到了80毫秒，另列</td></tr><tr><td data-label="相对实际发出">0毫秒</td><td data-label="发生什么">客户端实际发出</td><td data-label="上一段占多久">这次首段延迟从这里算</td></tr><tr><td data-label="相对实际发出">30毫秒</td><td data-label="发生什么">到达引擎并排队</td><td data-label="上一段占多久">30毫秒</td></tr><tr><td data-label="相对实际发出">350毫秒</td><td data-label="发生什么">获准执行</td><td data-label="上一段占多久">320毫秒</td></tr><tr><td data-label="相对实际发出">510毫秒</td><td data-label="发生什么">首个输出词元可用</td><td data-label="上一段占多久">160毫秒</td></tr><tr><td data-label="相对实际发出">550毫秒</td><td data-label="发生什么">读到第一段有效正文</td><td data-label="上一段占多久">40毫秒</td></tr></tbody></table></div>
+<p>这和上次的表用同一个起点。按计划到达算是630毫秒。按实际发出算，首段延迟TTFT是550毫秒。完整结束用时1500毫秒，其中首段之后还有950毫秒。首段目标是500毫秒，整段目标是2000毫秒。R17完整结束没超时，第一项却迟了50毫秒。</p>
+<p>先做最便宜的检查。若把160毫秒的执行阶段缩短四分之一，只省40毫秒，首段仍要510毫秒。若同一批执行不动，排队从320降到270毫秒就能踩线。<strong>查GPU以前，先问排队的320毫秒里谁在用这张卡。</strong> 回看同一副本先前的几批，同时对照其他副本。如果别的组还有空位，先查分流和前缀复用。四组都忙，再查一批工作占住设备多久。</p>
+<h3>这次为什么继续追那160毫秒</h3>
+<p>假设你发现前面好几批都在重复同一种布局转换和通信等待。若只挪R17，可能把队伍移到另一组。我们把第42批单独拎出来，先弄清这些重复工作能不能缩短，再关掉采集工具复测整个队列。后面的逐项推算暂时把排队固定在320毫秒，避免把“这批省的时间”和“下一批可能少等的时间”算两遍。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>现在能看到的信号</th><th>还缺什么证据</th><th>该打开哪份记录</th></tr></thead><tbody><tr><td data-label="现在能看到的信号">某个Python操作累计很贵</td><td data-label="还缺什么证据">调用几次，输入形状是否一样，里面包了什么</td><td data-label="该打开哪份记录">PyTorch Profiler的算子表和调用关系</td></tr><tr><td data-label="现在能看到的信号">一张卡在等，另一张卡仍有任务</td><td data-label="还缺什么证据">是谁提交的，设备何时开始，下一步依赖谁</td><td data-label="该打开哪份记录">Nsight Systems的线程、流、事件和通信时间线</td></tr><tr><td data-label="现在能看到的信号">同一个内核反复占据关键时间</td><td data-label="还缺什么证据">到底发了多少指令，数据从哪层读，线程为何发不出下一条</td><td data-label="该打开哪份记录">Nsight Compute的单次内核报告</td></tr><tr><td data-label="现在能看到的信号">换完内核，一个样本快了</td><td data-label="还缺什么证据">同一批人是否都拿到了正确完整的回答</td><td data-label="该打开哪份记录">关掉分析器，回到<a href="12-AI-Infra-Benchmark与性能评测实战/15-五种工具的逐请求对账.md">逐请求对账</a></td></tr></tbody></table></div>
+<aside class="lab" id="lab-1"><small>动手实验　/　01</small><h3>这50毫秒该从哪里省</h3><p>选择一个阶段，缩短它的耗时。先让执行快四分之一，再试着只减少等待。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 只把160毫秒缩短25%，首段还差多少？</h3><div class="options"><button>还差10毫秒</button><button>刚好达标</button></div><p hidden role="status"><strong></strong>节省40毫秒，550降到510。目标是500毫秒。</p></aside>
+<div class="next"><a href="#route">← 总图与读法</a><a href="#step-02">下一步 · CUDA执行 →</a></div></article>
+<article id="step-02"><h2>02 Python已经返回，GPU为什么还在忙</h2>
+<p>从熟悉的异步任务想起。往线程池递交一个任务，拿到句柄时工作可能还在排队。Python调用一次CUDA矩阵乘法也经常这样。主机检查输入、选实现、提交内核，拿到结果张量的引用。数据何时算完，得看设备上的队伍。</p>
+<h3>一条流是一串有顺序的工作</h3>
+<p>CUDA把有先后要求的命令排在一条流里。同一条流里，先写入临时结果，再让下一步读取，顺序有保证。另开一条流，只是允许独立的工作有机会重叠。要是两边都要同一份新结果，仍须显式建立依赖。设备资源不够时，互相独立的工作也可能排着做。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/cuda/cuda-programming-guide/_images/cuda_streams.png" alt="主机提交和不同CUDA流上的并发执行" width="11070" height="3687" loading="lazy"></div></figure>
+<p class="caption">图2 · NVIDIA CUDA编程指南原图 · 主机提交和不同CUDA流上的并发执行　<a href="https://docs.nvidia.com/cuda/cuda-programming-guide/_images/cuda_streams.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/asynchronous-execution.html">出处</a></p>
+<p>从上往下认主机与不同的流，再从左往右读先后。两行在同一段时间内都出现色块，就有一部分时间重叠。</p>
+<p>换一个能用手指跟完的微秒小例子。输入已经准备好，主机在0微秒发出一次调用，6微秒返回。设备的计算流前面还有工作，到40微秒才结束。目标内核在40～100微秒运行，随后一个依赖它的内核运行到130微秒。另一条流上有独立拷贝，从20持续到80微秒。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>你拿什么量</th><th>读到的数</th><th>包含什么</th></tr></thead><tbody><tr><td data-label="你拿什么量">主机只包住第一次调用</td><td data-label="读到的数">6微秒</td><td data-label="包含什么">Python与运行时这次提交的耗时</td></tr><tr><td data-label="你拿什么量">同流事件恰好夹住目标内核</td><td data-label="读到的数">60微秒</td><td data-label="包含什么">设备走到两个标记之间经过的时间</td></tr><tr><td data-label="你拿什么量">目标内核加后继内核</td><td data-label="读到的数">90微秒</td><td data-label="包含什么">从40到130，两者前后依赖</td></tr><tr><td data-label="你拿什么量">从0等到这条链结束</td><td data-label="读到的数">130微秒</td><td data-label="包含什么">包括前面的排队，假设等待返回本身无额外开销</td></tr></tbody></table></div>
+<p>拷贝走了60微秒。其中40微秒与目标内核同时发生，另20微秒与更早的工作重叠。它在80微秒结束，不决定末端的130。把拷贝切短到30微秒，末端仍然停在130。要是换成后继操作必须读这份拷贝的结果，并且拷贝拖到120微秒，后继就得等到120才能开始，终点改成150。</p>
+<h3>真要测一个算子，计时器该放哪儿</h3>
+<p>下面的片段接在已经预热、输入<code>x</code>和<code>w</code>已在同一张GPU上的实验里。先假设乘法只用当前流，两次事件之间没有其他工作。保留输出，等结束事件完成后再读数字。</p>
+<pre tabindex="0"><code>import torch
+
+with torch.cuda.device(x.device):
+    stream = torch.cuda.current_stream()
+    start = torch.cuda.Event(enable_timing=True)
+    end = torch.cuda.Event(enable_timing=True)
+    start.record(stream)
+    y = torch.mm(x, w)
+    end.record(stream)
+    end.synchronize()
+    elapsed_ms = start.elapsed_time(end)
+    print(f&quot;{elapsed_ms:.3f} ms&quot;)</code></pre>
+<p>把<code>start</code>想成队伍里的一张纸条。它排在前一项之后，所以之前的40微秒没有落在两张纸条之间。若主机在放完第一张纸条后很久才提交下一步，或者有别的流争用资源，两张纸条之间的时间也可能变长。要量微小操作，连做多次再除以次数，另用时间线核对中间有没有空隙。事件读数用毫秒，报告里若是微秒，先乘1000再比。</p>
+<p>侧流上的工作不会自动排到这个<code>end</code>之前。若要量两条流共同完成的时刻，在相同设备上分别记录各自的结束事件，让负责收尾的流先等待两个事件，再记录总终点。要让两支从同一时刻起算，还要让它们先等同一个起点事件。等待事件管执行顺序，张量能否安全复用还取决于它的生命周期。细节见<a href="11-机器学习与深度学习基础/PyTorch底层执行原理/04-流和事件怎样排队.md">流和事件怎样排队</a>和<a href="https://docs.pytorch.org/docs/stable/generated/torch.cuda.Event.html">PyTorch事件说明</a>。</p>
+<div class="tree" role="group" aria-label="秒表停在哪里"><div class="root">秒表停在哪里</div><div class="arms"><div class="branch"><b>主机看到的</b><div class="tips"><div class="tip"><strong>调用返回</strong><span>可能只是提交完</span></div><div class="tip"><strong>请求收到正文</strong><span>还包括调度和传输</span></div></div></div><div class="branch"><b>设备做完的</b><div class="tips"><div class="tip"><strong>同流事件</strong><span>夹住一段执行</span></div><div class="tip"><strong>多流共同结束</strong><span>等齐依赖再记终点</span></div></div></div></div></div>
+<h3>为什么不能在每一行后都加同步</h3>
+<p>假设原来主机能在GPU算第一批时替第二批准备参数。若每发一个内核就等设备清空，主机得等第一批结束才能继续，整条时间线也会被你改写。读取GPU标量到主机的<code>.item()</code>也可能把之前积欠的等待集中在这一行。看到它耗时长，向左找它所依赖的生产者。不要据此判定取一个数的算术成本很高。</p>
+<p>第03课先用PyTorch Profiler核对谁调用了谁。等看到CPU与GPU列里的两个数字，再回这张表判断它们各自量了哪一段。</p>
+<aside class="lab" id="lab-2"><small>动手实验　/　02</small><h3>主机返回时，GPU在做什么</h3><p>拖动微秒时钟，观察同一条流上的先后关系。让后继内核等待一份变慢的拷贝，看看终点怎样移动。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 第一次调用在6微秒返回，内核完成了吗？</h3><div class="options"><button>已经完成</button><button>还没开始</button></div><p hidden role="status"><strong></strong>本题设备要先跑完前项，40微秒才开始处理这个内核。</p></aside>
+<div class="next"><a href="#step-01">← 首段延迟</a><a href="#step-03">下一步 · 算子与调用 →</a></div></article>
+<article id="step-03"><h2>03 PyTorch Profiler把同一段时间记了几遍</h2>
+<p>翻到R17所在的第42批。沿用<a href="02-知识点/专题学习/05-从一次完整的模型压测学习Benchmark.md">专题05的首段记录</a>，我们只查第350到510毫秒这段执行。现在你拿到一张算子表，同事圈出最上面三行，问你怎么加起来比160毫秒还多。</p>
+<p>先看采集了谁。连续批处理时，一次矩阵乘法可能同时为多条请求服务。一张表也可能把十几次迭代里的同名操作都加在一起。要调查那160毫秒，先用请求编号找到参与的批次和迭代，再找实际提交计算的工作进程。只给网关进程套上分析器，很可能只能看到它在等结果。</p>
+<h3>从一行Python找到两处耗时</h3>
+<p>看下一课小程序中的一行<code>hidden = torch.mm(x, up)</code>。在CPU上，PyTorch先检查输入、选择实现。若张量放在GPU上，主机还要通过CUDA接口提交工作。矩阵乘法实际用去多少设备时间，需要继续往GPU上看。这两边可能重叠。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>观察位置</th><th>适合先找什么</th><th>哪些结论还缺证据</th></tr></thead><tbody><tr><td data-label="观察位置"><code>ProfilerActivity.CPU</code></td><td data-label="适合先找什么"><code>aten::mm</code>等算子和自己标出的业务范围</td><td data-label="哪些结论还缺证据">某行CPU耗时很长，里面可能包含等待，不能据此断定CPU一直在计算</td></tr><tr><td data-label="观察位置"><code>ProfilerActivity.CUDA</code></td><td data-label="适合先找什么">设备上的内核、复制等活动，以及它们跟主机发起操作的联系</td><td data-label="哪些结论还缺证据">多个流可以重叠工作，加起来的设备时间可能大于经过的时间</td></tr><tr><td data-label="观察位置"><code>record_function(&quot;project&quot;)</code></td><td data-label="适合先找什么">给一组操作取一个能回到源码的名字</td><td data-label="哪些结论还缺证据">退出这个代码块时，GPU也许还没开始算</td></tr><tr><td data-label="观察位置"><code>key_averages()</code></td><td data-label="适合先找什么">把多次调用归成一行，查总量、平均值与次数</td><td data-label="哪些结论还缺证据">只看汇总，分不出究竟哪一次提交晚了</td></tr></tbody></table></div>
+<p><code>aten::mm</code>是PyTorch里两个二维矩阵相乘的算子名。一个算子可能带出多个设备内核。换用编译或融合实现后，几个源码操作也可能合在一个内核里执行。想追到具体实现，可以接<a href="11-机器学习与深度学习基础/PyTorch底层执行原理/02-从Python到算子分派.md">从Python到算子分派</a>。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.pytorch.org/tutorials/_images/trace_img.png" alt="卷积网络在CPU线程与GPU流上的执行时间线" width="3016" height="498" loading="lazy"></div></figure>
+<p class="caption">图3 · PyTorch性能分析教程原图 · 卷积网络在CPU线程与GPU流上的执行时间线　<a href="https://docs.pytorch.org/tutorials/_images/trace_img.png">看原图</a> · <a href="https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html">出处</a></p>
+<p>先在CPU线程上找一个较宽的范围，沿着它向下看GPU流。原图用的是卷积网络，接下来只借它练习读行和时间轴。</p>
+<h3>用一张只有五行的表算出自身时间</h3>
+<p>下面另开一道合成题，单位是<strong>微秒</strong>。在同一条主机线程上只取一次<code>probe_1</code>，它顺次调用<code>project</code>、<code>activate</code>、<code>readout</code>。三个子范围不重叠。<code>project</code>内部又有一次<code>aten::mm</code>。为方便手算，这里省去其他嵌套。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>主机事件</th><th>它的直接上级</th><th>开始到结束，微秒</th><th>CPU total，微秒</th><th>Self CPU，微秒</th></tr></thead><tbody><tr><td data-label="主机事件"><code>probe_1</code></td><td data-label="它的直接上级">无</td><td data-label="开始到结束，微秒">0到90</td><td data-label="CPU total，微秒">90</td><td data-label="Self CPU，微秒">10</td></tr><tr><td data-label="主机事件"><code>project</code></td><td data-label="它的直接上级"><code>probe_1</code></td><td data-label="开始到结束，微秒">5到45</td><td data-label="CPU total，微秒">40</td><td data-label="Self CPU，微秒">5</td></tr><tr><td data-label="主机事件"><code>aten::mm</code></td><td data-label="它的直接上级"><code>project</code></td><td data-label="开始到结束，微秒">7到42</td><td data-label="CPU total，微秒">35</td><td data-label="Self CPU，微秒">35</td></tr><tr><td data-label="主机事件"><code>activate</code></td><td data-label="它的直接上级"><code>probe_1</code></td><td data-label="开始到结束，微秒">46到61</td><td data-label="CPU total，微秒">15</td><td data-label="Self CPU，微秒">15</td></tr><tr><td data-label="主机事件"><code>readout</code></td><td data-label="它的直接上级"><code>probe_1</code></td><td data-label="开始到结束，微秒">63到88</td><td data-label="CPU total，微秒">25</td><td data-label="Self CPU，微秒">25</td></tr></tbody></table></div>
+<p>把<code>project</code>想成一次后端函数调用。你在入口和出口各看一眼表，差40微秒。这就是它的总时间。拿掉里面矩阵乘法的35微秒，只剩5微秒归在这一层。再往外算，<code>probe_1</code>自身用时是90−40−15−25=10微秒。35已经包含在40里面，不能再扣。</p>
+<p>现在试试把总时间一列加起来。205微秒里，矩阵乘法的35微秒在自己、父层和最外层都出现了一次。这张简化表把所有层次列齐了，自身时间合计正好90微秒。若切回多线程、多流或者只显示最耗时的十行，这条验算条件就变了。尤其不要把<code>Self CPU</code>和<code>Self CUDA</code>两列直接相加估算用户等待。</p>
+<h3>告诉分析器从哪一轮开始记</h3>
+<p>假设每轮都把一批输入走完整个小网络。我们让它连做四轮，每轮结束调用一次<code>prof.step()</code>。调用这行代码是在向分析器报告业务边界。你可以约定一轮是一批输入，也可以约定是一次解码迭代。两份报告用的约定不同，单步平均耗时便不能直接对照。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>程序第几轮</th><th><code>schedule(wait=1, warmup=1, active=2, repeat=1)</code>的动作</th><th>最终表中有什么</th></tr></thead><tbody><tr><td data-label="程序第几轮">第1轮</td><td data-label="`schedule(wait=1, warmup=1, active=2, repeat=1)`的动作">等待，程序仍做一次前向</td><td data-label="最终表中有什么">没有这一轮</td></tr><tr><td data-label="程序第几轮">第2轮</td><td data-label="`schedule(wait=1, warmup=1, active=2, repeat=1)`的动作">分析器预热，采集准备就绪</td><td data-label="最终表中有什么">舍弃这一轮的记录</td></tr><tr><td data-label="程序第几轮">第3轮</td><td data-label="`schedule(wait=1, warmup=1, active=2, repeat=1)`的动作">正式记录<code>probe_1</code></td><td data-label="最终表中有什么">会进入报告</td></tr><tr><td data-label="程序第几轮">第4轮</td><td data-label="`schedule(wait=1, warmup=1, active=2, repeat=1)`的动作">正式记录<code>probe_2</code>，轮末调用<code>on_trace_ready</code></td><td data-label="最终表中有什么">两轮一起交给回调</td></tr></tbody></table></div>
+<p>这里没有优化器。<code>prof.step()</code>不会更新模型参数，也不等同于等待GPU完成。分析器预热与模型预热解决的也是两件事。即使过了这个<code>warmup</code>，新输入长度仍可能触发新的编译。本题只取两轮练习看表，判断稳定性能还要另做重复测量。</p>
+<div class="tree" role="group" aria-label="先认清算子表的一行"><div class="root">先认清算子表的一行</div><div class="arms"><div class="branch"><b>查范围</b><div class="tips"><div class="tip"><strong>采了谁</strong><span>找实际提交计算的进程</span></div><div class="tip"><strong>累计几轮</strong><span>对照每轮结束的step</span></div></div></div><div class="branch"><b>查层次</b><div class="tips"><div class="tip"><strong>总时间</strong><span>包含嵌套调用</span></div><div class="tip"><strong>自身时间</strong><span>扣掉直接子事件</span></div></div></div><div class="branch"><b>回到源码</b><div class="tips"><div class="tip"><strong>同名算子</strong><span>用输入形状分组</span></div><div class="tip"><strong>相同形状</strong><span>沿调用栈找上层入口</span></div></div></div></div></div>
+<p>最后看<a href="https://docs.pytorch.org/docs/2.9/profiler.html">PyTorch的Profiler参数表</a>和<a href="https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html">官方算子表示例</a>。前者可以核对开关和额外开销，后者能看到同名操作怎样按输入形状分开。带着一个问题进下一课。同一个函数里两次写了<code>torch.mm</code>，你能只凭形状认出哪次处理了整段输入吗？</p>
+<aside class="lab" id="lab-3"><small>动手实验　/　03</small><h3>拿掉子调用还剩多久</h3><p>点选主机范围。浅色是直接子调用，深色是这一层自身所用的时间。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 计算最外层自身时间，要再减去35微秒的mm吗？</h3><div class="options"><button>要</button><button>不用</button></div><p hidden role="status"><strong></strong>project的40微秒已经包含mm。最外层自身时间为90−40−15−25=10微秒。</p></aside>
+<div class="next"><a href="#step-02">← CUDA执行</a><a href="#step-04">下一步 · PyTorch采集 →</a></div></article>
+<article id="step-04"><h2>04 自己跑一次小推理，认出两行同名的矩阵乘法</h2>
+<p>打开<a href="02-知识点/专题学习/实验/profile_inference.py">完整实验程序</a>，先找<code>forward</code>。输入、权重全在本机构造，程序不读模型文件，不接收服务请求。这次只借用大模型前向里的两种工作量。一处要处理整段的每一行，另一处只取最后一行生成结果。它省去了注意力、词表采样、缓存和调度，无法复现前面那条550毫秒的请求。</p>
+<h3>先知道自己应该看到什么</h3>
+<p>一段输入有128行，每行512个数。第一张权重表让每行生成2048个中间值。把负数清零后，只挑最后一行交给第二张权重表，得到512个输出。下面这几行摘自程序。<code>mark</code>由运行模式决定，在PyTorch采集时传入<code>record_function</code>，换用NVIDIA工具时则传入NVTX标记函数。</p>
+<pre tabindex="0"><code>with mark(name):
+    with mark(&quot;project&quot;):
+        hidden = torch.mm(x, up)
+    with mark(&quot;activate&quot;):
+        hidden = torch.relu(hidden)
+    with mark(&quot;readout&quot;):
+        return torch.mm(hidden[-1:], down)</code></pre>
+<p>注意方括号中的冒号。<code>hidden[-1]</code>取出长度为2048的一维向量，<code>hidden[-1:]</code>留下形状为一行、2048列的矩阵。后面用的<code>torch.mm</code>要求两边都是二维，删掉冒号就不能照原样调用。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>代码范围</th><th>左边怎么摆</th><th>右边怎么摆</th><th>输出形状</th><th>每次乘加数</th></tr></thead><tbody><tr><td data-label="代码范围"><code>project</code></td><td data-label="左边怎么摆">128行、512列</td><td data-label="右边怎么摆">512行、2048列</td><td data-label="输出形状">128×2048</td><td data-label="每次乘加数">134217728</td></tr><tr><td data-label="代码范围"><code>readout</code></td><td data-label="左边怎么摆">1行、2048列</td><td data-label="右边怎么摆">2048行、512列</td><td data-label="输出形状">1×512</td><td data-label="每次乘加数">1048576</td></tr></tbody></table></div>
+<p>算一个输出格子，需要把左边的一行和右边的一列逐项相乘再累加。第一处有128×2048个格子，每个要算512项，乘加数是第二处的128倍。时间也差128倍吗？第二处虽然只算一行，仍要用到整张第二权重表。两张权重表各有1048576个FP32数，各占4MiB。第一处可以让许多行复用相同权重。要知道权重实际从哪一级缓存读了多少，还得看设备计数器。</p>
+<p>结果也能手算。输入全为1，第一张表的前1024列全为−1/512，后1024列全为1/512。乘出来每行前1024个数为−1，后1024个为1。ReLU把前半清零。第二张表的值全为1/2048，最后512个输出逐个都应为0.5。如果错过激活，这次算出的就会是0。相同输入行有一个局限，光核对数值查不出是否取错行，还要核对切片代码。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/_images/matrix-multiplication-with-shared-memory.png" alt="线程块怎样协作计算输出矩阵的一小块" width="550" height="558" loading="lazy"></div></figure>
+<p class="caption">图4 · NVIDIA CUDA编程指南原图 · 线程块怎样协作计算输出矩阵的一小块　<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/_images/matrix-multiplication-with-shared-memory.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html">出处</a></p>
+<p>先圈出输出的一小块，再找输入中影响这块结果的行与列。探针第二次乘法只有一行输入，输出形状已经不同。</p>
+<h3>没有GPU也能先做两轮检查</h3>
+<p>以下命令都在课程根目录运行。先用普通Python读题，默认模式只用标准库。看到<code>synthetic</code>时，程序只是在复算纸面记录，还没有执行矩阵乘法。</p>
+<pre tabindex="0"><code>probe=&#x27;02-知识点/专题学习/实验/profile_inference.py&#x27;
+python3 &quot;$probe&quot;</code></pre>
+<p>把<code>cpu_self_us</code>里的10和5与上节对照。<code>mm_calls_per_shape</code>应该是2，表示接下来每种矩阵形状各进两次报告。<code>timeline_us</code>留给下一节。只有预检条件时，可以遮住下表最后一列，自己从形状猜范围，再按<code>forward</code>核对。</p>
+<p>已有PyTorch的环境可以真正执行CPU前向和分析器。命令只在这个Python进程中隐藏CUDA设备。若提示无法导入PyTorch，先检查所选解释器，在已有的PyTorch环境里再运行。</p>
+<pre tabindex="0"><code>python3 &quot;$probe&quot; --mode torch</code></pre>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>先在输出里搜</th><th>输入形状或次数</th><th>对应源码</th></tr></thead><tbody><tr><td data-label="先在输出里搜"><code>aten::mm</code></td><td data-label="输入形状或次数"><code>[[128, 512], [512, 2048]]</code>，2次</td><td data-label="对应源码"><code>project</code>处理全部128行</td></tr><tr><td data-label="先在输出里搜"><code>aten::mm</code></td><td data-label="输入形状或次数"><code>[[1, 2048], [2048, 512]]</code>，2次</td><td data-label="对应源码"><code>readout</code>只处理最后一行</td></tr><tr><td data-label="先在输出里搜"><code>probe_1</code>、<code>probe_2</code></td><td data-label="输入形状或次数">各1次</td><td data-label="对应源码">两个正式采集的前向</td></tr><tr><td data-label="先在输出里搜"><code>checked [1, 512] value 0.5</code></td><td data-label="输入形状或次数">校验末次前向的全部512个数后，打印第一个值</td><td data-label="对应源码">检查放在采集结束以后</td></tr></tbody></table></div>
+<p>这四项可以和本课编写时的一次CPU运行核对。那次环境是PyTorch 1.12.1，确实按两种形状各记录了2次矩阵乘法，末次输出通过校验。不同版本还可能列出切片、清零、激活底层调用等操作，也可能调整列名。先比形状、次数和结果，耗时与排行让自己的记录来回答。</p>
+<h3>两处形状相同怎么办</h3>
+<p>实验程序用<code>record_shapes=True</code>采集形状，用<code>group_by_input_shape=True</code>把形状不同的操作分行。只开前一个开关，按名字汇总时仍可能看到一行<code>aten::mm</code>共4次。要是在更深的模型里两处形状也相同，再开一轮源码栈。</p>
+<pre tabindex="0"><code>python3 &quot;$probe&quot; --mode torch --stack</code></pre>
+<p><code>with_stack=True</code>请求记录调用来源，<code>group_by_stack_n=4</code>取最多四层栈信息参与分组。找到<code>aten::mm</code>，沿源码位置读回<code>forward</code>里调用<code>torch.mm</code>的那一行，再往上看谁调用了<code>forward</code>。开栈后，同一种输入形状可能拆成多行，合并同一形状再对次数。若构建未提供有效源码栈，回到显式标记和输入形状，不要把空白栈解释成没有调用者。</p>
+<h3>到八卡机器上只用获准的一张</h3>
+<p>A100和H200分别做一轮。先确认当前作业已获准使用单卡，调度器设置的<code>CUDA_VISIBLE_DEVICES</code>只包含这一张，且已有支持CUDA采集的PyTorch环境。脚本检查可见设备数，通过后使用进程里的逻辑卡0。这个0不能用来认服务器上的物理插槽。没有分配、缺少采集能力时保留CPU练习。</p>
+<pre tabindex="0"><code>probe=&#x27;02-知识点/专题学习/实验/profile_inference.py&#x27;
+python3 &quot;$probe&quot; --mode torch --cuda</code></pre>
+<p>这次多看按设备自身耗时排序的表。若想进一步查事件顺序，给下一次独立运行加<code>--trace-dir torch-run-01</code>。选尚不存在的本地目录，在里面找<code>trace.json</code>，使用本机离线查看器打开。轨迹可能含路径、进程和设备信息，留在实验机上。只摘录经过核对的形状、次数和时长。</p>
+<p>记录形状会额外持有张量引用，源码栈也会增加开销。两台机器比较时写清版本、精度设置和采集开关。想回答谁能更快服务用户，最后仍要关闭采集，在相同负载下重新测量。</p>
+<aside class="lab" id="lab-4"><small>动手实验　/　04</small><h3>跟四轮小推理一起走</h3><p>拖动到最后一轮，观察分析器最终保留了哪几次矩阵乘法。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 同一轮里哪次乘法的乘加数更多？</h3><div class="options"><button>project</button><button>readout</button></div><p hidden role="status"><strong></strong>两边中间维度与输出宽度的乘积相同，project多处理了128倍的行数，时间不一定相差128倍。</p></aside>
+<div class="next"><a href="#step-03">← 算子与调用</a><a href="#step-05">下一步 · Systems追踪 →</a></div></article>
+<article id="step-05"><h2>05 用Nsight Systems找出GPU下一次工作为何来晚</h2>
+<p>你已经认出<code>project</code>里的矩阵乘法。现在把算子表换成一条时间线。如果两次矩阵乘法之间隔了50微秒，是CPU没有准备好下一批，还是GPU在等另一条流？这次要从空隙右边开始读，先认出<strong>下一件工作由谁发出，什么时候发出</strong>。</p>
+<h3>重新启动一份只打标记的程序</h3>
+<p>沿用上一课的单卡前提。PyTorch Profiler那次进程应已退出。这次用Nsight Systems启动新的Python进程，程序选择<code>nvtx</code>模式，不开启PyTorch Profiler。后面用Nsight Compute时再启动第三种独立进程。叠加采集可能争用分析接口，也会给原来的提交节奏额外增加负担。</p>
+<p>在有相应工具的实验机上，先对照<a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html">Nsight Systems命令手册</a>和本机帮助。确认支持<code>cuda</code>、<code>nvtx</code>及下面两种明细报告。为每台机器、每次重跑选一个未使用过的本地报告名。</p>
+<pre tabindex="0"><code>nsys --version
+nsys profile --help
+nsys stats --help-reports</code></pre>
+<p>在最后一条命令的列表里找<code>cuda_kern_exec_trace</code>和<code>cuda_gpu_trace</code>。前者用来对照主机提交和设备执行，后者能把拷贝与内核排在同一条时间轴上。确认本机支持后，再用下面的命令采集。</p>
+<pre tabindex="0"><code>probe=&#x27;02-知识点/专题学习/实验/profile_inference.py&#x27;
+report=&#x27;single-probe-01&#x27;
+nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none -o &quot;$report&quot; \
+  python3 &quot;$probe&quot; --mode nvtx --cuda</code></pre>
+<p>本次跟踪CUDA和NVTX，关闭CPU采样与上下文切换记录。这里的Trace是一串带时刻的事件，能把汇总表里的多次调用重新展开。先确认程序正常结束、结果仍为0.5，而且这轮确实生成了新的<code>single-probe-01.nsys-rep</code>。工具报错或只剩旧文件就先停下，避免拿错记录。原始报告与后续生成的本地分析文件都不要发布。</p>
+<p><a href="https://docs.pytorch.org/docs/2.9/generated/torch.cuda.nvtx.range.html">NVTX范围</a>给主机线程正在执行的代码段取名。进来时把名字压入栈，出去时取走，里面还可以套一层。脚本先跑两次不加名字的预热，等待设备完成，再连跑<code>probe_1</code>和<code>probe_2</code>。两次之间没有强制等待，最后才统一等设备做完。采集器从进程启动就已跟踪CUDA，预热内核也可能在图里，查找时以标记为准。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/nsight-systems/_images/cuda-gpu-rows.png" alt="CUDA上下文和设备流上的内核与拷贝记录" width="1049" height="493" loading="lazy"></div></figure>
+<p class="caption">图5 · NVIDIA Nsight Systems原图 · CUDA上下文和设备流上的内核与拷贝记录　<a href="https://docs.nvidia.com/nsight-systems/_images/cuda-gpu-rows.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html">出处</a></p>
+<p>先确认选中了正确的进程、设备和上下文，再展开它的流。横向的空白要对照别的流一起读。</p>
+<h3>沿着一次启动把两端连起来</h3>
+<p>在本机Nsight Systems界面打开报告，先缩到两个有名字的范围。找到<code>probe_2</code>，把它旁边的<code>probe_1</code>也留在屏幕里。假设第二次提交很快，GPU可能仍在做第一次的事。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>从上往下找</th><th>这次记什么</th><th>容易看错的地方</th></tr></thead><tbody><tr><td data-label="从上往下找">带有NVTX标记的主机线程</td><td data-label="这次记什么"><code>probe_2</code>里嵌着的<code>project</code>，以及线程和进程</td><td data-label="容易看错的地方">时间上在旁边的另一个线程未必继承了这层标记</td></tr><tr><td data-label="从上往下找">该线程上的CUDA API</td><td data-label="这次记什么">实际发起工作的调用及其开始、返回时刻</td><td data-label="容易看错的地方">启动可能走运行时或驱动接口，单搜一个固定函数名会漏掉</td></tr><tr><td data-label="从上往下找">与这次调用关联的设备活动</td><td data-label="这次记什么">用界面高亮或关联信息核对设备、上下文、流和内核</td><td data-label="容易看错的地方">不能把离CPU标记最近的长条直接配给它</td></tr><tr><td data-label="从上往下找">同一条流上的前一项活动</td><td data-label="这次记什么">何时结束，后面是否还有复制或等待</td><td data-label="容易看错的地方">只看计算内核会把数据移动误当成空白</td></tr><tr><td data-label="从上往下找">同时段的其他流</td><td data-label="这次记什么">是否仍有设备活动，下一项工作是否依赖它</td><td data-label="容易看错的地方">另一条流在忙，只能说明时间重合，依赖关系还要另找证据</td></tr></tbody></table></div>
+<p>若工作线程执行了一次矩阵乘法就退出<code>project</code>，稍后GPU才开始执行，仍可通过启动关联找回它。<code>project</code>只覆盖主机上的代码范围。下钻时把实际内核名、网格、线程块尺寸和本范围里第几次同名启动记在一起，留给后面的Nsight Compute练习。</p>
+<p>没有图形界面时，在同一个终端继续读明细。只要报告已经生成，这两条命令不需要再次执行推理。</p>
+<pre tabindex="0"><code>nsys stats --report cuda_kern_exec_trace:nvtx-name &quot;$report.nsys-rep&quot;
+nsys stats --report cuda_gpu_trace:nvtx-name &quot;$report.nsys-rep&quot;</code></pre>
+<p>前一张表把启动调用与内核执行配在一起。用<code>API Start</code>和<code>API Dur</code>算返回时刻，再看<code>Kernel Start</code>和<code>Kernel Dur</code>。后一张表按设备活动展开，核对<code>CorrId</code>、<code>Strm</code>、开始时间和时长。<code>nvtx-name</code>可以在内核名前加上最内层匹配到的范围名。看到两次<code>project</code>时，仍要回到外层核实哪一次是<code>probe_2</code>。不同报告的列并不完全相同，核对<a href="https://docs.nvidia.com/nsight-systems/AnalysisGuide/index.html">官方字段说明</a>和本机表头，尤其别把纳秒当微秒。</p>
+<h3>看到50微秒空隙，能算给CPU多少</h3>
+<p>下面用一份独立的双流合成记录练习。上一课的单卡脚本没有主动创建第二条流，读者无需在实机报告里寻找这些特定数字。所有时间都用同一个起点，已换算成微秒。假设表里列全了观察区间内这两条流上的设备活动。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>位置</th><th>事件</th><th>起止微秒</th><th>手上已有的证据</th></tr></thead><tbody><tr><td data-label="位置">流甲</td><td data-label="事件">上一项设备工作</td><td data-label="起止微秒">100到140</td><td data-label="手上已有的证据">140时完成</td></tr><tr><td data-label="位置">流乙</td><td data-label="事件">另一项设备工作</td><td data-label="起止微秒">135到170</td><td data-label="手上已有的证据">流甲停下后它还做了30微秒</td></tr><tr><td data-label="位置">主机线程</td><td data-label="事件">目标内核的启动API</td><td data-label="起止微秒">180到185</td><td data-label="手上已有的证据">已核对与下行关联</td></tr><tr><td data-label="位置">流甲</td><td data-label="事件">目标内核</td><td data-label="起止微秒">190到250</td><td data-label="手上已有的证据">真正执行60微秒</td></tr></tbody></table></div>
+<p>流甲从140到190之间没有工作，共50微秒。按目标启动调用的边界，把它切成三段。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>区间</th><th>长度</th><th>可以继续问什么</th></tr></thead><tbody><tr><td data-label="区间">140到180</td><td data-label="长度">40微秒</td><td data-label="可以继续问什么">启动API尚未开始。主机在准备输入、等锁、等同步，还是在等下一批请求</td></tr><tr><td data-label="区间">180到185</td><td data-label="长度">5微秒</td><td data-label="可以继续问什么">主机进入并返回启动API。这段时间是否异常，需要同类启动对照</td></tr><tr><td data-label="区间">185到190</td><td data-label="长度">5微秒</td><td data-label="可以继续问什么">启动已返回，设备还没开工。查前置事件、流顺序和资源竞争</td></tr></tbody></table></div>
+<p>如果有人直接把40微秒填成“CPU计算”，请他指出采到的CPU栈或线程状态。本轮恰好没有这些证据。可以先在可控程序的输入准备、组批和同步调用外各加一层范围，再重放同一份输入。若某处确实占了这段时间，再在获准的环境里补短时间的线程调度或CPU采样。</p>
+<p>从两条流合起来看，流乙一直执行到170，能同时看见两条都空着的只有170到190这20微秒。即使如此，其他进程、上下文或未跟踪的引擎也可能在工作。这里能确认的只有所选两条流的情况。回去运行无参数预检，<code>stream_gap</code>应为50，<code>both_streams_empty</code>应为20。</p>
+<p>还可以换一道题。假如目标API早在130就返回，目标内核依然到190才开始，前面那40微秒就不能再解释成主机还没发起。先查流甲140以前的工作，再看有没有等待其他流的事件。在另一种情形里，GPU甚至能在启动API返回前开工，此时不能机械地把API时长和内核时长相加。</p>
+<div class="tree" role="group" aria-label="从空隙右边倒查"><div class="root">从空隙右边倒查</div><div class="arms"><div class="branch"><b>下一项工作</b><div class="tips"><div class="tip"><strong>谁提交</strong><span>沿内核关联回主机线程</span></div><div class="tip"><strong>何时提交</strong><span>区分调用开始和返回</span></div></div></div><div class="branch"><b>同时段</b><div class="tips"><div class="tip"><strong>同一条流</strong><span>先看上一项何时结束</span></div><div class="tip"><strong>其他流</strong><span>查复制与并行工作</span></div></div></div><div class="branch"><b>验证解释</b><div class="tips"><div class="tip"><strong>主机发得晚</strong><span>给组批和同步补标记</span></div><div class="tip"><strong>早已提交</strong><span>寻找等待事件与依赖</span></div></div></div></div></div>
+<p>把这个方法带回首段耗时550毫秒的R17。我们能沿时间线检查获准运行后的160毫秒里有哪些迟发的工作。前面320毫秒的引擎排队还需要入队和调度记录，不能用某个内核启动前的等待代替。接下来把工作拆到两张卡上，看到一张卡先空下来时，沿同一条思路追到它在等的那份数据。</p>
+<aside class="lab" id="lab-5"><small>动手实验　/　05</small><h3>50微秒空白里，还有谁在忙</h3><p>先看流甲，再打开流乙和主机线程。阴影表示当前视角下看不见设备活动的区间。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 只考虑两条已知流，140～190微秒内有多久两条流都没动？</h3><div class="options"><button>50微秒</button><button>20微秒</button></div><p hidden role="status"><strong></strong>流乙工作到170微秒，两条流共同空白的是170～190。其他流和引擎仍需另查。</p></aside>
+<div class="next"><a href="#step-04">← PyTorch采集</a><a href="#step-06">下一步 · 双卡依赖 →</a></div></article>
+<article id="step-06"><h2>06 对齐两张卡，找出真正拖住下一步的那条路径</h2>
+<p>离开单卡小探针，现在回到R17。第42批轮到了机内两张卡。模型的一部分矩阵按张量并行拆开，同一份输出需要两边各交出一份局部结果，再做求和归约。想象算一个点积，一边算前半段，另一边算后半段。先算完的一边拿不到后半段，就交不出总和。</p>
+<h3>先只看第350到510毫秒</h3>
+<p>题设给两条设备流补齐了依赖，时间都换到了同一把尺子上。表中把反复发生的短操作归成若干段。这里的“投影组”和“布局整理组”都是一组操作，别到分析器里搜一个长达40毫秒的矩阵乘法。为方便推导，下面先假设两边都准备好才开始共同交换，交换中没有另一个分支抢占。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>相对实发的毫秒数</th><th>组内进程0的卡</th><th>组内进程1的卡</th><th>这段结束后谁能继续</th></tr></thead><tbody><tr><td data-label="相对实发的毫秒数">350～370</td><td data-label="组内进程0的卡">等主机准备好本批描述</td><td data-label="组内进程1的卡">同样等待</td><td data-label="这段结束后谁能继续">两边都可以投影</td></tr><tr><td data-label="相对实发的毫秒数">370～410</td><td data-label="组内进程0的卡">一组投影计算</td><td data-label="组内进程1的卡">同样的投影计算</td><td data-label="这段结束后谁能继续">投影都完成了</td></tr><tr><td data-label="相对实发的毫秒数">410～430</td><td data-label="组内进程0的卡">布局整理，生成局部结果</td><td data-label="组内进程1的卡">同流上先做一份额外拷贝</td><td data-label="这段结束后谁能继续">0号卡先到归约入口</td></tr><tr><td data-label="相对实发的毫秒数">430～440</td><td data-label="组内进程0的卡">已进通信，等同伴</td><td data-label="组内进程1的卡">拷贝最后10毫秒</td><td data-label="这段结束后谁能继续">1号卡可以开始整理</td></tr><tr><td data-label="相对实发的毫秒数">440～460</td><td data-label="组内进程0的卡">仍在等</td><td data-label="组内进程1的卡">布局整理</td><td data-label="这段结束后谁能继续">两边的数据都就绪</td></tr><tr><td data-label="相对实发的毫秒数">460～480</td><td data-label="组内进程0的卡">共同交换与归约</td><td data-label="组内进程1的卡">共同交换与归约</td><td data-label="这段结束后谁能继续">双方拿到结果</td></tr><tr><td data-label="相对实发的毫秒数">480～510</td><td data-label="组内进程0的卡">后续计算并产生首词元</td><td data-label="组内进程1的卡">按本批安排收尾</td><td data-label="这段结束后谁能继续">首个词元可用</td></tr></tbody></table></div>
+<p>第510到550毫秒还要组装、发送和读取正文。没有这40毫秒，就把引擎出词时间误当成了客户端读到字的时间。为突出问题，本题只展开一次会合。真实模型每层可能有多次，必须按层、微批和集合操作次序分别匹配。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/nsight-systems/_images/cuda-event-correlation.png" alt="记录CUDA事件与等待同一事件的调用关联" width="2445" height="699" loading="lazy"></div></figure>
+<p class="caption">图6 · NVIDIA Nsight Systems原图 · 记录CUDA事件与等待同一事件的调用关联　<a href="https://docs.nvidia.com/nsight-systems/_images/cuda-event-correlation.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html">出处</a></p>
+<p>先找等待事件的那条流，再回到记录事件的调用，找出哪个生产者还没完成。原图展示读法，下面的时刻来自R17。</p>
+<h3>从终点往回找，为什么要取较晚的那一个</h3>
+<p>从510倒推，最后30毫秒得等归约结束。归约占了20毫秒，两张卡最迟460毫秒得交齐数据。0号卡在430已经交了，早30毫秒。决定这次会合时刻的是1号卡。把所有依赖里决定最终完成时间的那条链叫作关键路径。在这份记录中，它经过1号卡上的额外拷贝。</p>
+<pre tabindex="0"><code>两卡投影完成     350 + 20 + 40 = 410
+0号卡准备好      410 + 20 = 430
+1号卡准备好      410 + 30 + 20 = 460
+双方会合         max(430, 460) = 460
+用户读到首段     460 + 20 + 30 + 40 = 550</code></pre>
+<p>现在有人把0号卡的布局整理从20毫秒缩到12毫秒。它在422毫秒就到了。1号卡还是460毫秒到，首段仍是550毫秒。更容易误判的是，0号卡在通信区间里反而多待了8毫秒。你刚刚加快的算子把等待挪到了下一个位置。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>只做下列一种改动</th><th>0号卡就绪</th><th>1号卡就绪</th><th>首段毫秒</th><th>省了多少</th></tr></thead><tbody><tr><td data-label="只做下列一种改动">只缩短0号卡的整理</td><td data-label="0号卡就绪">422</td><td data-label="1号卡就绪">460</td><td data-label="首段毫秒">550</td><td data-label="省了多少">0</td></tr><tr><td data-label="只做下列一种改动">只缩短1号卡的整理</td><td data-label="0号卡就绪">430</td><td data-label="1号卡就绪">452</td><td data-label="首段毫秒">542</td><td data-label="省了多少">8</td></tr><tr><td data-label="只做下列一种改动">两边都缩短整理</td><td data-label="0号卡就绪">422</td><td data-label="1号卡就绪">452</td><td data-label="首段毫秒">542</td><td data-label="省了多少">8</td></tr><tr><td data-label="只做下列一种改动">只把额外拷贝完全藏到投影期间</td><td data-label="0号卡就绪">430</td><td data-label="1号卡就绪">430</td><td data-label="首段毫秒">520</td><td data-label="省了多少">30</td></tr></tbody></table></div>
+<h3>怎样证明确实是那次拷贝挡路</h3>
+<p>在Nsight Systems把时间尺放在第440毫秒，选中1号卡上第一段布局整理。找到对应的CUDA启动，核对它提交给哪条流。若主机早已提交，设备却要等同流上一项结束，查上一项是拷贝还是计算。若启动本身就很晚，转回主机线程。若在另一条流上等事件，沿事件回到记录它的流，看生产者什么时候放行。</p>
+<p>假设这份拷贝是把下一段所需的索引表从主机送入设备，布局整理才会读它。主机在370毫秒已准备好索引，投影不读这份表。此时有理由试独立拷贝流。先确认主机缓冲区可用于异步传输、两边没有覆盖同一份数据。再让拷贝流记录完成事件，让整理所在的流在读表前等待。缓冲区在使用完成前不能被下一批复写。</p>
+<p>试着把拷贝移到370～400毫秒，投影仍在370～410毫秒。若两者真的重叠、耗时都不变，410就可以整理。假如争用带宽使投影延长到425，能省的就只有440−425=15毫秒。假如索引要到投影结束才能算出，提前拷贝的方案根本不能成立。怎样观察重叠，见<a href="03-经典框架与实战/从请求时间线追到GPU指令.md">从请求时间线追到GPU指令</a>。</p>
+<div class="tree" role="group" aria-label="迟到的卡在等什么"><div class="root">迟到的卡在等什么</div><div class="arms"><div class="branch"><b>还没提交</b><div class="tips"><div class="tip"><strong>上一条调用未返回</strong><span>查同步与主机阻塞</span></div><div class="tip"><strong>迟迟没发起调用</strong><span>查批次准备和线程状态</span></div></div></div><div class="branch"><b>已经提交</b><div class="tips"><div class="tip"><strong>同流前项没结束</strong><span>找计算或拷贝</span></div><div class="tip"><strong>另一条流有依赖</strong><span>找事件的生产者</span></div></div></div></div></div>
+<p>两边各有20毫秒布局整理。接下来先保留原始拷贝顺序，只改这段重复工作。这样能看清内核本身省了多少。等第10课再动通信和拷贝。</p>
+<aside class="lab" id="lab-6"><small>动手实验　/　06</small><h3>先到的那张卡值得先改吗</h3><p>选择一边或同时改变两边。拖动时间尺，观察谁先就绪、谁还没到。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 只把0号卡提前8毫秒，用户能早看到多少？</h3><div class="options"><button>0毫秒</button><button>8毫秒</button></div><p hidden role="status"><strong></strong>1号卡仍然460毫秒到达，0号卡会多等8毫秒。</p></aside>
+<div class="next"><a href="#step-05">← Systems追踪</a><a href="#step-07">下一步 · Compute筛选 →</a></div></article>
+<article id="step-07"><h2>07 同名内核启动了200次，Nsight Compute抓哪一次</h2>
+<p>放大Rank 1的第440到460毫秒。布局整理占了20毫秒，里面挤着200次同类启动。盯着最长的一条，可能正好选中首次触碰数据的那次。直接取第100条，也可能碰到另一种输入尺寸。<strong>先在Nsight Systems里按工作量分组，再挑每组中有代表性的一次，交给Nsight Compute。</strong></p>
+<p>先查这200次是不是同一输入形状、数据类型、步长和启动配置。若有180次处理长输入，另20次只处理尾部，分别记次数、时长分布和累计用时。取主要一组中接近中位数的一次，再单独留一条慢样本，看看两者差在哪里。做后面的算术题时才简化成200次等长、串行、没有空隙的启动。</p>
+<h3>从设备上的长条找回主机上的那行代码</h3>
+<p>在Systems的GPU流上点中目标，沿关联编号回到CUDA启动调用，再查提交线程当时所在的NVTX标记。CPU提交完就能退出这段标记，GPU还在等前面的工作，所以不能只看两个长条是否上下对齐。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>你在界面上看到的编号</th><th>它回答什么</th><th>换一轮采集后怎么办</th></tr></thead><tbody><tr><td data-label="你在界面上看到的编号">Systems的Correlation ID</td><td data-label="它回答什么">这次GPU工作由哪次主机调用提交</td><td data-label="换一轮采集后怎么办">只在这份追踪的相应进程中用它连线</td></tr><tr><td data-label="你在界面上看到的编号">Compute报告里的结果ID</td><td data-label="它回答什么">当前报告中打开哪次采集的详情</td><td data-label="换一轮采集后怎么办">先读对应的函数、网格和线程块，别把行号填进跳过次数</td></tr><tr><td data-label="你在界面上看到的编号">匹配后的第几次启动</td><td data-label="它回答什么">在选定范围里，同名函数被提交了几次</td><td data-label="换一轮采集后怎么办">核对两次运行的提交顺序，确认稳定后再据此选中</td></tr></tbody></table></div>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/nsight-compute/_images/profiler-report-pages-nvtx.png" alt="一次内核提交时所在的两层NVTX范围" width="564" height="120" loading="lazy"></div></figure>
+<p class="caption">图7 · NVIDIA Nsight Compute原图 · 一次内核提交时所在的两层NVTX范围　<a href="https://docs.nvidia.com/nsight-compute/_images/profiler-report-pages-nvtx.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/NsightCompute/index.html#profiler-report-pages-nvtx">出处</a></p>
+<p>读每一层范围名。内外两层一起用，才分得出不同轮次里同名的计算。</p>
+<h3>跟着单卡探针选中一次矩阵乘</h3>
+<p>下面只练选内核。用<a href="02-知识点/专题学习/实验/profile_inference.py">专题配套探针</a>的一个小矩阵乘代替服务，把采集步骤走通。它没有双卡通信，也不执行后面那200次转置。没有测试卡时直接运行第一段，查看练习形状。以下命令在课程根目录的同一个Bash终端执行。</p>
+<pre tabindex="0"><code>probe=&#x27;02-知识点/专题学习/实验/profile_inference.py&#x27;
+python3 &quot;$probe&quot;</code></pre>
+<p>实机练习需要调度器已通过<code>CUDA_VISIBLE_DEVICES</code>分配恰好一张授权测试卡，环境有支持CUDA的PyTorch和两种分析工具。先在A100机器练，换H200时从头核对名称和启动配置。给每轮报告取新文件名，报告留在本地。先按第05课打开同一探针的Systems记录，再用独立进程运行Compute。</p>
+<pre tabindex="0"><code>ncu --version
+ncu --list-sections</code></pre>
+<p>在第05课的<code>single-probe-01.nsys-rep</code>里找<code>probe_2</code>下面的<code>project</code>。脚本头两轮没有标记，同步后才有<code>probe_1</code>和<code>probe_2</code>。每轮的<code>project</code>做一次<code>[128,512]</code>乘<code>[512,2048]</code>。后面<code>readout</code>也有矩阵乘，但只取最后一行。若选到那里，矩阵规模就错了。一次框架调用也可能启动几个设备内核，先列出这个范围里实际出现的启动。</p>
+<pre tabindex="0"><code>ncu --nvtx --nvtx-include &#x27;probe_2/project&#x27; --clock-control none \
+  --section LaunchStats -o project-list \
+  python3 &quot;$probe&quot; --mode nvtx --cuda &amp;&amp;
+ncu --import project-list.ncu-rep --page details --print-kernel-base function</code></pre>
+<p>按<a href="https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html#nvtx-filtering">NVIDIA的NVTX筛选语法</a>，斜杠分隔相邻两层push/pop标记。若只写<code>project/</code>，两轮的内层都会匹配。现在外层已指定第二轮，不用再把前两轮预热算进去。</p>
+<p>假设范围里依次提交了整理、乘法、乘法三个内核，后两个函数短名相同。要选第二个乘法，先按短名过滤，剩两次，跳过一次。若只有一次匹配就填0。命令中的<code>--launch-skip</code>数匹配过的启动，<code>--launch-skip-before-match</code>会把筛选前的其他启动也算进去。另一种写法<code>--kernel-id &#x27;::foo:2&#x27;</code>表示按默认计数方式取函数foo的第二次调用。这里的2和跳过次数1表达同一个次序，别把两个选法叠加。</p>
+<pre tabindex="0"><code>{
+  IFS= read -r -p &#x27;输入上份报告中目标函数的短名 &#x27; kernel_name
+  IFS= read -r -p &#x27;在本范围内要跳过几次同名启动 &#x27; skip
+  if [[ -n &quot;$kernel_name&quot; &amp;&amp; &quot;$skip&quot; =~ ^[0-9]+$ ]]
+  then
+    ncu --nvtx --nvtx-include &#x27;probe_2/project&#x27; --clock-control none \
+      --kernel-name-base function --kernel-name &quot;$kernel_name&quot; \
+      --launch-skip &quot;$skip&quot; --launch-count 1 \
+      --section LaunchStats --section MemoryWorkloadAnalysis \
+      --section SchedulerStats --section WarpStateStats \
+      -o project-one python3 &quot;$probe&quot; --mode nvtx --cuda &amp;&amp;
+    ncu --import project-one.ncu-rep --page details
+  else
+    printf &#x27;需要非空短名和非负整数\n&#x27;
+  fi
+}</code></pre>
+<p>按本机<code>--list-sections</code>核对章节，缺少某项就先只留<code>LaunchStats</code>。如果报告只有内存摘要，检查本机是否提供<code>MemoryWorkloadAnalysis_Tables</code>，有的话再添加对应的<code>--section</code>采集明细。打开结果后检查是否只有一个目标，函数、网格、线程块及动态共享内存能否与刚才选中的那次对上。同名模板的参数可能不同，必要时在原报告展开完整函数签名。若范围为空，先查实际提交线程、标记嵌套和短名，再查跳过次数。可对照<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/04-用Nsight-Compute读内核.md">训练步的选取练习</a>重数。</p>
+<h3>为什么只选一次，进度条还会走好几轮</h3>
+<p>一次启动能同时读取的硬件计数器有限。工具可能把所需数据分批收集，每批叫一次pass。采用<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#kernel-replay">内核重放</a>时，多轮之间可能要恢复被改写的显存。恢复内容不等于恢复缓存冷热。<code>--clock-control none</code>让工具不主动锁频，频率仍可能波动。报告里要记pass数、<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#cache-control">缓存控制方式</a>和频率条件。不要拿整个采集进程的墙钟时间反推原服务耗时。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>遇到什么</th><th>先怎么处理</th></tr></thead><tbody><tr><td data-label="遇到什么">出现<code>ERR_NVGPUCTRPERM</code></td><td data-label="先怎么处理">按<a href="https://developer.nvidia.com/ERR_NVGPUCTRPERM">官方权限说明</a>确认是性能计数器访问受限，请管理员安排获准的测试环境。此时仍可做时间线练习</td></tr><tr><td data-label="遇到什么">某个内核必须等别的进程配合</td><td data-label="先怎么处理">默认串行化和多轮重放可能让依赖并发的通信停住。保留原多卡时间线，单独抽出无通信的计算练习</td></tr><tr><td data-label="遇到什么">必须研究集合通信本身</td><td data-label="先怎么处理">按本机版本查<a href="https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html#multi-process-support">多进程采集支持</a>，确认各参与进程能协调启动和重放。不能把单卡命令直接套在一个正在服务的Rank上</td></tr></tbody></table></div>
+<aside class="lab" id="lab-7"><small>动手实验　/　07</small><h3>从同名启动里挑出目标</h3><p>假设每轮project都提交一次整理、两次同名乘法。试着只选中probe_2里project的第二次乘法。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 筛选后同名启动有两次，只要第二次，应跳过几次？</h3><div class="options"><button>一次</button><button>两次</button></div><p hidden role="status"><strong></strong>先筛选再跳过一次，只采一次。报告编号和启动次序不能混用。</p></aside>
+<div class="next"><a href="#step-06">← 双卡依赖</a><a href="#step-08">下一步 · 分层流量 →</a></div></article>
+<article id="step-08"><h2>08 一次转置到底搬了多少数据，Roofline有几条上限</h2>
+<p>回到双卡合成题。上游把一批数按行写好，下游需要把原来的一列当成新的一行连续读取。假设下游确实要求连续存放，单改张量视图交不了差。布局整理内核边转置边做缩放和加偏置，输入、输出分开存，都是按行排列的普通FP32矩阵。</p>
+<pre tabindex="0"><code>Y[j,i] = fma(a, X[i,j], b)
+X和Y各有3200行、3200列，a和b是标量</code></pre>
+<p>一个元素有一次乘和一次加，融合成一条FMA仍按两次浮点运算计。这里数有用的浮点工作，不把地址运算和线程同步也当成乘加。以下全部采用十进制单位，1MB为一百万字节，1TB/s相当于每微秒搬1MB。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>要算的量</th><th>怎样得到</th><th>一次启动的结果</th></tr></thead><tbody><tr><td data-label="要算的量">元素数</td><td data-label="怎样得到">3200×3200</td><td data-label="一次启动的结果">1024万个</td></tr><tr><td data-label="要算的量">浮点工作量</td><td data-label="怎样得到">每个元素2次</td><td data-label="一次启动的结果">20.48百万次</td></tr><tr><td data-label="要算的量">逻辑输入</td><td data-label="怎样得到">每个元素读4字节</td><td data-label="一次启动的结果">40.96MB</td></tr><tr><td data-label="要算的量">逻辑输出</td><td data-label="怎样得到">每个元素写4字节</td><td data-label="一次启动的结果">40.96MB</td></tr><tr><td data-label="要算的量">有效数据量</td><td data-label="怎样得到">输入加输出</td><td data-label="一次启动的结果">81.92MB</td></tr></tbody></table></div>
+<h3>同一批数据，经过三处，为什么账面数字不同</h3>
+<p>如果把输入连续读一遍，再连续写一遍，算法只要求处理81.92MB。现在看一组合成的硬件读数。L2是芯片上多个计算单元共享的缓存，HBM是板上高带宽显存。读取一个数，可能在缓存里找到了，也可能需要继续去显存取。还可能只用四个字节，却让硬件处理了整段数据。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>观察位置</th><th>本题原版读写合计</th><th>应该用它回答什么</th></tr></thead><tbody><tr><td data-label="观察位置">程序真正需要的元素</td><td data-label="本题原版读写合计">81.92MB</td><td data-label="应该用它回答什么">这次完成了多少有效搬运</td></tr><tr><td data-label="观察位置">L2处理的扇区</td><td data-label="本题原版读写合计">368.64MB</td><td data-label="应该用它回答什么">缓存这一层处理了多大流量</td></tr><tr><td data-label="观察位置">设备显存接口</td><td data-label="本题原版读写合计">102.40MB</td><td data-label="应该用它回答什么">实际进出HBM的数据有多少</td></tr></tbody></table></div>
+<p>在<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#memory-tables">Memory Workload Analysis的各层表格</a>里，把同一内核、同一层的读和写合在一起。若给出扇区数，一个扇区按32字节折算。只有总量时别再加一遍分项。三行也不能纵向求和，同一份数据经过了多处。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/nsight-compute/_images/memory-chart-a100.png" alt="Nsight Compute记录的A100内核访存流量" width="1513" height="740" loading="lazy"></div></figure>
+<p class="caption">图8 · 英伟达Nsight Compute官方示例图 · Nsight Compute记录的A100内核访存流量　<a href="https://docs.nvidia.com/nsight-compute/_images/memory-chart-a100.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#memory-chart">出处</a></p>
+<p>先沿箭头区分读和写，再找L2与设备显存的边界。图展示A100的一份报告，下面的数字来自独立习题。</p>
+<h3>让每一层单独回答，最少要用多少微秒</h3>
+<p>假设这类普通FP32运算的计算上限是16TFLOP/s，HBM上限1.6TB/s，L2上限4.096TB/s。这三个数是为了做题给的参照，不能当成任一台服务器的标称值或实测值。实机先分清指令路径，再找同种精度和读写条件下的参照。用Tensor Core的矩阵乘峰值衡量这里的标量乘加，会高估算力。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>假设只有这一项限制速度</th><th>单次工作量除以上限</th><th>最短时间</th></tr></thead><tbody><tr><td data-label="假设只有这一项限制速度">计算</td><td data-label="单次工作量除以上限">20.48百万次÷每微秒1600万次</td><td data-label="最短时间">1.28微秒</td></tr><tr><td data-label="假设只有这一项限制速度">HBM</td><td data-label="单次工作量除以上限">102.4MB÷每微秒1.6MB</td><td data-label="最短时间">64微秒</td></tr><tr><td data-label="假设只有这一项限制速度">L2</td><td data-label="单次工作量除以上限">368.64MB÷每微秒4.096MB</td><td data-label="最短时间">90微秒</td></tr></tbody></table></div>
+<p>即使三件事能完全重叠，最后一项也得花90微秒。<strong>时间下界取三者最大值。</strong> 这给出一个能直接否掉的方案。若只让HBM快一倍，64变32，另外两项不变，仍然不可能做到60微秒。要达到目标，必须想办法让L2少处理一些数据，或改变它能达到的上限。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2024/06/the-roofline-analysis-graph-in-Nsight-Compute.png" alt="Nsight Compute中的屋顶线与硬件利用率" width="624" height="296" loading="lazy"></div></figure>
+<p class="caption">图9 · NVIDIA技术博客原图 · Nsight Compute中的屋顶线与硬件利用率　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2024/06/the-roofline-analysis-graph-in-Nsight-Compute.png">看原图</a> · <a href="https://developer.nvidia.com/blog/accelerating-hpc-applications-with-nsight-compute-roofline-analysis/">出处</a></p>
+<p>先看横纵轴单位，再沿斜线找到带宽上限。横向移动代表每字节所做的运算量改变。</p>
+<h3>把时间题换成Roofline图</h3>
+<p>读<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#roofline-charts">NVIDIA的Roofline图</a>，先看横轴。每搬一个字节能完成多少次浮点运算，叫算术强度。纵轴是每秒完成多少次浮点运算。带宽乘以强度，字节单位抵消，得到这一层数据供应能支撑的计算速度。横轴越往右，搬同样多的数据可以做更多运算，因此带宽上限是斜线。碰到计算上限后，再提高强度也跨不过那条水平线。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>用哪一层的字节</th><th>每字节浮点运算次数</th><th>带宽能支撑的速度</th></tr></thead><tbody><tr><td data-label="用哪一层的字节">HBM</td><td data-label="每字节浮点运算次数">20.48÷102.4＝0.2</td><td data-label="带宽能支撑的速度">1.6×0.2＝0.32TFLOP/s</td></tr><tr><td data-label="用哪一层的字节">L2</td><td data-label="每字节浮点运算次数">20.48÷368.64≈0.05556</td><td data-label="带宽能支撑的速度">4.096×0.05556≈0.22756TFLOP/s</td></tr></tbody></table></div>
+<p>这次假定用时100微秒，实际完成的速度是20.48百万次除以0.0001秒，得到0.2048TFLOP/s。两层画的是同一次启动，纵坐标相同，横坐标各用各层的强度。实际速度只到HBM这条上限的64%，却已到L2那条的90%。下一步要查，<strong>为什么缓存处理了有效数据量的4.5倍</strong>。实机读数要让流量和计时对应同一采集条件，再用关闭采集后的独立计时验收。</p>
+<div class="tree" role="group" aria-label="同一内核怎样读两层流量"><div class="root">同一内核怎样读两层流量</div><div class="arms"><div class="branch"><b>先认工作</b><div class="tips"><div class="tip"><strong>结果要多少元素</strong><span>逐一核对形状和输出类型</span></div><div class="tip"><strong>走哪条运算路径</strong><span>普通乘加按对应精度算</span></div></div></div><div class="branch"><b>再分层</b><div class="tips"><div class="tip"><strong>显存搬了多少</strong><span>HBM字节配HBM带宽</span></div><div class="tip"><strong>缓存处理了多少</strong><span>L2字节配L2带宽</span></div></div></div><div class="branch"><b>判断目标</b><div class="tips"><div class="tip"><strong>最早何时做完</strong><span>三项时间下界取最大</span></div><div class="tip"><strong>哪个数字需要改变</strong><span>先查最紧一层的多余流量</span></div></div></div></div></div>
+<aside class="lab" id="lab-8"><small>动手实验　/　08</small><h3>哪一层拦住了60微秒</h3><p>在原版和分块版之间切换。每根条都从零开始，找出这次转置无论如何绕不过的时间下界。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 原版HBM下界64微秒，L2下界90微秒，画哪条下界？</h3><div class="options"><button>154微秒</button><button>90微秒</button></div><p hidden role="status"><strong></strong>取最强约束。两个层级可能同时工作，不应把它们的下界相加。</p></aside>
+<div class="next"><a href="#step-07">← Compute筛选</a><a href="#step-09">下一步 · 线程与扇区 →</a></div></article>
+<article id="step-09"><h2>09 从一条等待中的指令，找到能省8毫秒的改法</h2>
+<p>既然L2很忙，要不要先增加线程数？打开Scheduler Statistics，先看每个调度器有多少线程束已经驻留，其中多少能立刻发出下一条指令。一个Warp有32个线程。若很多Warp都在等同一类数据，多塞几个进去，也可能只是多出几组排队的人。</p>
+<h3>停在乘加这一行，为什么要回头看加载</h3>
+<p>设想机器指令先把输入读到寄存器，紧接着用这个寄存器做乘加。负责跟踪依赖的记分牌还没等到数据，就不能放行乘加。这时采样可能落在使用数据的指令上。看到<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#warp-stall-reasons">Long Scoreboard</a>，沿寄存器回查上一条产生该值的指令。它提示与L1/TEX路径有关的依赖，还没指明数据要去HBM取。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>检查位置</th><th>什么证据支持继续查加载</th><th>什么情况需要换方向</th></tr></thead><tbody><tr><td data-label="检查位置">Scheduler Statistics</td><td data-label="什么证据支持继续查加载">经常没有就绪Warp，发射机会空过</td><td data-label="什么情况需要换方向">已有大量就绪Warp，先看哪条执行管线繁忙</td></tr><tr><td data-label="检查位置">Warp State Statistics与Source页</td><td data-label="什么证据支持继续查加载">等待集中在使用加载结果的位置，源指令能追到读输入</td><td data-label="什么情况需要换方向">若在等同步屏障，先核对同一块中其他线程的进度</td></tr><tr><td data-label="检查位置">L1/TEX的全局加载行</td><td data-label="什么证据支持继续查加载">本题每次请求平均触及32个扇区</td><td data-label="什么情况需要换方向">若已是对齐的连续标量读，检查写出、重复读取及其他流量</td></tr></tbody></table></div>
+<p>要定位到具体指令，在第07节选中单次启动的命令里增加本机支持的<code>--section SourceCounters</code>，换一个报告名。自有CUDA代码保留行号信息时可对照源码，否则先读设备机器指令。采到某个Warp等待，不代表整个GPU都在等。不要用停顿样本占比乘100微秒来报提速，详见<a href="11-机器学习与深度学习基础/GPU性能分析与调优实战/05-SM占用率与Warp停顿.md">调度器的四拍练习</a>。</p>
+<h3>手算一个Warp的地址</h3>
+<p>原实现让32个线程顺着输出的一行写。它们负责<code>Y[0,0]</code>到<code>Y[0,31]</code>，要读的恰好是<code>X[0,0]</code>到<code>X[31,0]</code>。输入每行有3200个数，相邻线程读地址相差12800字节。假设起点对齐，32个线程都参与，每个线程用一条标量指令读4字节。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>线程编号</th><th>原来读输入的字节偏移</th><th>改为沿输入一行读的字节偏移</th></tr></thead><tbody><tr><td data-label="线程编号">0</td><td data-label="原来读输入的字节偏移">0</td><td data-label="改为沿输入一行读的字节偏移">0</td></tr><tr><td data-label="线程编号">1</td><td data-label="原来读输入的字节偏移">12800</td><td data-label="改为沿输入一行读的字节偏移">4</td></tr><tr><td data-label="线程编号">2</td><td data-label="原来读输入的字节偏移">25600</td><td data-label="改为沿输入一行读的字节偏移">8</td></tr><tr><td data-label="线程编号">31</td><td data-label="原来读输入的字节偏移">396800</td><td data-label="改为沿输入一行读的字节偏移">124</td></tr></tbody></table></div>
+<p>按<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#coalesced-access-to-global-memory">CUDA访存合并规则</a>，原来这128字节分散在32个不同扇区。连续且对齐地读只触及4个扇区。原来的写已经连续，仍需4个。对应的是<a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#memory-tables-l1">L1/TEX表</a>里按加载与存储分开的<code>Sectors/Req</code>，不能在L2同名列里找32。</p>
+<p>把1024万个元素分成32个一组，共32万组。原来每组读写覆盖<code>(32+4)×32=1152</code>字节，共368.64MB。改后每组覆盖<code>(4+4)×32=256</code>字节，共81.92MB。这里算的是请求覆盖的字节。本题假设这些访问都传到了L2，因而与题给的L2扇区总量一致。实机有缓存命中和其他访问，得拿L2读写计数单独核对，更不能据此猜出HBM字节数。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/_images/adjacent-threads-accessing-memory-with-stride-of-2.png" alt="相邻线程隔一个元素读取时的地址分布" width="360" height="203" loading="lazy"></div></figure>
+<p class="caption">图10 · NVIDIA CUDA最佳实践指南原图 · 相邻线程隔一个元素读取时的地址分布　<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/_images/adjacent-threads-accessing-memory-with-stride-of-2.png">看原图</a> · <a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-best-practices-guide/index.html">出处</a></p>
+<p>看相邻线程中间隔了几个元素。原图步长是2，下面的跨行例子把步长放大到3200。</p>
+<h3>读和写都想连续，谁来调换次序</h3>
+<p>直接让线程沿输入行读，会把跨行问题转移给写。可以借线程块共享内存做中转。把矩阵分成32×32的小块，用32×8个线程协作，每个线程分四次处理四行里的元素。先让每个Warp沿输入行连续读取，写入共享内存。等整个块都写完，再换一批对应关系，沿共享内存的列取出数据，连续写往输出。下面给出一个块的索引练习，<code>r</code>和<code>c</code>分别是输入块左上角的行列，<code>x</code>取0到31，<code>y</code>取0到7。</p>
+<pre tabindex="0"><code>共享数组 tile[32][33]
+对 d 依次取 0、8、16、24
+    tile[y+d][x] = X[r+y+d, c+x]
+整个线程块同步一次
+对 d 依次取 0、8、16、24
+    Y[c+y+d, r+x] = fma(a, tile[x][y+d], b)</code></pre>
+<p>拿<code>x=3、y=2、d=8</code>检查写出。读到<code>tile[3][10]</code>，其中存的是<code>X[r+3,c+10]</code>，正好要写到<code>Y[c+10,r+3]</code>。本题3200能被32整除。换成长宽不整除的矩阵，要分别保护越界读写，同时保证整个块的线程都能到达同步点。</p>
+<p>共享内存分成可以并行服务的存储体，叫bank。按这里的32位字和32个bank计算，同一列相邻两行若相隔32个字，取模32后又回到同一个bank。线程要的是不同地址，就会争用。把行长补到33，每往下一行，bank编号就前进一格。只多用<code>32×4=128</code>字节。可以对照<a href="https://developer.nvidia.com/blog/efficient-matrix-transpose-cuda-cc/">NVIDIA的矩阵转置实验</a>，分别保留不补列和补一列的实现，核对共享内存冲突是否下降。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/nsight-compute/_images/occupancy-calculator-graphs.png" alt="线程块大小和寄存器用量怎样改变理论占用率" width="2345" height="1375" loading="lazy"></div></figure>
+<p class="caption">图11 · 英伟达Nsight Compute官方截图 · 线程块大小和寄存器用量怎样改变理论占用率　<a href="https://docs.nvidia.com/nsight-compute/_images/occupancy-calculator-graphs.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-compute/NsightCompute/index.html#occupancy-calculator">出处</a></p>
+<p>分块还会占用片上资源。对照不同块大小和寄存器用量，看同时留在SM上的线程束会怎样变化。更高的占用率仍要用实际耗时验收。</p>
+<h3>先验一个值，再验整条请求</h3>
+<p>用非对称的小矩阵逐项计算参考输出。例如输入第一行为1、2、3，第二行为4、5、6，令a为2、b为1，输出三行应依次为3和9、5和11、7和13。全填相同的数查不出行列写反。再测真实形状和边界形状，检查输出连续性、误差及后续算子能否直接消费，别让下一步额外复制一遍。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>一次启动的合成对照</th><th>原版</th><th>分块并补列后</th></tr></thead><tbody><tr><td data-label="一次启动的合成对照">L1/TEX每次全局读、写的扇区数</td><td data-label="原版">32、4</td><td data-label="分块并补列后">4、4</td></tr><tr><td data-label="一次启动的合成对照">L2读写合计与时间下界</td><td data-label="原版">368.64MB，90微秒</td><td data-label="分块并补列后">81.92MB，20微秒</td></tr><tr><td data-label="一次启动的合成对照">HBM读写合计与时间下界</td><td data-label="原版">102.4MB，64微秒</td><td data-label="分块并补列后">81.92MB，51.2微秒</td></tr><tr><td data-label="一次启动的合成对照">普通FP32计算时间下界</td><td data-label="原版">1.28微秒</td><td data-label="分块并补列后">1.28微秒</td></tr><tr><td data-label="一次启动的合成对照">合成单次用时</td><td data-label="原版">100微秒</td><td data-label="分块并补列后">60微秒</td></tr><tr><td data-label="一次启动的合成对照">每卡200次串行合计</td><td data-label="原版">20毫秒</td><td data-label="分块并补列后">12毫秒</td></tr></tbody></table></div>
+<p>改后守住下界的是HBM。即使L2只用20微秒也能处理完这些流量，HBM仍至少要51.2微秒。题给60微秒与这个限制相容。实机要在同一卡、同一输入和相同预热条件下交替复测，关闭分析器，按同一流的设备事件计完整一组，等结束事件完成后再读时间。另采时间线检查200次启动之间有没有新增空隙。</p>
+<p>最后回到两张卡。Rank 0从410毫秒开始，改后422毫秒完成。Rank 1前面还有30毫秒同流工作，它从440毫秒开始，452毫秒完成。两卡要等到452毫秒才能一起往下走。保持通信20毫秒、收尾30毫秒、首段传输40毫秒不变，客户端在<code>452+20+30+40=542</code>毫秒读到首段。</p>
+<p><strong>两张卡各省8毫秒，用户只提前8毫秒。</strong> 若只改先到的Rank 0，Rank 1仍要到460毫秒，用户一毫秒也省不下来。双卡都改后离500毫秒还差42毫秒。这正是要把内核报告、两条流和客户端记录放在一起验收的原因。</p>
+<aside class="lab" id="lab-9"><small>动手实验　/　09</small><h3>32个线程会碰到几个扇区</h3><p>一个小格代表一个FP32元素，每个扇区装8个。先播放连续读，再试试跨行读和起点偏移。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 32个线程连续读、起点对齐，每人读4字节，需要几个32字节扇区？</h3><div class="options"><button>4个</button><button>32个</button></div><p hidden role="status"><strong></strong>总共128字节。起点对齐且连续，只碰到4个扇区。</p></aside>
+<div class="next"><a href="#step-08">← 分层流量</a><a href="#step-10">下一步 · NCCL等待 →</a></div></article>
+<article id="step-10"><h2>10 通信段长了30毫秒，应该先查哪张卡</h2>
+<p>把第06课的原始记录放回来，先不启用新内核。现在有人拿着一张截图说，0号卡的NCCL花了50毫秒，1号卡只花20毫秒，0号卡的链路慢了两倍半。你会让他再截哪一行？</p>
+<p><strong>先看1号卡进入这次归约之前的工作。</strong> 0号卡430毫秒就交出了局部结果，1号卡在440毫秒才开始整理。0号卡即使一字节都不用传，也不能提前拿到另一半结果。</p>
+<h3>一次归约有好几个容易混淆的时刻</h3>
+<p>这里用一次AllReduce举例。0号卡上两项局部结果是2和5，1号卡上是3和7，逐项求和后两边都要得到5和12。下一层如果需要这个完整结果，就不能在自己那半份算完时继续。实际引擎还可能用别的集体操作，读报告前先确认是哪一种。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/nsight-systems/_images/nccl-report-example.png" alt="两张GPU上同一次AllReduce的记录和操作详情" width="1414" height="676" loading="lazy"></div></figure>
+<p class="caption">图12 · 英伟达Nsight Systems官方截图 · 两张GPU上同一次AllReduce的记录和操作详情　<a href="https://docs.nvidia.com/nsight-systems/_images/nccl-report-example.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html#nvidia-nccl-trace">出处</a></p>
+<p>先找两个设备上的同一次集合操作，再看下方的操作详情。图里两行的边界不能直接给出有效传输时长。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>在报告中找到的东西</th><th>它能证明什么</th><th>还不能证明什么</th></tr></thead><tbody><tr><td data-label="在报告中找到的东西">主机调用NCCL接口</td><td data-label="它能证明什么">这个进程发起了操作</td><td data-label="还不能证明什么">所有进程都准备好了</td></tr><tr><td data-label="在报告中找到的东西">某张卡出现通信内核</td><td data-label="它能证明什么">该卡开始执行相应设备工作</td><td data-label="还不能证明什么">此刻起链路一直在传有效数据</td></tr><tr><td data-label="在报告中找到的东西">同组另一个进程的输入就绪</td><td data-label="它能证明什么">本题里最后一份局部结果可用</td><td data-label="还不能证明什么">整个通信的前半段全部空闲</td></tr><tr><td data-label="在报告中找到的东西">后续计算流越过等待事件</td><td data-label="它能证明什么">消费者可以用结果继续</td><td data-label="还不能证明什么">缩短整个通信区间都能同等缩短请求</td></tr></tbody></table></div>
+<p><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html">NCCL的流语义</a>解释了为什么CPU调用返回后，还要从设备流上看完成情况。先把同一通信组、同一次序、同种操作、相同元素数和数据类型对上。若只按名字找最近的两个AllReduce，很容易把相邻两层配成一对。采用分组提交的程序还要看组结束时实际放入流的工作。</p>
+<p>在<a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html">Nsight Systems指南</a>里查本机版本支持的NCCL追踪。能看到通信详情时，沿着同一操作的关联关系交叉检查CPU与GPU。如果只看见CUDA内核和NVTX范围，先用它们定位时段，再用工作进程记录核对序号。只有内核名又对不上批次，就把归因留空。</p>
+<h3>做两个能推翻自己判断的实验</h3>
+<p>先保留输入、通信量、设备分组和数据类型。假设两卡准备好之前不能交换，真正共同工作的时间为20毫秒。只改下表中的一项，其他阶段不动。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>单独改变的条件</th><th>0号卡进入到结束</th><th>两卡完成归约</th><th>首段毫秒</th></tr></thead><tbody><tr><td data-label="单独改变的条件">保持原样</td><td data-label="0号卡进入到结束">430～480，共50毫秒</td><td data-label="两卡完成归约">480</td><td data-label="首段毫秒">550</td></tr><tr><td data-label="单独改变的条件">共同交换耗时减半</td><td data-label="0号卡进入到结束">430～470，共40毫秒</td><td data-label="两卡完成归约">470</td><td data-label="首段毫秒">540</td></tr><tr><td data-label="单独改变的条件">让1号卡也在430就绪</td><td data-label="0号卡进入到结束">430～450，共20毫秒</td><td data-label="两卡完成归约">450</td><td data-label="首段毫秒">520</td></tr><tr><td data-label="单独改变的条件">只让0号卡晚30毫秒进入</td><td data-label="0号卡进入到结束">460～480，共20毫秒</td><td data-label="两卡完成归约">480</td><td data-label="首段毫秒">550</td></tr></tbody></table></div>
+<p>最后一行最容易骗过人。0号卡的通信区间缩短了60%，用户一毫秒都没省。真实通信还能切块、流水执行，部分数据可能在其他分块准备好之前就已经传走。只看两条内核的左右边界，无法还原精确的线上传输时长。上表成立依赖题设，现场要补齐就绪事件与对照实验。</p>
+<h3>再决定查互连还是查上一批</h3>
+<p>在已分配的测试环境里，先做两项只读核对。输出可能包含设备和主机拓扑，保留在受控环境即可。</p>
+<pre tabindex="0"><code>nvidia-smi --query-gpu=index,name,memory.total --format=csv
+nvidia-smi topo -m</code></pre>
+<p>先按进程记录找到实际设备，再看矩阵中这对设备的交叉格。容器里看到的逻辑卡0可能是宿主机的另一张卡。按<a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">NVIDIA拓扑说明</a>识别NVLink或PCIe路径、跨不跨主机桥、与哪个CPU节点靠近。矩阵告诉你可以怎样走。要知道这一次实际走了哪条路，还得对照通信库的初始化与选路记录。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>看到的证据</th><th>优先做一次什么对照</th><th>什么结果支持原判断</th></tr></thead><tbody><tr><td data-label="看到的证据">总是同一个进程最后到，换一对卡仍然如此</td><td data-label="优先做一次什么对照">记录提交前的CPU工作和前序流，交换等量输入再测</td><td data-label="什么结果支持原判断">迟到跟着进程或输入走，先查负载分配</td></tr><tr><td data-label="看到的证据">同一对卡，两边早已就绪，交换仍慢</td><td data-label="优先做一次什么对照">保持消息大小和数据类型，换机内另一对同类路径</td><td data-label="什么结果支持原判断">异常跟着物理设备组合走，再查链路与争用</td></tr><tr><td data-label="看到的证据">空载很好，四组TP2一起跑才慢</td><td data-label="优先做一次什么对照">从一组逐步加到四组，记录各组和整机同窗数据</td><td data-label="什么结果支持原判断">同一时刻多组一起恶化，查共享资源</td></tr><tr><td data-label="看到的证据">只有跨机通信才慢</td><td data-label="优先做一次什么对照">单列通信组成员，确认是否真有跨机集合操作</td><td data-label="什么结果支持原判断">查网卡邻近性、实际传输方式与网络计数，再下结论</td></tr></tbody></table></div>
+<p>两台机器各自服务请求时，网关把一条请求发给其中一台，模型的机内归约不会因此跨机。只有同一通信组真的横跨两台，才沿<a href="06-智算硬件与系统架构/09-智算网络与RDMA/12-NCCL怎样选通道和网卡.md">网卡与通道选路</a>追到RDMA。假如模型使用了自定义归约内核，时间线上未必有NCCL字样，先从消费结果的下一层反推依赖。</p>
+<div class="tree" role="group" aria-label="一段通信突然变长"><div class="root">一段通信突然变长</div><div class="arms"><div class="branch"><b>操作对得上吗</b><div class="tips"><div class="tip"><strong>同组同次序</strong><span>核对消息量与类型</span></div><div class="tip"><strong>消费者等待</strong><span>结果何时能用</span></div></div></div><div class="branch"><b>什么时候变慢</b><div class="tips"><div class="tip"><strong>输入还没齐</strong><span>查晚到进程的前序工作</span></div><div class="tip"><strong>到齐后仍慢</strong><span>对照物理路径与并发争用</span></div></div></div></div></div>
+<aside class="lab" id="lab-10"><small>动手实验　/　10</small><h3>同伴迟到还是交换太慢</h3><p>调节1号卡的额外工作和共同交换时间。先保持交换不变，只把同伴提前。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 把20毫秒共同交换缩到10毫秒，首段是多少？</h3><div class="options"><button>525毫秒</button><button>540毫秒</button></div><p hidden role="status"><strong></strong>早到的卡还有30毫秒等同伴。只缩短了10毫秒的共同工作。</p></aside>
+<div class="next"><a href="#step-09">← 线程与扇区</a><a href="#step-11">下一步 · 两台八卡 →</a></div></article>
+<article id="step-11"><h2>11 八卡A100和八卡H200怎样做一次公平的复测</h2>
+<p>有人发来两份报告，一份是A100旧版，另一份是H200改进版。H200那份颜色更浅，耗时更短。你要给A100决定是否升级，还差哪份报告？先补A100改进版。再给H200补旧版。每台机器都要能回答“同样的工作，换完之后怎样”。</p>
+<h3>第一天只拿一张卡，第二步才上八张</h3>
+<p>每台分别做下面四轮。没有独占的卡时保留纸面方案。别把另一组人的训练作业当成自己要复现的流量。开始前核对卡的实际型号、可见范围、驱动、工具版本、引擎版本、模型修订、精度、序列长度、缓存起点和功率状态。记录不可比项，不用服务器名称代替实测。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>每台机器的实验</th><th>一次改变什么</th><th>能回答什么</th><th>不能用来回答什么</th></tr></thead><tbody><tr><td data-label="每台机器的实验">单卡小探针</td><td data-label="一次改变什么">按第04、05、07课分开采</td><td data-label="能回答什么">工具能否把算子跟到设备，形状有没有选错</td><td data-label="不能用来回答什么">完整大模型的请求容量</td></tr><tr><td data-label="每台机器的实验">一组TP2</td><td data-label="一次改变什么">固定两张卡，只改布局整理实现</td><td data-label="能回答什么">两边是否都缩短，谁最后到，峰值显存是否变化</td><td data-label="不能用来回答什么">八卡同时忙时的争用</td></tr><tr><td data-label="每台机器的实验">四组TP2占满八卡</td><td data-label="一次改变什么">先用旧版，再按相反顺序换版复测</td><td data-label="能回答什么">副本之间有无负载偏斜、队列是否下降</td><td data-label="不能用来回答什么">两台合起来一定能接多少流量</td></tr><tr><td data-label="每台机器的实验">两台各四组，统一入口</td><td data-label="一次改变什么">保持每台都有完整服务，再联动回放</td><td data-label="能回答什么">网关、入口和共享依赖有没有成为新瓶颈</td><td data-label="不能用来回答什么">横跨16卡的一份模型能否加速</td></tr></tbody></table></div>
+<p>举例分组可以写成0与1、2与3、4与5、6与7。只有在拓扑、进程和可用设备核对过后才这么放。两台卡号相同也不保证走相同路径。若一台根本放不下同样的模型配置，记录失败或另做一组可比的设置，别悄悄只给一台改成量化权重。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/nsight-systems/_images/multi-report-view.png" alt="把多份采样报告加入同一时间线" width="572" height="186" loading="lazy"></div></figure>
+<p class="caption">图13 · NVIDIA Nsight Systems原图 · 把多份采样报告加入同一时间线　<a href="https://docs.nvidia.com/nsight-systems/_images/multi-report-view.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html#viewing-multiple-reports-in-the-same-timeline">出处</a></p>
+<p>不同进程可能各有一份报告。先检查漏没漏工作进程，再把同一轮的记录放到一个窗口。</p>
+<p>多进程报告能放在同一张图里，还要看时间依据。先核对每个进程都采到了第42批，确认通信组、次序和输入量，在单机上检查时间轴能否对齐。若跨机时钟误差可能达到5毫秒，就不能据此认定某一台早到了2毫秒。对不齐时，保留单机各段时长、请求相对序号和因果顺序，跨机先后关系标为未知。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/nsight-systems/_images/report-alignment-source-UTC.png" alt="在分析摘要中查看报告时间对齐来源" width="498" height="157" loading="lazy"></div></figure>
+<p class="caption">图14 · NVIDIA Nsight Systems原图 · 在分析摘要中查看报告时间对齐来源　<a href="https://docs.nvidia.com/nsight-systems/_images/report-alignment-source-UTC.png">看原图</a> · <a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html#time-synchronization">出处</a></p>
+<p>找报告的时间对齐来源。能把记录叠在一起，还需要知道两台机器的时钟可能相差多少。</p>
+<h3>把采集和验收排成两份计划</h3>
+<p>先在隔离环境用旧版不带工具回放，记首段、完整结束、失败和峰值显存。重置到约定的缓存条件，用相同输入做短采集，找到要改的地方。不要同时挂三套分析器。改完先查输出、归约结果和内存峰值，再用新的进程关掉采集复测。旧、新两版轮换先后，保持同一版本的预热次数、时间和形状可比。</p>
+<p>比如一轮先旧后新，下一轮先新后旧。若连续运行的后一份总是更快，先重查热身、缓存与系统状态。原课有<a href="12-AI-Infra-Benchmark与性能评测实战/13-同机交替与配对实验.md">同机交替实验</a>和<a href="12-AI-Infra-Benchmark与性能评测实战/14-用八对记录判断波动.md">八对记录的判断方法</a>。这次先看一轮能否算对。</p>
+<h3>给每台机器填两格</h3>
+<p>沿用专题05方案甲的A100旧版记录。两台各自用四组TP2，分别重放同一张320条请求清单。每次前6秒发完，后2秒收尾，每条都有结局。首段不超过500毫秒、完整结束不超过2000毫秒并成功，才算达标。下面后三行是为教学另设的结果，不能从R17的时间推导。改版包含第12课的四项假设，这张表只给整体效果，单项贡献还得逐个拆开复测。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>整机与版本</th><th>成功</th><th>成功但迟到</th><th>失败</th><th>达标</th><th>每秒达标数</th></tr></thead><tbody><tr><td data-label="整机与版本">A100旧</td><td data-label="成功">318</td><td data-label="成功但迟到">14</td><td data-label="失败">2</td><td data-label="达标">304</td><td data-label="每秒达标数">38</td></tr><tr><td data-label="整机与版本">A100新</td><td data-label="成功">317</td><td data-label="成功但迟到">5</td><td data-label="失败">3</td><td data-label="达标">312</td><td data-label="每秒达标数">39</td></tr><tr><td data-label="整机与版本">H200旧</td><td data-label="成功">318</td><td data-label="成功但迟到">8</td><td data-label="失败">2</td><td data-label="达标">310</td><td data-label="每秒达标数">38.75</td></tr><tr><td data-label="整机与版本">H200新</td><td data-label="成功">319</td><td data-label="成功但迟到">5</td><td data-label="失败">1</td><td data-label="达标">314</td><td data-label="每秒达标数">39.25</td></tr></tbody></table></div>
+<p>先看A100。按时交付增加8条，整窗多1条/秒。同时多了一次失败。旧版318条完整，扣掉304条按时，留下14条迟到。新版317减312只剩5条。迟到少了9条，净增加的按时交付只有8条。要知道究竟谁变快、谁失败，得把原始编号排到同一行，仅凭四个总数没法还原具体去向。</p>
+<p>再看H200，310变成314，整窗多0.5条/秒。不能拿39.25减38，把混在一起的跨机差异全算成软件收益。也不能据此认定A100一定更值得改。保留每次重复的差值，查波动有多大，再看真实业务中长短请求各占多少。</p>
+<p>在交互练习里，先选A100新版。若要求成功率至少99%，320条至少要成功317条，刚好过线。若另有“相同清单失败数不得增加”的约束，它又会被拦住。把标准写在实验之前，别等结果出来才选有利的一条。</p>
+<aside class="lab" id="lab-11"><small>动手实验　/　11</small><h3>把同一台机器的两个版本配成一对</h3><p>每组都是320条请求、8秒。看清多交付了多少，再检查失败有没有增加。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · A100新版达标数上升，哪个指标仍值得查？</h3><div class="options"><button>另一个机型的总吞吐</button><button>失败从2条变成3条</button></div><p hidden role="status"><strong></strong>先核对失败编号与结束原因。同一清单上的额外失败不能用其他回答的提速抵消。</p></aside>
+<div class="next"><a href="#step-10">← NCCL等待</a><a href="#step-12">下一步 · 复测与决策 →</a></div></article>
+<article id="step-12"><h2>12 改完以后，哪几项值得留下</h2>
+<p>回到开头的问题。只把20毫秒共同交换缩短一半，550变成540，离500还远。现在把四个改动逐项放回时间线。每次只往前走一步，看看是谁决定下一步能不能开始。</p>
+<h3>第一份账，R17首段到底省了多少</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>累计打开的改动</th><th>这一步要满足的条件</th><th>会合时刻</th><th>首段毫秒</th><th>比上一步省</th></tr></thead><tbody><tr><td data-label="累计打开的改动">旧版</td><td data-label="这一步要满足的条件">复制、计算和归约按原顺序</td><td data-label="会合时刻">460</td><td data-label="首段毫秒">550</td><td data-label="比上一步省">起点</td></tr><tr><td data-label="累计打开的改动">两边的整理都从20缩到12</td><td data-label="这一步要满足的条件">实际流量下降且输出一致</td><td data-label="会合时刻">452</td><td data-label="首段毫秒">542</td><td data-label="比上一步省">8</td></tr><tr><td data-label="累计打开的改动">把索引拷贝移到独立流</td><td data-label="这一步要满足的条件">能提前准备并与投影完全重叠，消费者有事件保护</td><td data-label="会合时刻">422</td><td data-label="首段毫秒">512</td><td data-label="比上一步省">30</td></tr><tr><td data-label="累计打开的改动">主机准备从20缩到10</td><td data-label="这一步要满足的条件">重复的批次描述可复用，动态形状改变时会重建</td><td data-label="会合时刻">412</td><td data-label="首段毫秒">502</td><td data-label="比上一步省">10</td></tr><tr><td data-label="累计打开的改动">共同交换从20缩到10</td><td data-label="这一步要满足的条件">同一消息量下换用已验证的机内分组，独立对照确实快了</td><td data-label="会合时刻">412</td><td data-label="首段毫秒">492</td><td data-label="比上一步省">10</td></tr></tbody></table></div>
+<p>最后一行是条件推演。拓扑若本来已合适，或共同交换直至复测仍为20毫秒，就应停在502。此时离目标还差2毫秒。可以回头查排队、组装和读取，也可以继续实测其他分组。别把硬件宣传带宽直接填进这张表。</p>
+<p>现在从头算一次最后一行。350获准，10毫秒后投影开始，再过40毫秒结束。拷贝在投影期间结束，两边各做12毫秒整理，412会合。共同交换10毫秒，30毫秒后首词元可用，再过40毫秒读到首段，合计492毫秒。若首段之后仍恰好用950毫秒，完整结束是1442毫秒。真实回放要重新读末尾事件。</p>
+<div class="tree" role="group" aria-label="能不能保留这次修改"><div class="root">能不能保留这次修改</div><div class="arms"><div class="branch"><b>单条解释得通</b><div class="tips"><div class="tip"><strong>先后关系</strong><span>哪条依赖真的提前</span></div><div class="tip"><strong>采集影响</strong><span>去掉工具重新测量</span></div></div></div><div class="branch"><b>整窗没有代价吗</b><div class="tips"><div class="tip"><strong>用户结果</strong><span>质量和失败逐条复核</span></div><div class="tip"><strong>资源与恢复</strong><span>查显存和接管能力</span></div></div></div></div></div>
+<h3>第二份账，值班同事要听什么</h3>
+<p>假设发布前已经约定了下面几项。你手里只有第11课的一轮数据和当前的推算。现在能批准两台一起换吗？</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>事先约定</th><th>当前能确认什么</th><th>还要查什么</th></tr></thead><tbody><tr><td data-label="事先约定">每窗至少99%成功、95%按时完整</td><td data-label="当前能确认什么">两台新版这一轮都过线</td><td data-label="还要查什么">每档做多轮，逐窗核对积压与排空</td></tr><tr><td data-label="事先约定">同一清单失败数不增加</td><td data-label="当前能确认什么">A100多失败1条，H200少失败1条</td><td data-label="还要查什么">优先查A100三条失败的编号、结束原因和旧版结局</td></tr><tr><td data-label="事先约定">独立的20道关键题全对</td><td data-label="当前能确认什么">本轮没有新版答卷</td><td data-label="还要查什么">相同输入重答，先看金额、日期与订单号</td></tr><tr><td data-label="事先约定">不增加不可接受的峰值显存</td><td data-label="当前能确认什么">没有峰值记录</td><td data-label="还要查什么">并行拷贝新增了几份活跃缓冲区，长请求时会不会溢出</td></tr><tr><td data-label="事先约定">故障时旧版接得住</td><td data-label="当前能确认什么">只有8秒回放</td><td data-label="还要查什么">单独做<a href="12-AI-Infra-Benchmark与性能评测实战/16-从容量复测到灰度回退.md">容量复测与回退</a>，确认限流和在途回答怎样处理</td></tr></tbody></table></div>
+<p><strong>结论是保留旧版继续验证。</strong> A100已经触发一条事先约定的限制。H200的单轮表现值得继续复测，还缺质量、显存和故障数据。不能把R17在纸上过线当成整套服务通过。</p>
+<p>给最值得继续的两项改动各做一次撤销对照。在完全相同的样本和起始条件下，保留其他改动，只撤销分块整理，重复观察流量和达标数。再单独撤销拷贝重叠。若撤销后时间线变回原样，用户结果却不变，说明要重新看队列和其他批次。多个改动相互影响时，把关键组合一起测，不能把不同轮里各自最好的收益加起来。</p>
+<h3>留一份下一班能接着查的记录</h3>
+<p>在本地记下复现所需的版本、机型、组内相对卡号、请求形状、前缀条件、触发步骤和采集范围。截图圈出目标内核前后各一段，附上同一请求的匿名编号和关闭工具后的对照。原始追踪可能包括路径、参数或主机信息，留在受控环境。对外只分享审阅过的合成样例。</p>
+<aside class="lab" id="lab-12"><small>动手实验　/　12</small><h3>四处改动，哪些能帮R17赶上500毫秒</h3><p>每个条件都能单独开关。默认只显示旧版。全部启用后，试着逐个撤销改动。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 四项都成立，R17为492毫秒，能直接给两机换版吗？</h3><div class="options"><button>先查整批与关键题</button><button>可以立即切换</button></div><p hidden role="status"><strong></strong>这是一条请求的条件推演。还要复核实际失败、质量题、显存峰值与故障接管能力。</p></aside>
+<div class="next"><a href="#step-11">← 两台八卡</a><a href="#review">下一步 · 复盘与面试 →</a></div></article>
+<article id="review"><h2>复盘与面试</h2>
+<p>先用一分钟讲一遍。R17的首段晚了50毫秒。两卡相加会重复计算并行工作。早到的卡在通信里待了50毫秒，其中30毫秒是本题给出的等待。把它单独算快，反而会让它等得更久。我们按调用形状找到重复内核，到时间线上确认依赖，再按计数器算例核对流量变化。四项改动在算例中把首段推到492毫秒。整机回放里A100仍多一次失败，暂缓发布。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>面试官问什么</th><th>你该拿出哪份证据</th><th>再练一次</th></tr></thead><tbody><tr><td data-label="面试官问什么">同一算子的CPU和GPU时间能加吗</td><td data-label="你该拿出哪份证据">先说调用是异步的，拿同一流与主机的时间边界说明重叠</td><td data-label="再练一次"><a href="从一次推理性能优化学习Profiling.html#step-02">第02课</a></td></tr><tr><td data-label="面试官问什么">为什么两个同名矩阵乘法要分开</td><td data-label="你该拿出哪份证据">形状、进入次数和来源不同，先给出两组计算量</td><td data-label="再练一次"><a href="从一次推理性能优化学习Profiling.html#step-04">第04课</a></td></tr><tr><td data-label="面试官问什么">为什么某个内核提速，整条请求没变</td><td data-label="你该拿出哪份证据">找最后到达者，算哪条依赖真的提前</td><td data-label="再练一次"><a href="从一次推理性能优化学习Profiling.html#step-06">第06课</a></td></tr><tr><td data-label="面试官问什么">看到HBM带宽不高，就说明算力不够吗</td><td data-label="你该拿出哪份证据">给出L2、HBM、算力三项时间下界与实际执行时长</td><td data-label="再练一次"><a href="从一次推理性能优化学习Profiling.html#step-08">第08课</a></td></tr><tr><td data-label="面试官问什么">怎么证明通信慢在链路</td><td data-label="你该拿出哪份证据">对齐操作与同伴就绪时间，固定消息，单独换组复测</td><td data-label="再练一次"><a href="从一次推理性能优化学习Profiling.html#step-10">第10课</a></td></tr><tr><td data-label="面试官问什么">能不能把这份改动推到两台机器</td><td data-label="你该拿出哪份证据">分开回答单条、整窗、质量和故障接管</td><td data-label="再练一次"><a href="从一次推理性能优化学习Profiling.html#step-12">第12课</a></td></tr></tbody></table></div>
+<p>把这组问题和<a href="05-面试题收集/GPU性能分析与调优实战追问.md">GPU性能分析追问</a>的训练场景对照。最后回到<a href="02-知识点/转岗指南/README.md">学习指南</a>。如果前面的批次总在重复读取同一段长提示，下一步沿<a href="02-知识点/专题学习/02-从SGLang部署模型学AI-Infra.md">专题02</a>查前缀复用和副本分流。</p>
+<div class="next"><a href="#step-12">← 复测与决策</a><a href="#route">回总图 ↑</a></div></article></main></div>
+<footer><a href="#top">回到开头 ↑</a><a href="AI-Infra从零转岗学习指南.html">回到转岗指南 →</a></footer></div>
+<script>
+'use strict';
+for(const figure of document.querySelectorAll('figure')){
+  const button=figure.querySelector('button'),picture=figure.querySelector('.picture'),hint=figure.querySelector('span');
+  function toggle(){
+    const open=picture.classList.toggle('open');
+    button.setAttribute('aria-expanded',String(open));
+    button.textContent=open?'收起原图':'放大原图';
+    hint.hidden=!open;
+    picture.scrollLeft=picture.scrollTop=0;
+  }
+  button.addEventListener('click',toggle);
+  picture.querySelector('img').addEventListener('click',toggle);
+}
+
+// 专题06的合成实验。所有函数都只计算当前输入，不读取设备状态。
+const Profile = (() => {
+  // 从客户端实际发出开始计时，单位为毫秒。两张卡都准备好才能交换数据。
+  function trace({prep = 20, copy = 30, left = 20, right = 20, exchange = 20, queue = 320} = {}) {
+    if (![prep, copy, left, right, exchange, queue].every(t => Number.isFinite(t) && t >= 0)) {
+      throw new RangeError("各阶段耗时须为非负有限数");
+    }
+    const admit = 30 + queue;
+    const project = admit + prep;
+    const start = project + 40;
+    const ready0 = start + left;
+    const ready1 = start + copy + right;
+    const meet = Math.max(ready0, ready1);
+    const finish = meet + exchange;
+    const token = finish + 30;
+    const first = token + 40;
+    if (first > Number.MAX_SAFE_INTEGER) throw new RangeError("累计时间超出可计算范围");
+    return {admit, project, start, ready0, ready1, meet, finish, token, first,
+            wait0: meet - ready0, wait1: meet - ready1};
+  }
+
+  // 每个元素做一次乘加，计两次浮点运算。下界取三者中最长的一项。
+  function roof(tiled = false) {
+    const flops = 3200 * 3200 * 2;
+    const dram = tiled ? 81.92 : 102.4;
+    const l2 = tiled ? 81.92 : 368.64;
+    // 1TFLOP/s等于每微秒1百万次运算。MB和TB均用十进制。
+    const compute = flops / 16e6;
+    const dramTime = dram * 1e6 / 1.6e6;
+    const l2Time = l2 * 1e6 / 4.096e6;
+    const floor = Math.max(compute, dramTime, l2Time);
+    const time = tiled ? 60 : 100; // 示例观测值，单位为微秒。
+    const group = 200 * time / 1000;
+    const rate = flops / time / 1e6;
+    return {dram, l2, compute, dramTime, l2Time, floor, time, group, rate};
+  }
+
+  // 连续编号从对齐的扇区起点算起。每个线程读一个不同的FP32元素。
+  function access(stride = 1, offset = 0) {
+    if (!Number.isSafeInteger(stride) || stride < 1) throw new RangeError("步长须为正整数");
+    if (!Number.isSafeInteger(offset) || offset < 0) throw new RangeError("偏移须为非负整数");
+    if (!Number.isSafeInteger(offset + 31 * stride)) throw new RangeError("元素编号过大");
+    const ids = Array.from({length: 32}, (_, lane) => Math.floor((offset + lane * stride) / 8));
+    const sectors = new Set(ids).size;
+    const efficiency = 32 * 4 / (sectors * 32);
+    return {sectors, efficiency, ids};
+  }
+
+  // 每轮320条，窗口8秒。迟到只统计成功返回但超过时限的请求。
+  function batch(node = "A", revised = false) {
+    if (node !== "A" && node !== "H") throw new RangeError("服务器须为A或H");
+    const [ok, pass] = node === "A"
+      ? (revised ? [317, 312] : [318, 304])
+      : (revised ? [319, 314] : [318, 310]);
+    return {ok, pass, goodput: pass / 8, late: ok - pass};
+  }
+
+  return {trace, roof, access, batch};
+})();
+
+function add(parent,tag,txt,cls){
+  const node=document.createElement(tag);
+  if(txt)node.textContent=txt;
+  if(cls)node.className=cls;
+  parent.append(node);
+  return node;
+}
+const work=lab=>lab.querySelector('.work'), out=lab=>lab.querySelector('output');
+const view=lab=>add(work(lab),'div');
+function range(lab,label,min,max,value,step,unit){
+  const parent=add(work(lab),'label',label);
+  const num=add(parent,'span');
+  const r=add(parent,'input');
+  Object.assign(r,{type:'range',min,max,step,value});
+  r.setAttribute('aria-label',label);
+  function update(){
+    num.textContent=r.value+unit;
+    r.setAttribute('aria-valuetext',num.textContent);
+  }
+  r.addEventListener('input',update);
+  update();
+  return r;
+}
+function choices(lab,entries,initial,onSelect){
+  const group=add(work(lab),'div','','options');
+  const select=key=>Array.from(group.children).forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.key===key)));
+  for(const [key,title] of entries){
+    const btn=add(group,'button',title);
+    btn.dataset.key=key;
+    btn.onclick=()=>{select(key);onSelect(key)};
+  }
+  select(initial);
+}
+function bars(box,rows,max){
+  box.replaceChildren();
+  for(const [name,value,label] of rows){
+    const row=add(box,'div','','pair');
+    add(row,'span',name);
+    const scale=add(row,'meter');
+    scale.max=max;scale.value=value;scale.setAttribute('aria-label',name+label);
+    add(row,'strong',String(label));
+  }
+}
+function player(lab,control,delay,increment){
+  const controls=add(work(lab),'div','','options');
+  const play=add(controls,'button','播放');
+  let clock;
+  function move(v){
+    control.value=v;
+    control.dispatchEvent(new Event('input'));
+  }
+  function stop(){
+    clearInterval(clock);clock=null;play.textContent='播放';
+  }
+  function tick(){
+    move(+control.value+increment);
+    if(+control.value>=+control.max)stop();
+  }
+  play.onclick=()=>{
+    if(clock){stop();return}
+    if(+control.value>=+control.max)move(+control.min);
+    play.textContent='暂停';
+    clock=setInterval(tick,delay);
+  };
+  add(controls,'button','前进一步').onclick=()=>{stop();tick()};
+  add(controls,'button','回到起点').onclick=()=>{stop();move(+control.min)};
+  document.addEventListener('visibilitychange',stop);
+  window.addEventListener('hashchange',stop);
+  control.addEventListener('pointerdown',stop);
+  return stop;
+}
+
+
+// 所有时刻来自课程中的合成记录，页面不采集本机硬件信息。
+const exercise=n=>document.querySelector('#lab-'+n);
+function score(box,items){
+  const row=add(box,'div','','numrow');
+  const fields=items.map(name=>{
+    const field=add(row,'div');
+    add(field,'span',name);
+    return add(field,'strong');
+  });
+  return numbers=>fields.forEach((node,i)=>node.textContent=numbers[i]);
+}
+
+// 同一条时间轴上，每段都由起止时间定位。游标只影响显示，不推进学习记录。
+function chart(box,lo,hi,ticks,unit,rows,legend){
+  const pct=x=>(100*(x-lo)/(hi-lo))+'%';
+  const axis=add(box,'div','','axis');
+  add(axis,'span',unit);
+  const scale=add(axis,'div','','scale');
+  for(const t of ticks)add(scale,'span',String(t)).style.left=pct(t);
+  const tracks=rows.map(name=>{
+    const lane=add(box,'div','','lane');
+    add(lane,'span',name);
+    const strip=add(lane,'div','','strip');
+    strip.setAttribute('role','img');
+    const cursor=add(strip,'span','','lens');
+    const bands=[];
+    return (data,now)=>{
+      cursor.hidden=now==null;
+      if(now!=null)cursor.style.left=pct(now);
+      strip.setAttribute('aria-label',name+'，'+data.filter(d=>d[1]>d[0]).map(([a,b,k,l])=>l+' '+a+'到'+b+unit).join('，'));
+      while(bands.length<data.length)bands.push(add(strip,'span'));
+      bands.forEach((el,i)=>{
+        el.hidden=i>=data.length;
+        if(el.hidden)return;
+        const [a,b,kind,desc]=data[i];
+        el.className='band '+kind+(now!=null&&now<a?' future':'');
+        el.style.left=pct(a);
+        el.style.width=pct(b-a+lo);
+        el.textContent=b-a>=(hi-lo)*.15?String(b-a):'';
+        el.title=desc+'，'+a+'～'+b+unit;
+      });
+    };
+  });
+  const key=add(box,'div','','legend');
+  for(const [kind,title] of legend){
+    const item=add(key,'span');add(item,'i','',kind);item.append(title);
+  }
+  return (segments,now)=>tracks.forEach((draw,i)=>draw(segments[i],now));
+}
+function twoRanks(box,max=480){
+  const ticks=max===480?[410,430,460,480]:[410,440,470,max];
+  const draw=chart(box,410,max,ticks,'毫秒',['0号卡','1号卡'],
+    [['exec','整理'],['copying','额外拷贝'],['wait','等同伴'],['reduce','交换']]);
+  return (x,t)=>{
+    const sync=[x.meet,x.finish,'reduce','共同交换'];
+    draw([[[410,x.ready0,'exec','布局整理'],[x.ready0,x.meet,'wait','等待1号卡'],sync],
+      [[410,x.ready1-(x.right??20),'copying','尚未重叠的拷贝'],[x.ready1-(x.right??20),x.ready1,'exec','布局整理'],[x.ready1,x.meet,'wait','等待0号卡'],sync]],t);
+  };
+}
+{
+  const draw=twoRanks(document.querySelector('#mini-trace'));
+  const toggle=document.querySelector('#mini-switch');
+  function render(early){
+    const x=Profile.trace({copy:early?0:30});
+    draw(x);
+    document.querySelector('#first').textContent=x.first+'毫秒';
+    document.querySelector('#mini-note').textContent=early?
+      '拷贝藏在此前的投影里，两张卡同时就绪。首段仍比目标晚20毫秒。':
+      '0号卡先到，等了30毫秒。两边一起交换只用了20毫秒。';
+    toggle.setAttribute('aria-pressed',String(early));
+    toggle.textContent=early?'还原拷贝顺序':'把拷贝提前';
+  }
+  toggle.onclick=()=>render(toggle.getAttribute('aria-pressed')!=='true');
+  render(false);
+}
+{
+  const lab=exercise(1);
+  const opt=[['发出到入队',30],['排队',320],['执行',160],['传回',40]];
+  let index=2;
+  choices(lab,opt.map(([name],i)=>[String(i),name]),'2',k=>{index=+k;render()});
+  const p=range(lab,'所选阶段缩短',0,100,25,5,'%');
+  const box=view(lab);
+  function render(){
+    const rows=opt.map(([name,n],i)=>{
+      const value=i===index?+(n*(100-Number(p.value))/100).toFixed(1):n;
+      return [name,value,value+'毫秒'];
+    });
+    bars(box,rows,320);
+    const first=+rows.reduce((s,r)=>s+r[1],0).toFixed(1);
+    out(lab).textContent='首段'+first+'毫秒，较原来省了'+ +(550-first).toFixed(1)+'毫秒。'+(first<=500?'在500毫秒内。':'还差'+ +(first-500).toFixed(1)+'毫秒。')+'此处只改变一项，暂不考虑其他请求。';
+  }
+  p.oninput=render;render();
+}
+{
+  const lab=exercise(2);
+  let slow=false;
+  choices(lab,[['no','独立拷贝'],['yes','后继要等慢拷贝']],'no',k=>{slow=k==='yes';stop();render()});
+  const t=range(lab,'设备时钟',0,150,40,1,'微秒'), stop=player(lab,t,55,1);
+  const draw=chart(view(lab),0,150,[0,40,80,120,150],'微秒',['主机','计算流','拷贝流'],
+    [['host','提交'],['part','前项'],['exec','目标'],['copying','拷贝'],['wait','等待'],['reduce','后继']]);
+  function render(){
+    const x=+t.value,endCopy=slow?120:80,start=slow?120:100;
+    draw([[[0,6,'host','主机调用']],[[0,40,'part','排在前面的工作'],[40,100,'exec','目标内核'],[100,start,'wait','等拷贝'],[start,start+30,'reduce','后继内核']],[[20,endCopy,'copying','拷贝']]],x);
+    const status=x<6?'主机还没提交完。':x<40?'主机已返回，设备仍在执行前一项。':x<100?'目标内核执行中。':x<start?'目标内核已结束，后继还在等数据。':x<start+30?'后继正在执行。':'这条链已经完成。';
+    out(lab).textContent=status+'目标内核始终用60微秒。整条链在'+(start+30)+'微秒结束。';
+  }
+  t.oninput=render;render();
+}
+{
+  const lab=exercise(3);
+  const calls=[['probe_1',0,90,[1,3,4]],['project',5,45,[2]],['aten::mm',7,42,[]],['activate',46,61,[]],['readout',63,88,[]]];
+  choices(lab,calls.map(([name],i)=>[String(i),name]),'0',key=>render(+key));
+  const draw=chart(view(lab),0,90,[0,30,60,90],'微秒',calls.map(x=>x[0]),[['exec','自身'],['part','直接子调用'],['empty','其他范围']]);
+  function render(i){
+    const [name,a,b,children]=calls[i];
+    let total=0;
+    draw(calls.map(([label,start,end],k)=>{
+      if(k!==i)return [[start,end,children.includes(k)?'part':'empty',label]];
+      const segments=[];
+      let pos=a;
+      for(const j of children){
+        const [sub,from,to]=calls[j];
+        segments.push([pos,from,'exec','自身'],[from,to,'part',sub]);
+        total+=to-from;pos=to;
+      }
+      segments.push([pos,b,'exec','自身']);
+      return segments;
+    }));
+    out(lab).textContent=name+'包含子调用时用'+(b-a)+'微秒，直接子调用共'+total+'微秒，自身'+(b-a-total)+'微秒。'+(i===0?'最内层的35微秒已经算在project里面。':'');
+  }
+  render(0);
+}
+{
+  const lab=exercise(4);
+  const t=range(lab,'本轮执行结束',0,4,0,1,'轮');
+  player(lab,t,1050,1);
+  const row=view(lab);row.className='stages';
+  const stages=[['wait','跳过'],['warmup','预热'],['probe_1','采集'],['probe_2','采集并导出']];
+  const panels=stages.map(([name,state])=>{
+    const el=add(row,'div');
+    add(el,'strong',name);add(el,'span',state);
+    return el;
+  });
+  const stats=score(view(lab),['已执行mm','采集的投影','采集的末行']);
+  function render(){
+    const n=+t.value,got=Math.max(0,n-2);
+    panels.forEach((el,i)=>el.className=n===i+1?'now':n>i?'on':'');
+    stats([n*2,got,got]);
+    out(lab).textContent=['先预想一下，四轮共执行几次乘法？','第1轮执行了两次乘法，没进入统计。','第2轮用于热身，仍不保留。','第3轮开始记录，按形状分成两行。','4轮一共执行8次乘法，采集窗口只保留4次。表里每种形状各2次。'][n];
+  }
+  t.oninput=render;render();
+}
+{
+  const lab=exercise(5);
+  let focus='one';
+  choices(lab,[['one','只看流甲'],['two','显示流乙'],['host','再对齐主机']],'one',k=>{focus=k;stop();render()});
+  const t=range(lab,'当前位置',120,250,170,1,'微秒'),stop=player(lab,t,50,1);
+  const box=view(lab);
+  const draw=chart(box,120,250,[120,140,170,190,220,250],'微秒',['流甲','流乙','主机'],
+    [['exec','设备执行'],['empty','空白区间'],['copying','其他工作'],['host','启动调用']]);
+  function render(){
+    const x=+t.value;
+    draw([[[120,140,'exec','前一内核尾段'],[140,190,'empty','流甲空白'],[190,250,'exec','目标内核']],
+         [[135,170,'copying','流乙工作']],[[180,185,'host','启动API']]],x);
+    const tracks=box.querySelectorAll('.lane');
+    tracks[1].hidden=focus==='one';tracks[2].hidden=focus!=='host';
+    const status=x<140?'前一内核还在执行。':x>=190?'目标内核已开始。':focus==='one'?'流甲上暂时没有工作。':x<170?'流乙还在工作。':focus==='two'?'两条流上都没看到活动。':x<180?'主机尚未提交这次启动。':x<185?'主机在启动API中。':'主机已返回，设备还未开始。';
+    out(lab).textContent=status+({one:'流甲空了50微秒，其他流呢？',two:'两条流同时空白20微秒。',host:'启动在180～185微秒。主机何时发起，比两个相邻内核间隔更有用。'}[focus]);
+  }
+  t.oninput=render;render();
+}
+{
+  const lab=exercise(6);
+  let which='base';
+  choices(lab,[['base','原始记录'],['left','只改0号卡'],['right','只改1号卡'],['both','两边都改']],'base',k=>{which=k;stop();render()});
+  const t=range(lab,'设备时刻',410,480,440,1,'毫秒'),stop=player(lab,t,95,1);
+  const draw=twoRanks(view(lab));
+  const stats=score(view(lab),['0号就绪','1号就绪','首段毫秒']);
+  function render(){
+    const left=['both','left'].includes(which)?12:20,right=['both','right'].includes(which)?12:20;
+    const x=Profile.trace({left,right}), now=+t.value;
+    draw({...x,right},now);stats([x.ready0,x.ready1,x.first]);
+    const nowText=now<x.ready0?'两边都还没准备好。':now<x.meet?'0号卡在等1号卡。':now<x.finish?'两边正在共同交换。':'归约已经完成。';
+    out(lab).textContent=nowText+'0号卡共等'+x.wait0+'毫秒，两卡在'+x.meet+'毫秒会合。'+(x.first===550?'首段仍然是550毫秒。':'首段只省8毫秒，两边的收益不能相加。');
+  }
+  t.oninput=render;render();
+}
+{
+  const lab=exercise(10);
+  const copy=range(lab,'1号额外工作',0,40,30,5,'毫秒'), exchange=range(lab,'两卡共同交换',5,30,20,5,'毫秒');
+  const draw=twoRanks(view(lab),500);
+  const stats=score(view(lab),['0号通信段','其中等待','首段毫秒']);
+  function render(){
+    const x=Profile.trace({copy:+copy.value,exchange:+exchange.value});
+    draw(x);stats([x.finish-x.ready0,x.wait0,x.first]);
+    out(lab).textContent='0号卡从'+x.ready0+'到'+x.finish+'毫秒都在通信区间。两卡共同工作的时间是'+exchange.value+'毫秒。'+(x.wait0?'想再提前，可以先查1号卡的前序任务。':'现在两边同时到达。');
+  }
+  copy.oninput=exchange.oninput=render;render();
+}
+{
+  const lab=exercise(11);
+  choices(lab,[['A','八卡A100'],['H','八卡H200']],'A',render);
+  const box=view(lab);
+  const draw=chart(box,0,320,[0,80,160,240,320],'条',['旧版','改进版'],[['exec','按时完整'],['wait','完整但迟到'],['reduce','失败']]);
+  const table=add(box,'div','','gridbox');
+  const stats=score(view(lab),['每秒多交付','迟到变化','失败变化']);
+  const diff=n=>(n>0?'+':'')+n;
+  function render(node){
+    const rows=[Profile.batch(node),Profile.batch(node,true)];
+    const [old,next]=rows;
+    draw(rows.map(r=>[[0,r.pass,'exec','按时完整'],[r.pass,r.ok,'wait','迟到'],[r.ok,320,'reduce','失败']]));
+    table.innerHTML='<table aria-label="版本对比"><thead><tr><th>版本</th><th>达标</th><th>迟到</th><th>失败</th><th>达标条/秒</th></tr></thead><tbody>'+
+      rows.map((r,i)=>'<tr><td>'+(i?'改进版':'旧版')+'</td><td data-label="按时完整">'+r.pass+'</td><td data-label="完整但迟到">'+r.late+'</td><td data-label="失败">'+(320-r.ok)+'</td><td data-label="每秒达标">'+r.goodput+'</td></tr>').join('')+'</tbody></table>';
+    stats([diff(next.goodput-old.goodput),diff(next.late-old.late),diff(old.ok-next.ok)]);
+    out(lab).textContent=node==='A'?'A100每秒多达标1条，但失败数上升。先找多出的失败发生在哪里。':'H200每秒多达标0.5条。单轮过线，还要复测关键题、峰值显存和接管能力。';
+  }
+  render('A');
+}
+{
+  const lab=exercise(12),checks=add(work(lab),'div','','options');
+  const enabled=[false,false,false,false];
+  const buttons=['分块整理','重叠拷贝','复用批次描述','缩短交换'].map((name,i)=>{
+    const btn=add(checks,'button',name);
+    btn.onclick=()=>{enabled[i]=!enabled[i];render()};
+    return btn;
+  });
+  const group=add(work(lab),'div','','options');
+  add(group,'button','全部启用').onclick=()=>{enabled.fill(true);render()};
+  add(group,'button','恢复旧版').onclick=()=>{enabled.fill(false);render()};
+  const draw=chart(view(lab),350,510,[350,390,430,470,510],'毫秒',['旧版','当前'],
+    [['host','准备'],['exec','投影与整理'],['copying','额外拷贝'],['reduce','交换'],['wait','收尾']]);
+  const stats=score(view(lab),['归约会合','首段毫秒','距离目标']);
+  const phases=(r,extra)=>[[350,r.project,'host','准备'],[r.project,r.start,'exec','投影'],[r.start,r.start+extra,'copying','未重叠的拷贝'],[r.start+extra,r.meet,'exec','布局整理'],[r.meet,r.finish,'reduce','共同交换'],[r.finish,r.token,'wait','产生首词元']];
+  function render(){
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(enabled[i])));
+    const layout=enabled[0]?12:20,extra=enabled[1]?0:30;
+    const x=Profile.trace({prep:enabled[2]?10:20,copy:extra,left:layout,right:layout,exchange:enabled[3]?10:20});
+    draw([phases(Profile.trace(),30),phases(x,extra)]);
+    stats([x.meet,x.first,x.first<=500?'早'+(500-x.first):'晚'+(x.first-500)]);
+    out(lab).textContent='首段省下'+(550-x.first)+'毫秒，若后段不变，整段用时'+(950+x.first)+'毫秒。'+(x.first<=500?'R17达标了。还有整批验收，先查A100多出的失败。':'R17还没有达标。')+'时间线只展开获准到首词元的阶段。';
+  }
+  render();
+}
+
+// 07 合成启动顺序。两个范围同名，按提交顺序筛选，报告行号不参与计数。
+{
+  const lab = document.querySelector('#lab-7');
+  let scope = 'project/', pick = 'all';
+  add(work(lab), 'p', '选择主机上的NVTX范围');
+  choices(lab, [['project/', 'project/'], ['probe_2/', 'probe_2/'],
+    ['probe_2/project', 'probe_2/project']], scope, key => {scope = key; render()});
+  add(work(lab), 'p', '再按短名和启动次序筛选。这里把乘法的短名记作gemm。');
+  choices(lab, [['all', '全部启动'], ['gemm', '全部乘法'], ['1', '第1次乘法'],
+    ['2', '第2次乘法'], ['3', '第3次乘法']], pick, key => {pick = key; render()});
+  const grid = view(lab);
+  grid.className = 'picks';
+  const launches = [];
+  for (const phase of ['probe_1', 'probe_2']) {
+    const column = add(grid, 'div');
+    add(column, 'strong', phase);
+    for (const [stage, name, title] of [
+      ['project', 'pack', '整理'], ['project', 'gemm', '乘法一'],
+      ['project', 'gemm', '乘法二'], ['activate', 'relu', '激活'], ['readout', 'gemm', '末行乘法']
+    ]) {
+      const cell = add(column, 'div');
+      add(cell, 'span', stage);
+      add(cell, 'strong', title);
+      const status = add(cell, 'span');
+      launches.push({phase, stage, name, cell, status});
+    }
+  }
+  const command = add(work(lab), 'code', '', 'filter');
+  function render() {
+    const matches = launches.filter(item =>
+      (scope === 'project/' ? item.stage === 'project' :
+        scope === 'probe_2/' ? item.phase === 'probe_2' :
+          item.phase === 'probe_2' && item.stage === 'project'));
+    const products = matches.filter(item => item.name === 'gemm');
+    const kept = pick === 'all' ? matches : pick === 'gemm' ? products :
+      products.slice(+pick - 1, +pick);
+    for (const item of launches) {
+      const included = kept.includes(item);
+      item.cell.className = included ? 'keep' : '';
+      item.status.textContent = included ? '保留' : matches.includes(item) ? '已滤掉' : '范围外';
+    }
+    command.textContent = "--nvtx --nvtx-include '" + scope + "'" +
+      (pick === 'all' ? '' : ' --kernel-name-base function --kernel-name gemm') +
+      (Number(pick) ? ' --launch-skip ' + (+pick - 1) + ' --launch-count 1' : '');
+    let answer;
+    if (!kept.length) answer = '这个范围只有' + products.length + '次同名乘法。跳过太多，报告里不会有目标。';
+    else if (kept.length > 1) answer = '还剩' + kept.length + '次启动。只保留第二轮投影中的第二次乘法。';
+    else if (kept[0] === launches[7]) answer = scope === 'probe_2/project'
+      ? '已选中目标。先限定第二轮的投影，再跳过第一次同名乘法。整理和预热都不用数。'
+      : '这次碰巧选对了。这个范围还包含末行乘法，收窄到probe_2/project更稳妥。';
+    else if (kept[0].phase === 'probe_1') answer = '选到了第一轮。只写project/会跨两轮计数。';
+    else if (kept[0].stage === 'readout') answer = '选到了末行乘法。probe_2/保留了第二轮的所有子范围。';
+    else answer = '找到了第二轮投影的第一次乘法。想抓第二次，只需跳过一次同名启动。';
+    out(lab).textContent = '范围内有' + matches.length + '次启动，含' + products.length + '次乘法。' + answer;
+  }
+  render();
+}
+
+// 08 统一使用0至100微秒的横轴，三条时间下界取最大值。
+{
+  const lab = document.querySelector('#lab-8');
+  choices(lab, [['plain', '跨行读'], ['tiled', '分块并补列']], 'plain', render);
+  const chart = view(lab);
+  chart.className = 'rooftimes';
+  const rows = ['普通FP32计算', 'HBM读写', 'L2读写', '合成观测用时'].map(label => {
+    const line = add(chart, 'div');
+    const title = add(line, 'div');
+    add(title, 'span', label);
+    const duration = add(title, 'strong');
+    const track = add(line, 'div', '', 'limittrack');
+    return {line, duration, fill: add(track, 'span')};
+  });
+  const axis = add(chart, 'div', '', 'timeaxis');
+  for (const tick of [0, 20, 40, 60, 80, 100]) add(axis, 'span', String(tick));
+  add(chart, 'p', '横轴单位为微秒。虚线标出60微秒的目标。');
+  function render(key) {
+    const d = Profile.roof(key === 'tiled');
+    const values = [d.compute, d.dramTime, d.l2Time, d.time];
+    const limiting = values.indexOf(d.floor);
+    const show = n => +n.toFixed(2);
+    rows.forEach(({line, duration, fill}, i) => {
+      line.className = i === limiting ? 'constraint' : i === 3 ? 'observed' : '';
+      duration.textContent = (i === limiting ? '最紧 · ' : '') + show(values[i]) + '微秒';
+      fill.style.width = show(values[i]) + '%';
+    });
+    const note = key === 'tiled'
+      ? '最紧的是HBM。60微秒高于下界，仍有' + show(d.time - d.floor) + '微秒的差距。'
+      : '最紧的是L2。即使HBM快一倍，L2这一项仍高于60微秒，必须先减少它的流量或提高上限。';
+    out(lab).textContent = 'HBM读写' + d.dram + 'MB，L2读写' + d.l2 +
+      'MB。三项下界取最大值，至少需要' + show(d.floor) + '微秒。' + note +
+      '按本题用时，连续200次共' + d.group + '毫秒。';
+  }
+  render('plain');
+}
+
+// 09 逐个揭示一个Warp的访问。省略没有线程触达的扇区，扇区编号保留真实间距。
+{
+  const lab = document.querySelector('#lab-9');
+  let stride = 1, offset = 0, access, slots;
+  choices(lab, [['1', '步长1'], ['2', '步长2'], ['3200', '跨行3200']], '1',
+    key => {stride = +key; configure()});
+  choices(lab, [['0', '起点对齐'], ['1', '偏移1个元素']], '0',
+    key => {offset = +key; configure()});
+  add(work(lab), 'p', '步长和偏移按元素计。扇区按原编号排列，未涉及的扇区略去。');
+  const count = range(lab, '依次显示线程', 0, 32, 32, 1, '个');
+  const stop = player(lab, count, 220, 1);
+  const readout = add(work(lab), 'div', '', 'laneread');
+  const grid = view(lab);
+  grid.className = 'sectorgrid';
+  grid.setAttribute('aria-hidden', 'true');
+  function configure() {
+    stop();
+    access = Profile.access(stride, offset);
+    grid.replaceChildren();
+    const sectors = new Map();
+    for (const id of new Set(access.ids)) {
+      const cell = add(grid, 'div');
+      add(cell, 'span', '扇区' + id);
+      const strip = add(cell, 'div');
+      const words = Array.from({length: 8}, () => add(strip, 'i'));
+      sectors.set(id, words);
+    }
+    slots = access.ids.map((id, lane) => {
+      const element = lane * stride + offset;
+      const slot = sectors.get(id)[element % 8];
+      slot.title = '线程' + lane + '读元素' + element;
+      return slot;
+    });
+    const ratio = +(access.efficiency * 100).toFixed(2);
+    out(lab).textContent = '整组读128字节，触及' + access.sectors + '个扇区，覆盖' +
+      access.sectors * 32 + '字节，用到其中的' + ratio +
+      '%。这表示本次读请求的覆盖范围，实际HBM流量还要另查。';
+    render();
+  }
+  function render() {
+    const n = +count.value;
+    slots.forEach((slot, lane) => {
+      slot.className = lane === n - 1 ? 'latest' : lane < n ? 'visited' : '';
+    });
+    const used = new Set(access.ids.slice(0, n)).size;
+    const last = n - 1;
+    readout.textContent = n ? '线程' + last + '从字节偏移' + ((last * stride + offset) * 4) +
+      '处读4字节，落在扇区' + access.ids[last] + '。已触及' + used + '个扇区。' :
+      '从线程0开始。金色标出当前读取的位置，绿色表示此前读过的位置。';
+  }
+  count.addEventListener('input', render);
+  configure();
+}
+
+for(const quiz of document.querySelectorAll('.quiz')){
+  const buttons=quiz.querySelectorAll('button'),msg=quiz.querySelector('p');
+  buttons.forEach((button,i)=>button.onclick=()=>{
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===button)));
+    const ok=i===Number(quiz.dataset.correct);
+    msg.classList.toggle('good',ok);
+    msg.querySelector('strong').textContent=ok?'答对了。':'再想一步。';
+    msg.hidden=false;
+  });
+}
+for(const pre of document.querySelectorAll('pre')){
+  const btn=document.createElement('button');
+  btn.textContent='复制代码';btn.className='copy';pre.before(btn);
+  btn.onclick=async()=>{
+    try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='已复制'}
+    catch{
+      const range=document.createRange();range.selectNodeContents(pre);
+      const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+      btn.textContent='已选中，请按系统快捷键复制';
+    }
+  };
+}
+const chapters=[...document.querySelectorAll('article')],links=[...document.querySelectorAll('nav a')];
+function mark(){
+  const n=Math.max(0,chapters.filter(el=>el.getBoundingClientRect().top<=window.innerHeight*.27).length-1);
+  links.forEach((a,i)=>{
+    if(i===n&&!a.hasAttribute('aria-current')){
+      a.setAttribute('aria-current','location');
+      const nav=a.parentNode;
+      if(nav.scrollHeight>nav.clientHeight)nav.scrollTop=Math.max(0,a.offsetTop-nav.clientHeight/2);
+      if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,a.offsetLeft-nav.clientWidth/2);
+    }
+    if(i!==n)a.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('resize',mark);
+mark();
+
+</script></body></html>
