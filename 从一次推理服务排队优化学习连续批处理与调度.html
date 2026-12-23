@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专题08｜从一次推理服务排队优化学习连续批处理与调度</title>
+<style>
+:root{--ink:#132f32;--sub:#4a6263;--sea:#00665e;--sun:#f0b965;--line:#d3dfd9;--paper:#faf9f4}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{font:17px/1.93 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#89b4a7}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,input:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #c27623;outline-offset:3px}
+.wrap{width:min(1240px,94%);margin:auto}
+header{display:flex;align-items:center;gap:20px;justify-content:space-between;min-height:68px;font-size:14px}
+header a,nav a,.next a,.quick a{text-decoration:none}
+header b{font:700 18px/1.3 system-ui;letter-spacing:.04em}
+header span{font-weight:500;font-size:14px;border-left:1px solid var(--line);padding-left:16px;margin-left:16px}
+header div{display:flex;gap:21px;flex-wrap:wrap}
+.hero{border-radius:14px;background:#133d3e;color:#fbfcf9;display:grid;grid-template-columns:1.45fr 1fr;gap:48px;padding:38px 46px 40px}
+.hero small{font:600 13px/1.3 system-ui;letter-spacing:.1em;color:#a6dbcb}
+h1,h2,h3{line-height:1.4;text-wrap:pretty}
+h1{font-size:clamp(32px,3.3vw,50px);margin:14px 0 21px;font-weight:760;letter-spacing:-.035em}
+h1 span{color:#ffcd7b}
+.hero p{margin:10px 0 0;font-size:16px;line-height:1.85;color:#e5f2ee}
+.hero strong{color:#fff}
+.quick{display:grid;grid-template-columns:1fr 1fr;align-content:center;column-gap:16px}
+.quick b{grid-column:1/-1;color:#afdbd2;margin-bottom:5px;font-weight:550;font-size:14px}
+.quick a{display:flex;align-items:center;justify-content:space-between;gap:4px;color:white;font-size:14px;border-bottom:1px solid #437065;padding:11px 0}
+.quick a:hover,.quick small{color:#ffcd7b}
+.quick small{white-space:nowrap;font-size:12px;letter-spacing:0}
+.layout{display:grid;grid-template-columns:194px minmax(0,1fr);gap:34px;align-items:start;margin-top:30px}
+nav{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;display:grid;gap:3px;font-size:15px;padding:6px 0}
+nav a{display:block;border-radius:6px;padding:6px 13px;color:var(--sub);font-weight:500}
+nav a:first-child,nav a:last-child{font-weight:700;color:var(--ink)}
+nav small{font:13px monospace;color:#618278;margin-right:7px}
+nav a[aria-current],nav a:hover{background:#dceee6;color:#004e44}
+main{min-width:0}
+article{background:white;border:1px solid var(--line);border-radius:12px;padding:35px clamp(22px,4vw,60px);margin-bottom:28px;overflow-wrap:anywhere}
+h2{font-size:clamp(24px,2.35vw,33px);letter-spacing:-.025em;margin:0 0 22px}
+h3{font-size:21px;margin:36px 0 12px}
+p{margin:17px 0}
+code{font: .89em/1.6 "SFMono-Regular",Consolas,monospace;color:#075e60;background:#ecf5f2;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#122f36;color:#e8fff6;border-radius:8px;padding:19px 23px;font-size:15px;line-height:1.7}
+pre code{color:inherit;background:transparent;padding:0;font-size:inherit}
+.gridbox{max-width:100%;overflow:auto;margin:22px 0;border:1px solid var(--line);border-radius:8px}
+table{border-spacing:0;table-layout:fixed;width:100%;font-size:15px;line-height:1.7}
+td,th{text-align:left;vertical-align:top;padding:13px 15px}
+th{background:#e7f2ed;color:#12483e;font-weight:650}
+td{border-top:1px solid #e0e8e3}
+td:first-child{font-weight:600}
+tr:nth-child(even){background:#fafbf9}
+figure{text-align:center;margin:26px 0 16px}
+img{max-width:100%;height:auto;max-height:460px;object-fit:contain}
+.caption{text-align:center;font-size:14px;color:var(--sub);margin:7px auto}
+.tree{position:relative;margin:30px auto;background:#f7f9f5;border-radius:10px;padding:23px 16px;text-align:center;font-size:15px;line-height:1.5}
+.root{display:inline-block;padding:9px 23px;background:#124846;color:white;border-radius:7px;font-weight:bold;position:relative}
+.arms{display:flex;margin-top:30px}
+.branch{flex:1;position:relative;padding:0 7px;--arm:#036c61;--fill:#d9eee7}
+.branch:nth-child(2){--arm:#805511;--fill:#fbebc6}
+.branch:nth-child(3){--arm:#2c5794;--fill:#e2ebfa}
+.branch:nth-child(4){--arm:#87463d;--fill:#f6e3dd}
+.branch b{display:block;padding:8px 3px;color:var(--arm);background:var(--fill);border-radius:5px}
+.root:after,.branch:before,.branch:after{content:"";position:absolute;left:50%;height:15px;border-left:1px solid #8caaa2;top:100%}
+.branch:before{top:-15px}
+.branch:after{height:0;top:-15px;left:0;right:0;border-top:1px solid #8caaa2}
+.branch:first-child:after{left:50%}
+.branch:last-child:after{right:50%}
+.tips{position:relative;border-left:1px solid var(--arm);margin-left:6px;text-align:left}
+.tip{position:relative;padding:13px 0 0 13px}
+.tip:before{content:"";position:absolute;top:24px;left:0;width:9px;border-top:1px solid var(--arm)}
+.tip:last-child:after{content:"";position:absolute;top:25px;bottom:0;left:-1px;border-left:1px solid #f7f9f5}
+.tip span{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+.tip a{display:block;text-decoration:none}
+.tip strong{color:var(--arm)}
+.tip a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.lab{border-radius:8px;padding:22px 25px;background:#f8f3e6;border-left:4px solid #cc892f;margin:28px 0 18px}
+.lab h3{font-size:19px;margin:0}
+.lab p{font-size:16px;margin:8px 0}
+.lab label{display:block;font-size:15px}
+.lab b{font-size:24px;color:#965507;font-variant-numeric:tabular-nums}
+input{display:block;accent-color:#00655a;width:100%;margin:9px auto 18px}
+.options{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+button{background:white;color:#244b47;border:1px solid #8ea69f;border-radius:6px;font-weight:600;line-height:1.6;font-family:inherit;font-size:15px;padding:9px 17px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:#135652}
+output:not(:empty){display:block;margin-top:16px;border-top:1px solid #d2cabc;padding:12px 0 0;font-size:16px;font-weight:620}
+.next,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;font-weight:600}
+footer{padding:8px 0 38px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr;gap:20px}.quick{grid-template-columns:repeat(4,1fr);gap:0 22px}.layout{grid-template-columns:150px minmax(0,1fr);gap:17px}article{padding:26px}.tree{padding:18px 8px}.branch{padding:0 4px}}
+@media(max-width:850px){.layout{display:block;margin-top:10px}nav{position:static;display:flex;overflow:auto;white-space:nowrap;margin-bottom:5px;font-size:14px}nav a{padding:5px 8px}.quick{grid-template-columns:repeat(2,1fr)}.hero{padding:28px}header span{display:none}}
+@media(max-width:660px){body{font-size:16px}.wrap{width:95%}header{font-size:13px;gap:9px}header b{font-size:16px}header div{gap:13px}.hero{padding:21px 17px}.hero p{font-size:15px}h1{font-size:30px}.hero small{font-size:12px}.quick{gap:0 12px}.quick a{font-size:13px}.quick small{font-size:11px}article{padding:23px 15px}h2{font-size:24px}h3{font-size:19px}.tree{padding:16px 11px;text-align:left}.arms{display:block;margin:0 0 0 10px;padding:12px 0 0 15px;border-left:1px solid #9bad9e}.root:after,.branch:after{display:none}.branch{padding:0 0 12px}.branch:before{top:17px;left:-15px;width:15px;height:0;border-top:1px solid #9bad9e}.branch b{padding:6px 11px}.tips{display:flex;margin:0;border:none;gap:12px}.tip{flex:1;padding:8px 1px}.tip:before,.tip:after{display:none}.gridbox{border:none}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}td{padding:9px 12px}td:first-child{background:#e7f2ed;border-top:none}td[data-label]:not(:first-child):before{content:attr(data-label);display:block;color:#527572;font-size:12px;font-weight:600;margin-bottom:2px}pre{font-size:13px;padding:14px}.lab{padding:17px}}
+@media print{.layout{display:block}.hero{color:var(--ink);display:block;padding:0}.hero *{color:inherit!important}nav,.quick,.next,.options,input{display:none}article{padding:0;border:none}table,figure,.tree,.lab{break-inside:avoid}}
+.zoom{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.zoom button{font-size:14px;padding:7px 16px}.picture{overflow:auto;max-height:76vh;overscroll-behavior:contain}
+.picture img{display:block;cursor:zoom-in;margin:auto}.picture.open img{cursor:zoom-out;max-width:1800px;max-height:none}
+.lab .scale{font-size:14px;font-weight:600;line-height:1.6;color:var(--sub);margin-top:18px}
+.pair{display:grid;grid-template-columns:7em 1fr 3em;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.pair strong{text-align:right}.pair meter{width:100%;height:22px;min-width:0;accent-color:#00665e}
+.pair meter::-webkit-meter-optimum-value{background:#00665e}.pair:last-child meter::-webkit-meter-optimum-value{background:#a45b20}
+@media(max-width:660px){.pair{font-size:13px;grid-template-columns:6em 1fr 2.5em}.tips{flex-wrap:wrap}.tip{flex:1 1 40%}.lab button{padding:10px 14px}}
+[hidden]{display:none!important}
+:root{--ink:#132e3c;--paper:#f5f6f2;--sea:#04655e;--line:#d5e2de;--pf:#167b71;--dc:#5165ad;--wt:#e8b861;--rp:#ba5143}
+.hero{background:#102e3b;grid-template-columns:1.22fr 1fr;padding:clamp(22px,3.5vw,44px);gap:clamp(24px,3.2vw,42px);align-items:center}
+.hero h1{font-size:clamp(27px,3.06vw,44px);line-height:1.35}.hero p{line-height:1.78}
+.jump,.cap,.key,.metrics,.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.jump{margin-top:24px;gap:16px}.jump a{font-size:15px;color:#e4f8f6}.jump a:first-child{color:#102e3b;background:#ffcf80;font-weight:700;text-decoration:none;padding:8px 16px;border-radius:6px}
+.demo{padding:22px 24px 16px;border:1px solid #466371;background:#183d4d;border-radius:12px;min-width:0;--pf:#5bd0b3;--dc:#8facee;--wt:#ffcc79;--rp:#ff896e}
+.cap{justify-content:space-between;gap:6px}.cap span{font-size:13px;color:#c3dbdf}.demo p{font-size:14px;color:#cee6e7}
+.demo button{color:#c2f2e6;border-color:#7fb5b3;background:transparent;padding:8px 12px;font-size:14px}.demo button:hover{background:#daf9ef;color:#103a37}
+#mini-score{font-size:23px;font-weight:700;color:#ffda9d}
+nav a{padding-block:4px}.zoom{margin-top:24px}.picture img{width:auto;max-height:520px}.picture.open img{max-width:none}
+.lab{border:1px solid #cadfd9;background:#eff6f3;border-top:4px solid var(--sea);padding:21px 23px;border-radius:10px;scroll-margin-top:15px}
+.lab small{font-size:13px;letter-spacing:.1em;color:#176759;font-weight:700}.lab h3{font-size:22px;margin-top:4px}
+.lab button,.quiz button{padding:7px 13px}.lab button[aria-pressed=true]{background:#135852;color:white}.lab .options{margin:12px 0;gap:7px}
+.lab output{border-color:#b6d1c8}.work{margin-top:16px;font-variant-numeric:tabular-nums;line-height:1.6;min-width:0}
+.work label{font-weight:600;margin:12px 0 0}.work label span{float:right;color:#006657}.work input{min-height:23px;margin:3px 0 8px}
+.quiz{margin:25px 0 28px;padding-bottom:21px;border-bottom:1px solid var(--line)}.quiz h3{font-size:19px;margin:0}.quiz p{padding:12px 16px;background:#fff2dc;font-size:16px}
+.quiz p.good{background:#e2f4ea}.quiz strong{display:block}
+.work .note,.work .hint{font-size:14px;color:#36575b;margin:10px 0;line-height:1.7}
+.work .hint{background:#fff8e9;border-left:3px solid #d59a32;padding:10px 12px;color:#69411b}
+.key{font-size:13px;gap:4px 16px;margin:12px 0}.key span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--tone);margin-right:5px}
+.pf{--tone:var(--pf)}.dc{--tone:var(--dc)}.wt{--tone:var(--wt)}.rp{--tone:var(--rp)}
+.tape{border-radius:8px;margin:14px 0;padding:14px;background:white;border:1px solid var(--line)}
+.trackrow{display:grid;align-items:center;grid-template-columns:2.6em minmax(0,1fr) 3.6em;gap:8px;font-size:13px;margin:6px 0}
+.trackrow>span:last-child{text-align:right}.rail{height:18px;position:relative;border-radius:3px;background:repeating-linear-gradient(90deg,#78979924 0 1px,transparent 1px 25%),#edf2f1}
+.rail i,.rail em,.rail u{display:block;position:absolute;top:0;bottom:0}
+.rail i{background:var(--tone);box-shadow:inset 1px 0 #ffffff66}.rail em{z-index:2;background:#edf2f1bd;right:0;transition:left .26s}.rail u{z-index:3;top:-4px;bottom:-4px;width:2px;background:#112f3e;transition:left .26s}
+.demo .rail{background:#315363;height:19px}.demo .trackrow{margin:8px 0;grid-template-columns:1.7em minmax(0,1fr) 2.4em}.demo .key{color:#d6eeed}
+#glance{margin:16px 0 18px}.ticks{display:flex;justify-content:space-between;font-size:11px}.fail{color:#a23f29;font-weight:650}.demo .fail{color:#ffbe9f}.ok{color:var(--sea);font-weight:650}.demo .ok{color:#92efce}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
+.metrics>div{padding:9px 11px;background:#fff;border:1px solid #dbe8e3;border-radius:6px}.metrics span{display:block;font-size:13px;color:#4d6366}.metrics strong{font-size:22px;line-height:1.5;color:#0e504b}
+.controlset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+.work details{margin:14px 0;border-top:1px solid #cadbd7;padding-top:12px}.work summary{cursor:pointer;font-size:15px;font-weight:650}
+.work .matrix{display:grid;gap:5px;grid-template-columns:repeat(8,minmax(0,1fr));margin:16px 0}
+.work .matrix>*{font-size:14px;text-align:center;padding:7px 1px;background:white;border:1px solid #c2d8d3;border-radius:5px;transition:background .26s}
+.work .matrix .filled{background:#12685d;color:#fff}.work .matrix .pending{background:#ffdfac;color:#483011}
+.work .matrix button[aria-pressed=true]{outline:3px solid #2c4765;outline-offset:1px}
+.work .matrix button:hover{color:#112e3b;background:#ceedec}
+.work .strip08{display:flex;overflow:hidden;white-space:nowrap;background:#dce6e5;height:20px;border-radius:4px;margin:7px 0}
+.strip08>span{display:block;height:100%;background:var(--tone);transition:width .22s}
+.work .ledger{background:#fff;font-size:14px;line-height:1.75;border:1px solid #cbdfd9;border-radius:8px;overflow:hidden;margin-top:12px}
+.ledger>div{display:grid;grid-template-columns:6em 1fr;gap:10px;padding:6px 11px;border-bottom:1px solid #e0ebe6}
+.ledger>div:last-child{border-bottom:none}.ledger>div:first-child{background:#1e4c54;color:white}.ledger strong{font-size:14px}
+.work .report{font-size:14px;overflow:hidden;margin:10px 0;background:white;border:1px solid var(--line);border-radius:6px}
+.report>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;text-align:center;padding:6px 3px;border-bottom:1px solid #e4ebe9}
+.report>div:first-child{background:#daeae5;font-weight:650}.report>div:last-child{border:0}
+#lab-8 .tape .rail{cursor:crosshair}.copy{margin-bottom:6px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr}.demo{padding:16px 21px}}
+@media(max-width:660px){header div{gap:10px}header a:first-child{display:none}.hero{padding:20px 15px;gap:21px}.hero h1{font-size:clamp(23px,6.85vw,30px)}.hero p{font-size:15px}.jump{gap:10px}.jump a{font-size:14px}.demo{padding:14px}.hero .demo p{font-size:13px}.demo .cap span{font-size:12px}#mini-score{font-size:19px}.demo button{font-size:13px;padding:7px}.lab{padding:16px 11px}.lab h3{font-size:19px}.lab .options{gap:5px}.work button,.quiz button{font-size:14px;padding:7px 9px}.metrics span{font-size:12px}.metrics strong{font-size:17px}.metrics>div{padding:6px}.work label{font-size:14px}.controlset{column-gap:12px}.controlset label span{float:none;margin-left:5px}.tape{padding:10px 6px}.trackrow{grid-template-columns:2.2em minmax(0,1fr) 2.6em;gap:3px;font-size:12px}.key{gap:5px 10px;font-size:12px}.ledger>div{grid-template-columns:4.5em 1fr;font-size:13px;gap:5px;padding:6px}.ledger strong{font-size:13px}.work .report{font-size:12px}.work .matrix{gap:3px}.work .matrix>*{font-size:12px}.tips .tip a span{display:inline;margin-left:8px}.ticks{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.rail u,.rail em,.strip08>span,.work .matrix>*{transition:none}}
+@media print{.demo,.work,.copy,.hero a,.zoom{display:none}.quiz p[hidden]{display:block}pre{white-space:pre-wrap}}
+</style></head>
+<body id="top"><div class="wrap">
+<header><b>AI Infra<span>专题学习　/　08</span></b><div><a href="02-知识点/专题学习/08-从一次推理服务排队优化学习连续批处理与调度.md">专题原稿</a><a href="AI-Infra全课程.html">全课程</a><a href="AI-Infra从零转岗学习指南.html">转岗指南</a></div></header>
+<section class="hero"><div><small>专题 08　 /　 12 课　·　2 小时　·　进阶选修</small>
+<h1>从一次推理服务排队优化<br><span>学习连续批处理与调度</span></h1><p>一位顾客在等物流单号，屏幕上刚蹦出第一个字。另一位顾客发来一整本手册。服务能不能一边读手册，一边把单号说完？</p><p>先给六条请求排班。你能控制每轮读多少、同时接几条，还能亲手把显存调小，看一条已经开口的回答为什么停了15毫秒。最后把实验放回两台八卡服务器，重做32条请求同时到达的题。</p>
+<div class="jump"><a href="#step-01">从第01课开始　→</a><a href="#lab-8">打开调度模拟器</a><a href="#route">总图</a></div></div>
+<div class="demo"><div class="cap"><strong>六位顾客的时间线</strong><span>离线推演 · 毫秒</span></div>
+<div id="glance"></div><div class="cap"><span id="mini-score" aria-live="polite"></span><button id="swap" aria-pressed="false">换成四席、分块32</button></div>
+<p id="explain"></p></div></section>
+<div class="layout"><nav aria-label="专题阅读顺序"><a href="#route">总图与读法</a><a href="#step-01"><small>01</small>首字等在哪</a><a href="#step-02"><small>02</small>固定批次</a><a href="#step-03"><small>03</small>连续批处理</a><a href="#step-04"><small>04</small>读与写</a><a href="#step-05"><small>05</small>分块预填充</a><a href="#step-06"><small>06</small>词元预算</a><a href="#step-07"><small>07</small>抢占与恢复</a><a href="#step-08"><small>08</small>调度模拟器</a><a href="#step-09"><small>09</small>长短公平性</a><a href="#step-10"><small>10</small>两套引擎</a><a href="#step-11"><small>11</small>两台八卡</a><a href="#step-12"><small>12</small>突发复测</a><a href="#review">复盘与面试</a></nav><main><article id="route"><h2>从哪里开始</h2>
+<div class="tree" role="group" aria-label="排队时谁能先走一步"><div class="root">排队时谁能先走一步</div><div class="arms"><div class="branch"><b>跟着顾客看时间</b><div class="tips"><div class="tip"><a href="#step-01"><strong>01 第一个字</strong><span>划出等待和执行</span></a></div><div class="tip"><a href="#step-02"><strong>02 固定批次</strong><span>空位为什么空着</span></a></div><div class="tip"><a href="#step-03"><strong>03 连续批处理</strong><span>第四毫秒谁能入场</span></a></div></div></div><div class="branch"><b>拆开一次前向</b><div class="tips"><div class="tip"><a href="#step-04"><strong>04 两种工作</strong><span>读手册与接着写</span></a></div><div class="tip"><a href="#step-05"><strong>05 分块预填充</strong><span>切小以后谁多等了</span></a></div><div class="tip"><a href="#step-06"><strong>06 每轮预算</strong><span>名额和页够不够</span></a></div></div></div><div class="branch"><b>亲手排六条请求</b><div class="tips"><div class="tip"><a href="#step-07"><strong>07 抢占与恢复</strong><span>重读旧词元不重发</span></a></div><div class="tip"><a href="#step-08"><strong>08 调度模拟器</strong><span>找到六条都达标的设置</span></a></div><div class="tip"><a href="#step-09"><strong>09 调度公平性</strong><span>短单一直来怎么办</span></a></div></div></div><div class="branch"><b>回到推理服务</b><div class="tips"><div class="tip"><a href="#step-10"><strong>10 阅读两套源码</strong><span>同一个请求如何入批</span></a></div><div class="tip"><a href="#step-11"><strong>11 两台八卡</strong><span>单副本到八个副本</span></a></div><div class="tip"><a href="#step-12"><strong>12 突发复测</strong><span>哪些条件下应该回退</span></a></div></div></div></div></div>
+<p><strong>进阶选修，约120分钟。</strong> 前三课20分钟，04～06课30分钟，07～09课35分钟，最后三课35分钟。上机时间另计。先读<a href="02-知识点/K07.md">K07的生成过程</a>、<a href="02-知识点/K08.md">K08的两席调度器</a>和<a href="02-知识点/专题学习/07-从一次推理服务优化学习KV-Cache与前缀缓存.md">专题07的前缀缓存</a>。只想调参也请先看第01课的输入表和第06课的计时规则。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>你遇到的现象</th><th>先停在哪一课</th><th>带走一份什么记录</th></tr></thead><tbody><tr><td data-label="你遇到的现象">有空位却不接单</td><td data-label="先停在哪一课">02、03、06</td><td data-label="带走一份什么记录">写出空的是名额、预算还是缓存页</td></tr><tr><td data-label="你遇到的现象">首字很快，后面一顿一顿</td><td data-label="先停在哪一课">04、05、07</td><td data-label="带走一份什么记录">圈出最长的两次输出之间发生的事</td></tr><tr><td data-label="你遇到的现象">调完均值变好，长文用户一直等</td><td data-label="先停在哪一课">08、09</td><td data-label="带走一份什么记录">把长短两组分开，列出最晚开工的一条</td></tr><tr><td data-label="你遇到的现象">两种引擎填了相同的数字，结果不同</td><td data-label="先停在哪一课">10、11、12</td><td data-label="带走一份什么记录">保存实际生效的参数、批次和逐请求时间</td></tr></tbody></table></div>
+<p>所有时长均为离线算例。图表随参数变化，原图来自标明的官方文档和作者博客。阅读普通文章时可以用表格手算，播放、拖动、保存对照在HTML里完成。每次打开使用同一份起始条件，不读写个人学习记录。</p>
+<div class="next"><a href="#top">回到开头</a><a href="#step-01">下一步 · 首字等在哪 →</a></div></article>
+<article id="step-01"><h2>01 首字慢，先找出时间花在哪儿</h2>
+<p>上一题给了我们一个线索。<a href="从一次推理服务优化学习KV-Cache与前缀缓存.html#step-12">专题07第12课</a>只预热A1，用预计首段最早的副本。32条请求每10毫秒来一条时全部过线，同时涌进来只过了25条。那7条超的是首段500毫秒这一关。路由器已经选了副本，为什么发到里面还要等？</p>
+<p>上一题让每个副本依次接单。现在把镜头停在一个副本，给它一份新的短记录。先让六位顾客按下表到达。S是短输入，L是长输入。词元是分词器切出的编号，可能对应一个字、半个词或一段符号。课堂上说的“首字”按第一个输出词元计。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>请求</th><th>到达时刻，毫秒</th><th>输入词元</th><th>要输出几个</th><th>为什么安排它</th></tr></thead><tbody><tr><td data-label="请求">S1</td><td data-label="到达时刻，毫秒">0</td><td data-label="输入词元">16</td><td data-label="要输出几个">8</td><td data-label="为什么安排它">一直在读回答，容易察觉停顿</td></tr><tr><td data-label="请求">S2</td><td data-label="到达时刻，毫秒">0</td><td data-label="输入词元">16</td><td data-label="要输出几个">3</td><td data-label="为什么安排它">最早结束，留出一个名额</td></tr><tr><td data-label="请求">L</td><td data-label="到达时刻，毫秒">2</td><td data-label="输入词元">128</td><td data-label="要输出几个">4</td><td data-label="为什么安排它">手册长，回答短</td></tr><tr><td data-label="请求">S3</td><td data-label="到达时刻，毫秒">4</td><td data-label="输入词元">16</td><td data-label="要输出几个">4</td><td data-label="为什么安排它">正好赶上一轮结束</td></tr><tr><td data-label="请求">S4</td><td data-label="到达时刻，毫秒">6</td><td data-label="输入词元">16</td><td data-label="要输出几个">4</td><td data-label="为什么安排它">到达时GPU还在忙</td></tr><tr><td data-label="请求">S5</td><td data-label="到达时刻，毫秒">8</td><td data-label="输入词元">16</td><td data-label="要输出几个">4</td><td data-label="为什么安排它">用来检查队尾有没有被忘记</td></tr></tbody></table></div>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/end-to-end-request-latency.png" alt="一次推理请求的端到端延迟拆分" width="1999" height="670" loading="lazy"></div></figure>
+<p class="caption">图1 · NVIDIA技术博客原图 · 一次推理请求的端到端延迟拆分　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/end-to-end-request-latency.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></p>
+<p>先看图中第一段输出之前，再看两段输出之间。我们把网络、分词和发送时间都设为0，让输入进队时开始计时，轮末交付词元。这样能把问题缩到调度器。真机上客户端收到的是流式数据段，一段可能装了好几个词元，也可能只含角色信息。别把第一个空事件算成有效回答。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>S3在默认设置下的记录</th><th>怎么算</th><th>得到什么</th></tr></thead><tbody><tr><td data-label="S3在默认设置下的记录">4毫秒到，18毫秒才第一次入批</td><td data-label="怎么算">18减4</td><td data-label="得到什么">等了14毫秒</td></tr><tr><td data-label="S3在默认设置下的记录">23毫秒看到第一个词元</td><td data-label="怎么算">23减4</td><td data-label="得到什么">首词元延迟TTFT为19毫秒，含排队</td></tr><tr><td data-label="S3在默认设置下的记录">接下来在26、29、32毫秒收到输出</td><td data-label="怎么算">依次相减</td><td data-label="得到什么">词元间隔ITL为3、3、3毫秒</td></tr><tr><td data-label="S3在默认设置下的记录">32毫秒结束</td><td data-label="怎么算">32减4</td><td data-label="得到什么">端到端用了28毫秒</td></tr></tbody></table></div>
+<p>同事说“这条只用了5毫秒”，他从18算到23，确实是第一次入批到首字的时间。顾客从4就开始等。查日志时先把两个起点标出来。同一条请求的排队时间已经包含在TTFT里，再加一遍就多算了14毫秒。</p>
+<p>这次验收故意很严。<strong>每条首字不超过24毫秒，之后每次停顿都不超过6毫秒，且要完整答完。</strong> 少答、拒绝、失败都留在分母。拿这两把尺子分别量S1和S5，接下来你会看到两个完全不同的慢法。</p>
+<aside class="lab" id="lab-1"><small>动手实验　/　01</small><h3>把S3的计时起点挪回来</h3><p>从到达、入批到答完，选一位顾客，看等待占了多长。色带按毫秒等比例绘制。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · S3在4毫秒到、18毫秒入批、23毫秒出首字，TTFT多少？</h3><div class="options"><button>5毫秒</button><button>19毫秒</button></div><p hidden role="status"><strong></strong>从到达算起，14毫秒等待加5毫秒执行。</p></aside>
+<div class="next"><a href="#route">← 总图与读法</a><a href="#step-02">下一步 · 固定批次 →</a></div></article>
+<article id="step-02"><h2>02 固定批次，空位为什么空着</h2>
+<p>先想象后端一次查一批订单。程序收齐一组编号发出查询，等这一组全返回，才从队列取下一组。把这种写法直接搬到生成服务里，有个麻烦。发起请求时你通常不知道回答会有几个词元。</p>
+<p>这里做一个固定批次对照。引擎最多同时放三条，空批次一有请求就开工。只在整批清空时补人，批内提前完成的请求释放缓存，不再计算，也不对短答案补齐无用输出。这样就能单独看出“什么时候准许新人进来”的代价。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>时刻</th><th>固定批次里还剩谁</th><th>队伍里发生了什么</th></tr></thead><tbody><tr><td data-label="时刻">0毫秒</td><td data-label="固定批次里还剩谁">S1、S2</td><td data-label="队伍里发生了什么">第三个名额空着，L还没到</td></tr><tr><td data-label="时刻">4毫秒</td><td data-label="固定批次里还剩谁">S1、S2都有了第一个词元</td><td data-label="队伍里发生了什么">L和S3都到了，这一批已经封住</td></tr><tr><td data-label="时刻">10毫秒</td><td data-label="固定批次里还剩谁">S2答完，只剩S1</td><td data-label="队伍里发生了什么">两个名额空着，L还不能进</td></tr><tr><td data-label="时刻">25毫秒</td><td data-label="固定批次里还剩谁">S1答完</td><td data-label="队伍里发生了什么">终于可以为L开新批次</td></tr></tbody></table></div>
+<p>S2走后，S1还差5个词元，每个要再做一次前向计算。这个练习里每次3毫秒，空着的两个名额又过了15毫秒才有机会被使用。L从2等到25，光等开工就花了23毫秒，离首字时限只剩1毫秒。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/event-timeline-benchmarking-run.png" alt="基准测试中各请求的起止时刻" width="624" height="166" loading="lazy"></div></figure>
+<p class="caption">图2 · NVIDIA技术博客原图 · 基准测试中各请求的起止时刻　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/event-timeline-benchmarking-run.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></p>
+<p>把图里的请求起止时间沿竖线对齐。某一时刻有几条没结束，表示有多少条同时在系统中。它们可能还在等，也可能已占了显存。监控里看到六条并发，推不出模型这一轮真的算了六条。固定批次结束慢，也推不出GPU利用率一定低，单条请求同样可能占满某个硬件单元。</p>
+<aside class="lab" id="lab-2"><small>动手实验　/　02</small><h3>空出来的位置何时能接单</h3><p>对照两个批次规则。按下播放，注意L的第一段颜色何时出现。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 固定批次中S2在10毫秒结束，L何时进场？</h3><div class="options"><button>10毫秒</button><button>25毫秒</button></div><p hidden role="status"><strong></strong>要等同批S1也完成，再给下一批人分配位置。</p></aside>
+<div class="next"><a href="#step-01">← 首字等在哪</a><a href="#step-03">下一步 · 连续批处理 →</a></div></article>
+<article id="step-03"><h2>03 连续批处理，第四毫秒让谁进来</h2>
+<p>换一条规则。模型每做完一轮前向，就把刚生成的编号交出去，移走已结束的请求，然后重新挑下一轮的成员。这就是连续批处理（Continuous Batching）。原来那两位可以继续答，新人带自己的输入进来。</p>
+<p>为什么可以换人？一条回答的历史保存在它自己的KV Cache里。引擎记录哪几页属于哪个请求、下个位置的编号和还要读哪些词元。下一轮S1即使换到批里另一行，只要页表和位置随它一起走，模型仍能读到它自己的历史。拼在同一批里的不同顾客不能相互看见对方的词元。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>轮次</th><th>起止，毫秒</th><th>这一轮做的工作</th><th>轮末发生的事</th></tr></thead><tbody><tr><td data-label="轮次">1</td><td data-label="起止，毫秒">0～4</td><td data-label="这一轮做的工作">S1、S2各读16个</td><td data-label="轮末发生的事">两人各得第一个词元。L在中途到，S3恰在边界到</td></tr><tr><td data-label="轮次">2</td><td data-label="起止，毫秒">4～11</td><td data-label="这一轮做的工作">S1、S2各续写一步，L读62个</td><td data-label="轮末发生的事">两人各得第二个，L还差66个输入</td></tr><tr><td data-label="轮次">3</td><td data-label="起止，毫秒">11～18</td><td data-label="这一轮做的工作">S1、S2各续写一步，L再读62个</td><td data-label="轮末发生的事">S2发完离场，L还差4个</td></tr><tr><td data-label="轮次">4</td><td data-label="起止，毫秒">18～23</td><td data-label="这一轮做的工作">S1续写，L读尾部4个，S3读16个</td><td data-label="轮末发生的事">L和S3一起拿到第一个词元</td></tr></tbody></table></div>
+<p>第2毫秒L就到了，为什么不给它立刻上卡？第1轮要算的内容、位置、显存地址都已交给执行端。我们在第4毫秒才有下一次选人的机会。真实引擎还可能提前准备下一轮。要看请求有没有赶上那次选人，得看实际的调度时间戳。</p>
+<p>第4毫秒为什么S3还要等？老顾客两席，L先到拿了第三席。即便把名额增到四个，这轮的两个续写加62个输入也花光了64个位置。试着只多给一个名额，你会看到这轮的S3仍然等着。</p>
+<div class="tree" role="group" aria-label="一轮结束时要做的事"><div class="root">一轮结束时要做的事</div><div class="arms"><div class="branch"><b>先结算</b><div class="tips"><div class="tip"><strong>发出有效词元</strong><span>只读完半段输入时还没有答案</span></div><div class="tip"><strong>确认哪些请求结束</strong><span>归还不再使用的页</span></div></div></div><div class="branch"><b>再组批</b><div class="tips"><div class="tip"><strong>查看等待时间和已有进度</strong><span>区分待续写与还没读完</span></div><div class="tip"><strong>核对资源</strong><span>名额和计算量及可写位置</span></div></div></div><div class="branch"><b>最后提交</b><div class="tips"><div class="tip"><strong>整理本轮输入</strong><span>带上位置和页表</span></div><div class="tip"><strong>等待下一次结果</strong><span>记下每位顾客的输出时刻</span></div></div></div></div></div>
+<p>想亲手实现队列的加入与移除，回到<a href="02-知识点/K08.md">K08“实现一个只有两席的调度器”</a>。这里继续查刚才那62个位置为什么会让前两位顾客多等。</p>
+<aside class="lab" id="lab-3"><small>动手实验　/　03</small><h3>把名额从三席调到四席</h3><p>停在第2轮，找出S3还在队里的原因。把总预算也提高到96，再看一次。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 第2轮只增到四席，S3能进吗？</h3><div class="options"><button>还得等</button><button>能</button></div><p hidden role="status"><strong></strong>两次解码和62个新输入已经花光64个位置。</p></aside>
+<div class="next"><a href="#step-02">← 固定批次</a><a href="#step-04">下一步 · 读与写 →</a></div></article>
+<article id="step-04"><h2>04 读一整段和接着写一个，为什么会互相拖慢</h2>
+<p>先把“生成一个词元”拆开。输入有16个位置，模型知道这16个编号，可以把它们一起送去计算。每层给每个位置留下键和值，最后一个位置的输出用来选第一个新编号。这段叫预填充（Prefill）。如果只算了开头8个，还没读完问题，不能把第8个位置猜出来的下一个词当答案发走。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/key-value-caching_.png" alt="从读入提示到逐步生成时缓存的变化" width="619" height="424" loading="lazy"></div></figure>
+<p class="caption">图3 · NVIDIA技术博客原图 · 从读入提示到逐步生成时缓存的变化　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/key-value-caching_.png">看原图</a> · <a href="https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/">出处</a></p>
+<p>刚选出的第一个新编号还没有自己的KV。下一轮把它作为输入，读此前16个位置的KV，算出第17个位置并选出第二个新编号。这段叫解码（Decode）。普通自回归生成得等上一轮选完，才知道下一轮要送什么。多位顾客可以各走一步，同一位无法提前知道未来五步的真实输入。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>看S1的进度</th><th>刚算完的位置</th><th>用户累计看到几个</th><th>下轮准备什么</th></tr></thead><tbody><tr><td data-label="看S1的进度">刚读完输入</td><td data-label="刚算完的位置">16</td><td data-label="用户累计看到几个">1</td><td data-label="下轮准备什么">把第一个新编号送进去</td></tr><tr><td data-label="看S1的进度">又续写一次</td><td data-label="刚算完的位置">17</td><td data-label="用户累计看到几个">2</td><td data-label="下轮准备什么">把第二个新编号送进去</td></tr><tr><td data-label="看S1的进度">交付第八个</td><td data-label="刚算完的位置">23</td><td data-label="用户累计看到几个">8</td><td data-label="下轮准备什么">本题到此结束，释放缓存</td></tr></tbody></table></div>
+<p>这也解释了为什么本题一条输入128、输出4的请求最多写131个位置。要是下一轮对话还想把最后一个输出也变成可复用的缓存，就要再处理那个位置。</p>
+<h3>为什么旧用户会跟着一起等</h3>
+<p>在这个模型里，调度器把S1的一个位置、S2的一个位置和L的62个位置拼成一次工作。经过线性层时可以把多行输入一起乘权重。到注意力层，各自按序列边界和历史长度读取KV。S1只算一个新位置，仍得等整个批次完成才能拿到结果。</p>
+<p>预填充有很多行可一起计算，往往能让矩阵乘法单元忙起来。少量请求逐个解码时，每一步也要读权重和已有KV，搬数据可能比做乘法更费时。两种工作混在一起可能提高吞吐，也可能把一轮拉长。要下结论，回到<a href="02-知识点/专题学习/06-从一次推理性能优化学习Profiling.md">专题06的时间线</a>核对实际算子、显存读写和双卡通信。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/itl-average-time-between-consecutive-token-generations.png" alt="连续生成词元之间的时间间隔" width="1999" height="915" loading="lazy"></div></figure>
+<p class="caption">图4 · NVIDIA技术博客原图 · 连续生成词元之间的时间间隔　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/itl-average-time-between-consecutive-token-generations.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></p>
+<p>S1前两个词元在4和11毫秒出现，间隔7毫秒。一个人等首字，一个人等下一个字，看的其实是同一轮。若只报每秒生成了多少词元，这次停顿就藏进总数了。</p>
+<aside class="lab" id="lab-4"><small>动手实验　/　04</small><h3>读到第几个位置才有首字</h3><p>沿着16个输入向后走，观察最后一个已写KV的位置和最后一个已经发给用户的编号。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · S1交付第八个词元时已经写了多少位置？</h3><div class="options"><button>23个</button><button>24个</button></div><p hidden role="status"><strong></strong>16个输入加7次续写，最后选出的编号无须再送进去。</p></aside>
+<div class="next"><a href="#step-03">← 连续批处理</a><a href="#step-05">下一步 · 分块预填充 →</a></div></article>
+<article id="step-05"><h2>05 分块预填充，手册每次读多少合适</h2>
+<p>L有128个输入。分块预填充（Chunked Prefill）允许先读开头一段，保留它的KV，下轮继续。读第63个位置时仍然能看见前62个位置。分块改的是送去算的顺序和数量，没把一份手册切成几段互不相识的问答。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2024/11/Chunked-Prefill-Process.png" alt="长输入分块前后各请求的进度" width="1999" height="1118" loading="lazy"></div></figure>
+<p class="caption">图5 · NVIDIA技术博客原图 · 长输入分块前后各请求的进度　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2024/11/Chunked-Prefill-Process.png">看原图</a> · <a href="https://developer.nvidia.com/blog/streamlining-ai-inference-performance-and-deployment-with-nvidia-tensorrt-llm-chunked-prefill/">出处</a></p>
+<p>先找图中同一份输入的几个片段，再看别人的解码步插在哪儿。这幅图说明切分的效果。实际引擎还要决定，能否把新输入和老请求的解码放在同一轮。也可以分开跑一轮预填充、再跑一轮解码，已经分块并不保证两种工作同批。</p>
+<h3>先猜哪个人会抱怨</h3>
+<p>仍然只有三席，每轮总预算64。我们单独改每条输入每轮最多读多少。下表的最长停顿只看S1，首字单独看L。最后一列同时考核六位顾客。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>单条分块上限</th><th>L的首字等待</th><th>S1最长停顿</th><th>整批何时结束</th><th>达标数</th></tr></thead><tbody><tr><td data-label="单条分块上限">64</td><td data-label="L的首字等待">21毫秒</td><td data-label="S1最长停顿">7毫秒</td><td data-label="整批何时结束">46毫秒</td><td data-label="达标数">2/6</td></tr><tr><td data-label="单条分块上限">32</td><td data-label="L的首字等待">23毫秒</td><td data-label="S1最长停顿">6毫秒</td><td data-label="整批何时结束">48毫秒</td><td data-label="达标数">4/6</td></tr><tr><td data-label="单条分块上限">16</td><td data-label="L的首字等待">37毫秒</td><td data-label="S1最长停顿">5毫秒</td><td data-label="整批何时结束">48毫秒</td><td data-label="达标数">3/6</td></tr></tbody></table></div>
+<p>从64降到32，L要经过更多轮，但S2提前结束，后面的人更早有机会进入。继续降到16，L光把128个输入读完就需要8轮。每轮都有启动工作，切得越碎，这笔钱交得越多。S1体验好了一点，L却超时了。</p>
+<p>还要留意一个容易算错的地方。上限32时，同一轮如果既读L的32个又读另一条短请求的16个，合计仍能有48个新输入。<strong>单条切片上限、整批预填充量和整轮词元预算是三个数。</strong> 第10课会用它们区分两个框架。</p>
+<aside class="lab" id="lab-5"><small>动手实验　/　05</small><h3>你会把手册切多长</h3><p>只改分块，盯着L的首字和S1的最长停顿。每根条上有各自的时限。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 三席时从32切到16，L的首字怎么变？</h3><div class="options"><button>更早</button><button>更迟</button></div><p hidden role="status"><strong></strong>读完128个位置至少要8轮，首字从23变成37毫秒。</p></aside>
+<div class="next"><a href="#step-04">← 读与写</a><a href="#step-06">下一步 · 词元预算 →</a></div></article>
+<article id="step-06"><h2>06 Token Budget到底在数什么</h2>
+<p>看第2轮的账单。先给S1和S2各一个位置，64还剩62。L最多能读64个，实际还要读128个。本轮只拿到62个，刚好填满。下一轮预算重新回到64，L那62个位置却继续占着显存。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>限制</th><th>在本题里数什么</th><th>第2轮结束时看到什么</th></tr></thead><tbody><tr><td data-label="限制">同时在场的序列数</td><td data-label="在本题里数什么">有几份需要接着推进的请求</td><td data-label="第2轮结束时看到什么">S1、S2、L共3份</td></tr><tr><td data-label="限制">每轮词元预算Token Budget</td><td data-label="在本题里数什么">这一轮最多新算多少个位置，含重算</td><td data-label="第2轮结束时看到什么">用了1＋1＋62，下一轮重置</td></tr><tr><td data-label="限制">每条分块上限</td><td data-label="在本题里数什么">这条请求一轮最多读多少输入</td><td data-label="第2轮结束时看到什么">L的上限64，实际62</td></tr><tr><td data-label="限制">KV池</td><td data-label="在本题里数什么">还留着多少页，能否继续写</td><td data-label="第2轮结束时看到什么">S1和S2各2页，L有4页，共8页</td></tr><tr><td data-label="限制">上下文上限</td><td data-label="在本题里数什么">完整输入和计划输出能不能放进模型窗口</td><td data-label="第2轮结束时看到什么">L按128＋4核对，切小也不能放宽窗口</td></tr></tbody></table></div>
+<h3>用笔算出一轮多长</h3>
+<p>课堂上每页16个位置，页不共享。同一请求能用自己最后一页的空格。其余新位置要拿新页。单条可写数等于自己尾页空格加空闲页数乘16。分给它的数量取剩余工作、剩余预算、单条上限和可写数中的最小值。普通解码每条只拿一个。</p>
+<p>用P表示本轮按预填充处理的位置数，包括恢复时读回的旧历史。D是本轮普通解码的位置数。为了在纸上算，我们给每轮收2毫秒固定开销，每凑16个P收1毫秒，不足16也算一份。只要有D就再收1毫秒。</p>
+<pre tabindex="0"><code>预算约束      P + D ≤ 本轮总预算
+一轮耗时      2 + 向上取整(P / 16) + 有解码时的1      单位为毫秒
+单条占页      向上取整(已写入KV的位置 / 16)
+首字等待      第一次发出词元的轮末时刻 − 到达时刻</code></pre>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>轮次</th><th>P</th><th>D</th><th>耗时</th><th>一个核对点</th></tr></thead><tbody><tr><td data-label="轮次">1</td><td data-label="P">32</td><td data-label="D">0</td><td data-label="耗时">4</td><td data-label="一个核对点">两条各16，一次就有首字</td></tr><tr><td data-label="轮次">2</td><td data-label="P">62</td><td data-label="D">2</td><td data-label="耗时">7</td><td data-label="一个核对点">两条解码只加一次1毫秒</td></tr><tr><td data-label="轮次">3</td><td data-label="P">62</td><td data-label="D">2</td><td data-label="耗时">7</td><td data-label="一个核对点">S2完成，轮内12页，释放后10页</td></tr><tr><td data-label="轮次">4</td><td data-label="P">20</td><td data-label="D">1</td><td data-label="耗时">5</td><td data-label="一个核对点">L只剩4，S3再用16，还有43个计算位置没有花</td></tr></tbody></table></div>
+<p>第4轮为什么不让S4用这43个位置？S1、L、S3已经占满三席。你能腾出计算量，却凭空变不出第四席。反过来，就算还有名额和预算，若KV写不下，同样开不了工。</p>
+<p>这里特意把时间和页长都写成16，方便心算，两者没有硬件上的绑定关系。这个计时式忽略历史长度、解码行数的实际影响、算子选择、通信和重叠。遇到不同机型不能给它乘个带宽比例当实测。想把历史长度也带进来，做<a href="02-知识点/K08-连续批处理与分块预填充.md">K08第九位用户的2048个新位置</a>。</p>
+<aside class="lab" id="lab-6"><small>动手实验　/　06</small><h3>手算第2轮的账单</h3><p>两条各续写一个位置，另有L准备读128个。改变可用预算和页数，观察最先卡住L的限制。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 第4轮还剩43个预算，下一轮能用多少？</h3><div class="options"><button>107个</button><button>64个</button></div><p hidden role="status"><strong></strong>预算每轮刷新，仍在使用的缓存页则跨轮保留。</p></aside>
+<div class="next"><a href="#step-05">← 分块预填充</a><a href="#step-07">下一步 · 抢占与恢复 →</a></div></article>
+<article id="step-07"><h2>07 只剩9页时，为什么同一个问题读了两遍</h2>
+<p>把KV池从20页调到9页，其他设置不动。在第37毫秒按下暂停。L刚读完128个位置，占8页。S3读完16个，占1页。两人刚拿到首字，都得再写一个位置才能继续。9页恰好全满。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/assets/design/prefix_caching/example-time-5.png" alt="请求结束后仍被共享的缓存块" width="844" height="301" loading="lazy"></div></figure>
+<p class="caption">图6 · vLLM设计文档原图 · 请求结束后仍被共享的缓存块　<a href="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/assets/design/prefix_caching/example-time-5.png">看原图</a> · <a href="https://github.com/vllm-project/vllm/blob/v0.35.0/docs/design/prefix_caching.md">出处</a></p>
+<p>先找图中谁还引用着块。没有活跃读者的旧前缀可以被淘汰，本题这9页却都在用。要是既不能扩池也没有别的请求能完成，等到下一轮还是一样满。我们让最后入场的S3交还那一页，把它已有的输入和刚发出的词元编号留在调度器里。让一条还没答完的请求暂时退出，给另一条腾资源，就是这里的抢占。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>轮次</th><th>时间，毫秒</th><th>S3发生了什么</th><th>L发生了什么</th></tr></thead><tbody><tr><td data-label="轮次">9</td><td data-label="时间，毫秒">33～37</td><td data-label="S3发生了什么">读16个，发首字</td><td data-label="L发生了什么">读完最后16个，发首字</td></tr><tr><td data-label="轮次">10</td><td data-label="时间，毫秒">37～40</td><td data-label="S3发生了什么">交还1页，等待恢复</td><td data-label="L发生了什么">拿到第9页，写第129个位置</td></tr><tr><td data-label="轮次">11～12</td><td data-label="时间，毫秒">40～46</td><td data-label="S3发生了什么">仍在等</td><td data-label="L发生了什么">继续两次，答完后归还9页</td></tr><tr><td data-label="轮次">13</td><td data-label="时间，毫秒">46～52</td><td data-label="S3发生了什么">处理17个位置，发第二个词元</td><td data-label="L发生了什么">已结束</td></tr><tr><td data-label="轮次">14～15</td><td data-label="时间，毫秒">52～58</td><td data-label="S3发生了什么">再走两步，答完</td><td data-label="L发生了什么">已结束</td></tr></tbody></table></div>
+<p>为什么恢复时算17个，重算只记16个？前16个原先已经写过KV，后来丢掉了。第17个是上次发给顾客的那个新编号，以前从未送回模型。把17个一起送进去，只用最后一个位置的分数继续生成。已经交付的首字不能再发一次。</p>
+<p>S3第一次输出在37，第二次在52，<strong>这15毫秒由9毫秒等页和6毫秒恢复那轮组成</strong>。它同轮还有S4和S5，两条各16个。P一共49，向上取整后4份，再加2。若你只计S3自己的17个，会少算同伴的时间。</p>
+<div class="tree" role="group" aria-label="请求写不下下一格"><div class="root">请求写不下下一格</div><div class="arms"><div class="branch"><b>先找便宜的办法</b><div class="tips"><div class="tip"><strong>尾页还有自己的位置</strong><span>直接接着写</span></div><div class="tip"><strong>有可回收缓存或同伴能完成</strong><span>先回收或让同伴前进</span></div></div></div><div class="branch"><b>活跃请求必须让位</b><div class="tips"><div class="tip"><strong>留住已有编号和输出进度</strong><span>不重复交付首字</span></div><div class="tip"><strong>归还不再保护的页</strong><span>统计被撤回的请求</span></div></div></div><div class="branch"><b>恢复时重新检查</b><div class="tips"><div class="tip"><strong>哪些历史还能命中</strong><span>只补缺失的部分</span></div><div class="tip"><strong>代价有多少</strong><span>同时看重算量与最长停顿</span></div></div></div></div></div>
+<p>模拟器只在全体在场请求都无法前进时，才从最后入场者开始撤回，直到有一条能走。本轮不补新人。下轮按原到达时间重新排，已发的词元保留，页从零开始。正常服务可能更早抢占、保留可命中的整块，或提前限制准入。第10课对照源码。</p>
+<p>如果再降到8页，L独占也放不下131个位置。模拟器提前把它标成拒绝，剩下五条全过。看到TTFT下降，先数一数是不是最难的顾客消失了。想对照“让它等一轮就够”的例子，读<a href="02-知识点/K08-让谁先走一步.md">K08的四块缓存</a>。</p>
+<aside class="lab" id="lab-7"><small>动手实验　/　07</small><h3>找回S3停住的15毫秒</h3><p>初始停在第9轮。逐步到第13轮，辨认重复处理的部分。再把9页换成8页或20页。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · S3恢复时处理17个位置，有多少重复工作？</h3><div class="options"><button>16个</button><button>17个</button></div><p hidden role="status"><strong></strong>第17个是早已交付但第一次写入KV的编号。</p></aside>
+<div class="next"><a href="#step-06">← 词元预算</a><a href="#step-08">下一步 · 调度模拟器 →</a></div></article>
+<article id="step-08"><h2>08 动手排班，让六条请求都过线</h2>
+<p>先用默认设置播放。下方时间线一行是一位顾客，横向按毫秒画。看清第2轮谁在读、谁在写，再跳到第4轮判断S4为什么还没入场。检查轮内页数时要在完成者释放之前数。控制区可以保存一组设置作对照，重载页面即清空。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>操作</th><th>只改一个地方</th><th>预期看到什么</th></tr></thead><tbody><tr><td data-label="操作">第一轮对照</td><td data-label="只改一个地方">三席、总预算64、分块64、20页</td><td data-label="预期看到什么">2条过线。S1、S2停得久，S4、S5首字迟</td></tr><tr><td data-label="操作">第二轮对照</td><td data-label="只改一个地方">把分块减到32</td><td data-label="预期看到什么">4条过线。老用户停顿过关，S4、S5还在等</td></tr><tr><td data-label="操作">第三轮对照</td><td data-label="只改一个地方">保留分块32，把名额加到4</td><td data-label="预期看到什么">6条过线，最慢首字24毫秒，最长间隔6毫秒</td></tr><tr><td data-label="操作">第四轮对照</td><td data-label="只改一个地方">保持其余设置，名额加到5</td><td data-label="预期看到什么">回落到5条。L的首字要25毫秒</td></tr><tr><td data-label="操作">故障复现</td><td data-label="只改一个地方">点“9页抢占”，看第10和13轮</td><td data-label="预期看到什么">比较撤回的页、恢复的17个位置和16个重复位置</td></tr></tbody></table></div>
+<h3>先别急着相信六个绿色标记</h3>
+<p>把通过的那组参数留下来。看下表，S3本来要等到18毫秒，现在第4毫秒就开始了。L原来在23毫秒拿到首字，现在到26毫秒才拿到。它等了24毫秒，刚好用完时间。有人确实为这个改动多等了。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>请求</th><th>到达</th><th>第一次开工</th><th>第一次输出</th><th>最后一次输出</th><th>首字等待</th><th>最长间隔</th></tr></thead><tbody><tr><td data-label="请求">S1</td><td data-label="到达">0</td><td data-label="第一次开工">0</td><td data-label="第一次输出">4</td><td data-label="最后一次输出">36</td><td data-label="首字等待">4</td><td data-label="最长间隔">6</td></tr><tr><td data-label="请求">S2</td><td data-label="到达">0</td><td data-label="第一次开工">0</td><td data-label="第一次输出">4</td><td data-label="最后一次输出">15</td><td data-label="首字等待">4</td><td data-label="最长间隔">6</td></tr><tr><td data-label="请求">L</td><td data-label="到达">2</td><td data-label="第一次开工">4</td><td data-label="第一次输出">26</td><td data-label="最后一次输出">36</td><td data-label="首字等待">24</td><td data-label="最长间隔">4</td></tr><tr><td data-label="请求">S3</td><td data-label="到达">4</td><td data-label="第一次开工">4</td><td data-label="第一次输出">10</td><td data-label="最后一次输出">26</td><td data-label="首字等待">6</td><td data-label="最长间隔">6</td></tr><tr><td data-label="请求">S4</td><td data-label="到达">6</td><td data-label="第一次开工">15</td><td data-label="第一次输出">21</td><td data-label="最后一次输出">33</td><td data-label="首字等待">15</td><td data-label="最长间隔">5</td></tr><tr><td data-label="请求">S5</td><td data-label="到达">8</td><td data-label="第一次开工">26</td><td data-label="第一次输出">30</td><td data-label="最后一次输出">39</td><td data-label="首字等待">22</td><td data-label="最长间隔">3</td></tr></tbody></table></div>
+<p>现在把到达间隔设为0。六人同时到，最慢首字30毫秒，只过5条。恢复原先间隔，把手册改成256个词元，也只有5条过线。<strong>把反例和通过的结果一起保存</strong>，你才能说清这个方案适合怎样的流量。</p>
+<p>从这里开始，统计栏里的P95一律用升序第“样本数乘0.95再向上取整”个值。TTFT每条成功请求给一个值，ITL把每一对相邻词元之间的间隔放在一起，长答案贡献更多。六条请求的首字P95就是最大值。拒绝数和过线分母另外显示，不能用一个漂亮的分位数替掉它们。</p>
+<aside class="lab" id="lab-8"><small>动手实验　/　08</small><h3>给同一份队列换一种排法</h3><p>先保存当前结果，再改一项。点击时间线或拖动轮次逐步回放。每次改参数都会从第一轮重新排，下面的总成绩按整批算。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 四席分块32全过，保持这一组只加到五席呢？</h3><div class="options"><button>仍然全过</button><button>L超时</button></div><p hidden role="status"><strong></strong>L在25毫秒才等到首字。多接一个人会改变同批工作量。</p></aside>
+<div class="next"><a href="#step-07">← 抢占与恢复</a><a href="#step-09">下一步 · 长短公平性 →</a></div></article>
+<article id="step-09"><h2>09 短请求先走，长请求最多要等多久</h2>
+<p>一家店只有两个窗口。长咨询L排在第三位，后面陆续来了九个只问单号的人。每次空出窗口，店员都先办最短的那一单。你猜十一位短咨询里排在中间的人能省多少时间？L要额外等多久？</p>
+<p>第09课把请求总数改成12，名额改成2，其他沿用起始设置。S6到S11也都是16个输入、4个输出，每2毫秒来一个。只在有新名额时挑等待者。已经进场的请求保留进度。相同条件按到达时间、再按表格顺序选。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>等候区规则</th><th>L首次开工</th><th>L入场前等了多久</th><th>L首字等待</th><th>11条短输入首字中位数</th><th>最慢短请求首字</th></tr></thead><tbody><tr><td data-label="等候区规则">先到先服务</td><td data-label="L首次开工">10</td><td data-label="L入场前等了多久">8</td><td data-label="L首字等待">26</td><td data-label="11条短输入首字中位数">46</td><td data-label="最慢短请求首字">74</td></tr><tr><td data-label="等候区规则">短输入优先</td><td data-label="L首次开工">79</td><td data-label="L入场前等了多久">77</td><td data-label="L首字等待">93</td><td data-label="11条短输入首字中位数">31</td><td data-label="最慢短请求首字">53</td></tr><tr><td data-label="等候区规则">等满12毫秒优先</td><td data-label="L首次开工">23</td><td data-label="L入场前等了多久">21</td><td data-label="L首字等待">38</td><td data-label="11条短输入首字中位数">45</td><td data-label="最慢短请求首字">71</td></tr></tbody></table></div>
+<p>时间单位均为毫秒。短输入优先让中间那位少等15毫秒，L却多等了67毫秒。若短单源源不断，L每次都被越过，可能一直轮不到。调度里把这种现象称为饥饿。有限的12条只能演示等待拉长，还证明不了无限等待。</p>
+<h3>等满12毫秒，为什么到第23毫秒才进场</h3>
+<p>最后一行给等够12毫秒的人排到前面，够资格的人之间先来先办。其余按输入短的先办。第10毫秒有空位时L只等了8毫秒，S3先走。第14毫秒L等够了，但两个位置都忙。第23毫秒才有下一次机会。<strong>排到队首和拿到GPU是两个时刻。</strong></p>
+<p>短输入也未必很快结束。一个词的问题可以要求写两千字长文，128个输入也可能已经命中112个。生产服务要按未命中工作量、输出分布和服务等级复查。若有多个租户，让每人轮流进一条仍可能让长输出的一方占住大多数时间。至少分租户记等待、实际计算位置、缓存驻留和拒绝数，再决定是否需要分池、限额或保留名额。</p>
+<div class="tree" role="group" aria-label="先问改善落在谁身上"><div class="root">先问改善落在谁身上</div><div class="arms"><div class="branch"><b>正在回答的人</b><div class="tips"><div class="tip"><strong>生成有没有卡顿</strong><span>看间隔分布和每人最长停顿</span></div><div class="tip"><strong>有没有被迫退出</strong><span>看撤回次数与重复工作</span></div></div></div><div class="branch"><b>正在排队的人</b><div class="tips"><div class="tip"><strong>长文还进得来吗</strong><span>看最老请求和分组等待</span></div><div class="tip"><strong>短问答有没有变慢</strong><span>看同一组的首字分布</span></div></div></div><div class="branch"><b>没有回答的人</b><div class="tips"><div class="tip"><strong>被拒绝还是取消</strong><span>按原因保留计数</span></div><div class="tip"><strong>少了哪些请求</strong><span>分母从入口开始数</span></div></div></div></div></div>
+<aside class="lab" id="lab-9"><small>动手实验　/　09</small><h3>谁被排到了最后</h3><p>固定两个位置，逐渐补进更多短输入。比较三种排法下L和短请求的首字等待。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 等满12毫秒提升顺序，保证12毫秒内开工吗？</h3><div class="options"><button>不能</button><button>能</button></div><p hidden role="status"><strong></strong>提升时两个名额可能仍被占用。</p></aside>
+<div class="next"><a href="#step-08">← 调度模拟器</a><a href="#step-10">下一步 · 两套引擎 →</a></div></article>
+<article id="step-10"><h2>10 同一份手册交给vLLM和SGLang，下一轮怎么选</h2>
+<p>回到第4毫秒。S1和S2刚发完首字，L和S3都在等。现在关掉模拟器的计时公式，拿着这张座次表读源码。版本和专题07一致，用vLLM v0.35.0的V1引擎、SGLang v1.0.0的常规文本路径。只讨论普通解码、本地KV、无推测、无跨机传输。下面的函数名方便你在对应标签里搜索。</p>
+<h3>vLLM从每条请求还差多少位置开始</h3>
+<p>打开<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/sched/scheduler.py">调度器的schedule和抢占处理</a>。先找<code>token_budget</code>，再沿着<code>running</code>、<code>allocate_slots</code>和<code>waiting</code>往下走。把S1的状态写成“已有17个编号，16个位置算过”。差1，就是这次的解码。L如果上轮已经读了62个，同一套减法得到128减62，还差66个。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>在代码里停在哪儿</th><th>拿本题对照</th><th>需要留心的条件</th></tr></thead><tbody><tr><td data-label="在代码里停在哪儿">遍历运行中的请求</td><td data-label="拿本题对照">S1、S2各差1，先尝试为它们分配</td><td data-label="需要留心的条件">长输入分块后也可能已经在运行队列里</td></tr><tr><td data-label="在代码里停在哪儿">限制这次推进的数量</td><td data-label="拿本题对照">从本轮剩余位置里取，必要时再截短</td><td data-label="需要留心的条件">还要核对模型长度和长预填充相关设置</td></tr><tr><td data-label="在代码里停在哪儿">为新位置申请KV</td><td data-label="拿本题对照">有预算仍可能没有新页</td><td data-label="需要留心的条件">运行请求申请失败时可能有抢占</td></tr><tr><td data-label="在代码里停在哪儿">再看等待者</td><td data-label="拿本题对照">没发生抢占、名额和预算都够时，尝试接L</td><td data-label="需要留心的条件">新请求先查可复用位置，可能要等更多空间</td></tr></tbody></table></div>
+<p>所以“运行中的请求先走”更准确。设运行队列里排第一的是尚未读完的L，后面才是要续写的S1。如果L可以用完本轮预算，就不能仅凭S1在解码，断言它这一轮必有一个位置。课堂模拟器为了方便推演，明确把解码排在前面。</p>
+<p>读<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/scheduler.py">调度配置定义</a>。<code>max_num_batched_tokens</code>约束批次处理规模，检查实际用于调度的<code>max_num_scheduled_tokens</code>，没另设时通常从前者取得。<code>max_num_seqs</code>限制单轮序列数，还应核对<code>max_num_active_seqs</code>。<code>long_prefill_token_threshold</code>在适用路径上才额外约束单次推进，0没有这道额外截断。把模拟器的32直接填进批次总预算，会把S1、S2的份额也算进去。</p>
+<p>运行请求申请失败时，先看当前策略。常规先到先服务路径可从运行队尾选可释放者。启用优先级时再看优先级和到达时刻。沿<code>_preempt_request</code>看归还缓存、重置已计算进度和重新入队。已算进度归零后，下一次仍可能重新查到缓存。用<a href="03-经典框架与实战/vLLM/调度源码精读.md">原课的vLLM调度源码精读</a>追一遍，别把所有被抢占请求的原始长度直接相加当作重算量。</p>
+<h3>SGLang先看能不能组成一批预填充</h3>
+<p>打开<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/managers/scheduler.py">调度主循环</a>，搜索<code>get_next_batch_to_run</code>。先处理上一批留下的状态。普通路径在允许接新输入时尝试组预填充批，没有合适的新批时继续处理运行中的解码。已经读了一半的长输入要带着原进度回来。能否接新批还受在场数、空闲空间和推迟预填充等条件影响。</p>
+<p>从<code>get_new_batch_prefill</code>跟到<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/managers/schedule_policy.py">SchedulePolicy和PrefillAdder</a>。前者帮忙给等待者排次序。后者逐条试着放进来，跟踪还剩多少输入额度、分块额度以及缓存能否容纳后续增长。即使L排第一，也可能只有一截能进来。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>同样是L在门口</th><th>会发生什么</th><th>看哪一处</th></tr></thead><tbody><tr><td data-label="同样是L在门口">可以切块，没开混批</td><td data-label="会发生什么">L可能单独做一批，S1、S2这轮没有新词元</td><td data-label="看哪一处">分开核对<code>chunked_prefill_size</code>和<code>enable_mixed_chunk</code></td></tr><tr><td data-label="同样是L在门口">开了混批</td><td data-label="会发生什么">尝试给解码留位置，符合条件时把运行批合进来</td><td data-label="看哪一处">找<code>mix_with_running</code>之前的条件</td></tr><tr><td data-label="同样是L在门口">开了混批，却要求返回对数概率</td><td data-label="会发生什么">对应分支会跳过这次合批</td><td data-label="看哪一处">同时查两个批次的<code>return_logprob</code>和解码显存检查</td></tr><tr><td data-label="同样是L在门口">续写时显存吃紧</td><td data-label="会发生什么">可能撤回部分运行中的请求，稍后再调度</td><td data-label="看哪一处">看<code>retract_decode</code>和实际撤回策略</td></tr></tbody></table></div>
+<p>在<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/arg_groups/fields/schedule.py">调度参数</a>里，混批选项默认关闭。<code>max_prefill_tokens</code>管预填充批的输入额度，<code>chunked_prefill_size</code>还会影响分块余量，不能当作每条请求固定独享的长度。部分不分块路径允许首条大请求单独推进，不能把前者理解为所有路径上的绝对硬上限。<code>max_running_requests</code>还会受到实际可用内存等限制。</p>
+<p>打开<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/managers/schedule_batch.py">ScheduleBatch的撤回逻辑</a>。在按长度撤回的路径里，先看已生成的数量，较少的更容易被撤回，相同再看原输入，较长者更容易退出。也存在按优先级选择的分支。显存不够撤回老请求，与让高优先级请求挤进满批，触发条件不同。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.lmsys.org/images/blog/sglang_v0_4/scheduler.jpg" alt="CPU准备下一批时GPU仍在执行当前批" width="3314" height="334" loading="lazy"></div></figure>
+<p class="caption">图7 · SGLang作者技术博客原图 · CPU准备下一批时GPU仍在执行当前批　<a href="https://www.lmsys.org/images/blog/sglang_v0_4/scheduler.jpg">看原图</a> · <a href="https://www.lmsys.org/blog/2024-12-04-sglang-v0-4/">出处</a></p>
+<p>这张早期作者图说明CPU准备批次可以和GPU执行交错。沿横轴看相邻批次。CPU正准备下一份工作时，GPU还可能在做当前这一份。图里上下两行有重叠，说明准备工作可能被遮住，无法据此判断这一批有没有混合预填充与解码。</p>
+<h3>拿同一个数字做三次反问</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>你要控制的行为</th><th>vLLM V1</th><th>SGLang</th><th>怎样验证</th></tr></thead><tbody><tr><td data-label="你要控制的行为">长文是否挤占老用户</td><td data-label="vLLM V1">查运行顺序、实际调度预算与长输入截断</td><td data-label="SGLang">查组批、分块和混批条件</td><td data-label="怎样验证">逐轮列出P、D和谁没有拿到输出</td></tr><tr><td data-label="你要控制的行为">队列里谁先走</td><td data-label="vLLM V1">默认先到先服务，优先级策略下数值小者优先</td><td data-label="SGLang">默认先到先服务，开启优先级后通常大者优先，可反转</td><td data-label="怎样验证">两条同时等待，分别给1和12，留一个空位</td></tr><tr><td data-label="你要控制的行为">老请求缺页</td><td data-label="vLLM V1">查块申请失败与抢占路径</td><td data-label="SGLang">查解码内存检查和撤回路径</td><td data-label="怎样验证">同时看排队、恢复时实际计算量和发出的编号</td></tr><tr><td data-label="你要控制的行为">缩短短请求等待</td><td data-label="vLLM V1">先固定其他开关，对照运行和等待顺序</td><td data-label="SGLang">还能检查<code>shortest-prefill-first</code>和<code>hrrn</code></td><td data-label="怎样验证">按长短分组统计，查最老请求</td></tr></tbody></table></div>
+<p>SGLang的短预填充优先可以按未命中输入量排序，老化项可用等待期间系统已处理的词元数来调整。最高响应比优先（HRRN）对正的未命中长度，用1加上等待期间处理的词元数除以未命中长度。一位等了120个工作词元、还差60个，值是3。另一位等了60个、还差20个，值是4。后者可能先走。第09课的12毫秒门槛是另一种教学规则。</p>
+<aside class="lab" id="lab-10"><small>动手实验　/　10</small><h3>推演源码里的分支</h3><p>改动在场请求和混批条件，观察两条实现路径。只演示符合指定条件的分支，不能替引擎预测批次。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · SGLang允许切块，能断定每轮也有解码吗？</h3><div class="options"><button>能</button><button>不能</button></div><p hidden role="status"><strong></strong>混批开关、返回对数概率和解码空间等都要再查。</p></aside>
+<div class="next"><a href="#step-09">← 长短公平性</a><a href="#step-11">下一步 · 两台八卡 →</a></div></article>
+<article id="step-11"><h2>11 从一个双卡副本走到两台八卡</h2>
+<p>在8卡A100上把卡两两配对，得到A1至A4。在8卡H200上照样得到H1至H4。每对做一份两路张量并行（TP2）的模型。先确认模型支持这种切分、权重和KV都放得下，结合实际互连选卡。这里沿用专题07的布局假设，不推断机器的显存版本、连线和可用空间。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/assets/design/arch_overview/v1_process_architecture_tp2_dp4.png" alt="每份模型用两张卡，共四份" width="2816" height="1536" loading="lazy"></div></figure>
+<p class="caption">图8 · vLLM 0.35.0官方原图 · 每份模型用两张卡，共四份　<a href="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/assets/design/arch_overview/v1_process_architecture_tp2_dp4.png">看原图</a> · <a href="https://docs.vllm.ai/en/v0.35.0/design/arch_overview/">出处</a></p>
+<p>图中同一份副本里的两张卡共同处理一次前向。它们需要协调本轮选中的请求。A1的预算64表示这一份副本推进64个位置，不能把它乘2当成两个独立队列。A2另有自己的队列和本地KV。即使H1还有空页，也不能直接借给A1救急。跨副本转移请求还要处理已生成的编号、缓存位置和传输开销。</p>
+<h3>先判断显存瓶颈值不值得调预算</h3>
+<p>沿用专题07的一类教学模型，80层、8个KV头、头宽128，K和V都用每元素2字节。假定两卡均分KV头，不复制。每张卡为每个位置保留<code>80 × 4 × 128 × 2 × 2</code>字节，合160KiB。一个16位置的逻辑页在每卡对应2.5MiB。第08课达标设置的峰值15页，在这组形状下，净KV约37.5MiB每卡。</p>
+<p>这是六条微型输入的有效占页。模型权重、预分配池、图缓冲、通信、分配器和其他开销都没算进去。服务启动时可能一次就把整池预留好，调了分块之后系统显示的已用显存几乎不动。要查的是池内空闲块、活动引用和抢占次数。换了模型、精度或KV复制方式，要从<a href="从一次推理服务优化学习KV-Cache与前缀缓存.html#step-02">专题07第02课</a>重新计算。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>顺序</th><th>固定的条件</th><th>这一轮改什么</th><th>为什么先做它</th></tr></thead><tbody><tr><td data-label="顺序">A1单独</td><td data-label="固定的条件">模型修订、精度、模板、输入编号、TP2、缓存初态</td><td data-label="这一轮改什么">同一引擎先调总预算，再调并发上限</td><td data-label="为什么先做它">让每次变化都能解释</td></tr><tr><td data-label="顺序">H1单独</td><td data-label="固定的条件">同一份请求、相同拓扑规模和计时口径</td><td data-label="这一轮改什么">重复A1的参数扫描</td><td data-label="为什么先做它">先得到两种硬件各自的基线</td></tr><tr><td data-label="顺序">同机换引擎</td><td data-label="固定的条件">同一对卡，同样的输入、输出约束和到达时刻</td><td data-label="这一轮改什么">交替运行vLLM、SGLang，再反过来</td><td data-label="为什么先做它">检查预热、混批和内核选择，避免把机型差当框架差</td></tr><tr><td data-label="顺序">每机四份</td><td data-label="固定的条件">固定路由与单份参数</td><td data-label="这一轮改什么">从一份到四份</td><td data-label="为什么先做它">找共享CPU、网卡、分词和通信争用</td></tr><tr><td data-label="顺序">两机八份</td><td data-label="固定的条件">先每份分4条，保留逐份记录</td><td data-label="这一轮改什么">再试按实测容量分配</td><td data-label="为什么先做它">观察最慢副本和入口队列，不能只把两边峰值相加</td></tr></tbody></table></div>
+<h3>选做一次真机复测</h3>
+<p>先用<a href="02-知识点/专题学习/01-从vLLM部署模型学AI-Infra.md">专题01</a>和<a href="02-知识点/专题学习/02-从SGLang部署模型学AI-Infra.md">专题02</a>核对各引擎的启动条件。已有独立的本机教学服务时，可以用以下命令练一次采样。这里限定服务在本机8000端口，模型名为<code>Qwen/Qwen2.5-0.5B-Instruct</code>，在可写的练习目录下用新文件名保存。这个小模型练的是采集方法，不能替代上面那组TP2实验。没有空闲测试环境直接做下一课。</p>
+<pre tabindex="0"><code>python3 03-经典框架与实战/实验/stream_bench.py --port 8000 --requests 32 --concurrency 1 4 8 --layout question-first --metrics --output schedule08-sample.jsonl</code></pre>
+<p><a href="03-经典框架与实战/实验/stream_bench.py">采样脚本</a>使用内置合成问题。一个并发位置完成后才发下一条，属于闭环。服务变慢，客户端也会自动少发，容易低估积压。要验证“同时来了32条”，还要用<a href="02-知识点/专题学习/05-从一次完整的模型压测学习Benchmark.md">专题05的到达时间实验</a>独立安排发送，核对客户端实际发出时间。没有引擎侧词元时间戳时，只报告内容段间隔。指标接口未开放就把缺项标明，不能填0。</p>
+<p>保留合成请求编号、到达、首次入批、首个有效输出、后续输出时刻、结束或失败原因。服务端另记每轮的运行数、等待数、P和D、可用块、撤回和重算。客户端和服务端各自用单调时钟算耗时，靠请求编号对应。两台机器的单调时间原点不同，不能直接相减。结果只留自己的实验记录，不提交服务地址或请求正文。</p>
+<aside class="lab" id="lab-11"><small>动手实验　/　11</small><h3>一份副本用了哪些卡</h3><p>选择一组双卡，再改副本内的峰值页数。按正文中的模型形状，核对每卡与整组的KV净荷。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 同一份TP2预算64，两卡合力推进多少个位置？</h3><div class="options"><button>最多64</button><button>最多128</button></div><p hidden role="status"><strong></strong>两张卡协作处理同一批，只有一份逻辑预算。</p></aside>
+<div class="next"><a href="#step-10">← 两套引擎</a><a href="#step-12">下一步 · 突发复测 →</a></div></article>
+<article id="step-12"><h2>12 再来32条，什么时候应该回退</h2>
+<p>现在把六人表换成32份手册问答。保留专题07的总请求数、每条4096个输入、前3072个公共位置，以及两台八卡的布局。上一题只热A1，路由还会改变接下来哪份缓存变热。这次为了专看副本内调度，轮询分配、开局全热或全部不复用。热时每条再读1024个位置，冷时每条都读4096个，同一轮实验中不新增共享。每条固定输出8个。</p>
+<p>各副本按相同的课堂计时公式独立跑。总预算512，单条分块上限256，四席，4096页用于各自的私有后缀，公共前缀另行预留。32条同时来时，八份各接4条，四份各接8条。两机使用相同假设速度，刻意只比较分配和组批。修改到达间隔时按请求原序发出，轮询次序不变。</p>
+<p>这里另设一道门槛，首字不超过320毫秒，最长间隔不超过36毫秒，完整交付。它和上一题的首段、完成时限不同。<strong>不能把这里的32条过线写成救回了专题07迟到的7条。</strong> 想验证那件事，需要保留原始路由、热度演化、输出和同一验收标准，替换掉单队列模型后再逐条核对。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>只改表中这一项</th><th>首字P95，毫秒</th><th>最长间隔，毫秒</th><th>最后完成时刻，毫秒</th><th>达标</th></tr></thead><tbody><tr><td data-label="只改表中这一项">八份、全热、同时来</td><td data-label="首字P95，毫秒">280</td><td data-label="最长间隔，毫秒">35</td><td data-label="最后完成时刻，毫秒">301</td><td data-label="达标">32/32</td></tr><tr><td data-label="只改表中这一项">单条上限降到128</td><td data-label="首字P95，毫秒">272</td><td data-label="最长间隔，毫秒">3</td><td data-label="最后完成时刻，毫秒">293</td><td data-label="达标">32/32</td></tr><tr><td data-label="只改表中这一项">只剩一台的四份副本</td><td data-label="首字P95，毫秒">574</td><td data-label="最长间隔，毫秒">35</td><td data-label="最后完成时刻，毫秒">595</td><td data-label="达标">16/32</td></tr><tr><td data-label="只改表中这一项">八份都不能复用</td><td data-label="首字P95，毫秒">1099</td><td data-label="最长间隔，毫秒">35</td><td data-label="最后完成时刻，毫秒">1120</td><td data-label="达标">0/32</td></tr><tr><td data-label="只改表中这一项">八份全热，每10毫秒来一条</td><td data-label="首字P95，毫秒">78</td><td data-label="最长间隔，毫秒">19</td><td data-label="最后完成时刻，毫秒">409</td><td data-label="达标">32/32</td></tr></tbody></table></div>
+<p>为什么上限128反倒比256更早？只看一份副本。128时四条每轮各读128个，整轮512，时间34毫秒。8轮后四条一起读完，首字在272毫秒。余下7轮只有解码，每轮3毫秒，293毫秒结束。上限256时前两条会先占满预算。等它们开始续写，后两条还在读，前两条也要等混合轮结束。最长停顿变成35毫秒。这个结果依赖这里的输入恰好等长、同刻到达和组批规则。</p>
+<p>最后一行为什么最晚完成时刻更晚，用户却等得更少？第32条在310毫秒才发出。把409当作它的等待就把发出前的时间也算进去了。复测吞吐时固定观察窗口，报告成功数、达标数、失败数和排空时间。不要用单批次的倒数替代稳态容量。</p>
+<div class="tree" role="group" aria-label="上线之前再做一次反例"><div class="root">上线之前再做一次反例</div><div class="arms"><div class="branch"><b>改变到达</b><div class="tips"><div class="tip"><strong>平稳改成突发</strong><span>查等待和客户端是否按时发出</span></div><div class="tip"><strong>长短混合</strong><span>单列最老和最慢的请求</span></div></div></div><div class="branch"><b>改变资源</b><div class="tips"><div class="tip"><strong>新副本没有缓存</strong><span>先测冷启动到能接单</span></div><div class="tip"><strong>一台退出</strong><span>检查剩余副本能否接管</span></div></div></div><div class="branch"><b>决定保留还是回退</b><div class="tips"><div class="tip"><strong>先核对输出与失败</strong><span>缺失请求留在分母</span></div><div class="tip"><strong>再核对两种延迟</strong><span>保存旧配置与同一份回放</span></div></div></div></div></div>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>你看到什么</th><th>先核对哪条证据</th><th>下次只改什么</th></tr></thead><tbody><tr><td data-label="你看到什么">首字慢，间隔平稳</td><td data-label="先核对哪条证据">入批前等得久，还是输入本身就长</td><td data-label="下次只改什么">前者查准入和容量，后者在间隔有余量时试增大分块</td></tr><tr><td data-label="你看到什么">首字快，后面停顿长</td><td data-label="先核对哪条证据">长停顿是否与大P的轮次重合</td><td data-label="下次只改什么">减小有效分块，核对每轮是否真的少读</td></tr><tr><td data-label="你看到什么">重算量突增</td><td data-label="先核对哪条证据">空闲块、撤回和再次入场是否连在一起</td><td data-label="下次只改什么">先收紧在场数，检查拒绝和队列有没有恶化</td></tr><tr><td data-label="你看到什么">只有一台机器表现差</td><td data-label="先核对哪条证据">同引擎同输入下的分词、双卡通信与实际批次</td><td data-label="下次只改什么">回到单副本做<a href="从一次推理性能优化学习Profiling.html#route">时间线分析</a></td></tr></tbody></table></div>
+<p>这次课堂验收要求正常、冷缓存和单机接管三组都过。即使正常组32条都过，现有结果仍不支持扩量。先保留旧配置，验证新副本预热、限流与备用容量。若试运行中出现内容缺失、重复输出、拒绝率上升或任一组超出约定，停止扩大流量，按原版本和原参数恢复，重放同一批请求并复核积压是否排空。</p>
+<aside class="lab" id="lab-12"><small>动手实验　/　12</small><h3>切掉一台机器再试</h3><p>32格按请求编号排列，点击格子查看首字和最慢间隔。修改一个条件再做决定。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 八副本全热通过，四副本只有一半通过，满足本题接管条件吗？</h3><div class="options"><button>不满足</button><button>满足</button></div><p hidden role="status"><strong></strong>接管和冷缓存需要各自实测，正常结果不能代替。</p></aside>
+<div class="next"><a href="#step-11">← 两台八卡</a><a href="#review">下一步 · 复盘与面试 →</a></div></article>
+<article id="review"><h2>复盘与面试</h2>
+<p>合上答案，给自己留三分钟。当同事说“把批量加倍就行”时，请他指出要加倍的是输入切片、总词元预算还是在场请求数。拿第08课四席变五席的结果说明为什么这三件事要分开做。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>面试追问</th><th>回答里至少说到什么</th><th>继续练习</th></tr></thead><tbody><tr><td data-label="面试追问">连续批处理开了，长文为什么还会卡住老用户</td><td data-label="回答里至少说到什么">允许入场的时机、单轮工作量和输出时刻</td><td data-label="继续练习"><a href="05-面试题收集/题目.md">K08-B01与B02</a></td></tr><tr><td data-label="面试追问">还有64个位置为什么不能开新请求</td><td data-label="回答里至少说到什么">在场限制、可写页、队首条件和上下文上限</td><td data-label="继续练习"><a href="05-面试题收集/推理性能优化追问.md">推理性能优化追问第二轮</a></td></tr><tr><td data-label="面试追问">S3恢复要算17个，为什么只重算16个</td><td data-label="回答里至少说到什么">最后交付的编号还没写KV，已经交付的词元不能再发</td><td data-label="继续练习"><a href="05-面试题收集/小引擎改错练习.md">小引擎改错练习</a></td></tr><tr><td data-label="面试追问">两台机器怎么证明某个引擎更适合长短混跑</td><td data-label="回答里至少说到什么">同卡对照、实际批次、分组延迟、失败和重复工作量</td><td data-label="继续练习"><a href="02-知识点/K09-两台八卡的推理部署选择.md">两台八卡的推理部署选择</a></td></tr></tbody></table></div>
+<p><strong>必做作业</strong>　保留一组六条全过的参数和一个使它失败的反例。写下第2轮的P、D、KV占页，指出谁第一次违约、当时在等谁。再拿9页那组，解释第37到52毫秒之间的15毫秒。</p>
+<p><strong>选做作业</strong>　分别为A1、H1填一张实测表，附一条最慢请求的时间线。暂时没有真机数据，就留空。下一篇读<a href="14-大模型推理平台架构/07-弹性伸缩与冷启动.md">第14模块第07章 · 弹性伸缩与冷启动</a>。这次你知道空出来一个名额不一定能接请求，下一步看多出来一份副本，为什么队列还要等一分钟才消失。</p>
+<div class="next"><a href="#step-12">← 突发复测</a><a href="#route">回总图 ↑</a></div></article></main></div>
+<footer><a href="#top">回到开头 ↑</a><a href="AI-Infra从零转岗学习指南.html">回到转岗指南 →</a></footer></div>
+<script>
+'use strict';
+for(const figure of document.querySelectorAll('figure')){
+  const button=figure.querySelector('button'),picture=figure.querySelector('.picture'),hint=figure.querySelector('span');
+  function toggle(){
+    const open=picture.classList.toggle('open');
+    button.setAttribute('aria-expanded',String(open));
+    button.textContent=open?'收起原图':'放大原图';
+    hint.hidden=!open;
+    picture.scrollLeft=picture.scrollTop=0;
+  }
+  button.addEventListener('click',toggle);
+  picture.querySelector('img').addEventListener('click',toggle);
+}
+
+function add(parent,tag,txt,cls){
+  const node=document.createElement(tag);
+  if(txt)node.textContent=txt;
+  if(cls)node.className=cls;
+  parent.append(node);
+  return node;
+}
+const work=lab=>lab.querySelector('.work'), out=lab=>lab.querySelector('output');
+const view=lab=>add(work(lab),'div');
+function range(lab,label,min,max,value,step,unit){
+  const parent=add(work(lab),'label',label);
+  const num=add(parent,'span');
+  const r=add(parent,'input');
+  Object.assign(r,{type:'range',min,max,step,value});
+  r.setAttribute('aria-label',label);
+  function update(){
+    num.textContent=r.value+unit;
+    r.setAttribute('aria-valuetext',num.textContent);
+  }
+  r.addEventListener('input',update);
+  update();
+  return r;
+}
+function choices(lab,entries,initial,onSelect){
+  const group=add(work(lab),'div','','options');
+  const select=key=>Array.from(group.children).forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.key===key)));
+  for(const [key,title] of entries){
+    const btn=add(group,'button',title);
+    btn.dataset.key=key;
+    btn.onclick=()=>{select(key);onSelect(key)};
+  }
+  select(initial);
+}
+function bars(box,rows,max){
+  box.replaceChildren();
+  for(const [name,value,label] of rows){
+    const row=add(box,'div','','pair');
+    add(row,'span',name);
+    const scale=add(row,'meter');
+    scale.max=max;scale.value=value;scale.setAttribute('aria-label',name+label);
+    add(row,'strong',String(label));
+  }
+}
+function player(lab,control,delay,increment){
+  const controls=add(work(lab),'div','','options');
+  const play=add(controls,'button','播放');
+  let clock;
+  function move(v){
+    control.value=v;
+    control.dispatchEvent(new Event('input'));
+  }
+  function stop(){
+    clearInterval(clock);clock=null;play.textContent='播放';
+  }
+  function tick(){
+    move(+control.value+increment);
+    if(+control.value>=+control.max)stop();
+  }
+  play.onclick=()=>{
+    if(clock){stop();return}
+    if(+control.value>=+control.max)move(+control.min);
+    play.textContent='暂停';
+    clock=setInterval(tick,delay);
+  };
+  add(controls,'button','前进一步').onclick=()=>{stop();tick()};
+  add(controls,'button','回到起点').onclick=()=>{stop();move(+control.min)};
+  document.addEventListener('visibilitychange',stop);
+  window.addEventListener('hashchange',stop);
+  control.addEventListener('pointerdown',stop);
+  return stop;
+}
+
+
+// 单副本教学模型。时间和拓扑均为假设，不访问引擎。
+const RoundLab=(()=>{
+  const base={n:6,len:128,gap:2,slots:3,budget:64,chunk:64,pages:20,policy:'fifo',wave:false};
+  const blocks=n=>Math.ceil(n/16);
+  const cost=(p,d)=>2+blocks(p)+(d?1:0);
+  const tail=(arr,q=.95)=>arr.length?[...arr].sort((a,b)=>a-b)[Math.ceil(q*arr.length)-1]:null;
+  function inputs(c){
+    return Array.from({length:c.n},(_,i)=>({
+      id:i===2?'L':('S'+(i<2?i+1:i)),at:Math.max(0,i-1)*c.gap,
+      len:i===2?c.len:16,out:i===0?8:i===1?3:4
+    }));
+  }
+  function run(opts={},input){
+    const c={...base,...opts};
+    const rows=(input||inputs(c)).map((r,i)=>({...r,i,kv:0,emits:[],restarts:0,
+      start:null,done:null,high:0,rework:0,refused:blocks(r.len+r.out-1)>c.pages}));
+    const frames=[],live=[],todo=rows.filter(r=>!r.refused);
+    let now=0,peak=0,replay=0,preempt=0;
+    const waitRank=r=>c.policy==='fifo'?0:c.policy==='age'&&now-r.at>=12?-1:r.len;
+    const used=()=>live.reduce((s,r)=>s+blocks(r.kv),0);
+    const allow=(r,want)=>Math.min(want,(c.pages-used()+blocks(r.kv))*16-r.kv);
+    while(live.length||todo.length){
+      if(frames.length>20000)throw Error('检查进度');
+      if(!live.length)now=Math.max(now,Math.min(...todo.map(r=>r.at)));
+      const enter=todo.filter(r=>r.at<=now).sort((a,b)=>waitRank(a)-waitRank(b)||a.at-b.at||a.i-b.i);
+      const jobs=[],ejected=[],released=[],emit=[];
+      const open=!c.wave||!live.length;
+      let p=0,d=0,b=c.budget;
+      // 每条请求每轮最多入选一次。恢复时重读已算过的部分，随后接着推进。
+      function take(r){
+        const left=r.len+r.emits.length-r.kv;
+        const dec=r.emits.length>0&&left===1;
+        const n=allow(r,Math.min(b,left,dec?1:c.chunk));
+        if(!n)return false;
+        const repeated=Math.min(n,r.high-r.kv);
+        r.rework+=repeated; replay+=repeated;
+        if(r.start===null)r.start=now;
+        r.kv+=n;r.high=Math.max(r.kv,r.high);
+        b-=n;if(dec)d+=n;else p+=n;
+        jobs.push({id:r.id,n,dec,repeated});
+        if(n===left)emit.push(r);
+        return true;
+      }
+      while(live.length){
+        const isD=r=>+(r.emits.length>0&&r.kv===r.len+r.emits.length-1);
+        for(const r of [...live].sort((a,z)=>isD(z)-isD(a)))take(r);
+        if(jobs.length)break;
+        // 全部在场请求都被页卡住时才撤回，保证本轮至少能推进一条。
+        if(live.length===1)throw Error('单条无法推进');
+        const r=live.pop();
+        ejected.push({id:r.id,kv:r.kv});r.restarts++;preempt++;r.kv=0;todo.push(r);
+      }
+      if(open&&!ejected.length){
+        for(const r of enter){
+          if(live.length>=c.slots||!b||!take(r))break;
+          live.push(r);todo.splice(todo.indexOf(r),1);
+        }
+      }
+      if(!jobs.length)throw Error('空轮');
+      const t=now+cost(p,d), occupied=used();peak=Math.max(peak,occupied);
+      const waiting=todo.filter(r=>r.at<=now).map(r=>r.id);
+      const seats=live.map(r=>({id:r.id,kv:r.kv,limit:r.len+r.out-1}));
+      for(const r of emit){
+        r.emits.push(t);
+        if(r.emits.length===r.out){
+          r.done=t;released.push(r.id);live.splice(live.indexOf(r),1);
+        }
+      }
+      frames.push({now,t,p,d,jobs,ejected,waiting,seats,occupied,kept:used(),emit:emit.map(r=>r.id),released,
+        arrived:todo.filter(r=>r.at>now&&r.at<=t).map(r=>r.id)});
+      now=t;
+    }
+    const ok=rows.filter(r=>!r.refused);
+    for(const r of ok){
+      r.wait=r.start-r.at;r.ttft=r.emits[0]-r.at;
+      r.gaps=r.emits.slice(1).map((t,i)=>t-r.emits[i]);
+      r.maxGap=tail(r.gaps,1);
+    }
+    const gaps=ok.flatMap(r=>r.gaps);
+    return {c,rows,frames,peak,replay,preempt,now,pass:ok.filter(r=>r.ttft<=24&&r.maxGap<=6).length,
+      ttft:tail(ok.map(r=>r.ttft)),itl:tail(gaps),worst:tail(gaps,1),fail:rows.length-ok.length};
+  }
+  function burst({replicas=8,interval=0,hot=true,chunk=256,budget=512,slots=4,wave=false}={}){
+    const runs=Array.from({length:replicas},(_,j)=>run({budget,chunk,slots,pages:4096,wave},
+      Array.from({length:32/replicas},(_,i)=>({id:'R'+(i*replicas+j+1),at:(i*replicas+j)*interval,len:hot?1024:4096,out:8}))));
+    const rows=runs.flatMap(x=>x.rows);
+    return {rows,runs,ttft:tail(rows.map(r=>r.ttft)),worst:tail(rows.map(r=>r.maxGap),1),
+      pass:rows.filter(r=>r.ttft<=320&&r.maxGap<=36).length,now:Math.max(...rows.map(r=>r.done))};
+  }
+  return {base,run,inputs,cost,blocks,tail,burst};
+})();
+
+(()=>{
+const el=id=>document.getElementById(id),lab=n=>el('lab-'+n);
+const sim=RoundLab.run;
+const ms=n=>n==null?'—':n+'毫秒';
+const show=(l,text)=>out(l).textContent=text;
+function note(box,s,cls='note'){return add(box,'div',s,cls)}
+function stats(box,pairs){
+  const wrap=add(box,'div','','metrics');
+  for(const [label,value] of pairs){
+    const card=add(wrap,'div');add(card,'span',label);add(card,'strong',String(value));
+  }
+}
+function rows(box,lines){
+  const wrap=add(box,'div','','ledger');
+  for(const [k,v] of lines){
+    const row=add(wrap,'div');add(row,'strong',k);add(row,'span',String(v));
+  }
+}
+function strip(box,parts,limit){
+  const band=add(box,'div','','strip08');
+  for(const [type,n] of parts)add(band,'span','',type).style.width=n*100/limit+'%';
+}
+function report(box,lines){
+  const grid=add(box,'div','','report');
+  for(const line of lines){
+    const row=add(grid,'div');
+    for(const value of line)add(row,'span',String(value),value==='过'?'ok':value==='迟'||value==='拒'?'fail':'');
+  }
+}
+function timeline(box,res,select,onJump){
+  const key=add(box,'div','','key');
+  for(const [type,title] of [['wt','等待'],['pf','读入'],['dc','解码'],['rp','重算']])add(key,'span',title,type);
+  const span=Math.max(1,res.now),pins=[];
+  const axis=add(box,'div','','trackrow');add(axis,'span','毫秒');
+  const ticks=add(axis,'div','','ticks');
+  for(let i=0;i<=4;i++)add(ticks,'span',String(Math.round(i*span/4)));
+  add(axis,'span','结果');
+  for(const r of res.rows.filter(x=>!select||x.id===select)){
+    const row=add(box,'div','','trackrow');add(row,'span',r.id);
+    const rail=add(row,'div','','rail');
+    const ok=!r.refused&&r.ttft<=24&&r.maxGap<=6;
+    add(row,'span',r.refused?'拒绝':ok?'达标':'超时',ok?'ok':'fail');
+    if(r.refused)continue;
+    function draw(a,b,type,title){
+      if(b<=a)return;
+      const band=add(rail,'i','',type);
+      band.style.left=100*a/span+'%';band.style.width=100*(b-a)/span+'%';
+      band.title=r.id+' · '+title+' · '+a+'～'+b+'毫秒';
+    }
+    for(const f of res.frames){
+      if(f.t<=r.at||f.now>=r.done)continue;
+      const j=f.jobs.find(j=>j.id===r.id);
+      if(!j)draw(Math.max(f.now,r.at),f.t,'wt','等待');
+      else draw(f.now,f.t,j.repeated?'rp':j.dec?'dc':'pf',(j.dec?'续写':'读入')+j.n+(j.repeated?'，含重算'+j.repeated:''));
+    }
+    const curtain=add(rail,'em'),pin=add(rail,'u');pins.push([curtain,pin]);
+    if(onJump)rail.onclick=e=>{
+      const rect=rail.getBoundingClientRect(),t=(e.clientX-rect.left)*span/rect.width;
+      const i=res.frames.findIndex(f=>t<f.t);
+      onJump(i<0?res.frames.length:i+1);
+    };
+  }
+  const move=t=>pins.forEach(pair=>pair.forEach(item=>item.style.left=100*t/span+'%'));
+  move(span);
+  return move;
+}
+function chart(box,r,id,click){return timeline(add(box,'div','','tape'),r,id,click)}
+function changed(control){control.dispatchEvent(new Event('input'))}
+function listen(controls,cb){for(const c of controls)c.addEventListener('input',cb);cb()}
+const def=sim(),best=sim({slots:4,chunk:32});
+{
+  let alt=false;
+  function refresh(){
+    const r=alt?best:def,g=el('glance');g.replaceChildren();timeline(g,r);
+    el('mini-score').textContent=r.pass+' / 6 达标';
+    el('swap').textContent=alt?'换回三席、分块64':'换成四席、分块32';
+    el('swap').setAttribute('aria-pressed',String(alt));
+    el('explain').textContent=alt?'L多等了3毫秒，S3却提前13毫秒拿到首字。':'S1首字很快，后面停了7毫秒。S5还没开口就已经超时。';
+  }
+  el('swap').onclick=()=>{alt=!alt;refresh()};refresh();
+}
+{
+ const l=lab(1);let id='S3';
+ choices(l,def.rows.map(r=>[r.id,r.id]),id,v=>{id=v;draw()});
+ const box=view(l);
+ function draw(){
+   const r=def.rows.find(x=>x.id===id);box.replaceChildren();chart(box,def,id);
+   stats(box,[['等入场',ms(r.wait)],['等首字',ms(r.ttft)],['最长停顿',ms(r.maxGap)]]);
+   note(box,'到达 '+r.at+'　·　入场 '+r.start+'　·　逐次输出 '+r.emits.join('、')+' 毫秒');
+   show(l,'首字等待 = '+r.wait+'毫秒排队 + '+(r.ttft-r.wait)+'毫秒入批后处理。'+(r.ttft>24?'首字太晚。':r.maxGap>6?'首字过关，接下来停得太久。':'两个门槛都过了。'));
+ }draw();
+}
+{
+ const l=lab(2),fixed=sim({wave:true});
+ const time=range(l,'从开场算起',0,60,10,1,'毫秒');player(l,time,130,1);
+ const box=view(l),moves=[fixed,def].map((r,i)=>{
+   note(box,(i?'连续补位':'固定批次')+'　·　L在第'+r.rows[2].start+'毫秒开始读');return chart(box,r,'L');
+ });
+ listen([time],()=>{const t=+time.value;moves.forEach((move,i)=>move(Math.min(t,[fixed,def][i].now)));
+  show(l,t<2?'L还没到。':t<4?'L到场了，第一轮还没结束。':t<25?'连续批次已接下L。固定批次还要等到25毫秒。':'固定批次也接下L了，晚开工21毫秒。两图各自从0画到本批结束。')});
+}
+function frame(box,r,n){
+  const f=r.frames[n-1];box.replaceChildren();if(!f)return;
+  const names=a=>a.join('、')||'无',used=f.p+f.d;
+  rows(box,[
+    ['第'+n+'轮',f.now+' → '+f.t+' 毫秒　·　耗时 '+(f.t-f.now)+' 毫秒'],
+    ['本轮工作',f.jobs.map(j=>j.id+' '+(j.dec?'续写':'读')+j.n+(j.repeated?'（重算'+j.repeated+'）':'')).join('　')],
+    ['在场KV',f.seats.map(s=>s.id+' '+s.kv+'格').join('　')],
+    ['轮初落选',names(f.waiting)],['中途到轮末',names(f.arrived)+' 到达'],
+    ['本轮输出',names(f.emit)],['完成离场',names(f.released)]
+  ]);
+  note(box,'预算 '+used+' / '+r.c.budget+'　·　读入 '+f.p+'　·　解码 '+f.d+'　·　余 '+(r.c.budget-used));
+  strip(box,[['pf',f.p],['dc',f.d]],r.c.budget);
+  note(box,'KV页 '+f.occupied+' / '+r.c.pages+'　·　完成者释放后剩 '+f.kept+' 页在用');
+  strip(box,[['dc',f.kept],['wt',f.occupied-f.kept]],r.c.pages);
+  const loss=f.ejected.map(x=>x.id+'让出'+RoundLab.blocks(x.kv)+'页').join('、');
+  if(loss)note(box,loss+'。这一轮不补新人。','hint');
+  const repeat=f.jobs.reduce((s,j)=>s+j.repeated,0);
+  if(repeat)note(box,'本轮有'+repeat+'个位置以前算过。仅续发新的编号。','hint');
+  if(f.waiting.length&&!loss){
+    const why=[];
+    if(used===r.c.budget)why.push('预算用完');
+    if(f.seats.length>=r.c.slots)why.push('在场名额满');
+    if(f.occupied===r.c.pages)why.push('没有空页');
+    if(r.c.wave)why.push('只在空批时接人');
+    note(box,'检查入场条件　'+(why.join('、')||'查看在场请求的推进顺序'));
+  }
+}
+{
+ const l=lab(3),s=range(l,'在场名额',2,6,3,1,'席'),b=range(l,'词元预算',32,128,64,16,'个');
+ const box=view(l);
+ listen([s,b],()=>{const r=sim({slots:+s.value,budget:+b.value});frame(box,r,2);
+ show(l,'S3在第'+r.rows[3].start+'毫秒开工。'+(r.rows[3].start===4?'名额和预算终于同时够了。':'它在第4毫秒到了，还得再等。'))});
+}
+{
+ const l=lab(4),i=range(l,'已写KV的位置数',0,23,16,1,'个');player(l,i,330,1);
+ const box=view(l),cells=add(box,'div','','matrix'),nums=Array.from({length:24},(_,j)=>add(cells,'span',String(j+1)));
+ listen([i],()=>{const v=+i.value;nums.forEach((c,k)=>c.className=k<v?'filled':k===v&&v>=16?'pending':'');
+ show(l,v<16?'还要读'+(16-v)+'个输入，暂时没有输出。':'深绿为已写KV。浅黄的第'+(v+1)+'个编号已经选出，共交付'+(v-15)+'个。'+(v===23?'回答结束。':'下一步才为它写KV。'))});
+}
+{
+ const l=lab(5),c=range(l,'单条分块上限',8,128,64,8,'个'),box=view(l);
+ listen([c],()=>{const r=sim({chunk:+c.value});box.replaceChildren();const a=r.rows[2],b=r.rows[0];
+ for(const [title,x,cap] of [['L首字',a.ttft,24],['S1最长停顿',b.maxGap,6]]){
+   note(box,title+'　'+x+' / '+cap+' 毫秒　'+(x<=cap?'达标':'迟了'+(x-cap)+'毫秒'));
+   strip(box,[['pf',Math.min(x,cap)],['rp',Math.max(x-cap,0)]],Math.max(x,cap)*1.05)
+ }
+ show(l,'L分'+r.frames.filter(f=>f.jobs.some(j=>j.id==='L'&&!j.dec)).length+'轮读完，整批'+r.pass+'条达标。红色表示超过时限的部分。')});
+}
+{
+ const l=lab(6),b=range(l,'总词元预算',16,144,64,8,'个'),p=range(l,'本轮可用总页数',4,16,10,1,'页'),box=view(l);
+ listen([b,p],()=>{const opts=[+b.value-2,64,(+p.value-4)*16,128],n=Math.min(...opts);
+ box.replaceChildren();stats(box,[['解码',2],['L读入',n],['耗时',ms(RoundLab.cost(n,2))]]);
+ strip(box,[['dc',2],['pf',n]],+b.value);
+ show(l,'两个老请求各占2页。L可取的最小值为'+n+'，受'+['剩余预算','切片上限','可写页','输入长度'].filter((x,i)=>opts[i]===n).join('和')+'限制。这里只验第2轮，未提前拒绝长文。')});
+}
+function replay(l,full){
+  let config={...RoundLab.base,pages:full?20:9},r,move,ref;
+  const controls={},selects=[];
+  const presets=[['base','默认六条'],['tight','9页抢占'],['pass','四席分块32'],['rush','同时到达'],['fair','十二条混跑']];
+  if(full){
+    const group=add(work(l),'div','','options');
+    for(const [key,text] of presets)add(group,'button',text).onclick=()=>{
+      const options={base:{},tight:{pages:9},pass:{slots:4,chunk:32},rush:{slots:4,chunk:32,gap:0},fair:{slots:2,n:12,policy:'short'}};
+      config={...RoundLab.base,...options[key]};apply(key==='tight'?9:1);
+    };
+    function modes(k,entries){
+      choices(l,entries,String(config[k]),v=>{config[k]=k==='wave'?v==='true':v;refresh(1)});
+      const group=work(l).lastElementChild;
+      selects.push(()=>Array.from(group.children).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===String(config[k])))));
+    }
+    modes('wave',[['false','连续补位'],['true','固定批次']]);
+    modes('policy',[['fifo','先到先服务'],['short','短输入先走'],['age','等满12毫秒优先']]);
+    const grid=add(work(l),'div','','controlset');
+    for(const [k,name,lo,hi,step,unit] of [
+      ['n','请求总数',3,32,1,'条'],['gap','到达间隔',0,12,1,'毫秒'],
+      ['len','长文输入',32,512,16,'个'],['slots','在场名额',1,8,1,'席'],
+      ['budget','总词元预算',16,256,8,'个'],['chunk','单条分块',8,256,8,'个'],['pages','KV池页数',2,64,1,'页']]){
+      const x=controls[k]=range(l,name,lo,hi,config[k],step,unit);grid.append(x.parentNode);
+      x.oninput=()=>{if(!syncing){config[k]=+x.value;refresh(1)}};
+    }
+    note(grid,'S1、S2同时出发，其后每隔指定时间来一条。每页16个位置。');
+  }else{
+    controls.pages=range(l,'可用页',8,20,9,1,'页');
+    controls.pages.oninput=()=>{config.pages=+controls.pages.value;refresh(9)};
+  }
+  const score=view(l),progress=range(l,'查看轮次',1,20,1,1,'轮'),stop=player(l,progress,780,1);
+  const buttons=work(l).lastElementChild;
+  const jump=n=>{stop();progress.value=n;changed(progress)};
+  add(buttons,'button','退一轮').onclick=()=>jump(+progress.value-1);
+  add(buttons,'button','到末轮').onclick=()=>jump(r.frames.length);
+  if(full)add(buttons,'button','跳到抢占').onclick=()=>{
+    const i=r.frames.findIndex(f=>f.ejected.length);if(i<0)show(l,'这组没有发生抢占。试试9页抢占。');else jump(i+1);
+  };
+  const tape=view(l),detail=view(l);
+  let summary,compare,syncing=false;
+  if(full){
+    const details=add(work(l),'details');details.open=true;
+    add(details,'summary','逐条成绩 · 时间均为毫秒');
+    summary=add(details,'div');
+    const line=add(work(l),'div','','options');
+    add(line,'button','保存当前对照').onclick=()=>{ref=r;compareRuns()};
+    add(line,'button','清除对照').onclick=()=>{ref=null;compareRuns()};
+    compare=view(l);
+  }
+  function compareRuns(){
+    compare.replaceChildren();
+    if(!ref){note(compare,'保存一组结果，下一次调参时可以看到变化。只保留在当前页面。');return}
+    const diff=['n','gap','len','slots','budget','chunk','pages','wave','policy'].map((k,i)=>{
+      const label=['请求数','间隔','长文','名额','预算','分块','页数','固定批次','规则'][i];
+      const fmt=v=>({fifo:'先到',short:'短优先',age:'等满优先',true:'是',false:'否'}[v]||String(v));
+      return ref.c[k]===r.c[k]?'':label+' '+fmt(ref.c[k])+' → '+fmt(r.c[k]);
+    }).filter(Boolean);
+    note(compare,diff.length?diff.join('　'):'已保存当前设置。拖动参数进行对照。');
+    const line=(name,x)=>[name,x.pass+'/'+x.rows.length,x.ttft,x.worst,x.preempt,x.replay];
+    report(compare,[['组别','达标','首P95','最长','抢占','重算'],line('保存',ref),line('当前',r)]);
+    if(['n','gap','len'].some(k=>ref.c[k]!==r.c[k]))note(compare,'输入或到达时间也变了。请把这次当作压力测试。','hint');
+  }
+  function apply(n){
+    syncing=true;
+    for(const [k,x] of Object.entries(controls)){x.value=config[k];changed(x)}
+    selects.forEach(fn=>fn());syncing=false;refresh(n);
+  }
+  function refresh(n){
+    stop();r=sim(config);progress.max=r.frames.length;score.replaceChildren();tape.replaceChildren();
+    if(full){
+      stats(score,[['全批达标',r.pass+'/'+r.rows.length],['首字P95',ms(r.ttft)],['间隔P95',ms(r.itl)],['最久停顿',ms(r.worst)],['最高占页',r.peak],['抢占 / 重算',r.preempt+' / '+r.replay]]);
+      note(score,'从0到'+r.now+'毫秒　·　首字 ≤ 24　·　每次间隔 ≤ 6　·　拒绝 '+r.fail+' 条');
+      summary.replaceChildren();
+      report(summary,[['编号','等入场','首字','最长','重算','结果'],...r.rows.map(x=>[x.id,x.wait??'—',x.ttft??'—',x.maxGap??'—',x.rework,x.refused?'拒':x.ttft<=24&&x.maxGap<=6?'过':'迟'])]);
+      compareRuns();
+    }
+    if(r.fail)note(score,'放不下的请求已计入未达标。L独占也需要'+RoundLab.blocks(config.len+3)+'页。','hint');
+    move=chart(tape,r,full?null:'S3',jump);
+    note(tape,'竖线表示本轮结束。浅色为后续安排，重算色标出含重复工作的整轮。');
+    jump(Math.min(n,r.frames.length));
+  }
+  progress.oninput=()=>{
+    const n=+progress.value,f=r.frames[n-1];move(f.t);frame(detail,r,n);
+    const s3=r.rows.find(x=>x.id==='S3');
+    show(l,full?'第'+n+' / '+r.frames.length+'轮。'+(f.ejected.length?'有请求因缺页撤回。':f.waiting.length?'检查谁还在等，与下一轮对照。':'轮初没有请求落选。'):
+       'S3的输出时刻为'+s3.emits.join('、')+'毫秒。整批抢占'+r.preempt+'次，重复计算'+r.replay+'个位置。');
+  };
+  refresh(full?1:9);
+}
+replay(lab(7),false);replay(lab(8),true);
+{
+ const l=lab(9),count=range(l,'请求总数',4,32,12,1,'条'),box=view(l);
+ listen([count],()=>{
+   const all=['fifo','short','age'].map(policy=>sim({n:+count.value,slots:2,policy}));
+   box.replaceChildren();
+   const names=['先到先服务','短输入优先','等满优先'];
+   const max=Math.max(...all.map(r=>r.rows[2].ttft));
+   all.forEach((r,i)=>{
+     const a=r.rows[2],short=r.rows.filter(x=>x.id!=='L').map(x=>x.ttft);
+     note(box,names[i]+'　L首字 '+ms(a.ttft)+'　·　短输入首字中位 '+ms(RoundLab.tail(short,.5)));
+     strip(box,[['wt',a.wait],['pf',a.ttft-a.wait]],max)
+   });
+   show(l,'黄色是入场前等待，绿色是入场后到首字的时间。L按短输入优先要等'+all[1].rows[2].wait+'毫秒才开工，等满优先时等'+all[2].rows[2].wait+'毫秒。');
+ });
+}
+{
+ const l=lab(10);let state='new',mix='off';
+ choices(l,[['new','L刚到'],['old','L已在运行队首']],'new',v=>{state=v;draw()});
+ choices(l,[['off','混批关闭'],['on','允许混批'],['log','开启且取对数概率']],'off',v=>{mix=v;draw()});
+ const box=view(l);
+ function draw(){
+   box.replaceChildren();const fresh=state==='new';
+   rows(box,[['前提','L至少差64个位置。两位老用户各差1个。只看这三条，KV充足。'],
+     ['vLLM',fresh?'运行队列S1、S2先推进。调度预算64，还可给L最多62个。':'若L在运行队首先拿满64且没有额外截断，后两位本轮可能拿不到。'],
+     ['SGLang',(fresh?'尝试组新预填充批。':'继续处理尚未完成的分块。')+(mix==='on'?'若其余条件也通过，尝试并入解码。':mix==='off'?'即使输入能分块，这一路也不开混批。':'返回对数概率会阻止这里的混批。')]]);
+   show(l,'第一排切换L的状态，第二排只改变SGLang的条件。两边都需要再查真实批次。');
+ }draw();
+}
+{
+ const l=lab(11);let pick=0;
+ const num=range(l,'峰值占页',1,64,15,1,'页'),box=view(l),grid=add(box,'div','','matrix');
+ const ids=['A1','A2','A3','A4','H1','H2','H3','H4'];
+ const btns=ids.map((id,i)=>{const b=add(grid,'button',id);b.onclick=()=>{pick=i;draw()};return b});
+ const details=add(box,'div');
+ function draw(){
+   const start=pick%4*2,gpu=pick<4?'A100':'H200';
+   btns.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===pick));b.className=i===pick?'filled':''});
+   details.replaceChildren();stats(details,[['两卡编号',start+'、'+(start+1)],['每卡 MiB',+num.value*2.5],['两卡 MiB',+num.value*5]]);
+   show(l,ids[pick]+'在8卡'+gpu+'上，两张卡分担同一批。逻辑占页不翻倍。仅计该模型形状下的KV净荷。');
+ }listen([num],draw);
+}
+{
+ const l=lab(12),opts={replicas:8,interval:0,hot:true,chunk:256};let pick=1;
+ for(const [k,items] of [['replicas',[[8,'两机八份'],[4,'单机四份']]],['hot',[[true,'全热'],[false,'不复用']]],['interval',[[0,'同时来'],[10,'每10毫秒']]],['chunk',[[128,'分块128'],[256,'分块256'],[512,'分块512']]]]){
+   choices(l,items.map(([v,name])=>[String(v),name]),String(opts[k]),key=>{opts[k]=items.find(x=>String(x[0])===key)[0];draw()});
+ }
+ const box=view(l),grid=add(work(l),'div','','matrix');
+ const cells=Array.from({length:32},(_,i)=>{const b=add(grid,'button',String(i+1));b.onclick=()=>{pick=i+1;draw()};return b});
+ function draw(){
+   const r=RoundLab.burst(opts);box.replaceChildren();
+   stats(box,[['达标',r.pass+'/32'],['首字P95',ms(r.ttft)],['最长间隔',ms(r.worst)]]);
+   note(box,'最后完成时刻 '+ms(r.now)+'　·　深绿达标　浅黄迟到');
+   r.rows.forEach(x=>{const i=Number(x.id.slice(1)),b=cells[i-1],ok=x.ttft<=320&&x.maxGap<=36;
+     b.setAttribute('aria-pressed',String(i===pick));b.className=ok?'filled':'pending';
+     b.setAttribute('aria-label',x.id+(ok?'达标':'超时'));b.title=x.id+' 等首字'+ms(x.ttft);
+   });
+   const x=r.rows.find(x=>x.id==='R'+pick);
+   show(l,x.id+'分给第'+((pick-1)%opts.replicas+1)+'份，'+x.at+'毫秒到达，等首字'+ms(x.ttft)+'，最久停顿'+ms(x.maxGap)+'，第'+x.done+'毫秒答完。');
+ }draw();
+}
+})();
+
+for(const quiz of document.querySelectorAll('.quiz')){
+  const buttons=quiz.querySelectorAll('button'),msg=quiz.querySelector('p');
+  buttons.forEach((button,i)=>button.onclick=()=>{
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===button)));
+    const ok=i===Number(quiz.dataset.correct);
+    msg.classList.toggle('good',ok);
+    msg.querySelector('strong').textContent=ok?'答对了。':'再想一步。';
+    msg.hidden=false;
+  });
+}
+for(const pre of document.querySelectorAll('pre')){
+  const btn=document.createElement('button');
+  btn.textContent='复制代码';btn.className='copy';pre.before(btn);
+  btn.onclick=async()=>{
+    try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='已复制'}
+    catch{
+      const range=document.createRange();range.selectNodeContents(pre);
+      const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+      btn.textContent='已选中，请按系统快捷键复制';
+    }
+  };
+}
+const chapters=[...document.querySelectorAll('article')],links=[...document.querySelectorAll('nav a')];
+function mark(){
+  const n=Math.max(0,chapters.filter(el=>el.getBoundingClientRect().top<=window.innerHeight*.27).length-1);
+  links.forEach((a,i)=>{
+    if(i===n&&!a.hasAttribute('aria-current')){
+      a.setAttribute('aria-current','location');
+      const nav=a.parentNode;
+      if(nav.scrollHeight>nav.clientHeight)nav.scrollTop=Math.max(0,a.offsetTop-nav.clientHeight/2);
+      if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,a.offsetLeft-nav.clientWidth/2);
+    }
+    if(i!==n)a.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('resize',mark);
+mark();
+
+</script></body></html>
