@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专题07｜从一次推理服务优化学习KV Cache与前缀缓存</title>
+<style>
+:root{--ink:#132f32;--sub:#4a6263;--sea:#00665e;--sun:#f0b965;--line:#d3dfd9;--paper:#faf9f4}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{font:17px/1.93 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#89b4a7}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,input:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #c27623;outline-offset:3px}
+.wrap{width:min(1240px,94%);margin:auto}
+header{display:flex;align-items:center;gap:20px;justify-content:space-between;min-height:68px;font-size:14px}
+header a,nav a,.next a,.quick a{text-decoration:none}
+header b{font:700 18px/1.3 system-ui;letter-spacing:.04em}
+header span{font-weight:500;font-size:14px;border-left:1px solid var(--line);padding-left:16px;margin-left:16px}
+header div{display:flex;gap:21px;flex-wrap:wrap}
+.hero{border-radius:14px;background:#133d3e;color:#fbfcf9;display:grid;grid-template-columns:1.45fr 1fr;gap:48px;padding:38px 46px 40px}
+.hero small{font:600 13px/1.3 system-ui;letter-spacing:.1em;color:#a6dbcb}
+h1,h2,h3{line-height:1.4;text-wrap:pretty}
+h1{font-size:clamp(32px,3.3vw,50px);margin:14px 0 21px;font-weight:760;letter-spacing:-.035em}
+h1 span{color:#ffcd7b}
+.hero p{margin:10px 0 0;font-size:16px;line-height:1.85;color:#e5f2ee}
+.hero strong{color:#fff}
+.quick{display:grid;grid-template-columns:1fr 1fr;align-content:center;column-gap:16px}
+.quick b{grid-column:1/-1;color:#afdbd2;margin-bottom:5px;font-weight:550;font-size:14px}
+.quick a{display:flex;align-items:center;justify-content:space-between;gap:4px;color:white;font-size:14px;border-bottom:1px solid #437065;padding:11px 0}
+.quick a:hover,.quick small{color:#ffcd7b}
+.quick small{white-space:nowrap;font-size:12px;letter-spacing:0}
+.layout{display:grid;grid-template-columns:194px minmax(0,1fr);gap:34px;align-items:start;margin-top:30px}
+nav{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;display:grid;gap:3px;font-size:15px;padding:6px 0}
+nav a{display:block;border-radius:6px;padding:6px 13px;color:var(--sub);font-weight:500}
+nav a:first-child,nav a:last-child{font-weight:700;color:var(--ink)}
+nav small{font:13px monospace;color:#618278;margin-right:7px}
+nav a[aria-current],nav a:hover{background:#dceee6;color:#004e44}
+main{min-width:0}
+article{background:white;border:1px solid var(--line);border-radius:12px;padding:35px clamp(22px,4vw,60px);margin-bottom:28px;overflow-wrap:anywhere}
+h2{font-size:clamp(24px,2.35vw,33px);letter-spacing:-.025em;margin:0 0 22px}
+h3{font-size:21px;margin:36px 0 12px}
+p{margin:17px 0}
+code{font: .89em/1.6 "SFMono-Regular",Consolas,monospace;color:#075e60;background:#ecf5f2;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#122f36;color:#e8fff6;border-radius:8px;padding:19px 23px;font-size:15px;line-height:1.7}
+pre code{color:inherit;background:transparent;padding:0;font-size:inherit}
+.gridbox{max-width:100%;overflow:auto;margin:22px 0;border:1px solid var(--line);border-radius:8px}
+table{border-spacing:0;table-layout:fixed;width:100%;font-size:15px;line-height:1.7}
+td,th{text-align:left;vertical-align:top;padding:13px 15px}
+th{background:#e7f2ed;color:#12483e;font-weight:650}
+td{border-top:1px solid #e0e8e3}
+td:first-child{font-weight:600}
+tr:nth-child(even){background:#fafbf9}
+figure{text-align:center;margin:26px 0 16px}
+img{max-width:100%;height:auto;max-height:460px;object-fit:contain}
+.caption{text-align:center;font-size:14px;color:var(--sub);margin:7px auto}
+.tree{position:relative;margin:30px auto;background:#f7f9f5;border-radius:10px;padding:23px 16px;text-align:center;font-size:15px;line-height:1.5}
+.root{display:inline-block;padding:9px 23px;background:#124846;color:white;border-radius:7px;font-weight:bold;position:relative}
+.arms{display:flex;margin-top:30px}
+.branch{flex:1;position:relative;padding:0 7px;--arm:#036c61;--fill:#d9eee7}
+.branch:nth-child(2){--arm:#805511;--fill:#fbebc6}
+.branch:nth-child(3){--arm:#2c5794;--fill:#e2ebfa}
+.branch:nth-child(4){--arm:#87463d;--fill:#f6e3dd}
+.branch b{display:block;padding:8px 3px;color:var(--arm);background:var(--fill);border-radius:5px}
+.root:after,.branch:before,.branch:after{content:"";position:absolute;left:50%;height:15px;border-left:1px solid #8caaa2;top:100%}
+.branch:before{top:-15px}
+.branch:after{height:0;top:-15px;left:0;right:0;border-top:1px solid #8caaa2}
+.branch:first-child:after{left:50%}
+.branch:last-child:after{right:50%}
+.tips{position:relative;border-left:1px solid var(--arm);margin-left:6px;text-align:left}
+.tip{position:relative;padding:13px 0 0 13px}
+.tip:before{content:"";position:absolute;top:24px;left:0;width:9px;border-top:1px solid var(--arm)}
+.tip:last-child:after{content:"";position:absolute;top:25px;bottom:0;left:-1px;border-left:1px solid #f7f9f5}
+.tip span{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+.tip a{display:block;text-decoration:none}
+.tip strong{color:var(--arm)}
+.tip a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.lab{border-radius:8px;padding:22px 25px;background:#f8f3e6;border-left:4px solid #cc892f;margin:28px 0 18px}
+.lab h3{font-size:19px;margin:0}
+.lab p{font-size:16px;margin:8px 0}
+.lab label{display:block;font-size:15px}
+.lab b{font-size:24px;color:#965507;font-variant-numeric:tabular-nums}
+input{display:block;accent-color:#00655a;width:100%;margin:9px auto 18px}
+.options{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+button{background:white;color:#244b47;border:1px solid #8ea69f;border-radius:6px;font-weight:600;line-height:1.6;font-family:inherit;font-size:15px;padding:9px 17px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:#135652}
+output:not(:empty){display:block;margin-top:16px;border-top:1px solid #d2cabc;padding:12px 0 0;font-size:16px;font-weight:620}
+.next,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;font-weight:600}
+footer{padding:8px 0 38px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr;gap:20px}.quick{grid-template-columns:repeat(4,1fr);gap:0 22px}.layout{grid-template-columns:150px minmax(0,1fr);gap:17px}article{padding:26px}.tree{padding:18px 8px}.branch{padding:0 4px}}
+@media(max-width:850px){.layout{display:block;margin-top:10px}nav{position:static;display:flex;overflow:auto;white-space:nowrap;margin-bottom:5px;font-size:14px}nav a{padding:5px 8px}.quick{grid-template-columns:repeat(2,1fr)}.hero{padding:28px}header span{display:none}}
+@media(max-width:660px){body{font-size:16px}.wrap{width:95%}header{font-size:13px;gap:9px}header b{font-size:16px}header div{gap:13px}.hero{padding:21px 17px}.hero p{font-size:15px}h1{font-size:30px}.hero small{font-size:12px}.quick{gap:0 12px}.quick a{font-size:13px}.quick small{font-size:11px}article{padding:23px 15px}h2{font-size:24px}h3{font-size:19px}.tree{padding:16px 11px;text-align:left}.arms{display:block;margin:0 0 0 10px;padding:12px 0 0 15px;border-left:1px solid #9bad9e}.root:after,.branch:after{display:none}.branch{padding:0 0 12px}.branch:before{top:17px;left:-15px;width:15px;height:0;border-top:1px solid #9bad9e}.branch b{padding:6px 11px}.tips{display:flex;margin:0;border:none;gap:12px}.tip{flex:1;padding:8px 1px}.tip:before,.tip:after{display:none}.gridbox{border:none}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}td{padding:9px 12px}td:first-child{background:#e7f2ed;border-top:none}td[data-label]:not(:first-child):before{content:attr(data-label);display:block;color:#527572;font-size:12px;font-weight:600;margin-bottom:2px}pre{font-size:13px;padding:14px}.lab{padding:17px}}
+@media print{.layout{display:block}.hero{color:var(--ink);display:block;padding:0}.hero *{color:inherit!important}nav,.quick,.next,.options,input{display:none}article{padding:0;border:none}table,figure,.tree,.lab{break-inside:avoid}}
+.zoom{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.zoom button{font-size:14px;padding:7px 16px}.picture{overflow:auto;max-height:76vh;overscroll-behavior:contain}
+.picture img{display:block;cursor:zoom-in;margin:auto}.picture.open img{cursor:zoom-out;max-width:1800px;max-height:none}
+.lab .scale{font-size:14px;font-weight:600;line-height:1.6;color:var(--sub);margin-top:18px}
+.pair{display:grid;grid-template-columns:7em 1fr 3em;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.pair strong{text-align:right}.pair meter{width:100%;height:22px;min-width:0;accent-color:#00665e}
+.pair meter::-webkit-meter-optimum-value{background:#00665e}.pair:last-child meter::-webkit-meter-optimum-value{background:#a45b20}
+@media(max-width:660px){.pair{font-size:13px;grid-template-columns:6em 1fr 2.5em}.tips{flex-wrap:wrap}.tip{flex:1 1 40%}.lab button{padding:10px 14px}}
+/* 专题07的词元、页表与回收演示。小屏从320像素核对。 */
+.cp-frame,.cp-picker{
+  --cp-ink:#0d3440;--cp-green:#096b62;--cp-gold:#ffda8a;--cp-coral:#ffd6bc;
+  --cp-ink-orange:#813811;--cp-rule:#c8dad8;--cp-light:#e3efee;
+  color:var(--cp-ink);font-size:15px;line-height:1.57;min-width:0;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+.cp-frame *,.cp-picker *{box-sizing:border-box;min-width:0}
+.cp-title{margin:14px 0 8px;font-weight:700;line-height:1.55}
+.cp-frame>.cp-title:first-child{margin-top:0}
+.cp-label,.cp-note{font-size:14px;font-weight:500;color:#375c62}
+.cp-note{margin:6px 0 12px}
+.cp-frame .cp-note:last-child{margin-bottom:0}
+.cp-yes{color:var(--cp-green)}.cp-no{color:var(--cp-ink-orange)}
+.cp-key{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.cp-key>span{display:inline-flex;gap:6px;align-items:center}
+.cp-key i{display:inline-block;width:13px;height:13px;border:1px solid #15363c37;border-radius:3px}
+.cp-strip,.cp-stages,.cp-matrix,.cp-facts,.cp-mapping,.cp-pool,.cp-picker,.cp-chain{display:grid;gap:5px}
+.cp-strip{grid-template-columns:repeat(var(--cp-n),minmax(0,1fr));width:100%}
+.cp-tile,.cp-matrix>span:not(.cp-label){
+  display:grid;place-items:center;line-height:1.15;min-height:32px;font-size:15px;
+  border-radius:4px;font-weight:700;overflow-wrap:normal
+}
+.cp-hit{background:var(--cp-green);color:white}
+.cp-write{background:var(--cp-gold);color:#533412;box-shadow:inset 0 0 0 1px #d19d41}
+.cp-miss{background:var(--cp-coral);color:var(--cp-ink-orange)}
+.cp-plain{background:white;color:var(--cp-ink);border:1px solid var(--cp-rule)}
+.cp-void{background:var(--cp-light);color:#527679}
+.cp-index{background:transparent;color:#395963}
+.cp-stages{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+.cp-stages span{padding:8px 1px;text-align:center;line-height:1.4;background:var(--cp-light);font-weight:600;font-size:14px;border-radius:4px}
+.cp-stages .cp-on{background:var(--cp-ink);color:#fff}
+.cp-stages .cp-done{color:#075449;background:#d3e9e2}
+.cp-matrix{grid-template-columns:2.8em repeat(12,minmax(0,1fr));align-items:center}
+.cp-matrix .cp-index{min-height:22px!important}
+.cp-matrix>.cp-label{text-align:center}
+.cp-matrix>span:not(.cp-label){font-size:14px}
+.cp-sample,.cp-waiting,.cp-pair{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.cp-sample,.cp-waiting{background:#fff;border:1px solid var(--cp-rule);border-radius:6px;padding:10px 12px;margin-top:13px}
+.cp-sample strong,.cp-waiting span{color:#086358}
+.cp-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:17px}
+.cp-fact strong,.cp-fact span{display:block}
+.cp-fact strong{font-size:23px;line-height:1.4;color:#0b514a}
+.cp-budget{margin:16px 0 10px}
+.cp-track{height:23px;position:relative;display:flex;background:#dfeae9;border-radius:4px;overflow:hidden;margin-top:6px}
+.cp-track>span{height:100%;flex:none}
+.cp-private{background:#708caa}
+.cp-excess .cp-note{color:var(--cp-ink-orange)}
+.cp-over,.cp-excess .cp-track::after{background:repeating-linear-gradient(130deg,#ffdfbe 0 3px,#ad471d 3px 6px)}
+.cp-excess .cp-track::after{position:absolute;content:"";right:0;top:0;bottom:0;width:12px}
+.cp-budget .cp-pair span{font-size:14px;font-weight:600}
+.cp-mapping{grid-template-columns:4em repeat(4,minmax(0,1fr));align-items:center}
+.cp-pages{display:grid;gap:4px}
+.cp-page{display:grid;grid-template-columns:3em minmax(0,1fr) 3.6em;align-items:center;gap:6px;padding:5px 9px;border-radius:6px;border:1px solid transparent}
+.cp-page .cp-label:last-child{text-align:right}
+.cp-focused{border-color:#c8953e;background:#fff8e6}
+.cp-picker{grid-template-columns:repeat(12,minmax(0,1fr));margin-top:10px}
+.lab .cp-picker button{padding:8px 0;font-size:15px}
+.lab .cp-picker button[aria-pressed=true]{background:var(--cp-gold);color:#533412;border-color:#ae7818}
+.cp-chain{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.cp-link{position:relative;padding:10px;background:#e2eeec;border-radius:6px;text-align:center}
+.cp-link+.cp-link:before{content:"→";position:absolute;top:49%;left:-17px;width:17px;line-height:1.1;font-weight:700}
+.cp-link .cp-strip{gap:3px;margin:5px 0 8px}
+.cp-link .cp-tile{font-size:14px;min-height:30px}
+.cp-link strong,.cp-why{display:block}.cp-why{font-size:14px}
+.cp-tree{padding:10px;border-radius:6px;background:#e4eeec}
+.cp-stem,.cp-compared,.cp-branch{text-align:center}
+.cp-stem .cp-strip,.cp-branch .cp-strip,.cp-compared .cp-strip{margin:5px auto 0}
+.cp-branch .cp-strip{max-width:180px}.cp-branch .cp-strip:has(>:only-child){max-width:48px}
+.cp-single,.cp-fork{position:relative;display:grid;gap:12px;padding-top:22px}
+.cp-fork{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cp-single::before,.cp-fork::before,.cp-fork::after{
+  position:absolute;content:"";top:0;left:50%;height:22px;width:1.5px;background:#689891
+}
+.cp-fork::before{height:12px}.cp-fork::after{top:12px;height:10px;left:calc(25% - 3px);width:calc(50% + 6px);background:transparent;border:solid #689891;border-width:2px 2px 0;box-sizing:border-box}
+.cp-pool{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cp-pool-cell{padding:9px;border:1px solid var(--cp-rule);border-radius:5px;background:white}
+.cp-pool-cell .cp-strip{margin-top:6px}
+.cp-pool-cell .cp-label{font-size:13px}
+.cp-target{background:#fff2e5;border-color:#bd6634}
+@media(max-width:1080px){
+  .cp-pool{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cp-picker{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .cp-link{padding:8px 5px}
+}
+@media(max-width:660px){
+  .cp-title{font-size:14px}.cp-note,.cp-label,.cp-why{font-size:13px}
+  .cp-key{gap:5px 9px;font-size:12px}.cp-key i{width:11px;height:11px}
+  .cp-strip,.cp-matrix{gap:3px}
+  .cp-stages span{font-size:12px}
+  .cp-fact strong{font-size:20px}
+  .cp-page{grid-template-columns:2.4em minmax(0,1fr) 3em;padding:4px;gap:4px}
+  .cp-sample,.cp-waiting{padding:9px;font-size:14px}
+  .cp-pool-cell{padding:6px}
+  .cp-chain{gap:12px}.cp-link+.cp-link:before{left:-12px;width:12px;font-size:12px}
+  .cp-chain .cp-tile{font-size:12px;min-height:26px}
+  .cp-chain .cp-strip{gap:2px}
+  .cp-tree{padding:6px}
+}
+@media(max-width:470px){
+  .cp-frame .cp-tile,.cp-matrix>span:not(.cp-label){font-size:12px}
+  .cp-matrix{grid-template-columns:25px repeat(12,minmax(0,1fr));gap:2px}
+  .cp-matrix .cp-label{font-size:12px}
+  .cp-facts{gap:3px}
+  .cp-facts .cp-label{font-size:12px}
+  .cp-fact strong{font-size:18px}
+  .cp-sample{font-size:12px;padding:8px 4px;gap:2px}
+  .cp-sample .cp-label{font-size:12px}
+  .cp-frame .cp-strip{gap:2px}
+  .cp-chain{grid-template-columns:minmax(0,1fr);gap:4px}
+  .cp-link{display:grid;grid-template-columns:3.7em minmax(0,1fr) 3.7em;gap:3px;align-items:center;padding:6px}
+  .cp-link .cp-strip{margin:0}
+  .cp-link+.cp-link:before{display:none}
+  .cp-link .cp-label:nth-child(3){grid-column:1;grid-row:2}
+  .cp-link .cp-strip:nth-child(4){grid-column:2;grid-row:2}
+  .cp-link strong{font-size:13px}
+  .cp-link .cp-label,.cp-why{font-size:12px}
+  .cp-tree .cp-strip,.cp-pool-cell .cp-strip{gap:2px}
+  .cp-frame .cp-tree .cp-tile{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .cp-write,.cp-on,.cp-target,.cp-focused,.cp-branch,.cp-waiting span{animation:cp-appear .28s ease-out}
+  .cp-track>span{transition:width .22s ease-out}
+  @keyframes cp-appear{from{opacity:.3;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+}
+.hero{background:#0d3440}.scope{background:#143f48;border-color:#47717a}.hero h1 span{color:#ffd28b}
+.scope .first{margin-top:17px;padding-top:14px}.scope h3{flex-wrap:wrap}.scope .kv-dots{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:18px 0 9px}
+.kv-dots{display:grid;align-content:start;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+.kv-dots span{display:flex;justify-content:center;align-items:center;line-height:1.15;min-height:24px;border-radius:4px;font-variant-numeric:tabular-nums;font-size:12px;font-weight:650;animation:kv-arrive .26s ease}
+.kv-dots .good{background:#aae1cf;color:#0a3935}.kv-dots .late{background:#ffd0a1;color:#652810}
+.scope .kv-dots span{font-size:15px;min-height:33px}.scope small.key{font-size:13px;display:block;font-weight:500;letter-spacing:0;color:#e2eeeb}.scope .key i{display:inline-block;border-radius:3px;width:11px;height:11px;margin-right:6px}.scope .key i:last-child{margin-left:18px}
+@keyframes kv-arrive{from{opacity:.1;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.kv-host{display:block;color:#0c504a;margin:14px 0 4px;font-size:15px}.kv-track{display:grid;grid-template-columns:25px minmax(0,1fr) 38px;align-items:center;gap:6px;border-top:1px solid #cadadb;padding:5px 0;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}.kv-track b{text-align:right}
+.kv-pages{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}.kv-pages i{height:10px;border-radius:2px;transition:background-color .22s}.kv-pages .used{background:#137666}.kv-pages .new{background:#afcfca}.kv-pages .tail{background:#ccd4db}.kv-pages .diff{background:#e37732;outline:2px solid #9e451e}
+.kv-band{display:grid;grid-template-columns:5.1em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:14px 0;line-height:1.4;font-size:15px;font-variant-numeric:tabular-nums}.kv-band div{background:#d6e3e6;border-radius:4px;height:24px;overflow:hidden}.kv-band i{display:block;background:#157665;height:100%;animation:kv-grow .34s ease;transform-origin:left}.kv-band i.amber{background:#c97c2d}.kv-band b{text-align:right}
+@keyframes kv-grow{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+.kv-state{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px}.kv-state div{padding:12px;border-radius:6px;animation:kv-arrive .22s ease}.kv-state span,.kv-state b{display:block;font-size:15px}
+.kv-verdict{display:grid;grid-template-columns:1.4fr 1.2fr 1.2fr .7fr;gap:6px;padding:10px 0;align-items:center;border-top:1px solid #bbcfcc;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}.kv-verdict strong{text-align:center;border-radius:5px;padding:4px}.work .ok{background:#d3ede3;color:#115449}.work .warn{background:#fce4cf;color:#773510}
+@media(max-width:700px){.kv-state{grid-template-columns:1fr}.kv-state div{display:flex;gap:8px;justify-content:space-between;padding:8px}.kv-verdict{grid-template-columns:1fr 1fr;font-size:14px}.kv-verdict>*:nth-child(even){text-align:right}.kv-verdict strong{justify-self:end}.kv-dots{grid-template-columns:repeat(8,minmax(0,1fr))}.kv-band{grid-template-columns:4.1em minmax(0,1fr) 6.5em;font-size:13px;gap:4px}.kv-band div{height:18px}.scope .kv-dots{gap:3px}.scope .kv-dots span{font-size:13px;min-height:28px}.lab .numrow strong{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.scope .key i.good{background:#aae1cf}.scope .key i.late{background:#ffd0a1}
+.lab .work b{font-size:inherit;line-height:1.45;color:inherit}
+.lab .work b.kv-host{font-size:15px;color:#0c504a}
+.lab .work .kv-track b{font-size:13px;white-space:nowrap;color:#1b4a4b}
+.lab .work .kv-state b{font-size:15px}
+.lab .work .kv-band b{font-size:inherit;white-space:nowrap}
+.lab .work .kv-verdict b{font-size:inherit}
+@media (max-width:420px){.kv-track .kv-dots{grid-template-columns:repeat(6,minmax(0,1fr))}.kv-track{grid-template-columns:21px minmax(0,1fr) 35px}.kv-track .kv-dots span{min-height:21px}.kv-band{grid-template-columns:4.2em minmax(0,1fr) 6.6em}.kv-band .kv-span{min-width:4px}}
+[hidden]{display:none!important}:root{--ink:#182f42;--sea:#00645d;--night:#112d43;--blue:#27768a;--green:#027569;--amber:#c9831d;--orange:#bd6230;--mist:#e6f0f2;--paper:#f7f7f2;--line:#d4dedf}
+.hero{background:var(--night);grid-template-columns:1.23fr 1fr;gap:clamp(24px,3vw,46px);align-items:center;padding:40px clamp(24px,3.2vw,48px);overflow-wrap:anywhere}
+.hero h1{font-size:clamp(31px,3.2vw,46px);line-height:1.3;margin:16px 0 18px;letter-spacing:-.025em}
+.hero p{font-size:16px;line-height:1.78}.hero .start{display:inline-block;background:#f8c371;color:#102c40;font-weight:700;text-decoration:none;padding:9px 19px;border-radius:6px;margin-top:22px;font-size:16px}
+.hero .secondary{color:#f4fbfa;margin-left:19px;font-size:14px;white-space:nowrap}
+.scope{padding:23px 24px 20px;background:#173951;border:1px solid #4b6b7e;border-radius:10px;min-width:0;font-size:15px;color:#f5fafc}
+.scope h3{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 13px;font-size:16px}
+.scope h3 span{font-size:12px;color:#bad6dd;font-weight:500}
+.scope strong{color:#ffd289;font-weight:700;font-size:30px;font-variant-numeric:tabular-nums}
+.scope .first{display:flex;justify-content:space-between;align-items:center;padding:6px 0 0;border-top:1px solid #466479;gap:6px}
+.scope button{font-size:14px;line-height:1.4;border:1px solid #84afa9;color:#b9ecdf;background:transparent;padding:8px 12px}
+.scope button:hover,.scope button[aria-pressed=true]{background:#c6eee1;color:#122f43}
+.scope p{font-size:14px;color:#c7dbe3;line-height:1.65}
+nav a{padding-block:4px}article{scroll-margin-top:6px}
+pre{tab-size:4;overflow:auto;white-space:pre}
+.copy{margin-bottom:6px}
+.zoom{margin-top:26px}
+.picture img{width:auto;max-height:500px}.picture.open img{max-width:none}
+.lab{background:#f0f6f6;border:1px solid #c6dddc;border-top:4px solid var(--green);padding:24px 26px}
+.lab small{font-size:13px;color:#24665e;font-weight:700;letter-spacing:.09em}
+.lab h3{font-size:22px;margin-top:3px}
+.lab output{border-color:#b5d3ce;font-size:16px}
+.work{margin-top:17px}.lab input{min-height:23px;margin:6px 0 13px}
+.lab label{margin-top:16px;font-weight:600}.lab label span{float:right;color:#025c53;font-variant-numeric:tabular-nums}
+.lab .options{margin-block:15px;gap:8px}.lab button{padding:8px 14px}
+.lab button[aria-pressed=true]{color:white;background:#12554f}
+.work>div:not(.options){margin-top:18px}
+.quiz{margin:23px 0 27px;padding:14px 0 24px;border-bottom:1px solid var(--line)}
+.quiz h3{font-size:19px;margin:0}
+.quiz p{background:#fff4e1;padding:13px 16px;font-size:16px}.quiz p.good{background:#e4f3ed}.quiz strong{display:block}
+.lab .numrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.numrow span{font-size:14px;display:block;font-weight:500}
+.numrow strong{display:block;font-size:24px;line-height:1.3;font-variant-numeric:tabular-nums;color:#104d49}
+.lab .result{font-size:15px;color:#3c595c;line-height:1.66}
+.lab .gridbox{background:white;margin:18px 0 0}.lab .gridbox td,.lab .gridbox th{padding:10px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr;gap:21px}.scope{padding:20px 24px}.scope .first{justify-content:flex-start;gap:22px}.scope .axis,.scope .lane{grid-template-columns:5em minmax(0,1fr)}}
+@media(max-width:660px){.hero{padding:22px 16px}.hero h1{font-size:clamp(25px,7.1vw,32px)}.hero p{font-size:15px}.scope{padding:15px 13px}.scope h3{font-size:15px}.scope h3 span{font-size:11px}.scope .first{gap:8px;justify-content:space-between;flex-wrap:wrap}.scope strong{font-size:23px}.scope button{padding:7px 10px;font-size:13px}.scope .legend{gap:5px 10px}.scope .axis,.scope .lane{grid-template-columns:3.5em minmax(0,1fr);gap:5px}.scope p{font-size:13px}
+header div{gap:10px}header a:first-child{display:none}.tips{display:grid;grid-template-columns:1fr;gap:4px}.tips .tip a span{display:inline;margin-left:9px}.lab{padding:15px 12px}.lab h3{font-size:19px}.lab .options{gap:6px}.lab button,.quiz button{padding:8px 10px;font-size:14px}.lab label span{float:none;margin-left:7px}.lab .axis,.lab .lane{grid-template-columns:4.6em minmax(0,1fr);gap:5px;font-size:12px}.axis .scale span{font-size:11px}.strip .band{font-size:11px}.stages{grid-template-columns:repeat(2,1fr)}.numrow span{font-size:12px}.numrow strong{font-size:19px}.pair{font-size:12px;grid-template-columns:5.8em minmax(0,1fr) 6em}.lab .legend{font-size:12px;gap:5px 10px}.work{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.scope .band{transition:none}}
+@media print{pre{white-space:pre-wrap}.scope,.copy,.hero a{display:none}.quiz p[hidden]{display:block}.work,figure .zoom{display:none}}
+</style></head>
+<body id="top"><div class="wrap">
+<header><b>AI Infra<span>专题学习　/　07</span></b><div><a href="02-知识点/专题学习/07-从一次推理服务优化学习KV-Cache与前缀缓存.md">专题原稿</a><a href="AI-Infra全课程.html">全课程</a><a href="AI-Infra从零转岗学习指南.html">转岗指南</a></div></header>
+<section class="hero"><div><small>专题 07　 /　 12 课　·　4 小时 30 分　·　进阶选修</small>
+<h1>从一次推理服务优化<br><span>学习KV Cache与前缀缓存</span></h1><p>32位顾客接连来问售后问题，后台每次都要读同一本手册。让所有人都去找读过手册的副本，32条请求都命中了缓存，只有4条按时答完。把其中一些分给没读过手册的副本，反倒32条全都按时答完。时间省在了哪里？</p><p>用12课追踪一段手册，从显存里的一页读到两台八卡服务器上的8个副本。你会亲手改动词元、拆开树枝、保护正在使用的页，再回放同一批请求。数字来自离线模拟，两个框架的实现另对照源码。</p>
+<a class="start" href="#step-01">从第01课开始　→</a><a class="secondary" href="#route">查看总图</a></div>
+<div class="scope"><h3 id="mini-heading"><b id="mini-strategy">命中优先</b><span>32条合成请求 · 按发出顺序</span></h3>
+<div class="kv-dots" id="mini-trace"></div><small class="key"><i class="good"></i>按时答完<i class="late"></i>超过时限</small>
+<div class="first"><strong id="first" aria-live="polite">4 / 32 按时</strong><button id="mini-switch" aria-pressed="false">把排队算进去</button></div>
+<p id="mini-note">所有人都挤在了A1。</p></div></section>
+<div class="layout"><nav aria-label="专题阅读顺序"><a href="#route">总图与读法</a><a href="#step-01"><small>01</small>读写KV</a><a href="#step-02"><small>02</small>单卡预算</a><a href="#step-03"><small>03</small>分页寻址</a><a href="#step-04"><small>04</small>vLLM查块</a><a href="#step-05"><small>05</small>SGLang分叉</a><a href="#step-06"><small>06</small>淘汰与保护</a><a href="#step-07"><small>07</small>输入变化</a><a href="#step-08"><small>08</small>命中率</a><a href="#step-09"><small>09</small>副本选择</a><a href="#step-10"><small>10</small>通告失效</a><a href="#step-11"><small>11</small>八副本回放</a><a href="#step-12"><small>12</small>上线复核</a><a href="#review">复盘与面试</a></nav><main><article id="route"><h2>从哪里开始</h2>
+<div class="tree" role="group" aria-label="读过的手册怎样省下时间"><div class="root">读过的手册怎样省下时间</div><div class="arms"><div class="branch"><b>先把手册放进显存</b><div class="tips"><div class="tip"><a href="#step-01"><strong>01 一次生成</strong><span>读前文和写新位置</span></a></div><div class="tip"><a href="#step-02"><strong>02 一张卡</strong><span>逐层算到整张卡</span></a></div><div class="tip"><a href="#step-03"><strong>03 一张块表</strong><span>找到每个词元住在哪</span></a></div></div></div><div class="branch"><b>两个引擎找旧数据</b><div class="tips"><div class="tip"><a href="#step-04"><strong>04 vLLM</strong><span>整块能用到哪一页</span></a></div><div class="tip"><a href="#step-05"><strong>05 SGLang</strong><span>树枝在何处分开</span></a></div><div class="tip"><a href="#step-06"><strong>06 缓存满了</strong><span>空闲和受保护有何区别</span></a></div></div></div><div class="branch"><b>为什么命中了还慢</b><div class="tips"><div class="tip"><a href="#step-07"><strong>07 改一个词元</strong><span>看相同前缀停在哪里</span></a></div><div class="tip"><a href="#step-08"><strong>08 统计命中</strong><span>比较请求数和词元数</span></a></div><div class="tip"><a href="#step-09"><strong>09 选择副本</strong><span>算排多久才值得等</span></a></div></div></div><div class="branch"><b>把服务接到两台机器上</b><div class="tips"><div class="tip"><a href="#step-10"><strong>10 缓存位置变了</strong><span>识别过期记录与重启</span></a></div><div class="tip"><a href="#step-11"><strong>11 重放同一批请求</strong><span>逐条复算八个副本</span></a></div><div class="tip"><a href="#step-12"><strong>12 决定是否保留</strong><span>守住质量和用户时限</span></a></div></div></div></div></div>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>今天有多少时间</th><th>读法</th><th>读完留下什么</th></tr></thead><tbody><tr><td data-label="今天有多少时间">55分钟</td><td data-label="读法">第01～03课。先读<a href="02-知识点/专题学习/06-从一次推理性能优化学习Profiling.md">专题06第01课</a>，能分清排队和执行就够了</td><td data-label="读完留下什么">算出一份输入每卡要多少显存，指出第10个位置在哪一块</td></tr><tr><td data-label="今天有多少时间">再用70分钟</td><td data-label="读法">第04～06课。拿12个编号，分别走一遍块表和树</td><td data-label="读完留下什么">在第11个位置改一个编号，解释为何整页只能复用8个</td></tr><tr><td data-label="今天有多少时间">再用65分钟</td><td data-label="读法">第07～09课。把短例子换成4096个词元的手册问答</td><td data-label="读完留下什么">用两种口径算命中率，再找出该换副本的时刻</td></tr><tr><td data-label="今天有多少时间">再用80分钟</td><td data-label="读法">第10～12课。跟着一条过期记录走，再回放32条请求</td><td data-label="读完留下什么">交一张按时交付表，说明什么条件下要退回旧策略</td></tr></tbody></table></div>
+<p>进阶选修，共270分钟。每课末尾的互动和随堂题是主练习，读源码和在已分配的测试环境复核是选做。没有GPU也可以做完整套题。后六课中的每组独立小题都会重新说明初始状态。</p>
+<p>本专题先限定为因果解码、全注意力、单一模型版本、同一共享权限范围的文本请求，只考虑各副本本地显存。第04～06课看vLLM v0.35.0和SGLang v1.0.0指定路径。用4个词元一页来演算，不代表默认参数。混合注意力、滑动窗口、多模态和外部缓存都要重新核对能复用哪些层、哪段历史。</p>
+<div class="next"><a href="#top">回到开头</a><a href="#step-01">下一步 · 读写KV →</a></div></article>
+<article id="step-01"><h2>01 同一本手册读过一次，第二次还要从头读吗</h2>
+<p>做一个客服助手。第一位顾客问“拆封后能退吗”，第二位问“退货运费谁出”。后台每次都把同一份售后手册放在问题前面。要是你写的是普通接口，可能会先查缓存里有没有这条问题的答案。两人问的事情不一样，直接返回上一个答案会答非所问。</p>
+<p>但有一段工作确实重复了。把聊天模板、手册、问题和相关资料拼好，经过分词器，每次都得到4096个词元。词元是模型实际处理的单位，一个汉字可能被拆开，几个字也可能合在一起。在这份合成样本里，两条输入从头数，前3072个词元的编号完全一样，从第3073个才开始不同。</p>
+<p><strong>能不能保留上一次读手册时算出来的数据，让第二个问题接着用？</strong> 先把一次生成放慢，看这份数据是怎样写进去的。</p>
+<h3>模型在每个位置留下了什么</h3>
+<p>假设读到“运费”时，模型需要把它和前面讲“退货”的条款联系起来。看一层注意力，当前位置会算出一组查询向量Q，历史位置各有一组键向量K和值向量V。对一个查询头来说，Q和各位置的K做点积，经过缩放、屏蔽和归一化，得到各位置的权重。用这些权重对对应的V做加权求和，当前位置就能用到前文的信息。</p>
+<p>拿两个位置算一下。假设归一化后的权重是0.8和0.2，两个值向量分别是<code>[3, 0]</code>和<code>[0, 5]</code>，加权结果就是<code>[2.4, 1]</code>。换个问题，新的Q可能让权重变成0.1和0.9，结果就变成<code>[0.3, 4.5]</code>。同一组K和V能为不同问题服务。真正的模型还有许多头和许多层，每层会留下自己的K和V。想看权重怎么算，回到<a href="02-知识点/K05.md">K05的因果注意力练习</a>。</p>
+<p>这也解释了为什么通常只留KV。下一步有自己的Q，要用它和历史的K重新计算相关性，再读历史的V。旧位置的Q已经完成了当时那次查询。把各层的K和V按序存起来，便是KV Cache。</p>
+<h3>从第一个输出倒推一次前向</h3>
+<p>先看没有历史缓存的一次请求。普通因果解码模型在一个位置上只能看到自己和前面的内容。虽然第4096个位置要看前面的手册，但输入的4096个编号在一开始就全知道了。模型可以在每层并行处理多个输入位置，用掩码挡住未来。这一步叫预填充（Prefill）。即使调度器把长输入分成几批，仍然在做预填充。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/key-value-caching_.png" alt="从读入提示到逐步生成时缓存的变化" width="619" height="424" loading="lazy"></div></figure>
+<p class="caption">图1 · NVIDIA技术博客原图 · 从读入提示到逐步生成时缓存的变化　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/key-value-caching_.png">看原图</a> · <a href="https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/">出处</a></p>
+<p>先看图上半部。四个位置各有一行查询，键矩阵转置后每个位置对应一列。下半部只新算一行查询，紫色的四份K和V能从缓存取回，蓝色的一份来自新位置。图里省略了缩放、掩码和归一化。它画的是一层里的数据形状，下面把同一过程放回完整模型。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>这一步已知什么</th><th>这一步要做什么</th><th>结束时已有的KV位置</th></tr></thead><tbody><tr><td data-label="这一步已知什么">4096个输入词元</td><td data-label="这一步要做什么">预填充，用末位的最终表示算出词表中各词元的分数，选出第一个输出</td><td data-label="结束时已有的KV位置">1到4096</td></tr><tr><td data-label="这一步已知什么">第一个输出已经选定，还要继续答</td><td data-label="这一步要做什么">把它作为第4097个位置送回模型，产生它的KV，用它的查询读取历史，选出第二个输出</td><td data-label="结束时已有的KV位置">1到4097</td></tr><tr><td data-label="这一步已知什么">第二个输出已经选定，还要继续答</td><td data-label="这一步要做什么">再做一步解码（Decode），选出第三个输出</td><td data-label="结束时已有的KV位置">1到4098</td></tr></tbody></table></div>
+<p>第一行最容易数错。第一个输出已经能发给用户了，模型还没把它当成输入处理过。假如到这里就停止，通常不会为了填缓存再跑一次。下文都按这种逐步生成来推，没有推测解码或额外保存的词表分数。</p>
+<h3>第二个问题进来了</h3>
+<p>现在假设同一副本仍保留手册的全部KV，允许两次请求复用，3072也恰好落在可复用的边界上。因果掩码保证后面换一个问题，不会反过来改掉手册各位置当时看到的内容。在模型、位置、输入和其他影响计算的条件一致时，第二次可以跳过这3072个位置的前向计算。这种跨请求复用就叫前缀缓存。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>第二次请求遇到的情况</th><th>需要新算的输入位置</th><th>新问题能否读到整本手册</th></tr></thead><tbody><tr><td data-label="第二次请求遇到的情况">没有缓存可用</td><td data-label="需要新算的输入位置">4096</td><td data-label="新问题能否读到整本手册">能，这次先把它算出来</td></tr><tr><td data-label="第二次请求遇到的情况">前3072个位置可复用</td><td data-label="需要新算的输入位置">1024</td><td data-label="新问题能否读到整本手册">能，从已有KV中读</td></tr><tr><td data-label="第二次请求遇到的情况">开头插入不同的工单号，首个词元就不同</td><td data-label="需要新算的输入位置">4096</td><td data-label="新问题能否读到整本手册">能，但本题只从开头连续匹配，后面相同的正文也得重算</td></tr></tbody></table></div>
+<p>省掉75%的输入位置，用户等待时间就少75%吗？剩下的1024个位置仍要对前文做注意力，解码时也要继续读完整历史。队列、调度和把首段内容传回客户端都需要时间。沿用<a href="02-知识点/专题学习/06-从一次推理性能优化学习Profiling.md">专题06第01课</a>的计时方法，从实际发出请求到读到第一段有效正文，首段延迟（TTFT）目标是500毫秒。到后面选副本时，我们再把这些时间逐项加回来。</p>
+<div class="tree" role="group" aria-label="第二次提问省了什么"><div class="root">第二次提问省了什么</div><div class="arms"><div class="branch"><b>在同一次生成里</b><div class="tips"><div class="tip"><strong>读过的词元</strong><span>每层留下键和值</span></div><div class="tip"><strong>新生成的词元</strong><span>下一步用新的查询读历史</span></div></div></div><div class="branch"><b>在两次请求之间</b><div class="tips"><div class="tip"><strong>开头相同</strong><span>核对缓存还在不在</span></div><div class="tip"><strong>开头已经分叉</strong><span>从分叉处起重新计算</span></div></div></div><div class="branch"><b>在客户端</b><div class="tips"><div class="tip"><strong>看首段</strong><span>算上排队和返回时间</span></div><div class="tip"><strong>看完整回答</strong><span>还要等后续逐步生成</span></div></div></div></div></div>
+<p>如果两条输入连最后一个位置也相同，能直接从KV里拿出第一个输出吗？回看第一张表。采样要用最后一层处理完末位后的词表分数，KV里只留了各层注意力用的键和值。只存KV的常见实现会重新处理末位，有整块限制时还可能多算几个位置。第04课会亲手算一次。想跟踪每层怎样追加数据，可读<a href="https://huggingface.co/docs/transformers/en/cache_explanation">Transformers缓存说明</a>和<a href="02-知识点/K06.md">K06的逐层代码</a>。</p>
+<aside class="lab" id="lab-1"><small>动手实验　/　01</small><h3>看见第9个词元，它的KV就写好了吗</h3><p>先看8个输入一起进入模型。按“前进一步”，分清采样出来和作为下一轮输入的时刻。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 刚从第8个输入的输出分数采样得到词元9，缓存已写到哪？</h3><div class="options"><button>第8位</button><button>第9位</button></div><p hidden role="status"><strong></strong>普通逐步解码要把词元9送入下一次前向，才能写好它的KV。</p></aside>
+<div class="next"><a href="#route">← 总图与读法</a><a href="#step-02">下一步 · 单卡预算 →</a></div></article>
+<article id="step-02"><h2>02 两台八卡服务器，为什么要按一张卡算缓存</h2>
+<p>假设给8卡A100和8卡H200各放四个服务副本。每个副本用两张卡做张量并行，记作TP2。一个请求交给其中一对卡共同处理。要判断它能否进入这对卡，先得知道每张卡要替它存多少东西。</p>
+<h3>数一遍每个位置要留下的数</h3>
+<p>取<a href="02-知识点/专题学习/04-从部署70B模型学AI-Infra.md">专题04第02节</a>（<a href="从部署70B模型学AI-Infra.html#step-02">直达交互版第02节</a>）的模型结构。80层都看完整历史，64个查询头，8个KV头，每头128维。K和V都用BF16存储，每个数占2字节。这里指定的是缓存精度，模型权重的格式和实际占用需要另外核对。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/comparison-attention-mechanisms.png" alt="三种注意力中查询头与键值头的对应关系" width="1326" height="445" loading="lazy"></div></figure>
+<p class="caption">图2 · NVIDIA技术博客原图 · 三种注意力中查询头与键值头的对应关系　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2023/11/comparison-attention-mechanisms.png">看原图</a> · <a href="https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/">出处</a></p>
+<p>沿中间的虚线往上看，多个蓝色查询头可以共用一对键值头，这叫分组查询注意力（GQA）。图用8个查询头分成4组示意。本题每8个查询头共用一组，一共存8组。若拿64去乘，算出来会大8倍。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>从小到大数</th><th>怎样算</th><th>要存多少</th></tr></thead><tbody><tr><td data-label="从小到大数">一层，一个位置，一组键和值</td><td data-label="怎样算">2份向量，每份128个数，每个数2字节</td><td data-label="要存多少">512字节</td></tr><tr><td data-label="从小到大数">一层，一个位置，所有KV头</td><td data-label="怎样算">512字节乘8</td><td data-label="要存多少">4KiB</td></tr><tr><td data-label="从小到大数">80层，一个位置，整个副本</td><td data-label="怎样算">4KiB乘80</td><td data-label="要存多少">320KiB</td></tr><tr><td data-label="从小到大数">80层，一个位置，TP2中的一张卡</td><td data-label="怎样算">每张卡各存4个不同的KV头</td><td data-label="要存多少">160KiB</td></tr></tbody></table></div>
+<p>现在用单卡的160KiB逐段乘。前3072个位置占480MiB，后1024个占160MiB，一份输入合计640MiB。两张卡合计1280MiB，也就是1.25GiB。若你在原课看到单卡320MiB，先看表头，那一列按四张卡均分。同一模型分法不同，落到每张卡上的量就不同。若后端复制了部分KV头，或者各层采用不同的注意力结构，要按实际分片重算。</p>
+<h3>在八卡机器上找出哪两张卡一起接单</h3>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/assets/design/arch_overview/v1_process_architecture_tp2_dp4.png" alt="每份模型用两张卡，共四份" width="2816" height="1536" loading="lazy"></div></figure>
+<p class="caption">图3 · vLLM 0.35.0官方原图 · 每份模型用两张卡，共四份　<a href="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/assets/design/arch_overview/v1_process_architecture_tp2_dp4.png">看原图</a> · <a href="https://docs.vllm.ai/en/v0.35.0/design/arch_overview/">出处</a></p>
+<p>沿图中第一个Engine Core往右看，两个GPU工作进程一起完成一份请求。再往下看，另外三个副本各有自己的两张卡。这里先假设副本之间没有共享存储或KV传输。手册在第一组卡上算过，第二组即使在同一台机器上，也不能凭第一组的块号读出它。图上的分组用来说明进程关系，上机还要核实实际卡号和拓扑。</p>
+<p><a href="https://www.nvidia.com/en-us/data-center/a100/">A100有40GB和80GB规格</a>，本题用80GB举例。<a href="https://www.nvidia.com/en-us/data-center/h200/">H200产品页</a>列出141GB。先核实手上的卡，再查模型加载、运行时工作区、通信缓冲和安全余量占了多少。下表直接假定引擎最后能给每张卡的KV池留12GiB或48GiB。<strong>这是练习给定的预算，没有测过这两台机器，也没假定某套权重一定能放下。</strong> 厂商标注的GB与这里按1024进位的GiB也要分开。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>单个TP2副本</th><th>每张卡可用KV池</th><th>只放4096词元输入</th><th>每条另留256个输出位置</th></tr></thead><tbody><tr><td data-label="单个TP2副本">A100示例</td><td data-label="每张卡可用KV池">12GiB即12288MiB</td><td data-label="只放4096词元输入">19份</td><td data-label="每条另留256个输出位置">18份</td></tr><tr><td data-label="单个TP2副本">H200示例</td><td data-label="每张卡可用KV池">48GiB即49152MiB</td><td data-label="只放4096词元输入">76份</td><td data-label="每条另留256个输出位置">72份</td></tr></tbody></table></div>
+<p>先不共享，假设这些长度都恰好填满整块。把12288除以640，取整得到19。第20份只差一点也不能接。每条再保守地留出256个输出位置，单卡要多留40MiB，12288除以680就只够18份。即使另一张卡空得多，较紧的这张也会先限制整组。这里估的是同时放得下几份数据，服务能按时答完几条还要看计算、通信和排队。</p>
+<h3>四个人同时在问，手册存了几份</h3>
+<p>让第一份手册已经算好、可查，再让其余三人进来。四条输入都在使用，问题各不相同，暂不算输出。固定观察一个副本里的一张卡。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>分法</th><th>手册</th><th>四份私有内容</th><th>每卡合计</th></tr></thead><tbody><tr><td data-label="分法">每条输入单独存</td><td data-label="手册">4份共1920MiB</td><td data-label="四份私有内容">640MiB</td><td data-label="每卡合计">2560MiB</td></tr><tr><td data-label="分法">四条输入共用手册</td><td data-label="手册">1份共480MiB</td><td data-label="四份私有内容">640MiB</td><td data-label="每卡合计">1120MiB</td></tr></tbody></table></div>
+<p>这样单卡少用1440MiB。若四条分别到四个空副本，每个副本还得各算一遍手册。反过来，四条都挤到同一副本也可能让队伍变长。先把每个副本的账分开，再算全机。想看共享块在最后一个读者离开后怎样回收，可做<a href="02-知识点/K06-缓存复用与回收.md">K06的八条请求练习</a>，那一课换用了32层单卡模型。</p>
+<aside class="lab" id="lab-2"><small>动手实验　/　02</small><h3>同一份手册能多服务多少人</h3><p>这里只放输入。试试第20份和第77份，再把手册改成只存一次。每张卡都必须放得下自己的分片。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 四个请求共用3072个位置，单卡输入KV最少多少？</h3><div class="options"><button>2560MiB</button><button>1120MiB</button></div><p hidden role="status"><strong></strong>手册480MiB只放一份，另有4份各160MiB的问题。</p></aside>
+<div class="next"><a href="#step-01">← 读写KV</a><a href="#step-03">下一步 · 分页寻址 →</a></div></article>
+<article id="step-03"><h2>03 PagedAttention怎样读出散在显存各处的KV</h2>
+<p>服务开始回答之前，通常猜不到用户会收到多长的回答。要是提前给每个人留够最长的一段连续空间，很多短回答结束时，后半段一直空着。要是每次只留刚够用的一段，后面又紧挨着别人的数据，再写一步怎么办？</p>
+<p><a href="https://arxiv.org/abs/2309.06180">PagedAttention论文</a>把长序列切成固定大小的逻辑块，让显存池里的物理块按需分配。注意力内核通过块表找到数据。模型看到的位置顺序照旧，显存里的块不必相邻。这里的分页由推理引擎管理，和操作系统把内存换到磁盘是两件事。</p>
+<h3>给第二条请求找第10个位置</h3>
+<p>把长手册缩成一张纸上的12个词元。为方便数格子，位置和格子都从1开始，每块只装4个位置。这个4是手算参数。表里填的是词元编号，方便认出来源，显存中实际读写的是对应位置在各层的K和V。</p>
+<p>旧请求的输入编号依次为1到12，已经结束，前三块还保留在池里。新请求前10个编号相同，最后两个改为91、92。假设本轮只允许复用整块，旧的三个块都还没有被覆盖。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>逻辑位置</th><th>旧输入与它曾用的物理块</th><th>新输入与它要用的物理块</th></tr></thead><tbody><tr><td data-label="逻辑位置">1到4</td><td data-label="旧输入与它曾用的物理块">1、2、3、4，在7号块</td><td data-label="新输入与它要用的物理块">相同，指向7号块</td></tr><tr><td data-label="逻辑位置">5到8</td><td data-label="旧输入与它曾用的物理块">5、6、7、8，在2号块</td><td data-label="新输入与它要用的物理块">相同，指向2号块</td></tr><tr><td data-label="逻辑位置">9到12</td><td data-label="旧输入与它曾用的物理块">9、10、11、12，在9号块</td><td data-label="新输入与它要用的物理块">9、10、91、92，另取5号块</td></tr></tbody></table></div>
+<p>旧的映射是<code>[7, 2, 9]</code>。旧请求结束后，它自己的块表可以撤掉，缓存索引仍能找到这些物理块。新请求经过前缀查找，拿到前两块，再给第9到12个位置分配新块，得到<code>[7, 2, 5]</code>。虽然位置9和10也相同，第三块整体已经不匹配，按这条规则只能复用8个位置，9到12都要算。</p>
+<p>拿第10个位置验算。先减1变成从0开始的偏移9。9除以4，商2余1。跳过两块，读新表第三项，得到物理块5。再跳过一格，取第2格。换回旧映射会取到9号块的第2格。两个位置的编号碰巧都是10，单测只验这里会漏掉错误。<strong>再读第11个位置，5号块第3格保存的是91对应的KV，9号块第3格却对应11。</strong></p>
+<h3>读到第13个位置，为什么又要领一块</h3>
+<p>下一步解码真的把第一个输出送进模型时，它就是第13个位置。5号块已经写满，空闲表交出3号块，映射变成<code>[7, 2, 5, 3]</code>。第13个位置写入3号块的第1格。注意力需要读到这里，剩下三格尚无有效历史。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>已经写了多少个位置</th><th>占用几块</th><th>最后一块还剩几格</th><th>下一步需要领新块吗</th></tr></thead><tbody><tr><td data-label="已经写了多少个位置">12</td><td data-label="占用几块">3</td><td data-label="最后一块还剩几格">0</td><td data-label="下一步需要领新块吗">需要</td></tr><tr><td data-label="已经写了多少个位置">13</td><td data-label="占用几块">4</td><td data-label="最后一块还剩几格">3</td><td data-label="下一步需要领新块吗">不用</td></tr><tr><td data-label="已经写了多少个位置">16</td><td data-label="占用几块">4</td><td data-label="最后一块还剩几格">0</td><td data-label="下一步需要领新块吗">需要</td></tr><tr><td data-label="已经写了多少个位置">17</td><td data-label="占用几块">5</td><td data-label="最后一块还剩几格">3</td><td data-label="下一步需要领新块吗">不用</td></tr></tbody></table></div>
+<p>回到刚写完第13个位置的时刻。剩下三格是尾块内部暂时用不上的空间，不能直接借给另一条无关请求。若沿用上一课的单卡用量，它们合计480KiB。一整块则占640KiB。减小块能减少尾部空位，也让复用可以停在更细的位置，代价是同样长度需要更多块表项，查表和管理的工作也会增加。</p>
+<p>分成四块，注意力也要分成四份算吗？假设第13个位置的查询与13个有效键算出的分数完全相同，每个位置就该分到十三分之一的权重。前三块各占十三分之四，最后一块只占十三分之一。要是每块单独做Softmax，再把四个结果平均，最后这一个位置就会独占四分之一。分页只改变取数方式。<a href="https://docs.vllm.ai/en/latest/design/paged_attention/#softmax">内核讲解里的Softmax一节</a>解释了怎样合并各处的最大值与指数和，让所有有效位置共用同一个归一化结果。具体内核可以用别的顺序做同一件事。</p>
+<p>池子里还得分清三种情况。有人正在读的块必须保护。没有读者、但仍能查到旧前缀的块，有机会再命中，也可能被分给新内容。没有有效旧数据的空块可以直接用。有些引擎把后两类都计入可分配块。若整个池子已预先申请，里面刚还了三块，系统监控显示的进程显存可能一点没降。</p>
+<h3>共用一块时，谁能往里写</h3>
+<p>再做一道独立的分支题。这一次在第10个位置处理完时，从同一条序列分出两条回答。两个分支都指向半满的5号块，里面已有9、10。接下来一个要写91，另一个要写71。如果都写第3格，后写的就会盖掉先写的。</p>
+<p><a href="https://vllm.ai/blog/2023-06-20-vllm">vLLM原作者的并行采样示例</a>展示了写时复制。两边只读时可以指向同一块。要分开写之前，给第二个分支取6号块，把5号块已有的内容复制过去，改掉第二个分支的映射。等复制完成，两个分支就可以各写各的第3格。前面填满的7号和2号块继续共享。在上面两次独立问答的整块复用例子里，新请求直接重算了第三块，没有复制这半块。</p>
+<div class="tree" role="group" aria-label="第二条请求读哪块"><div class="root">第二条请求读哪块</div><div class="arms"><div class="branch"><b>先查内容</b><div class="tips"><div class="tip"><strong>匹配从哪里开始</strong><span>从输入开头连续比较</span></div><div class="tip"><strong>新请求能跳过多少</strong><span>按本题规则只取前两块</span></div></div></div><div class="branch"><b>再查地址</b><div class="tips"><div class="tip"><strong>逻辑位置落到哪块</strong><span>用商在新块表里取块号</span></div><div class="tip"><strong>块里取哪一格</strong><span>用余数确定块内偏移</span></div></div></div><div class="branch"><b>最后再写</b><div class="tips"><div class="tip"><strong>已经写满</strong><span>下一步另取一块</span></div><div class="tip"><strong>两个分支要写同一格</strong><span>先分开再各自追加</span></div></div></div></div></div>
+<p>试着把前缀缓存关掉。引擎仍可以按页管理每条请求，继续用块表找出散落的历史。少掉的是跨请求找到旧内容、跳过一段计算的机会。可用<a href="02-知识点/K06-把缓存分成小块.md">K06的Python块表练习</a>验证寻址，原练习按代码习惯从0计数。下一课回到旧手册，看看vLLM怎样判断7号块和2号块恰好可以交给这位新顾客。</p>
+<aside class="lab" id="lab-3"><small>动手实验　/　03</small><h3>第10个位置去哪一格找</h3><p>跟着新请求查一次页表，再看第11个位置的编号和第13个位置的新页。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 新请求第10个位置在物理块5的哪格？</h3><div class="options"><button>第1格</button><button>第2格</button></div><p hidden role="status"><strong></strong>逻辑第3块覆盖第9到12位。页表给出块5，格子从1开始数。</p></aside>
+<div class="next"><a href="#step-02">← 单卡预算</a><a href="#step-04">下一步 · vLLM查块 →</a></div></article>
+<article id="step-04"><h2>04 vLLM怎样查到两个旧块，再给新问题找一块地方</h2>
+<p>第03课给旧请求排了一张块表，顺次是7、2、9。现在同一个副本收到新请求。手册没改，最后两个词元换成了91、92。假设旧请求的前12个位置都算完了，还留在卡上。新请求能直接拿走7、2、9，覆盖最后两格吗？</p>
+<p>试着站到下一位读者那边想。要是他问的刚好是旧问题，拿到的块号还是9，里面却已经混进了新问题的KV。先前为旧问题生成的索引也就指错了地方。要读旧数据和要往下写，必须分开考虑。</p>
+<h3>先按编号查，再按块号读</h3>
+<p>这里跟<a href="02-知识点/专题学习/02-从SGLang部署模型学AI-Infra.md">专题02第03节</a>（<a href="从SGLang部署模型学AI-Infra.html#step-03">直达交互版第03节</a>）使用同一组版本。先看vLLM v0.35.0的V1引擎，打开自动前缀缓存，英文缩写APC。模型使用完整因果注意力，只查本副本的GPU缓存。先把物理块大小、计算哈希的步长和允许命中的粒度都设想成4个词元。这是便于手算的一组约定。</p>
+<p>你在后端服务里可能用文件内容的摘要找同一份文件。这里麻烦一点。第5个词元进入第二层时，已经带着前4个位置的信息。如果前文换了，即使本段仍是同样的4个词元，后续各层的KV也未必相同。vLLM给每一段做标识时，把前一段的标识也带上了。这样查第二段时，用一个键就能表示从开头到这里的历史。</p>
+<p>读<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/kv_cache_utils.py#L692-L779">块标识的组成</a>。除了前一块的标识和本块词元编号，还可能用到LoRA适配器、多模态输入或隔离用的<code>cache_salt</code>。例如第一块使用了不同的盐值，后续标识也会跟着改变。表里固定这些条件，用字母代替实际标识，位置从1数起。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>位置</th><th>旧输入</th><th>新输入</th><th>旧请求留下什么</th><th>新请求怎样处理</th></tr></thead><tbody><tr><td data-label="位置">1～4</td><td data-label="旧输入">1 2 3 4</td><td data-label="新输入">1 2 3 4</td><td data-label="旧请求留下什么">开头得到标识A，指向块7</td><td data-label="新请求怎样处理">A仍有效，引用块7</td></tr><tr><td data-label="位置">5～8</td><td data-label="旧输入">5 6 7 8</td><td data-label="新输入">5 6 7 8</td><td data-label="旧请求留下什么">带着A得到标识B，指向块2</td><td data-label="新请求怎样处理">B仍有效，引用块2</td></tr><tr><td data-label="位置">9～12</td><td data-label="旧输入">9 10 11 12</td><td data-label="新输入">9 10 91 92</td><td data-label="旧请求留下什么">带着B得到标识C，指向块9</td><td data-label="新请求怎样处理">新尾段会得到另一标识D，这次从位置9开始计算</td></tr></tbody></table></div>
+<p>有个容易漏掉的细节。新输入长12，常规生成要留下最后一个词元做前向计算，得到预测下一个词元所需的分数。缓存里有各层的K和V，还缺最后一层送到输出头的结果。看<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/kv_cache_manager.py#L315-L355">这次查找允许走多远</a>，最多查11个位置。按4个一块向下取整，<strong>真正查整块时只需查前两块</strong>。表的第三行解释了尾段将怎样存放，不能据此认定代码真的发起了第三次查询。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>把新请求改成这样</th><th>公共开头有多长</th><th>扣除末位后的查找上限</th><th>能用的整块词元数</th><th>这轮还要算</th></tr></thead><tbody><tr><td data-label="把新请求改成这样">末两位换成91、92</td><td data-label="公共开头有多长">10</td><td data-label="扣除末位后的查找上限">11</td><td data-label="能用的整块词元数">8</td><td data-label="这轮还要算">4</td></tr><tr><td data-label="把新请求改成这样">把旧的12个编号再发一次</td><td data-label="公共开头有多长">12</td><td data-label="扣除末位后的查找上限">11</td><td data-label="能用的整块词元数">8</td><td data-label="这轮还要算">4</td></tr><tr><td data-label="把新请求改成这样">在旧的12个编号后追加13</td><td data-label="公共开头有多长">12</td><td data-label="扣除末位后的查找上限">12</td><td data-label="能用的整块词元数">12</td><td data-label="这轮还要算">1</td></tr><tr><td data-label="把新请求改成这样">第一个编号换成99，后面全照旧</td><td data-label="公共开头有多长">0</td><td data-label="扣除末位后的查找上限">11</td><td data-label="能用的整块词元数">0</td><td data-label="这轮还要算">12</td></tr></tbody></table></div>
+<p>这四行各从原来的缓存快照单独开始。第二、三行尤其值得试。输入多了一个词元，预填充工作却少了三个位置。因为新增的第13位承担了最后一次计算，原先卡在边界上的第12位也能跟着整块复用了。</p>
+<h3>有了命中记录，才能给这次请求安排写入位置</h3>
+<p>回到末两位变动的请求。引擎先检查<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/kv_cache_manager.py#L634-L674">这次分配能否放得下</a>。假设这轮一次算完剩余4个位置，池里另有块5可用，不做额外预留。块7和2的引用数原本都为0，接单时先把它们移出可分配队列，引用数各加1。接着取块5，新请求的块表就是7、2、5。若先取空闲块再保护命中块，刚才查中的7或2可能已经被分给本次写入了。</p>
+<p>第9位和第10位虽然没改，也在新块5里重算。两个请求现在只共享前8个位置。若块9也留下了，池里实际有7、2、9、5共四个不同的物理块。两个请求的块表曾经各有三项，不能用三加三来算占用。再问一句，四个块里现在有几个仍被新请求引用？只有三个。旧块9还在，却可以被重新分配。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/assets/design/prefix_caching/example-time-5.png" alt="vLLM的请求块表和可再分配队列" width="844" height="301" loading="lazy"></div></figure>
+<p class="caption">图4 · vLLM设计文档原图 · vLLM的请求块表和可再分配队列　<a href="https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/assets/design/prefix_caching/example-time-5.png">看原图</a> · <a href="https://github.com/vllm-project/vllm/blob/v0.35.0/docs/design/prefix_caching.md">出处</a></p>
+<p>图里另用一组字母。先沿上排读请求1仍在使用的块0和1，再到右下找块3和2。它们已经归还队列，却仍然带有旧标识。只有等到相应的块被取去改作别用，原来能从这里命中的机会才消失。旁边的块4没有标识，同样在队列里。<strong>光看队列长度，看不出有多少旧内容还能命中。</strong></p>
+<h3>看到更细的命中数字，先问实际配置</h3>
+<p>在<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/single_type_kv_cache_manager.py#L879-L965">完整注意力的查找循环</a>里，第一段从头查连续整块，遇到缺口就停。这个版本还写了第二段。满足更细粒度的查找条件时，它能在第一个没整块命中的块内，继续找已经登记的边界。只有物理块大小，推不出实际能命中多少词元。</p>
+<p>假如一个物理块放得下4个词元，索引能细到2个，也要先查第10位这个边界有没有登记。<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/single_type_kv_cache_manager.py#L983-L1022">提示末尾的登记逻辑</a>并不保证每个内部边界都有记录。若只复用了半块，后面又要写入，还要保护旧读者。可以沿<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/single_type_kv_cache_manager.py#L588-L627">写入前的块复制</a>看引擎怎样给新请求准备可写的副本。前面的整块算例不需要这次复制。</p>
+<div class="tree" role="group" aria-label="这次到底能用几块"><div class="root">这次到底能用几块</div><div class="arms"><div class="branch"><b>先比输入</b><div class="tips"><div class="tip"><strong>开头到哪一位相同</strong><span>第一个差异后停止累计</span></div><div class="tip"><strong>上下文是否允许共享</strong><span>核对模型和额外标识</span></div></div></div><div class="branch"><b>再查记录</b><div class="tips"><div class="tip"><strong>末位要不要重算</strong><span>为输出头留出最后一次前向</span></div><div class="tip"><strong>查找能细到哪里</strong><span>核对对齐要求和已登记边界</span></div></div></div><div class="branch"><b>最后分配</b><div class="tips"><div class="tip"><strong>谁来保护旧块</strong><span>命中的块先增加引用</span></div><div class="tip"><strong>新位置写在哪里</strong><span>给后缀留出可写空间</span></div></div></div></div></div>
+<aside class="lab" id="lab-4"><small>动手实验　/　04</small><h3>改一个词元，会影响后面几块</h3><p>点击一个编号让它变化。再把12个位置都还原，试试在末尾追加一个。块、哈希和复用粒度都设为4。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 12个词元完全相同，留末位后整4对齐能用多少？</h3><div class="options"><button>8个</button><button>12个</button></div><p hidden role="status"><strong></strong>上限11，取完整的两块。加第13位后才能在这个例子里复用12个。</p></aside>
+<div class="next"><a href="#step-03">← 分页寻址</a><a href="#step-05">下一步 · SGLang分叉 →</a></div></article>
+<article id="step-05"><h2>05 SGLang的树在哪里分叉，分叉时搬了多少KV</h2>
+<p>新问题还是那12个编号。换成SGLang v1.0.0的Python版<code>RadixCache</code>，这次假设页长为1。旧请求在树上只留了一条长路径。读到第10个编号时，两边都还是10。下一步，旧问题写着11，新问题写着91。你想把树在10后面剪开，原来那12个位置的KV也要重排一遍吗？</p>
+<h3>先看树里究竟存了什么</h3>
+<p>如果给每个词元建一个节点，材料有几千个词元又从没分过叉，查找时就要沿着一串只有一个孩子的节点逐个往下走。基数树会把这种连续路径压成一段。这里说的压缩针对索引结构。原来的12个位置仍各自保留注意力需要的键和值。</p>
+<p>一个节点上有两类东西。<code>key</code>记录这段路的词元编号，供下次比对。<code>value</code>让程序找回这段路对应的KV存储位置。为了读懂源码，把后者想成寄存单上的一串柜号。看见<code>value</code>别急着把它当成注意力里的那个V向量。一个位置的K和V分布在许多层里，索引只需要能指到它们。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>时刻</th><th>树上从入口能读到什么</th><th>这一步新增了哪些KV</th></tr></thead><tbody><tr><td data-label="时刻">只有旧请求</td><td data-label="树上从入口能读到什么">一整段1～12</td><td data-label="这一步新增了哪些KV">旧请求此前已算好12个位置</td></tr><tr><td data-label="时刻">新请求查到第10位</td><td data-label="树上从入口能读到什么">公共段1～10，下接旧段11、12</td><td data-label="这一步新增了哪些KV">查找和分裂没有新算任何位置</td></tr><tr><td data-label="时刻">新请求的后缀算完并加入树</td><td data-label="树上从入口能读到什么">公共段下面有旧段11、12和新段91、92</td><td data-label="这一步新增了哪些KV">只为新后缀算两个位置</td></tr></tbody></table></div>
+<p>这里暂时只计两段输入，忽略输出增长。两个长度12的输入，共同的10个位置只存一次，另外两条分支各占2个位置，一共14个。对照上一课的四块共16个位置，差的两个正是9和10。若把页长改回4，两条分支都要保留各自的9和10，差额就没了。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.lmsys.org/images/blog/sglang/radix_attn.jpg" alt="RadixAttention如何分开不同问题并回收旧分支" width="5816" height="4642" loading="lazy"></div></figure>
+<p class="caption">图5 · SGLang作者技术博客原图 · RadixAttention如何分开不同问题并回收旧分支　<a href="https://www.lmsys.org/images/blog/sglang/radix_attn.jpg">看原图</a> · <a href="https://www.lmsys.org/blog/2024-01-17-sglang/">出处</a></p>
+<p>把图放大，先看第3格和第4格。用手遮住各自的问题，只看两次请求经过的公共开头。再看第5格，旧分支被移走，公共开头仍能为别的问题服务。图展示的是作者早期方案，今天的服务要另外核对实际页长和使用的缓存实现。</p>
+<h3>读懂一次查询里的三次截断</h3>
+<p>第一步由请求决定能查多远。普通生成在<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/managers/schedule_batch.py#L1215-L1237">计算匹配上限</a>时，先留出最后一个输入位置。请求若还要指定位置的对数概率，可能得从更早的位置重新计算。这里没要求额外分数，所以12个输入最多查11个。</p>
+<p>第二步由页长决定查找边界。<code>match_prefix</code><a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/mem_cache/radix_cache.py#L369-L419">先把待查的键缩到整页</a>。页长1时仍能查11个。页长4时只带着前8个编号进树。用下一整页作为分支的查找依据时，还要尊重<code>extra_key</code>和<code>cache_salt</code>界定的共享范围。</p>
+<p>第三步才看树里留下多少相同的路。对页长1的例子，查找上限是11，实际读到第11位就发现不同，返回10。即使后面还剩一百个相同的编号，这次也不能跳过第11位，重新接到旧分支上。若一开始就送错副本，那棵树也许连第一个编号都找不到。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>请求的变化</th><th>可查上限</th><th>SGLang页长1</th><th>SGLang页长4</th><th>vLLM按4个一块查整块</th></tr></thead><tbody><tr><td data-label="请求的变化">只改最后两个词元</td><td data-label="可查上限">11</td><td data-label="SGLang页长1">10</td><td data-label="SGLang页长4">8</td><td data-label="vLLM按4个一块查整块">8</td></tr><tr><td data-label="请求的变化">12个全部照旧</td><td data-label="可查上限">11</td><td data-label="SGLang页长1">11</td><td data-label="SGLang页长4">8</td><td data-label="vLLM按4个一块查整块">8</td></tr><tr><td data-label="请求的变化">照旧再追加一个词元</td><td data-label="可查上限">12</td><td data-label="SGLang页长1">12</td><td data-label="SGLang页长4">12</td><td data-label="vLLM按4个一块查整块">12</td></tr><tr><td data-label="请求的变化">先改第11位，再补到13个位置</td><td data-label="可查上限">12</td><td data-label="SGLang页长1">10</td><td data-label="SGLang页长4">8</td><td data-label="vLLM按4个一块查整块">8</td></tr></tbody></table></div>
+<p>最后一行故意让查找上限升到12。页长4时，待查键的第三页终于能进场了。两边前两个编号相同，整页却不同，所以依旧停在8。这里可以单独看清<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/mem_cache/radix_cache.py#L177-L247">页内匹配怎样向下对齐</a>。前两行只比较数字，很容易把“没查到第三页”和“查了但第三页不相同”混为一谈。</p>
+<h3>为什么光查一次，也可能改变树形</h3>
+<p>沿<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/mem_cache/radix_cache.py#L658-L709">匹配和拆分代码</a>走一遍。页长1时，在旧节点中间匹配到10就停，程序会让新建的公共节点指向旧节点。公共节点拿前10个编号和对应的存储索引，旧节点缩成最后两个。原来有人在读旧分支，公共节点也继承相应的保护。你看到的<code>clone()</code>复制了索引片段，显存池里各层的K、V仍然在原处。</p>
+<p>查找结束时，新分支还没长出来。引擎要先为后缀分配位置，算好后才能登记这段新路径。用这点解释一个线上常见的差别。昨天把同一批问题逐条发送，后来的问题都能接上。今天一批同时到达，几条请求可能在第一条登记可用结果之前就完成了查找。只看输入文件，你看不出它们到达时树上究竟有什么。</p>
+<aside class="lab" id="lab-5"><small>动手实验　/　05</small><h3>同一条树枝从哪里拆开</h3><p>在Python RadixCache的例子中切换页长，观察能复用到哪个位置。再试完全相同的输入。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 两个请求从第11位分叉，页长1，旧路径驻留且允许共享。能复用多少？</h3><div class="options"><button>8个</button><button>10个</button></div><p hidden role="status"><strong></strong>前10个连续相同，按1对齐不用退回第8位。</p></aside>
+<div class="next"><a href="#step-04">← vLLM查块</a><a href="#step-06">下一步 · 淘汰与保护 →</a></div></article>
+<article id="step-06"><h2>06 只剩四个块，第五段进来时该让谁走</h2>
+<p>先把两边的粒度都固定为4。另做一道小题，池中只有四个能放数据的块，不再沿用第03课的物理块号。A、B、C、D代表四段内容。旧问题用了A、B、C，新问题用了A、B、D。两条都已经算完。接下来又来一条请求，前面还是A、B，末尾换成E。</p>
+<h3>先圈出不能动的块</h3>
+<p>先看A和B。新请求还要拿它们算后面的注意力，这次分配必须保证它们不会被覆盖。C和D都是旧尾段。假设两者都没有读者，C比D更早归还，最后一次使用也更早。此处vLLM走普通可缓存块的释放顺序，SGLang选最近最少使用策略，简称LRU。把它理解成“在允许收回的内容里，先动最久没用的那份”。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>内容</th><th>词元编号</th><th>新请求分配前的状态</th><th>这次能让位吗</th></tr></thead><tbody><tr><td data-label="内容">A</td><td data-label="词元编号">1 2 3 4</td><td data-label="新请求分配前的状态">公共开头，新请求要读</td><td data-label="这次能让位吗">不能</td></tr><tr><td data-label="内容">B</td><td data-label="词元编号">5 6 7 8</td><td data-label="新请求分配前的状态">接在A之后，新请求要读</td><td data-label="这次能让位吗">不能</td></tr><tr><td data-label="内容">C</td><td data-label="词元编号">9 10 11 12</td><td data-label="新请求分配前的状态">旧尾段，较早用过</td><td data-label="这次能让位吗">可以，先让位</td></tr><tr><td data-label="内容">D</td><td data-label="词元编号">9 10 91 92</td><td data-label="新请求分配前的状态">另一条尾段，较晚用过</td><td data-label="这次能让位吗">可以，排在C之后</td></tr><tr><td data-label="内容">E</td><td data-label="词元编号">21 22 23 24</td><td data-label="新请求分配前的状态">还没写入</td><td data-label="这次能让位吗">接手C让出的空间</td></tr></tbody></table></div>
+<p>E写好后，给旧问题末尾添上编号13探测一次。为什么非得多加一个？如果仍拿12个编号问，按整块查找最多复用8个。即便C完好无损，你也会得到8。现在加到13个，旧的第三块才有机会出现在结果里。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>在同一初始快照上改一个条件</th><th>E能否写入</th><th>池里留下哪些内容</th><th>旧问题加13，查到多少词元</th></tr></thead><tbody><tr><td data-label="在同一初始快照上改一个条件">不送E，作为对照</td><td data-label="E能否写入">没有这次写入</td><td data-label="池里留下哪些内容">A、B、C、D</td><td data-label="旧问题加13，查到多少词元">12</td></tr><tr><td data-label="在同一初始快照上改一个条件">C和D都没有读者</td><td data-label="E能否写入">收回C，写E</td><td data-label="池里留下哪些内容">A、B、D、E</td><td data-label="旧问题加13，查到多少词元">8</td></tr><tr><td data-label="在同一初始快照上改一个条件">另有请求一直使用C</td><td data-label="E能否写入">只能收回D，写E</td><td data-label="池里留下哪些内容">A、B、C、E</td><td data-label="旧问题加13，查到多少词元">12</td></tr><tr><td data-label="在同一初始快照上改一个条件">C和D各有读者</td><td data-label="E能否写入">此刻无块可用</td><td data-label="池里留下哪些内容">A、B、C、D</td><td data-label="旧问题加13，查到多少词元">12</td></tr></tbody></table></div>
+<p>最后一行只问前缀能查到多少。若真要给第13位找一格，仍得等空间。每行都从起点重来，别拿上一行的探测结果接着做下一行。探测本身也可能刷新访问顺序。</p>
+<h3>同样淘汰了C，两边分别做了什么</h3>
+<p><strong>vLLM沿着空闲队列取块。</strong> <a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/block_pool.py#L788-L854">引用和归还</a>分成两次动作。<code>touch</code>把准备复用、引用数为0的块从队列里取出，再增加引用。请求完成后减少引用，只有归零的块才能重新入队。普通带缓存的块排到尾部，同一请求归还多块时通常<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/single_type_kv_cache_manager.py#L728-L742">从后往前还</a>。这样同一时刻归还的几块里，更靠近问题结尾的往往先被取走。没留下可复用标识的块可以更早重用。</p>
+<p>假设保护A和B后，队列从头到尾只有C、D。<a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/block_pool.py#L681-L721">申请新块</a>时先取C，移除旧内容对应的查找记录，再交给E。物理块号可以没变，能查到的前缀却变了。若另一条请求已在用C，队列里就只剩D。看最近谁被用过，还要结合归还顺序和引用状态。</p>
+<p><strong>SGLang沿着树找能摘掉的叶子。</strong> 路径A、B可以压在一个公共节点里，下面有C、D两个孩子。活跃读者沿用到的路径增加<code>lock_ref</code>，保护会沿着父节点向上传递。<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/mem_cache/radix_cache.py#L559-L623">回收循环</a>先从可回收的叶子中按策略选取，释放它指向的存储，再断开树上的连接。C被移走后，公共节点下面还有D，不能把公共节点一起删掉。等最后一个孩子也离开，父节点没有活跃引用时，它才有机会进入下一轮选择。</p>
+<h3>只差一页，为什么有时收回了三页</h3>
+<p>把池子放大。假设最久没使用的一条独立分支全长12个词元，页长4，中间从未分叉，现在连一个读者也没有。申请方只差4个词元。vLLM在本题条件下可以取走一个物理块。这里的Python版RadixCache如果把这12个词元压在同一个叶子上，选中它就会释放整段12个位置。<strong>查找按页对齐，淘汰却可能一次移走多页。</strong> 如果之前已有别的查找把这段路分开，结果还会变。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>你能看到的现象</th><th>还缺哪条证据</th><th>怎么做一个小对照</th></tr></thead><tbody><tr><td data-label="你能看到的现象">连续两次都只命中8个</td><td data-label="还缺哪条证据">末位是否限制了上限</td><td data-label="怎么做一个小对照">把旧的12个编号再加一个编号重试</td></tr><tr><td data-label="你能看到的现象">命中从12降到8</td><td data-label="还缺哪条证据">是否仍是同一副本，第三块有没有让位</td><td data-label="怎么做一个小对照">固定副本和编号，只改变E是否进场</td></tr><tr><td data-label="你能看到的现象">显示有旧缓存，新请求仍排队</td><td data-label="还缺哪条证据">这些位置中有多少能给写入者用</td><td data-label="怎么做一个小对照">核对活跃引用、可回收量和后缀申请量</td></tr><tr><td data-label="你能看到的现象">A100和H200下降幅度不同</td><td data-label="还缺哪条证据">两边实际每组能容纳多少页</td><td data-label="怎么做一个小对照">先在各自同一组双卡上重做有E和无E的对照</td></tr></tbody></table></div>
+<div class="tree" role="group" aria-label="旧前缀突然少了一段"><div class="root">旧前缀突然少了一段</div><div class="arms"><div class="branch"><b>先验查询</b><div class="tips"><div class="tip"><strong>输入是否允许看到旧尾段</strong><span>保留一个新位置探测</span></div><div class="tip"><strong>是否回到旧副本</strong><span>对齐模型和共享范围</span></div></div></div><div class="branch"><b>再查占用</b><div class="tips"><div class="tip"><strong>谁还在读</strong><span>先圈出受保护的公共部分</span></div><div class="tip"><strong>谁能让位</strong><span>核对队列和可回收叶子</span></div></div></div><div class="branch"><b>最后复测</b><div class="tips"><div class="tip"><strong>加入新分支</strong><span>观察哪段旧内容消失</span></div><div class="tip"><strong>移除这项干扰</strong><span>用相同起点重新做对照</span></div></div></div></div></div>
+<p>在8卡A100或8卡H200上，先把请求固定在其中一组TP2里。两张卡协作服务同一个副本，别把同一个命中算两遍。再回到<a href="02-知识点/K06-缓存复用与回收.md">缓存复用与回收</a>，把四块题放大到长手册和并发读者。下一步要解决的是怎样把许多请求各自的命中数，汇成一份能拿来做决策的统计。</p>
+<aside class="lab" id="lab-6"><small>动手实验　/　06</small><h3>第五个块来了，谁给它腾地方</h3><p>A和B受保护，C比D更久没用。为C加上活跃引用，再试试连D一起保护，最后重访旧路径。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · C较旧但仍被使用，D空闲，E要进来。先回收哪个？</h3><div class="options"><button>D</button><button>C</button></div><p hidden role="status"><strong></strong>活跃引用先决定能动谁，合格的块之间再比新旧。</p></aside>
+<div class="next"><a href="#step-05">← SGLang分叉</a><a href="#step-07">下一步 · 输入变化 →</a></div></article>
+<article id="step-07"><h2>07 手册只改了一个编号，为什么后面几十页都用不上</h2>
+<p>同事说，昨晚只在请求最前面多加了一行日期，售后条款一字没改。早上第一批请求就慢了。现在先别怀疑显卡。把昨天和今天真正送进引擎的词元编号各放一行，从左边开始比。第一处差异在哪里？</p>
+<h3>相同的字，放在不同的上文里</h3>
+<p>看“七天内可以退”这几个字。前一句若从“标准商品”变成了“定制商品”，模型再读到“七天”时能看到的上文已经不同。即使这一段的字面内容完全相同，深层的隐藏状态也可能变了。拿老条款后半段的KV接到新条款上，会让模型读到来自另一段上下文的中间结果。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.lmsys.org/images/blog/sglang/sharing_wide.jpg" alt="同一段开头在不同任务里怎样复用" width="7214" height="2759" loading="lazy"></div></figure>
+<p class="caption">图6 · SGLang作者技术博客原图 · 同一段开头在不同任务里怎样复用　<a href="https://www.lmsys.org/images/blog/sglang/sharing_wide.jpg">看原图</a> · <a href="https://www.lmsys.org/blog/2024-01-17-sglang/">出处</a></p>
+<p>看每一条分支从哪里开始分开。只有分叉以前的共同历史可以直接继承。分叉后局部文字重复，还得看它前面接了什么。</p>
+<p>为了单独观察变化的位置，本轮把两份输入都固定成4096个词元，旧请求只保证头3072个仍然驻留。原本第3073位是新问题的开头。现在另外改动手册中的一个词元，保持其余编号和位置不动。块、查找和命中都按16个词元对齐。假设每层都有可用状态，最后一个位置仍要参与计算。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>第一处不同的位置，从1开始</th><th>连续相同</th><th>实际可复用</th><th>这次还得处理</th></tr></thead><tbody><tr><td data-label="第一处不同的位置，从1开始">第1位</td><td data-label="连续相同">0</td><td data-label="实际可复用">0</td><td data-label="这次还得处理">4096</td></tr><tr><td data-label="第一处不同的位置，从1开始">第17位</td><td data-label="连续相同">16</td><td data-label="实际可复用">16</td><td data-label="这次还得处理">4080</td></tr><tr><td data-label="第一处不同的位置，从1开始">第1536位</td><td data-label="连续相同">1535</td><td data-label="实际可复用">1520</td><td data-label="这次还得处理">2576</td></tr><tr><td data-label="第一处不同的位置，从1开始">第1537位</td><td data-label="连续相同">1536</td><td data-label="实际可复用">1536</td><td data-label="这次还得处理">2560</td></tr><tr><td data-label="第一处不同的位置，从1开始">第3072位</td><td data-label="连续相同">3071</td><td data-label="实际可复用">3056</td><td data-label="这次还得处理">1040</td></tr><tr><td data-label="第一处不同的位置，从1开始">第3073位</td><td data-label="连续相同">3072</td><td data-label="实际可复用">3072</td><td data-label="这次还得处理">1024</td></tr></tbody></table></div>
+<p>第1536位恰好是一块的最后一格。这一格变了，前面的15格虽然相同，整块复用仍得停在第95块。把差异推到第1537位，前96块就齐了。输入只差一个位置，重复工作少了16个词元。先用<code>min(连续相同长度, 新输入长度−1, 连续可用长度)</code>取上限，再向下对齐。若共享域不同，直接按不可复用处理。这个算法只适用于这里的整页模型。</p>
+<h3>逐层排查模板变动</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>先看什么</th><th>容易漏掉的变化</th><th>怎样单独验证</th></tr></thead><tbody><tr><td data-label="先看什么">最终序列</td><td data-label="容易漏掉的变化">聊天模板换了角色标记，开头多一个特殊词元</td><td data-label="怎样单独验证">用同一分词器处理两份合成输入，对照编号和第一处不同的位置</td></tr><tr><td data-label="先看什么">请求相关字段</td><td data-label="容易漏掉的变化">每次不同的时间戳、随机追踪号进入了模型上下文</td><td data-label="怎样单独验证">在测试样本里只移除与回答无关的追踪号，重新分词</td></tr><tr><td data-label="先看什么">检索结果</td><td data-label="容易漏掉的变化">两份相同材料交换了顺序，或引用编号变了</td><td data-label="怎样单独验证">固定工具结果、材料顺序和引用，比较答案与引用是否仍正确</td></tr><tr><td data-label="先看什么">执行上下文</td><td data-label="容易漏掉的变化">换了模型修订、适配器、租户或缓存隔离配置</td><td data-label="怎样单独验证">先分开统计。共享域由服务端确定，不能为了命中移除隔离</td></tr></tbody></table></div>
+<p>把追踪号留给日志往往很容易。把日期挪到问题后面就不同了。若条款的有效期取决于日期，修改顺序可能改变答案。先用过期、当日生效、跨时区三类题做质量回归。系统指令的优先级和安全约束不能为命中让路。真实文本多一个空格也可能改变分词边界，所以上表的“只改一个编号”需要在词元层构造。</p>
+<div class="tree" role="group" aria-label="同一份手册突然读得慢"><div class="root">同一份手册突然读得慢</div><div class="arms"><div class="branch"><b>先确认输入</b><div class="tips"><div class="tip"><strong>编号相同吗</strong><span>逐位找第一处差异</span></div><div class="tip"><strong>可以共享吗</strong><span>核对模型与隔离范围</span></div></div></div><div class="branch"><b>再确认位置</b><div class="tips"><div class="tip"><strong>还是那份服务吗</strong><span>看副本身份与启动代次</span></div><div class="tip"><strong>旧页还在吗</strong><span>查回收记录和运行时读数</span></div></div></div><div class="branch"><b>最后查效果</b><div class="tips"><div class="tip"><strong>实际省了多少</strong><span>数未命中的输入词元</span></div><div class="tip"><strong>人少等了吗</strong><span>把排队和生成一起算</span></div></div></div></div></div>
+<h3>做一次能推翻猜测的小实验</h3>
+<p>先固定副本。拿同一份合成手册依次做四轮，每轮都从相同缓存状态开始。第一次放入旧手册并等它完成，第二次换问题。再分别改第1、1537、3073位。只把完整请求长度、第一处不同的位置、实际复用量和时间记在实验单上。若开头完全一致却复用为0，把同一对请求固定回原副本重做，再检查旧页是否已经被别的请求挤走。真实业务输入、可还原用户内容的编号和缓存键都不进入公开报告。</p>
+<p>可以沿用<a href="02-知识点/专题学习/02-从SGLang部署模型学AI-Infra.md">专题02第03课</a>的原生编号对照方法。引擎统计里若缺少复用量，这条记为未知。单凭第二次快了，仍然分不清首次编译、显存池预热、空队列和前缀复用各贡献了多少。</p>
+<aside class="lab" id="lab-7"><small>动手实验　/　07</small><h3>手册改在哪，代价会不同</h3><p>拖动第一处不同的位置。每个小格代表16个词元，全部256格就是输入。把变化推过一条页边界。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 第1536位变动，整16对齐，本题能复用多少？</h3><div class="options"><button>1520个</button><button>1536个</button></div><p hidden role="status"><strong></strong>前1535个相同，完整的只有95块。</p></aside>
+<div class="next"><a href="#step-06">← 淘汰与保护</a><a href="#step-08">下一步 · 命中率 →</a></div></article>
+<article id="step-08"><h2>08 两张命中率看板，为什么能给出相反结论</h2>
+<p>轮到你值班。看板甲说四个人里只有一个命中，看板乙说超过六成的输入不用重复读。它们可能都对。先把分母写在纸上，再打开监控。</p>
+<h3>同一批人，按人数算还是按输入长度算</h3>
+<p>四个请求分别是一次长手册问答和三次短咨询。两轮都没有失败和重试，输入完全相同，缓存位置另设。每条请求的命中量只在执行副本上数一次。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>请求</th><th>输入词元</th><th>方案甲实际复用</th><th>方案乙实际复用</th></tr></thead><tbody><tr><td data-label="请求">长手册</td><td data-label="输入词元">4096</td><td data-label="方案甲实际复用">3072</td><td data-label="方案乙实际复用">0</td></tr><tr><td data-label="请求">短咨询一</td><td data-label="输入词元">256</td><td data-label="方案甲实际复用">0</td><td data-label="方案乙实际复用">192</td></tr><tr><td data-label="请求">短咨询二</td><td data-label="输入词元">256</td><td data-label="方案甲实际复用">0</td><td data-label="方案乙实际复用">192</td></tr><tr><td data-label="请求">短咨询三</td><td data-label="输入词元">256</td><td data-label="方案甲实际复用">0</td><td data-label="方案乙实际复用">192</td></tr><tr><td data-label="请求">合计</td><td data-label="输入词元">4864</td><td data-label="方案甲实际复用">3072</td><td data-label="方案乙实际复用">576</td></tr></tbody></table></div>
+<p>甲有1条命中过，按请求是25%。按输入词元是3072÷4864，约63.16%。乙有3条命中过，按请求是75%，按词元却只有576÷4864，约11.84%。两轮每条命中的请求都恰好复用自身输入的75%。只对命中的请求取平均会把区别抹掉。</p>
+<p>甲剩1792个输入词元，乙剩4288个。这个数字适合用来解释还有多少个位置要做新计算。不能直接说甲的预填充一定快2.39倍。新位置还要读旧KV，注意力长度、批次填充和显存访问都能改变耗时。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/time-to-first-token-process.png" alt="首个词元生成之前的处理过程" width="1999" height="646" loading="lazy"></div></figure>
+<p class="caption">图7 · NVIDIA技术博客原图 · 首个词元生成之前的处理过程　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2025/03/time-to-first-token-process.png">看原图</a> · <a href="https://developer.nvidia.com/blog/llm-benchmarking-fundamental-concepts/">出处</a></p>
+<p>沿图找到预填充。缓存主要帮这里减少重复输入工作。从客户端发出到读到首段，还要经过排队和返回，别把整段延迟都乘以未命中比例。</p>
+<h3>先看指标是怎样产生的</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>在哪里取数</th><th>单位与适用场景</th><th>先防哪种误读</th></tr></thead><tbody><tr><td data-label="在哪里取数">逐请求记录</td><td data-label="单位与适用场景">给一条实际执行的请求记输入数、复用数和两段延迟</td><td data-label="先防哪种误读">网关估计能命中的长度和引擎实际复用量分列。未知不能补0</td></tr><tr><td data-label="在哪里取数">vLLM前缀查询</td><td data-label="单位与适用场景"><code>vllm:prefix_cache_queries</code>和<code>vllm:prefix_cache_hits</code>按参与查询和命中的词元计数</td><td data-label="先防哪种误读">分母是查询词元。先查跳过查询、重算、外部层的统计范围，再与总输入对照</td></tr><tr><td data-label="在哪里取数">SGLang请求统计</td><td data-label="单位与适用场景"><code>sglang:cached_tokens_total</code>与<code>sglang:prompt_tokens_total</code>可在同一请求范围内比较</td><td data-label="先防哪种误读">缓存来源和流式标签可能不同。先对齐标签，分清设备、主机和存储层</td></tr><tr><td data-label="在哪里取数">SGLang即时比例</td><td data-label="单位与适用场景"><code>sglang:cache_hit_rate</code>是仪表值</td><td data-label="先防哪种误读">不能对一串即时比例做增量，也不能简单平均不同流量的副本</td></tr><tr><td data-label="在哪里取数">客户端</td><td data-label="单位与适用场景">成功数、首段延迟、完整结束延迟、按时且正确的回答数</td><td data-label="先防哪种误读">单条首段快了，仍有可能后半段慢、输出失败或答案错了</td></tr></tbody></table></div>
+<p>读<a href="https://docs.vllm.ai/en/stable/usage/metrics/">vLLM指标定义</a>时注意文档可能显示计数器的基础名，而Prometheus实际暴露的样本常带<code>_total</code>。在<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/observability/metrics_collector.py">SGLang v1.0.0采集器</a>里找<code>cached_tokens_details</code>。有分层明细时分来源累计，没有明细时走汇总分支。看不到设备来源时无法把总数拆成纯显存命中。不要把总数和它的组成部分重复相加。</p>
+<h3>给同一个服务算最近五分钟的比例</h3>
+<p>下面是一个有范围限制的PromQL例子，假设采集端实际样本名带<code>_total</code>，同一任务名只覆盖目标模型的目标版本，各进程也没有重复采集。<code>manual-demo</code>是教学名称。先比对实际指标名与标签，再替换。若同一环境有两个集群的同名任务，还应先限定集群。</p>
+<pre tabindex="0"><code>sum(rate(vllm:prefix_cache_hits_total{job=&quot;manual-demo&quot;}[5m]))
+/
+sum(rate(vllm:prefix_cache_queries_total{job=&quot;manual-demo&quot;}[5m]))</code></pre>
+<p>先对每条时间序列算变化速度，才有机会识别单个副本重启导致的计数器归零。再合计分子和分母，流量大的副本占比会自然变大。若5分钟内没有查询，比例没有定义，展示“无查询”。若采样缺失或启动后样本不足，展示“数据不足”。<a href="https://prometheus.io/docs/prometheus/latest/querying/functions/#rate">Prometheus对rate的说明</a>还解释了窗口边界外推，短窗口不能强行还原精确的逐条次数。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>一段时间里的变化</th><th>第一步复核</th><th>后续验证</th></tr></thead><tbody><tr><td data-label="一段时间里的变化">命中上升，预填充变短，首段变慢</td><td data-label="第一步复核">按副本拆开排队时间</td><td data-label="后续验证">把同样的请求分到空闲副本，比较首段</td></tr><tr><td data-label="一段时间里的变化">命中下降，副本刚扩容</td><td data-label="第一步复核">按启动代次拆开冷热请求</td><td data-label="后续验证">观察新副本第一次接到同手册后何时开始命中</td></tr><tr><td data-label="一段时间里的变化">引擎说命中，首段仍旧很慢</td><td data-label="第一步复核">区分本机显存与其他来源</td><td data-label="后续验证">对照加载、队列和剩余计算是否重叠</td></tr><tr><td data-label="一段时间里的变化">报表少了一批请求</td><td data-label="第一步复核">按请求编号把入口、重试和最终结局对齐</td><td data-label="后续验证">业务按用户请求计，设备工作量按实际执行的尝试计</td></tr></tbody></table></div>
+<p>这回可以回答值班同事了。若想知道多少人用上了缓存，给出请求比例。若想知道多少输入位置被复用，给出词元比例。若想知道有没有把等待降下来，还缺两条时间记录。带着它们去选下一份服务。</p>
+<aside class="lab" id="lab-8"><small>动手实验　/　08</small><h3>谁受益的人多，谁省下的词元多</h3><p>比较同一批四份输入。切换缓存分布，或切换衡量方式。注意每行的长度也有含义。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 三条短咨询命中，一条长手册不命中，词元命中率是多少？</h3><div class="options"><button>75%</button><button>约11.84%</button></div><p hidden role="status"><strong></strong>每条短咨询复用192，合计576，分母是全部4864个输入词元。</p></aside>
+<div class="next"><a href="#step-07">← 输入变化</a><a href="#step-09">下一步 · 副本选择 →</a></div></article>
+<article id="step-09"><h2>09 愿意为一份热缓存排多久的队</h2>
+<p>现在用<a href="13-AI推理网关与流量治理/04-异构路由与前缀缓存.md">网关原课第04章</a>的两个副本做决策。A1是A100服务器的一组双卡，H1是H200服务器的一组双卡。每组两卡合起来处理一条请求，网关为它选一组。这里先只比较这两组，其余六组到第11课一起加入。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://gateway-api-inference-extension.sigs.k8s.io/images/request-flow.png" alt="网关先选模型池，再选具体副本" width="802" height="751" loading="lazy"></div></figure>
+<p class="caption">图8 · Kubernetes Gateway API Inference Extension项目原图 · 网关先选模型池，再选具体副本　<a href="https://gateway-api-inference-extension.sigs.k8s.io/images/request-flow.png">看原图</a> · <a href="https://gateway-api-inference-extension.sigs.k8s.io/">出处</a></p>
+<p>先看一条请求如何选中模型池，再找出具体挑选副本的步骤。Endpoint Picker在这里给出后端去向，模型的KV仍由执行侧管理。</p>
+<h3>先资格，后时间</h3>
+<p>网关先确定模型、版本、适配器、租户、上下文上限和健康状态。处于排空中的副本不接新工作。某台机器明明还空着几张卡，如果上面没运行匹配的模型，也不能直接接手。</p>
+<p>这道准入题把第02课的输出预留从256改成512个位置，仍然只做预算演算。16个词元一块，4096个输入要256块，输出多留32块。A1已确认可复用192块，且这些页会被保护，另需64＋32＝96块。H1没有旧页，要288块。这里的可用量已经扣掉会被本请求保护的页，不能把可回收的命中页再拿来抵第二次。实际引擎常按迭代逐步申请，这里采用整条预留来展示风险。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>副本</th><th>保护命中页后能另用多少块</th><th>需新块</th><th>决定</th></tr></thead><tbody><tr><td data-label="副本">A1，手册仍在</td><td data-label="保护命中页后能另用多少块">96</td><td data-label="需新块">96</td><td data-label="决定">刚够，需原子地保住旧页并安排新页</td></tr><tr><td data-label="副本">A1，另一个批次刚用了16块</td><td data-label="保护命中页后能另用多少块">80</td><td data-label="需新块">96</td><td data-label="决定">先不接，哪怕它上次命中过</td></tr><tr><td data-label="副本">H1，手册不在</td><td data-label="保护命中页后能另用多少块">320</td><td data-label="需新块">288</td><td data-label="决定">可接，还余32块</td></tr></tbody></table></div>
+<p>若网关只有过期的猜测，不能提前把192块当作已锁定。由引擎再做实际准入，或按冷态留足空间。多张卡的容量取限制最紧的分片，两边分别确认。两边都不够时走有界等待、降载或拒绝流程，避免无限堆积。</p>
+<h3>让排队和重读都用毫秒表示</h3>
+<p>现在另起一轮，假设两边都能接下冷请求，输入4096个词元。两边的假设速度用来演算方法，不是两款卡的硬件比例。首段估时可以先按<code>排队时间＋剩余输入÷预填充速度＋固定开销</code>算。实际服务最好按长度和并发量分组拟合，前缀很长时要把读取旧KV的时间也测进去。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>从派发时刻开始</th><th>热的A1</th><th>冷的H1</th></tr></thead><tbody><tr><td data-label="从派发时刻开始">还要排队</td><td data-label="热的A1">60毫秒</td><td data-label="冷的H1">40毫秒</td></tr><tr><td data-label="从派发时刻开始">预计能复用</td><td data-label="热的A1">3072</td><td data-label="冷的H1">0</td></tr><tr><td data-label="从派发时刻开始">本题预填充速度</td><td data-label="热的A1">16词元每毫秒</td><td data-label="冷的H1">32词元每毫秒</td></tr><tr><td data-label="从派发时刻开始">本次预填充</td><td data-label="热的A1">1024÷16＝64毫秒</td><td data-label="冷的H1">4096÷32＝128毫秒</td></tr><tr><td data-label="从派发时刻开始">转发、首词元处理和返回</td><td data-label="热的A1">10毫秒</td><td data-label="冷的H1">10毫秒</td></tr><tr><td data-label="从派发时刻开始">预计首段</td><td data-label="热的A1">134毫秒</td><td data-label="冷的H1">178毫秒</td></tr></tbody></table></div>
+<p>A1最多能比H1多等64毫秒。H1本身有40毫秒的队，所以当A1的队长对应104毫秒时，两边打平。把A1的等待拖到120毫秒，结果是194对178，H1早16毫秒。切回60毫秒，但让A1的手册正好被回收，A1就要60＋256＋10＝326毫秒。缓存位置猜错一次，估计就少了192毫秒。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.lmsys.org/images/blog/sglang_v0_4/cache_aware.png" alt="多副本按前缀与负载选择去向" width="4455" height="2410" loading="lazy"></div></figure>
+<p class="caption">图9 · SGLang作者技术博客原图 · 多副本按前缀与负载选择去向　<a href="https://www.lmsys.org/images/blog/sglang_v0_4/cache_aware.png">看原图</a> · <a href="https://www.lmsys.org/blog/2024-12-04-sglang-v0-4/">出处</a></p>
+<p>沿两条不同前缀的请求找到服务副本。图来自SGLang早期发布说明，只用来辨认前缀与负载这两个因素。下题单独设定时间公式，不套用图中版本的配置。</p>
+<h3>一个能判断何时放弃亲和性的办法</h3>
+<p>假设其他量不动，A1有七成机会还能找到整份手册，三成机会完全找不到。它的首段期望为0.7×134＋0.3×326＝191.6毫秒，已经比H1的178毫秒晚。设命中概率为p，求解<code>326−192p &lt; 178</code>，临界值约为77.08%。若只有部分页驻留、概率也随排队时长改变，就按实际复用长度分档估计，不要硬套这个两种结果的例子。</p>
+<p>平均值打平仍不代表尾部风险一样。只剩180毫秒预算时，H1在这个无抖动的算例里每次都能赶上，A1一旦没命中就会迟到。把目标写清楚，才能决定是比较平均时间、按时概率，还是给重要请求留冗余。</p>
+<div class="tree" role="group" aria-label="一条请求该送去哪"><div class="root">一条请求该送去哪</div><div class="arms"><div class="branch"><b>能接才参与比较</b><div class="tips"><div class="tip"><strong>内容与权限正确吗</strong><span>过滤模型和共享范围</span></div><div class="tip"><strong>所有分片有位置吗</strong><span>核对可保住的旧页和新增页</span></div></div></div><div class="branch"><b>预测一次首段</b><div class="tips"><div class="tip"><strong>副本还忙多久</strong><span>已派发未上报的也要计入</span></div><div class="tip"><strong>还能省多少计算</strong><span>分开算缓存还在和已经丢失</span></div></div></div><div class="branch"><b>派出后还要复核</b><div class="tips"><div class="tip"><strong>谁最终执行</strong><span>重试换副本时单独记录</span></div><div class="tip"><strong>估计偏了多少</strong><span>对照实到时间和实际命中</span></div></div></div></div></div>
+<p>对照<a href="https://github.com/sgl-project/sglang/blob/v1.0.0/sgl-router/REFERENCE.md">SGLang v1.0.0路由说明</a>。路由层可根据本地基数树或外部索引取得前缀线索，执行引擎仍须确认实际可用的KV。上面的期望值公式和第11课的策略都是课堂模型，不能据此推断某个发布版恰好采用同一组权重。</p>
+<aside class="lab" id="lab-9"><small>动手实验　/　09</small><h3>愿意多排几毫秒</h3><p>H1固定等40毫秒且没缓存。让A1队伍慢慢变长，再改变它还能找到完整手册的概率。两边都能接冷请求。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · A1等60毫秒，完整手册仍在的概率70%，按期望谁更早？</h3><div class="options"><button>H1</button><button>A1</button></div><p hidden role="status"><strong></strong>A1为191.6毫秒，H1固定178毫秒。</p></aside>
+<div class="next"><a href="#step-08">← 命中率</a><a href="#step-10">下一步 · 通告失效 →</a></div></article>
+<article id="step-10"><h2>10 路由器还记得那本手册，GPU已经把它换掉了</h2>
+<p>想象有两个不同的问题。一个是“上次我把这份手册发给谁了”，另一个是“现在谁手里还有能直接用的KV”。前一个查转发记录就知道。后一个必须问当前运行的引擎，还要考虑消息发出后发生了什么。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://www.lmsys.org/images/blog/sglang-v1/serving-stack.png" alt="SGLang 1.0服务架构" width="1860" height="1260" loading="lazy"></div></figure>
+<p class="caption">图10 · SGLang 1.0作者技术博客原图 · SGLang 1.0服务架构　<a href="https://www.lmsys.org/images/blog/sglang-v1/serving-stack.png">看原图</a> · <a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1/">出处</a></p>
+<p>从上面的路由位置往下找到调度和缓存。假设刚从下面删掉一页，上面的记录来不及更新，看看哪一层还能纠正误判。</p>
+<h3>把一条错误预测倒放一遍</h3>
+<p>仍用上一课A1排队60毫秒、H1排队40毫秒的算例。这里故意让目录漏掉一次回收。记A1的旧进程为第7次启动。每次重启给它新的代次，用来区分同名但内部状态完全不同的实例。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>时刻，毫秒</th><th>引擎里真实发生的事</th><th>路由侧知道什么</th><th>此时能做的判断</th></tr></thead><tbody><tr><td data-label="时刻，毫秒">0</td><td data-label="引擎里真实发生的事">A1第7代保存好手册的192块</td><td data-label="路由侧知道什么">收到写入通知</td><td data-label="此时能做的判断">A1近期有这段前缀</td></tr><tr><td data-label="时刻，毫秒">25</td><td data-label="引擎里真实发生的事">另一个批次挤掉第一块</td><td data-label="路由侧知道什么">回收通知延迟</td><td data-label="此时能做的判断">目录仍报3072个，实际连续可用长度已为0</td></tr><tr><td data-label="时刻，毫秒">30</td><td data-label="引擎里真实发生的事">新问题抵达</td><td data-label="路由侧知道什么">仍按134对178把它发给A1</td><td data-label="此时能做的判断">记下这一刻的预测和目标副本</td></tr><tr><td data-label="时刻，毫秒">90</td><td data-label="引擎里真实发生的事">轮到它开始计算，实际不命中</td><td data-label="路由侧知道什么">A1回报要新算4096个</td><td data-label="此时能做的判断">此时换路会新增取消、发送和排队成本</td></tr><tr><td data-label="时刻，毫秒">356</td><td data-label="引擎里真实发生的事">用户收到首段</td><td data-label="路由侧知道什么">实耗326毫秒</td><td data-label="此时能做的判断">比估计晚192毫秒</td></tr><tr><td data-label="时刻，毫秒">400</td><td data-label="引擎里真实发生的事">A1重启，变成第8代</td><td data-label="路由侧知道什么">收到新一代就绪消息</td><td data-label="此时能做的判断">丢弃第7代缓存目录，不能继承热度</td></tr></tbody></table></div>
+<p>如果第25毫秒只回收了第101块，前100块还在，连续可用量最多1600个。后面91块即使没有改写，也不能直接越过缺口复用。这个区别能帮你定位是分词变化、链中间断了，还是整个实例已经换掉。</p>
+<h3>目录如何跟上变化</h3>
+<p><a href="https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/distributed/kv_events.py">vLLM v0.35.0的事件定义</a>中，<code>BlockStored</code>、<code>BlockRemoved</code>和<code>AllBlocksCleared</code>分别表达块写入、移除和全部清除。发布事件、消费事件和按这些线索选路是不同的工作。只打开自动前缀缓存，并不等于网关已经订阅了事件。SGLang路由器记录的一棵树与执行进程管理的那棵树也要分开看。路由索引用来找可能接得快的地方，执行端才持有真实位置与引用。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>目录怎么建</th><th>优点</th><th>什么会让它过期</th><th>失去把握时怎么做</th></tr></thead><tbody><tr><td data-label="目录怎么建">按已转发请求推测</td><td data-label="优点">实现简单，不必传完整KV</td><td data-label="什么会让它过期">请求取消、重试转走、最后一段尚未算完</td><td data-label="失去把握时怎么做">降低预测权重，定期与实际复用量对账</td></tr><tr><td data-label="目录怎么建">消费块事件</td><td data-label="优点">有机会及时知道哪些块被回收</td><td data-label="什么会让它过期">丢消息、乱序、重复通知、进程重启</td><td data-label="失去把握时怎么做">标识副本代次。来源支持序号时查缺口，不能补齐就把影响范围标为未知</td></tr><tr><td data-label="目录怎么建">外部索引汇总</td><td data-label="优点">多台网关可以看到同一份位置记录</td><td data-label="什么会让它过期">订阅滞后、不同层存储访问成本不同</td><td data-label="失去把握时怎么做">把来源层和新鲜度带入估时。索引不可用时按健康、容量与负载选路</td></tr></tbody></table></div>
+<p>目录键至少能区分模型修订、影响计算的适配器或输入、允许共享的范围、分词与块布局约定。实例身份还要能区分进程重启。没有隔离保证时按不共享处理。vLLM的<a href="https://docs.vllm.ai/en/stable/design/prefix_caching/">前缀缓存设计</a>还介绍了缓存隔离。共享权限来自经验证的身份和服务端策略，不能仅凭调用方提交相同的文字或标签。跨域复用即便给出相同答案，也可能从延迟暴露其他人的使用情况。</p>
+<p>一次热度通告不能锁住显存。若两个网关同时把五条长请求发到同一个副本，两边都看到的低负载很快就失效。先在本地给已派发的工作留账，收到引擎确认后用同一请求标识替换预测，完成或确定取消时释放。跨网关还要给每个入口分配并发上限，或用统一的准入控制。不能一边按上报值计数，一边把已经上报的请求再加一次。</p>
+<div class="tree" role="group" aria-label="目录说有但执行没用上"><div class="root">目录说有但执行没用上</div><div class="arms"><div class="branch"><b>输入是否可复用</b><div class="tips"><div class="tip"><strong>分词与上下文</strong><span>找第一处不同</span></div><div class="tip"><strong>身份和共享范围</strong><span>先判断是否允许使用</span></div></div></div><div class="branch"><b>记录是否还有效</b><div class="tips"><div class="tip"><strong>是同一次启动吗</strong><span>重启清掉旧记录</span></div><div class="tip"><strong>页是否连续</strong><span>中间断开就停下</span></div></div></div><div class="branch"><b>结局是否对应同一次执行</b><div class="tips"><div class="tip"><strong>重试换过副本吗</strong><span>对齐实际执行尝试</span></div><div class="tip"><strong>开始时缓存变了吗</strong><span>对照调度到运行的时间差</span></div></div></div></div></div>
+<h3>路由和搬运为什么要分开算</h3>
+<p>把请求送到A1，只需把新请求送过去。留在H1执行，却希望它直接复用A1的手册，就要另有兼容的缓存传输与接收机制。沿第02课预算，3072词元的KV在每个TP分片上占480MiB，两片共960MiB。假设接收端格式兼容，两片合计有效传输速率12GiB/s，光搬这批数据就约78.1毫秒。再算查找、排队、转换和同步，可能更慢。</p>
+<p>本题H1冷算128毫秒，已有手册时算32毫秒，差额96毫秒。如果传输不能重叠，额外开销超过约17.9毫秒就会吃掉优势。若两片并发走独立通道，应按实测关键路径重算，不能再把总带宽乘两次。后两课只用本地缓存，不假设两台机器天然共享KV。</p>
+<aside class="lab" id="lab-10"><small>动手实验　/　10</small><h3>目录比引擎慢了一步</h3><p>逐帧比较路由器和A1。试着让移除事件及时送达，观察这一条请求的去向和结局。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 同名副本重新启动，旧目录里的热度能直接沿用吗？</h3><div class="options"><button>能</button><button>不能</button></div><p hidden role="status"><strong></strong>用启动代次隔开，核实新一代实际驻留状态。</p></aside>
+<div class="next"><a href="#step-09">← 副本选择</a><a href="#step-11">下一步 · 八副本回放 →</a></div></article>
+<article id="step-11"><h2>11 让两台八卡服务器接同一批32个问题</h2>
+<p>终于回到开头。固定同一版模型和同一本手册，32位顾客的问题不同。你只改变请求往哪里发。先在纸上跟两条，接着看八个副本的回放，最后再打开统计表。</p>
+<h3>先约定两个时钟</h3>
+<p>八卡A100分成A1～A4，八卡H200分成H1～H4。每个副本在本机用两张卡做张量并行。编号只是教学分组，实际要核对<a href="14-大模型推理平台架构/04-GPU资源分配与副本放置.md">卡间拓扑和副本放置</a>。指令、模型和采样约定相同，所有请求都允许共享同一版公开手册。各副本的缓存彼此独立。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image6-2.webp" alt="同一目标到达率下请求的实际发出时刻" width="1880" height="920" loading="lazy"></div></figure>
+<p class="caption">图11 · NVIDIA技术博客原图 · 同一目标到达率下请求的实际发出时刻　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image6-2.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/benchmarking-llm-inference-at-scale-with-aiperf/">出处</a></p>
+<p>沿横轴观察请求实际发出的时刻。平均到达率一样，短时间内挤到一起的数量仍可能相差很大。下面的模拟用固定间隔，把这个变量单独拿出来。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>本轮题设</th><th>数值与解释</th></tr></thead><tbody><tr><td data-label="本轮题设">输入</td><td data-label="数值与解释">每条4096个词元，前3072相同，后1024的首个词元就不同。只有手册可跨请求使用</td></tr><tr><td data-label="本轮题设">发出</td><td data-label="数值与解释">第1条从0毫秒算，每隔10毫秒发下一条，第32条在310毫秒发出。发出不等上一条结束</td></tr><tr><td data-label="本轮题设">初始缓存</td><td data-label="数值与解释">有缓存的三种策略都只给A1预热，其他七组冷启动。关闭跨请求复用时所有请求都重读</td></tr><tr><td data-label="本轮题设">工作时间</td><td data-label="数值与解释">A组每毫秒预填充16个词元，H组32个。每条预填充后再占用设备80毫秒。每副本一次做一条</td></tr><tr><td data-label="本轮题设">可见时刻</td><td data-label="数值与解释">本题第一次完成设备工作时手册才对外可用，随后不驱逐。相同时刻先处理完成事件，再接新请求</td></tr><tr><td data-label="本轮题设">首段与结束</td><td data-label="数值与解释">首段延迟等于排队＋预填充＋10毫秒。完整延迟再加80毫秒。10毫秒是设备外固定延迟，不占副本</td></tr><tr><td data-label="本轮题设">验收</td><td data-label="数值与解释">所有请求均成功，首段不超过500毫秒，完整结束不超过2000毫秒，同时满足才计1条。固定观察5秒</td></tr><tr><td data-label="本轮题设">刻意简化</td><td data-label="数值与解释">不模拟连续批处理、分块预填充、取消、缓存转移或抢占。假设内存足够，能准确估计已派发工作的队尾时刻</td></tr></tbody></table></div>
+<p>墙上时钟回答“几点发生”，秒表回答“顾客等多久”。请求在90毫秒发出，260毫秒收到首段，首段延迟是170毫秒。判断能否进入5秒窗口看绝对结束时刻，判断是否按时回答看相对发出的用时。所有组合最晚一条在4618毫秒结束，窗口没有漏掉尾巴。</p>
+<h3>先替第2位顾客做决定</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>策略</th><th>同一个入口怎样选</th><th>要比较的因素</th></tr></thead><tbody><tr><td data-label="策略"><code>off</code></td><td data-label="同一个入口怎样选">关掉跨请求复用，按A1到H4循环</td><td data-label="要比较的因素">保留单次生成自己的KV，观察跨请求复用的贡献</td></tr><tr><td data-label="策略"><code>round</code></td><td data-label="同一个入口怎样选">同一顺序轮询，允许前缀缓存</td><td data-label="要比较的因素">与上一行只差复用开关</td></tr><tr><td data-label="策略"><code>prefix</code></td><td data-label="同一个入口怎样选">先取通告命中最长的副本，同长度才选预计首段最早者</td><td data-label="要比较的因素">观察热度集中会怎样</td></tr><tr><td data-label="策略"><code>time</code></td><td data-label="同一个入口怎样选">直接选预计首段最早者，估时包含已知前缀</td><td data-label="要比较的因素">为缓存收益设一个愿意排队的上限</td></tr></tbody></table></div>
+<p>后两种策略若估时仍相同，按A1到A4、H1到H4的顺序选。估计只使用派发时已报告的缓存，真正开工时再查一次。题目里路由器知道各副本何时能开始新工作，不预知未上报的命中。真实系统连队尾时间也是估计，部署时要另计误差。</p>
+<p>第一条在0毫秒交给A1。它有手册，做64毫秒预填充，再做80毫秒后续工作，第144毫秒设备可接下一条。第2位在第10毫秒到达。继续去A1要等134毫秒，再加64和10，首段要208毫秒。冷的H1不必排队，首段只要128＋10＝138毫秒。<code>prefix</code>仍选A1，<code>time</code>会选H1。<strong>第二位省下70毫秒，同时让H1也有机会留下这本手册。</strong></p>
+<p>第10位到达时更有意思。在<code>time</code>这轮，H1上一次在第10毫秒接到第2位顾客。它在218毫秒做完设备工作，228毫秒那位顾客读完整段。第10位在90毫秒到达，路由器看到的H1仍是冷的，预计要等128＋128＋10＝266毫秒。轮到218毫秒真正开始时，前一条刚好留下手册，实际只等128＋32＋10＝170毫秒。第10位的首段出现在260毫秒，完整结束在340毫秒。这是一次低估命中的例子，和第10课高估命中相反。</p>
+<h3>自己跑一轮，不用连接服务器</h3>
+<p>在课程根目录用Python 3运行<a href="02-知识点/专题学习/实验/prefix_cache_lab.py">前缀缓存离线实验</a>。它只用标准库，在内存里重放这32条合成请求。默认先打印前六课小题的8和10，再给出四种策略的统计。</p>
+<pre tabindex="0"><code>lab=&#x27;02-知识点/专题学习/实验/prefix_cache_lab.py&#x27;
+python3 &quot;$lab&quot;</code></pre>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>默认回放</th><th>有命中的请求</th><th>实际词元命中率</th><th>首段P95毫秒</th><th>按时答完</th><th>每秒达标</th></tr></thead><tbody><tr><td data-label="默认回放">关复用轮询</td><td data-label="有命中的请求">0</td><td data-label="实际词元命中率">0%</td><td data-label="首段P95毫秒">1034</td><td data-label="按时答完">16</td><td data-label="每秒达标">3.2</td></tr><tr><td data-label="默认回放">开复用轮询</td><td data-label="有命中的请求">25</td><td data-label="实际词元命中率">58.59%</td><td data-label="首段P95毫秒">458</td><td data-label="按时答完">32</td><td data-label="每秒达标">6.4</td></tr><tr><td data-label="默认回放">命中优先</td><td data-label="有命中的请求">32</td><td data-label="实际词元命中率">75%</td><td data-label="首段P95毫秒">4094</td><td data-label="按时答完">4</td><td data-label="每秒达标">0.8</td></tr><tr><td data-label="默认回放">预计首段优先</td><td data-label="有命中的请求">25</td><td data-label="实际词元命中率">58.59%</td><td data-label="首段P95毫秒">380</td><td data-label="按时答完">32</td><td data-label="每秒达标">6.4</td></tr></tbody></table></div>
+<p>P95取32个首段延迟从小到大排第31个。命中优先时只有A1开局读过手册，后来的请求一直追着它走。每条服务144毫秒，每10毫秒又来一条，下一条就多等134毫秒。第4条首段是74＋3×134＝476毫秒，第5条是610毫秒。后面28位即使都复用了手册，仍然迟到。两种32条全过的方案里，预计首段优先降低了这批的尾延迟，却没有提高这批的达标吞吐。</p>
+<p>想核对第10条，在同一个终端继续执行。找<code>number</code>等于10的行，把<code>hint</code>和<code>hit</code>并排看。<code>estimate</code>是决定派发时的估计，<code>ttft</code>是实际首段用时。<code>arrival</code>是墙上时钟，其余等待和结束字段是时长。</p>
+<pre tabindex="0"><code>python3 &quot;$lab&quot; --detail time</code></pre>
+<p>再把全部副本改成冷态，让32条同一时刻到达。没有一条在派发时看到已完成的缓存通告。等它们真正开工，首批已在八个副本各留下一份手册，后24条仍能复用。再单独放慢到达速度，观察轮询是否还会迟到。</p>
+<pre tabindex="0"><code>python3 &quot;$lab&quot; --cold --interval-ms 0
+python3 &quot;$lab&quot; --interval-ms 40</code></pre>
+<p>这三组实验分别保留各自的起点。回放声明的工作时间都是课堂假设。真机有连续批处理，多个请求可能同时读一份共享页。不能按这里的单队列算法预估能卖多少吞吐。</p>
+<aside class="lab" id="lab-11"><small>动手实验　/　11</small><h3>第几个顾客开始排长队</h3><p>每10毫秒到一条，初始只有A1读过手册。切换策略后播放，停在第2、第5、第10条。每个方格按最终结局着色。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 预计首段优先的第10条，派发时预测未命中，开工时呢？</h3><div class="options"><button>仍为0</button><button>命中3072个</button></div><p hidden role="status"><strong></strong>前一条在218毫秒完成，H1在下一条开工前已有手册。</p></aside>
+<div class="next"><a href="#step-10">← 通告失效</a><a href="#step-12">下一步 · 上线复核 →</a></div></article>
+<article id="step-12"><h2>12 从纸面收益走到可以回退的服务变更</h2>
+<p>负责人听完说，“那就按预计首段时间派发吧。”先把手里的证据摊开。你已经知道只追命中会让一组卡排长队，也知道有两种方法能让32条全部按时。还缺的是当速率、引擎、输入和缓存状态改变时，复杂的路由是否仍值得维护。</p>
+<h3>让一个实验只回答一个问题</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>要判断什么</th><th>固定什么</th><th>只改变什么</th><th>结论最多能说到哪里</th></tr></thead><tbody><tr><td data-label="要判断什么">缓存真的省了工作吗</td><td data-label="固定什么">同一台机器、同一引擎、同一TP2、同一输入顺序</td><td data-label="只改变什么">关闭或开启跨请求复用</td><td data-label="结论最多能说到哪里">这份输入的未命中量和预填充怎样变化</td></tr><tr><td data-label="要判断什么">两个引擎为何不同</td><td data-label="固定什么">同机交替，锁模型、精度、模板、词元、输出条件和负载</td><td data-label="只改变什么">vLLM与SGLang，同步记录实际页长和后端</td><td data-label="结论最多能说到哪里">若批调度、算子也变了，只能归为整套引擎差异</td></tr><tr><td data-label="要判断什么">路由有用吗</td><td data-label="固定什么">同一版引擎、缓存开关、初始分布和请求清单</td><td data-label="只改变什么">轮询、命中优先、计入队列</td><td data-label="结论最多能说到哪里">比较按时数、尾延迟与各副本负载</td></tr><tr><td data-label="要判断什么">能否应对副本变化</td><td data-label="固定什么">同一合成流量，预留退路</td><td data-label="只改变什么">在隔离实验中模拟一个热副本退出</td><td data-label="结论最多能说到哪里">目录清理、未完成流、冷态接管各花多久</td></tr></tbody></table></div>
+<p>先在A100的一组双卡上对照，再在H200的一组双卡上重复。两边都确认模型可装下、命中可解释，才扩大到每机四组。每台机器先独立重放，然后再接统一入口。拿A100上的vLLM和H200上的SGLang直接相减，既换了引擎又换了硬件，无法知道差异来自哪里。</p>
+<p>同机按先甲后乙、先乙后甲交替。冷态轮次从确认尚未缓存的新合成前缀开始，热态轮次先发固定预热清单，等它完成并核对实际命中。预热与测量分开，别为了做冷态题清空正在服务的缓存。详细次序见<a href="12-AI-Infra-Benchmark与性能评测实战/13-同机交替与配对实验.md">同机交替与配对实验</a>。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image4-8.webp" alt="AIPerf汇总表里的不同测量单位" width="1999" height="639" loading="lazy"></div></figure>
+<p class="caption">图12 · NVIDIA技术博客原图 · AIPerf汇总表里的不同测量单位　<a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/09/image4-8.webp">看原图</a> · <a href="https://developer.nvidia.com/blog/benchmarking-llm-inference-at-scale-with-aiperf/">出处</a></p>
+<p>看图中的计量单位，先把请求、词元和延迟分开。接下来的表只使用离线程序给出的按时请求数和首段P95。</p>
+<h3>再换一个起点看一次</h3>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>离线题的条件</th><th>开复用轮询</th><th>命中优先</th><th>预计首段优先</th></tr></thead><tbody><tr><td data-label="离线题的条件">A1热，每10毫秒一条</td><td data-label="开复用轮询">32条达标，P95为458毫秒</td><td data-label="命中优先">4条，4094毫秒</td><td data-label="预计首段优先">32条，380毫秒</td></tr><tr><td data-label="离线题的条件">全冷，每10毫秒一条</td><td data-label="开复用轮询">32条，458毫秒</td><td data-label="命中优先">29条，520毫秒</td><td data-label="预计首段优先">32条，418毫秒</td></tr><tr><td data-label="离线题的条件">A1热，32条同时来</td><td data-label="开复用轮询">25条，698毫秒</td><td data-label="命中优先">3条，4394毫秒</td><td data-label="预计首段优先">25条，586毫秒</td></tr><tr><td data-label="离线题的条件">A1热，每40毫秒一条</td><td data-label="开复用轮询">32条，266毫秒</td><td data-label="命中优先">5条，3194毫秒</td><td data-label="预计首段优先">32条，138毫秒</td></tr></tbody></table></div>
+<p>最刺眼的一格是从4条变成29条。初始那份热缓存消失后，命中优先在收到第一次通告前只能靠时间选路，多个副本因此有机会拿到手册。缓存本身没有让计算变慢，改变的是下一条请求的去向。若把“冷机轮询”同“热机新策略”相比较，完全可能误判路由的贡献。</p>
+<h3>把证据分成两张表</h3>
+<p>给每个合成请求一个不含个人信息的编号。第一张表按顾客记结局，第二张表按实际执行尝试记去向。第10条如果因故障换过一次副本，第一张表只有一个最终结局，第二张表会留下两次尝试。已向客户端发出部分回答后，不能把重试产生的另一段当成原流的后续直接拼上。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>表</th><th>每行至少留什么</th><th>怎样查出问题</th></tr></thead><tbody><tr><td data-label="表">顾客结果</td><td data-label="每行至少留什么">编号、实发时刻、首段、完整结束、成功、质量结果</td><td data-label="怎样查出问题">先数发了几条，再找失败、漏答、超时和错误答案</td></tr><tr><td data-label="表">执行尝试</td><td data-label="每行至少留什么">编号、尝试次序、副本与代次、预计与实际复用量、排队、预填充、生成耗时</td><td data-label="怎样查出问题">按同一尝试解释高估或低估，再看热副本是否持续排长队</td></tr><tr><td data-label="表">每组汇总</td><td data-label="每行至少留什么">两张卡中较紧的空闲容量、回收与抢占、单位时间新增工作</td><td data-label="怎样查出问题">判断是显存不足、路由偏斜，还是工作本身变重</td></tr></tbody></table></div>
+<div class="tree" role="group" aria-label="要不要保留新路由"><div class="root">要不要保留新路由</div><div class="arms"><div class="branch"><b>可比吗</b><div class="tips"><div class="tip"><strong>同一批请求</strong><span>对齐到达时刻和初始热度</span></div><div class="tip"><strong>同一服务约定</strong><span>对齐模型质量与权限</span></div></div></div><div class="branch"><b>用户得到了什么</b><div class="tips"><div class="tip"><strong>多少按时答完</strong><span>一条请求只算一个结局</span></div><div class="tip"><strong>谁仍然在等</strong><span>长短分组和单独的慢样本</span></div></div></div><div class="branch"><b>出问题能退吗</b><div class="tips"><div class="tip"><strong>位置记录失效</strong><span>回到健康与负载选路</span></div><div class="tip"><strong>版本或隔离异常</strong><span>停止扩大并核对在途请求</span></div></div></div></div></div>
+<h3>今天可以怎么决定</h3>
+<p>给自己一道验收题。假设原策略是开复用轮询。新策略必须在默认题里保持32条按时，且首段P95不高于400毫秒。预计首段优先满足这两项。再要求突发题也必须32条按时，它只能交付25条。此时改进请求准入、排队上限或可用容量，重新测完再决定。对真实业务还要另核内容质量、跨租户隔离、失败率、生成期间停顿与接管容量，离线模拟没有给这些项目打分。</p>
+<p>若只是位置通告失效，先停用依赖该目录的打分，保留健康检查、模型匹配和容量限制，恢复已验证的旧路由。若怀疑缓存跨域或返回错误，立即停止受影响范围的共享和扩量，隔离异常副本，按已验证流程处理在途请求，再确认新进程没有继承旧目录。复测入口见<a href="14-大模型推理平台架构/09-双机发布与故障回退.md">双机发布与故障回退</a>。</p>
+<aside class="lab" id="lab-12"><small>动手实验　/　12</small><h3>同样32条，换个起点还能通过吗</h3><p>四个策略使用相同的初始条件。要求32条全部按时，再检查首段P95。改动到达节奏或清空初始热度后再做决定。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 同时到达时预计首段优先只达标25条。要求全过，能否扩量？</h3><div class="options"><button>暂缓</button><button>可以</button></div><p hidden role="status"><strong></strong>逐条查7条迟到请求，再做容量和到达节奏对照。</p></aside>
+<div class="next"><a href="#step-11">← 八副本回放</a><a href="#review">下一步 · 复盘与面试 →</a></div></article>
+<article id="review"><h2>复盘与面试</h2>
+<p>合上页面，试着用一分钟给后端同事解释。手册前3072个词元相同，引擎能复用旧KV。每个新问题仍要计算后缀，生成时还会读旧KV。多个副本没有天然共享同一个显存池。路由要同时估计省下的计算和多出的等待。客户最后感受到的是从发出到按时读完一次正确回答的全过程。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th>追问</th><th>先给一个能验算的回答</th><th>接着讲边界</th></tr></thead><tbody><tr><td data-label="追问">PagedAttention和RadixAttention能同时用吗</td><td data-label="先给一个能验算的回答">逻辑页映射解决数据放在哪，树索引解决从哪段前文继续</td><td data-label="接着讲边界">还要看引擎、后端和页粒度。两者并非只能二选一</td></tr><tr><td data-label="追问">12个词元完全相同为何只用了8个</td><td data-label="先给一个能验算的回答">留末位，最多查11个，按4对齐到8</td><td data-label="接着讲边界">页长为1或引擎另存可用输出时需要重算上限</td></tr><tr><td data-label="追问">缓存占满等于显存马上溢出吗</td><td data-label="先给一个能验算的回答">先问有多少页仍被活跃请求保护</td><td data-label="接着讲边界">能回收的旧页、工作区和正在增长的输出都要计入</td></tr><tr><td data-label="追问">3072词元命中值不值得多等100毫秒</td><td data-label="先给一个能验算的回答">本题A1比冷H1只省64毫秒的计算</td><td data-label="接着讲边界">多等100毫秒会晚36毫秒，还要考虑预测失准</td></tr><tr><td data-label="追问">路由预测0而实际命中，算统计错吗</td><td data-label="先给一个能验算的回答">第10条排队时前一条刚好完成</td><td data-label="接着讲边界">要对齐同一次尝试、派发和开工两个时刻</td></tr></tbody></table></div>
+<p>交一份自己的练习。保留同一份输入，分别做A1热和全冷两轮，逐条写出第2条、第5条和第10条的派发理由与结局。接着做<a href="05-面试题收集/AI推理网关与流量治理追问.md">网关面试题第4题</a>，再读<a href="14-大模型推理平台架构/07-弹性伸缩与冷启动.md">弹性伸缩与冷启动</a>。新副本就绪后多久能真正分担压力，就是下一次排查的起点。</p>
+<div class="next"><a href="#step-12">← 上线复核</a><a href="#route">回总图 ↑</a></div></article></main></div>
+<footer><a href="#top">回到开头 ↑</a><a href="AI-Infra从零转岗学习指南.html">回到转岗指南 →</a></footer></div>
+<script>
+'use strict';
+for(const figure of document.querySelectorAll('figure')){
+  const button=figure.querySelector('button'),picture=figure.querySelector('.picture'),hint=figure.querySelector('span');
+  function toggle(){
+    const open=picture.classList.toggle('open');
+    button.setAttribute('aria-expanded',String(open));
+    button.textContent=open?'收起原图':'放大原图';
+    hint.hidden=!open;
+    picture.scrollLeft=picture.scrollTop=0;
+  }
+  button.addEventListener('click',toggle);
+  picture.querySelector('img').addEventListener('click',toggle);
+}
+
+function add(parent,tag,txt,cls){
+  const node=document.createElement(tag);
+  if(txt)node.textContent=txt;
+  if(cls)node.className=cls;
+  parent.append(node);
+  return node;
+}
+const work=lab=>lab.querySelector('.work'), out=lab=>lab.querySelector('output');
+const view=lab=>add(work(lab),'div');
+function range(lab,label,min,max,value,step,unit){
+  const parent=add(work(lab),'label',label);
+  const num=add(parent,'span');
+  const r=add(parent,'input');
+  Object.assign(r,{type:'range',min,max,step,value});
+  r.setAttribute('aria-label',label);
+  function update(){
+    num.textContent=r.value+unit;
+    r.setAttribute('aria-valuetext',num.textContent);
+  }
+  r.addEventListener('input',update);
+  update();
+  return r;
+}
+function choices(lab,entries,initial,onSelect){
+  const group=add(work(lab),'div','','options');
+  const select=key=>Array.from(group.children).forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.key===key)));
+  for(const [key,title] of entries){
+    const btn=add(group,'button',title);
+    btn.dataset.key=key;
+    btn.onclick=()=>{select(key);onSelect(key)};
+  }
+  select(initial);
+}
+function bars(box,rows,max){
+  box.replaceChildren();
+  for(const [name,value,label] of rows){
+    const row=add(box,'div','','pair');
+    add(row,'span',name);
+    const scale=add(row,'meter');
+    scale.max=max;scale.value=value;scale.setAttribute('aria-label',name+label);
+    add(row,'strong',String(label));
+  }
+}
+function player(lab,control,delay,increment){
+  const controls=add(work(lab),'div','','options');
+  const play=add(controls,'button','播放');
+  let clock;
+  function move(v){
+    control.value=v;
+    control.dispatchEvent(new Event('input'));
+  }
+  function stop(){
+    clearInterval(clock);clock=null;play.textContent='播放';
+  }
+  function tick(){
+    move(+control.value+increment);
+    if(+control.value>=+control.max)stop();
+  }
+  play.onclick=()=>{
+    if(clock){stop();return}
+    if(+control.value>=+control.max)move(+control.min);
+    play.textContent='暂停';
+    clock=setInterval(tick,delay);
+  };
+  add(controls,'button','前进一步').onclick=()=>{stop();tick()};
+  add(controls,'button','回到起点').onclick=()=>{stop();move(+control.min)};
+  document.addEventListener('visibilitychange',stop);
+  window.addEventListener('hashchange',stop);
+  control.addEventListener('pointerdown',stop);
+  return stop;
+}
+
+
+// 专题07。所有输入来自课程明示的合成假设，时间单位为毫秒。
+const KVLab=(()=>{
+  const nodes=['A1','A2','A3','A4','H1','H2','H3','H4'];
+  const names={off:'关复用轮询',round:'开复用轮询',prefix:'命中优先',time:'预计首段优先'};
+  function replay(policy, interval=10, cold=false){
+    if(!Object.hasOwn(names,policy)||![0,10,40].includes(interval))throw new RangeError('未知回放');
+    const queues=nodes.map((label,j)=>({label,rate:j<4?16:32,ready:0,warm:!cold&&j===0&&policy!=='off'?0:Infinity}));
+    const rows=[];
+    for(let i=0;i<32;i++){
+      const arrival=i*interval;
+      const options=queues.map(q=>{
+        const hint=arrival>=q.warm?3072:0;
+        const wait=Math.max(0,q.ready-arrival);
+        return {q,hint,wait,estimate:wait+(4096-hint)/q.rate+10};
+      });
+      let choice=options[i%8];
+      if(policy==='prefix'||policy==='time'){
+        choice=options.sort((a,b)=>(policy==='prefix'?b.hint-a.hint:0)||a.estimate-b.estimate)[0];
+      }
+      const {q,hint,wait,estimate}=choice;
+      const hit=arrival+wait>=q.warm?3072:0;
+      const prefill=(4096-hit)/q.rate;
+      const ttft=wait+prefill+10,end=ttft+80;
+      q.ready=arrival+end-10;
+      if(policy!=='off')q.warm=Math.min(q.warm,q.ready);
+      rows.push({number:i+1,arrival,worker:q.label,hint,estimate,hit,wait,prefill,ttft,end,passed:ttft<=500&&end<=2000});
+    }
+    const hits=rows.filter(r=>r.hit>0).length,passed=rows.filter(r=>r.passed).length;
+    return {policy,hits,token_rate:hits*3072/(4096*32),ttft_p95:rows.map(r=>r.ttft).sort((a,b)=>a-b)[30],passed,goodput:passed/5,rows};
+  }
+  function cut(pos){
+    return Math.floor(Math.min(pos-1,3072)/16)*16;
+  }
+  function cost(wait,prob){
+    return wait+10+(4096-3072*prob/100)/16;
+  }
+  return {nodes,names,replay,cut,cost};
+})();
+
+const exercise=n=>document.querySelector('#lab-'+n);
+const kRate=x=>(x*100).toFixed(2).replace(/\.00$/,'')+'%';
+function kvFacts(el,items){
+  const row=add(el,'div','','numrow');
+  for(const [label,value] of items){
+    const cell=add(row,'div');add(cell,'span',label);add(cell,'strong',String(value));
+  }
+}
+function kvBand(el,label,value,full,caption,kind=''){
+  const box=add(el,'div','','kv-band');
+  add(box,'span',label);
+  const bar=add(box,'div');const val=add(bar,'i','',kind);
+  val.style.width=(value/full*100)+'%';
+  add(box,'b',caption);
+}
+function kvDots(el,rows){
+  el.replaceChildren();
+  rows.forEach(r=>{
+    const e=add(el,'span',String(r.number),r.passed?'good':'late');
+    e.title='第'+r.number+'条 · '+r.worker+' · 首段'+r.ttft+'毫秒';
+    e.setAttribute('aria-label',e.title+'，'+(r.passed?'按时':'迟到'));
+  });
+}
+{
+  const btn=document.querySelector('#mini-switch');
+  let timed=false;
+  function update(){
+    const x=KVLab.replay(timed?'time':'prefix');
+    document.querySelector('#mini-strategy').textContent=KVLab.names[x.policy];
+    kvDots(document.querySelector('#mini-trace'),x.rows);
+    document.querySelector('#first').textContent=x.passed+' / 32 按时';
+    btn.textContent=timed?'改回命中优先':'把排队算进去';
+    btn.setAttribute('aria-pressed',String(timed));
+    document.querySelector('#mini-note').textContent=timed?'25条命中过。首段P95降到380毫秒，8个副本都接到了工作。':'32条都命中，却全挤在A1。第5位顾客已经等了610毫秒。';
+  }
+  btn.onclick=()=>{timed=!timed;update()};update();
+}
+{
+  const lab=exercise(7), pos=range(lab,'第一处不同',1,3073,1536,1,'位');
+  const grid=view(lab),facts=view(lab);
+  grid.className='kv-pages';
+  const cells=Array.from({length:256},(_,i)=>add(grid,'i'));
+  choices(lab,[['1','改开头'],['1536','第1536位'],['1537','再后移一位'],['3073','只换问题']],'1536',s=>{pos.value=s;paint()});
+  function paint(){
+    const p=+pos.value,hit=KVLab.cut(p);
+    cells.forEach((c,i)=>{
+      c.className=i<hit/16?'used':i===Math.floor((p-1)/16)?'diff':i<192?'new':'tail';
+      c.title='第'+(i+1)+'块 · '+(i*16+1)+'～'+(i*16+16);
+    });
+    facts.replaceChildren();
+    kvFacts(facts,[['连续相同',p-1],['整块复用',hit],['本次新算',4096-hit]]);
+    lab.querySelectorAll('button[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.key===p)));
+    out(lab).textContent='从左到右，每行16块。绿色的'+(hit/16)+'块可复用，橘色标出首次变化。浅色是没用上的旧手册，灰色是问题。'+((p-1)%16?'另有'+((p-1)%16)+'个相同词元没凑满整块。':'相同部分正好填满整块。');
+  }
+  pos.oninput=paint;paint();
+}
+{
+  const lab=exercise(8);
+  let mode='a',unit='token';
+  choices(lab,[['a','甲 · 命中长手册'],['b','乙 · 命中短咨询']],'a',x=>{mode=x;paint()});
+  choices(lab,[['token','按词元数'],['request','按请求数']],'token',x=>{unit=x;paint()});
+  const el=view(lab);
+  function paint(){
+    el.replaceChildren();
+    const lengths=[4096,256,256,256],hit=mode==='a'?[3072,0,0,0]:[0,192,192,192];
+    const tokens=unit==='token';
+    lengths.forEach((v,i)=>{
+      const a=add(el,'div','','kv-band');add(a,'span',i?'短咨询'+i:'长手册');
+      const bar=add(a,'div','','kv-span');bar.style.width=(tokens?v/4096*100:100)+'%';
+      const inner=add(bar,'i');inner.style.width=(tokens?hit[i]/v*100:hit[i]?100:0)+'%';
+      add(a,'b',tokens?hit[i]+' / '+v:hit[i]?'命中':'未命中');
+    });
+    const h=hit.reduce((x,y)=>x+y),r=hit.filter(Boolean).length;
+    kvFacts(el,[['有命中',r+'条'],['复用词元',h],['新算词元',4864-h]]);
+    out(lab).textContent=tokens?'整条长度代表输入词元，绿色是可复用部分。合计'+h+'÷4864＝'+kRate(h/4864)+'。':'每个人占一整条。只要命中过就涂绿。合计'+r+'÷4＝'+kRate(r/4)+'。';
+  }
+  paint();
+}
+{
+  const lab=exercise(9);
+  const wait=range(lab,'A1排队',0,220,60,1,'毫秒'),prob=range(lab,'手册仍在的概率',0,100,100,1,'%');
+  const box=view(lab);
+  function paint(){
+    const a=KVLab.cost(+wait.value,+prob.value),h=178;
+    box.replaceChildren();
+    kvBand(box,'A1预计',a,500,Number(a.toFixed(2))+' ms',a<=h?'':'amber');
+    kvBand(box,'H1预计',h,500,'178 ms',a>=h?'':'amber');
+    const mark=a===h?'两边打平。':(a<h?'A1':'H1')+'平均早'+Number(Math.abs(a-h).toFixed(2))+'毫秒。';
+    out(lab).textContent=mark+'A1找到手册要'+(+wait.value+74)+'毫秒，没找到要'+(+wait.value+266)+'毫秒。'+(+prob.value===100?'等待104毫秒时打平。':'按概率加权只能给出平均值。');
+    lab.querySelectorAll('button[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===wait.value+'-'+prob.value)));
+  }
+  choices(lab,[['60-100','A1有缓存'],['104-100','刚好打平'],['120-100','A1排长队'],['60-70','七成把握']],'60-100',k=>{[wait.value,prob.value]=k.split('-');paint()});
+  wait.oninput=prob.oninput=paint;paint();
+}
+{
+  const lab=exercise(10);
+  let ontime=false;
+  const times=[0,25,30,90,208,356,400];
+  choices(lab,[['slow','漏掉回收通知'],['fast','及时收到通知']],'slow',k=>{stop();ontime=k==='fast';paint()});
+  const phase=range(lab,'事件序号',1,7,3,1,' / 7'),stop=player(lab,phase,1150,1);
+  const box=view(lab);
+  function paint(){
+    const i=+phase.value-1,at=times[i];
+    box.replaceChildren();
+    add(box,'b',at+' 毫秒 · '+['手册写入','第一块被收回','请求到达','检查A1是否接单','H1路径的返回时刻','A1路径的返回时刻','A1重新启动'][i]);
+    const state=add(box,'div','','kv-state');
+    const snapshot=(label,body,good)=>{
+      const cell=add(state,'div','',good?'ok':'warn');add(cell,'span',label);add(cell,'b',body);
+    };
+    snapshot('A1引擎',i===0?'可用3072':i===6?'第8代 · 冷':'可用0',i===0);
+    snapshot('路由目录',i===6?'已作废':!i||!ontime?'记录3072':'记录0',i===0||ontime);
+    snapshot('请求去向',i<2?'尚未到达':ontime?'H1 · 178 ms':'A1 · 326 ms',i<2||ontime);
+    const status=['第7代留下192块。通知到达，目录和设备一致。',ontime?'已知第一块不在了，目录不再承诺这段前缀。':'第一块被回收。引擎已经无法从头连续复用，目录还没更新。',
+      ontime?'比较326与178毫秒，改派H1。':'按旧记录比较134与178毫秒，误选A1。',
+      ontime?'H1在第70毫秒已经开工。此刻A1空下来，但这条请求已经去了H1。':'现在A1才得到机会重新检查。开工时发现没有可用前缀，要算4096个。',
+      ontime?'H1已在第208毫秒把首段交给顾客。':'如果走H1，此刻已交付。当前选择的A1还在计算。',
+      ontime?'H1已经早了148毫秒完成首段。':'第356毫秒收到首段，实耗326毫秒，比原来的估计晚192毫秒。',
+      '新一代实例不能继承第7代目录。重新确认缓存位置后再考虑亲和性。'];
+    out(lab).textContent=status[i]+' 图中只追踪原先那一份KV，去向栏列出该选择最终用时。';
+  }
+  phase.oninput=paint;paint();
+}
+{
+  const lab=exercise(11);
+  let plan='prefix';
+  choices(lab,Object.entries(KVLab.names),plan,p=>{stop();plan=p;paint()});
+  const count=range(lab,'已派发',1,32,5,1,'条'),stop=player(lab,count,440,1);
+  const box=view(lab),current=view(lab);
+  const tracks=KVLab.nodes.map((name,j)=>{
+    if(j%4===0)add(box,'b',j===0?'8卡A100 · 四组TP2':'8卡H200 · 四组TP2','kv-host');
+    const line=add(box,'div','','kv-track');
+    add(line,'span',name);
+    const lane=add(line,'div','','kv-dots');const number=add(line,'b','0');
+    return {lane,number};
+  });
+  function paint(){
+    const n=+count.value,rows=KVLab.replay(plan).rows.slice(0,n),r=rows[n-1];
+    tracks.forEach(({lane,number},j)=>{
+      const split=rows.filter(e=>e.worker===KVLab.nodes[j]);
+      kvDots(lane,split);number.textContent=split.length+'条';
+    });
+    current.replaceChildren();
+    add(current,'b','第'+n+'条 → '+r.worker+'　派发时估计'+r.estimate+'毫秒');
+    kvFacts(current,[['预估复用',r.hint],['开工复用',r.hit],['首段毫秒',r.ttft]]);
+    out(lab).textContent='在'+r.arrival+'毫秒发出，排队'+r.wait+'＋预填充'+r.prefill+'＋固定10＝'+r.ttft+'毫秒。完整用时'+r.end+'毫秒。前'+n+'条最终有'+rows.filter(t=>t.passed).length+'条按时（绿），其余迟到（橘）。';
+  }
+  count.oninput=paint;paint();
+}
+{
+  const lab=exercise(12);
+  let cold=false,gap=10;
+  choices(lab,[['hot','A1已预热'],['cold','全部冷启动']],'hot',k=>{cold=k==='cold';paint()});
+  choices(lab,[['0','同时到达'],['10','每10毫秒'],['40','每40毫秒']],'10',k=>{gap=+k;paint()});
+  const limit=range(lab,'首段P95门槛',100,600,400,10,'毫秒'),box=view(lab);
+  function paint(){
+    box.replaceChildren();
+    const accepted=[];
+    for(const [key,label] of Object.entries(KVLab.names)){
+      const s=KVLab.replay(key,gap,cold);
+      const ok=s.passed===32&&s.ttft_p95<=+limit.value;
+      const row=add(box,'div','','kv-verdict');
+      add(row,'b',label);add(row,'span',s.passed+' / 32 按时');
+      add(row,'span','P95 '+s.ttft_p95+' ms');add(row,'strong',ok?'满足':'未过',ok?'ok':'warn');
+      if(ok)accepted.push(label);
+    }
+    out(lab).textContent=(accepted.length?accepted.join('、')+'符合题设。':'没有策略同时满足两项要求。')+'门槛只改变额外的P95验收条件。单条仍要求首段不超过500毫秒、完整不超过2000毫秒。质量和接管要另测。';
+  }
+  limit.oninput=paint;paint();
+}
+
+// 前六课只在浏览器内推演。图中位置从1开始，词元编号只用来对照两份输入。
+;(() => {
+  const seq = n => Array.from({length:n}, (_,i) => i+1);
+  const old = seq(12), changed = [...seq(10),91,92];
+  const box = (el,kind='') => add(el,'div','','cp-'+kind);
+  const note = (el,s) => add(el,'div',s,'cp-note');
+  const title = (el,s) => add(el,'div',s,'cp-title');
+  const label = (el,s) => add(el,'span',s,'cp-label');
+  function frame(lab) {
+    const el=view(lab);
+    el.className='cp-frame';
+    return el;
+  }
+  function key(el, entries) {
+    const list=box(el,'key');
+    for (const [k,txt] of entries) {
+      const item=add(list,'span');
+      add(item,'i','','cp-'+k);
+      item.append(txt);
+    }
+  }
+  function facts(el,entries) {
+    const row=box(el,'facts');
+    for (const [what,value] of entries) {
+      const cell=box(row,'fact');
+      label(cell,what);
+      add(cell,'strong',String(value));
+    }
+  }
+  function line(el,items,kind,tag='span') {
+    const strip=box(el,'strip');
+    strip.style.setProperty('--cp-n',items.length);
+    return items.map((value,i) => add(strip,tag,String(value),'cp-tile cp-'+kind(i+1)));
+  }
+  function stages(el,steps,active) {
+    const rail=box(el,'stages');
+    steps.forEach((s,i)=>add(rail,'span',s,i===active?'cp-on':i<active?'cp-done':''));
+  }
+  function go(input,v) {
+    input.value=v;
+    input.dispatchEvent(new Event('input'));
+  }
+
+  // 1. 一次前向把当前输入写入缓存，它的末位输出用于采样下一词元。
+  {
+    const lab=exercise(1);
+    const step=range(lab,'前向计算次数',0,5,1,1,'次');
+    player(lab,step,1600,1);
+    const el=frame(lab);
+    function render() {
+      const s=+step.value, prev=s>1?6+s:0, last=s===0?0:7+s;
+      el.replaceChildren();
+      stages(el,['输入','预填充','解码1','解码2','解码3','解码4'],s);
+      title(el,'本层的KV缓存 · 格子上方是输入位置');
+      const board=box(el,'matrix');
+      for(const row of ['位置','K','V']) {
+        label(board,row);
+        for(const p of seq(12)) {
+          const isHead=row==='位置';
+          const state=isHead?'cp-index':p<=prev?'cp-hit':p<=last?'cp-write':'cp-void';
+          const tile=add(board,'span',isHead?String(p):p<=prev?'读':p<=last?'写':'·',state);
+          if(!isHead)tile.title='位置'+p+'的'+row+(p<=prev?'取自已有缓存':p<=last?'在本轮写入':'尚未写入');
+        }
+      }
+      key(el,[['hit','读旧KV'],['write','写新KV'],['void','还没写']]);
+      const flow=box(el,'sample');
+      label(flow,s===0?'等待输入':s===1?'输入位置1～8':'输入位置'+last);
+      add(flow,'span','→');
+      add(flow,'strong',s===0?'还没采样':'采样得到位置'+(last+1));
+      facts(el,[['读旧位置',prev],['新写位置',last-prev],['已存位置',last]]);
+      out(lab).textContent=s===0?'提示里有8个词元。此刻还没做前向计算，缓存里一个位置也没有。':
+        s===1?'预填充一次处理8个输入，位置1到8的KV已经写好。刚采样出来的位置9还没当过输入，下一轮才会有它自己的KV。':
+        '位置'+last+'进入模型，只新写这一个位置的KV。注意力仍要读前'+prev+'个位置的KV，也会用本轮的新KV。刚采样的位置'+(last+1)+'还没有写入。';
+    }
+    step.oninput=render;render();
+  }
+
+  // 2. 单卡预算已经扣除其他占用。前缀只存一次，私有部分按请求数增长。
+  {
+    const lab=exercise(2);
+    const prefix=3072*160/1024, tail=1024*160/1024, full=prefix+tail;
+    let pool=12;
+    choices(lab,[['12','每卡12GiB'],['48','每卡48GiB']],'12',k=>{
+      pool=+k;render();
+    });
+    const count=range(lab,'同时驻留',1,305,4,1,'份');
+    const jumps=add(work(lab),'div','','options');
+    function limit(shared) {
+      return shared?Math.floor((pool*1024-prefix)/tail):Math.floor(pool*1024/full);
+    }
+    add(jumps,'button','四份请求').onclick=()=>go(count,4);
+    for(const [name,shared,extra] of [['独占上限',false,0],['独占再加一份',false,1],['共享上限',true,0],['共享再加一份',true,1]]) {
+      add(jumps,'button',name).onclick=()=>go(count,limit(shared)+extra);
+    }
+    const el=frame(lab);
+    title(el,'TP2中的一张卡 · 每个位置占160KiB');
+    note(el,'每份4096个位置。共同的3072个占480MiB，余下的1024个各占160MiB。');
+    const rows=[false,true].map(shared=>{
+      const row=box(el,'budget');
+      const label=add(row,'div','','cp-pair');
+      add(label,'strong',shared?'前缀共享':'每份独占');
+      const total=add(label,'span');
+      const bar=box(row,'track');
+      const common=add(bar,'span','','cp-hit'), privatePart=add(bar,'span','','cp-private');
+      const text=note(row,'');
+      return {shared,row,total,bar,common,privatePart,text};
+    });
+    key(el,[['hit','前缀占用'],['private','私有尾段'],['over','超过预算']]);
+    const counter=box(el,'limits');
+    function render() {
+      const n=+count.value, budget=pool*1024;
+      for(const r of rows) {
+        const heads=r.shared?prefix:prefix*n, used=heads+tail*n;
+        const remain=budget-used;
+        r.total.textContent=used.toLocaleString('en-US')+' MiB';
+        r.row.classList.toggle('cp-excess',remain<0);
+        r.common.style.width=Math.min(100,100*heads/budget)+'%';
+        r.privatePart.style.width=Math.max(0,100*(Math.min(budget,used)-heads)/budget)+'%';
+        r.text.textContent=budget+'MiB预算，'+(remain>=0?'还剩'+remain:'超出'+(-remain))+'MiB';
+        r.bar.title='前缀'+heads+'MiB，私有尾段'+(tail*n)+'MiB。整条代表每卡预算，超额部分不在条内。';
+      }
+      counter.replaceChildren();
+      facts(counter,[['独占上限',limit(false)+'份'],['共享上限',limit(true)+'份'],['省下MiB',prefix*(n-1)]]);
+      const result=n<=limit(false)?'两种都放得下。':n<=limit(true)?'每份独占会超额，共用前缀能放下。':'即使共用前缀也装不下，要等别的请求释放空间。';
+      out(lab).textContent=result+'共享时每卡只需480＋'+n+'×160＝'+(prefix+n*tail)+'MiB。两张卡各存一部分，160KiB已经按卡折过。这里算的是存下输入的上限，生成还要另留空间。';
+    }
+    count.oninput=render;render();
+  }
+
+  // 3. 用逻辑页号读页表，页内位置保持不变。两份请求只共享完整的前两个块。
+  {
+    const lab=exercise(3);
+    const pos=range(lab,'查找新请求的位置',1,13,10,1,'');
+    const stop=player(lab,pos,930,1);
+    const controls=add(work(lab),'div','','options');
+    for(const [p,s] of [[10,'看位置10'],[11,'看位置11'],[13,'追加位置13']]) {
+      add(controls,'button',s).onclick=()=>{stop();go(pos,p)};
+    }
+    const el=frame(lab);
+    function render() {
+      const p=+pos.value, page=Math.floor((p-1)/4), offset=(p-1)%4;
+      const map=p===13?[7,2,5,3]:[7,2,5];
+      const block=map[page];
+      el.replaceChildren();
+      title(el,'按逻辑顺序查表 · 数字是物理块号');
+      const list=box(el,'mapping');
+      for(const [name,items] of [['逻辑块',[1,2,3,4]],['旧请求',[7,2,9]],['新请求',map]]) {
+        label(list,name);
+        for(let i=0;i<4;i++) {
+          const state=items[i]==null?'void':i===page&&name!=='旧请求'?'write':
+            name==='逻辑块'?'index':i<2?'hit':'plain';
+          add(list,'span',items[i]?String(items[i]):'—','cp-tile cp-'+state);
+        }
+      }
+      title(el,'按物理块号排 · 每块装4个词元');
+      const grid=box(el,'pages');
+      for(const [id,items,desc] of [[2,[5,6,7,8],'共用'],[3,p===13?[13]:[],p===13?'追加':'可用'],
+        [5,changed.slice(8),'新请求'],[7,seq(4),'共用'],[9,old.slice(8),'旧请求']]) {
+        const row=box(grid,'page');
+        if(id===block)row.classList.add('cp-focused');
+        label(row,'块'+id);
+        line(row,seq(4).map(i=>items[i-1]??'·'),i=>i>items.length?'void':
+          id===block&&offset===i-1?'write':desc==='共用'?'hit':'plain');
+        label(row,desc);
+      }
+      key(el,[['hit','共享块'],['write','本次定位']]);
+      out(lab).textContent='位置'+p+'在第'+(page+1)+'个逻辑块，查新请求的页表得到物理块'+block+'，第'+(offset+1)+'格对应词元编号'+(changed[p-1]??13)+'。'+
+        (p<=8?'新表沿用旧请求曾指向的物理块。':p<=12?'块5的前两格和旧块9一样，第三格起才不同。请对比位置10和11。':'第12个位置已经占满块5，追加时把空闲块3接到页表末尾。');
+    }
+    pos.oninput=render;render();
+  }
+// 4. 用A、B、C标记相同的索引键。省略共同且不变的模型与隔离条件。
+  {
+    const lab=exercise(4);
+    let edit=-1;
+    title(work(lab),'点一个位置，把它换成另一个词元');
+    const tiles=box(work(lab),'picker');
+    const buttons=old.map(p=>{
+      const btn=add(tiles,'button',String(p));
+      btn.setAttribute('aria-label','改位置'+p);
+      btn.onclick=()=>{edit=p;render()};
+      return btn;
+    });
+    const controls=add(work(lab),'div','','options');
+    const pair=add(controls,'button','末尾换成91、92');
+    const same=add(controls,'button','完全相同'),more=add(controls,'button','追加13');
+    pair.onclick=()=>{edit=-1;render()};
+    same.onclick=()=>{edit=0;render()};
+    more.onclick=()=>{edit=13;render()};
+    const el=frame(lab);
+    function render() {
+      const n=edit===13?13:12, common=edit===-1?10:edit===0?12:edit-1;
+      const hit=Math.floor(Math.min(n-1,common)/4)*4;
+      const fresh=edit===-1?changed:seq(n).map(p=>p===edit&&p<=12?99:p);
+      pair.setAttribute('aria-pressed',String(edit===-1));
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(edit===i+1)));
+      same.setAttribute('aria-pressed',String(edit===0));
+      more.setAttribute('aria-pressed',String(edit===13));
+      el.replaceChildren();
+      title(el,'从左到右，后一块的键包含前一块的哈希');
+      const chain=box(el,'chain');
+      for(const i of seq(3)) {
+        const end=4*i, start=end-4, eq=common>=end, reuse=end<=hit;
+        const diff=(edit===-1&&i===3)||(edit>start && edit<=end);
+        const item=box(chain,'link');
+        const oldKey='ABC'[i-1], newKey=edit===-1&&i===3?'D':oldKey+(eq?'':'′');
+        label(item,'旧键 '+oldKey);
+        line(item,old.slice(start,end),()=> 'plain');
+        const parent=i===1?'起点':'AB'[i-2]+(common<start?'′':'');
+        label(item,'接 '+parent);
+        line(item,fresh.slice(start,end),j=>fresh[start+j-1]!==old[start+j-1]?'write':reuse?'hit':'miss');
+        add(item,'strong','新键 '+newKey,reuse?'cp-yes':'cp-no');
+        add(item,'span',reuse?'复用':diff?'本块变了':!eq?'父键变了':'保留末位','cp-why');
+      }
+      note(el,n===13?'第4块只有位置13。旧记录没有这一格，单独计算。':'本轮至多查前11个位置，只查前两个整块。图中第三块展示后续写入时的键。');
+      key(el,[['hit','复用'],['miss','本轮计算'],['write','改过的词元']]);
+      facts(el,[['从头相同',common],['复用',hit],['本轮计算',n-hit]]);
+      const why=edit===-1?'前10个词元相同，但第三块要一起重算。新尾段的键是D，旧的C仍对应原来的尾段。':
+        edit===13?'多了位置13，第三块不再包含最后一位。旧的三个块都能用，只算新增的1个位置。':
+        edit===0?'虽然三个块都相同，仍需计算末位来预测下一个词元。最多查前11个位置，按4取整后还要重算整个第三块。':
+        '位置'+edit+'从'+edit+'改成99，第'+Math.ceil(edit/4)+'块的键先改变。'+
+        (edit<=8?'后面即使词元没变，父键也不同，不能跳过中间这一块继续复用。':'前两块仍然匹配，第三块要一起算。');
+      out(lab).textContent='复用'+hit+'个位置，本轮计算'+(n-hit)+'个。'+why;
+    }
+    render();
+  }
+
+  // 5. 先限定可查前缀，再按页长对齐。图形只标本轮查询的边界，不复制相同分支。
+  {
+    const lab=exercise(5);
+    let size=1, same=false;
+    choices(lab,[['1','每页1个'],['4','每页4个']],'1',k=>{size=+k;showResult()});
+    choices(lab,[['diff','末尾换成91、92'],['same','完全相同']],'diff',k=>{same=k==='same';showResult()});
+    const step=range(lab,'查找进度',0,3,3,1,'');
+    const stop=player(lab,step,1750,1);
+    const el=frame(lab);
+    function showResult() {
+      stop();go(step,3);
+    }
+    function render() {
+      const s=+step.value, common=same?12:10;
+      const hit=Math.floor(Math.min(11,common)/size)*size;
+      const query=same?old:changed;
+      el.replaceChildren();
+      stages(el,['旧路径','比较','找边界','读结果'],s);
+      title(el,s===0?'树上只有一条旧路径':s===1?'上方是旧路径，下方是新输入':same?'相同输入 · 一条路径':'从共同前缀走向两条分支');
+      const tree=box(el,'tree');
+      const stem=box(tree,'stem');
+      add(stem,'strong',s<2?'旧路径 · 12个位置':'复用到位置'+hit,s<2?'':'cp-yes');
+      line(stem,s<2?old:old.slice(0,hit),p=>s===0?'plain':s===1?(p<=common?'write':'plain'):'hit');
+      if(s===1) {
+        const compare=box(tree,'compared');
+        line(compare,query,p=>p<=common?'write':'miss');
+        note(compare,'黄色是从头相同的词元。还有末位和页长两个条件。');
+      } else if(s>=2) {
+        const fork=box(tree,same?'single':'fork');
+        const oldBranch=box(fork,'branch');
+        label(oldBranch,same?'沿原来的路径继续':'旧分支');
+        line(oldBranch,old.slice(hit),()=>same&&s===3?'miss':'plain');
+        if(!same) {
+          const newBranch=box(fork,'branch');
+          label(newBranch,s===3?'本轮接着计算':'新输入余下');
+          line(newBranch,query.slice(hit),()=>s===3?'miss':'plain');
+        }
+        note(tree,same?'两份输入走同一路径。橙色表示本轮要算的部分，不会长出第二条相同的枝。':
+          (size===1?'在10之后分叉，一边接11、12，一边接91、92。':'按页比较，第三页整体不同。即使都从9、10开头，也要从位置9分开。'));
+      }
+      if(s<2)note(el,'旧输入有12个位置。即使完全相同，本题也至多查前11个。');
+      else facts(el,[['从头相同',common],['复用',hit],['本轮计算',12-hit]]);
+      const result='相同'+common+'个位置，先留下末位，再按每页'+size+'个取整。复用'+hit+'个位置，本轮计算'+(12-hit)+'个。';
+      out(lab).textContent=[
+        '原先一条边就能存下1到12整串编号。先看看新请求和它从头到哪儿相同。',
+        same?'两份输入完全一样，但还要用末位的结果来预测下一个词元。':'两份输入的第11个位置才不同，原始公共前缀有10个词元。',
+        '先取'+common+'和11中较小的数，再向下取整到'+size+'的倍数。可用边界落在位置'+hit+'之后。',
+        result+(same?'查找边界落在原路径中间，末位仍要重新计算。':'一条长边拆开后，共同部分仍只存一份。')
+      ][s];
+    }
+    step.oninput=render;render();
+  }
+
+  // 6. 只有可回收的两个尾块进入本题的LRU比较。最后一步只查找，不再写新块。
+  {
+    const lab=exercise(6);
+    let mode='free';
+    choices(lab,[['none','不送E'],['free','C、D都空闲'],['c','保护C'],['both','保护C和D']],'free',k=>{
+      mode=k;stop();go(step,3);
+    });
+    const step=range(lab,'回收进度',0,3,3,1,'');
+    const stop=player(lab,step,1700,1);
+    const el=frame(lab);
+    const content={A:seq(4),B:seq(8).slice(4),C:old.slice(8),D:changed.slice(8),E:[21,22,23,24]};
+    function render() {
+      const s=+step.value, skip=mode==='none', victim=skip||mode==='both'?'':mode==='c'?'D':'C';
+      const taken=s>=2&&victim, lost=taken==='C';
+      el.replaceChildren();
+      stages(el,['满池','挑一块','放入E','重访'],s);
+      title(el,'四个物理块 · A和B组成共同的前8个位置');
+      const pool=box(el,'pool');
+      for(const orig of ['A','B','C','D']) {
+        const id=taken===orig?'E':orig;
+        const free=(id==='D'&&mode!=='both')||(id==='C'&&(mode==='free'||skip));
+        const selected=s===1&&orig===victim;
+        const status=id==='E'?'替换了'+orig:selected?'将被回收':free?(id==='C'?'空闲较久':'空闲较短'):'使用中';
+        const cell=box(pool,'pool-cell');
+        const state=selected?'miss':id==='E'?'write':free?'plain':'hit';
+        const head=box(cell,'pair');
+        add(head,'strong',id);
+        label(head,status);
+        line(cell,content[id],()=>state);
+        if(selected)cell.classList.add('cp-target');
+      }
+      const need=box(el,'waiting');
+      add(need,'strong','E　21、22、23、24');
+      add(need,'span',skip?'对照 · 不送E':s===0?'准备申请':!victim?'等待空位':s===1?'等回收'+victim:'已放进池里');
+      if(s===3) {
+        title(el,'重访原来12个词元，末尾再加13');
+        line(el,seq(13),p=>p<=(lost?8:12)?'hit':'miss');
+        key(el,[['hit','可复用'],['miss','还要算']]);
+      }
+      const pick=skip?'没有新写入，旧的A、B、C都还在。':victim==='C'?'C和D都能回收。C更早归还，上次使用也更早，所以先选C。':
+        victim==='D'?'C有请求正在用，即使更旧也不能回收。只剩D可选。':'四个块都有请求在用，E只能等待。';
+      const result=lost?'重访能命中的前缀从12缩到8。位置9到13都得算，还要先找到可写空间。':
+        '重访仍能复用12个位置。这次只查能命中多少。若真要写入位置13，还得再分配一个块。';
+      out(lab).textContent=[
+        'A和B都在使用中。空闲块可以保留旧内容，本题在重新分配时才移除原来的索引。',
+        pick,
+        victim?'回收'+victim+'，把它的旧索引移除，再写入E。A、B的内容没变。':pick,
+        pick+result
+      ][s];
+    }
+    step.oninput=render;render();
+  }
+})();
+
+for(const quiz of document.querySelectorAll('.quiz')){
+  const buttons=quiz.querySelectorAll('button'),msg=quiz.querySelector('p');
+  buttons.forEach((button,i)=>button.onclick=()=>{
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===button)));
+    const ok=i===Number(quiz.dataset.correct);
+    msg.classList.toggle('good',ok);
+    msg.querySelector('strong').textContent=ok?'答对了。':'再想一步。';
+    msg.hidden=false;
+  });
+}
+for(const pre of document.querySelectorAll('pre')){
+  const btn=document.createElement('button');
+  btn.textContent='复制代码';btn.className='copy';pre.before(btn);
+  btn.onclick=async()=>{
+    try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='已复制'}
+    catch{
+      const range=document.createRange();range.selectNodeContents(pre);
+      const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+      btn.textContent='已选中，请按系统快捷键复制';
+    }
+  };
+}
+const chapters=[...document.querySelectorAll('article')],links=[...document.querySelectorAll('nav a')];
+function mark(){
+  const n=Math.max(0,chapters.filter(el=>el.getBoundingClientRect().top<=window.innerHeight*.27).length-1);
+  links.forEach((a,i)=>{
+    if(i===n&&!a.hasAttribute('aria-current')){
+      a.setAttribute('aria-current','location');
+      const nav=a.parentNode;
+      if(nav.scrollHeight>nav.clientHeight)nav.scrollTop=Math.max(0,a.offsetTop-nav.clientHeight/2);
+      if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,a.offsetLeft-nav.clientWidth/2);
+    }
+    if(i!==n)a.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('resize',mark);
+mark();
+
+</script></body></html>
