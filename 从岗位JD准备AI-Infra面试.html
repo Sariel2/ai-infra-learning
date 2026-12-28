@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专题10｜从岗位JD准备AI Infra面试</title>
+<style>
+:root{--ink:#132f32;--sub:#4a6263;--sea:#00665e;--sun:#f0b965;--line:#d3dfd9;--paper:#faf9f4}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{font:17px/1.93 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#89b4a7}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,input:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #c27623;outline-offset:3px}
+.wrap{width:min(1240px,94%);margin:auto}
+header{display:flex;align-items:center;gap:20px;justify-content:space-between;min-height:68px;font-size:14px}
+header a,nav a,.next a,.quick a{text-decoration:none}
+header b{font:700 18px/1.3 system-ui;letter-spacing:.04em}
+header span{font-weight:500;font-size:14px;border-left:1px solid var(--line);padding-left:16px;margin-left:16px}
+header div{display:flex;gap:21px;flex-wrap:wrap}
+.hero{border-radius:14px;background:#133d3e;color:#fbfcf9;display:grid;grid-template-columns:1.45fr 1fr;gap:48px;padding:38px 46px 40px}
+.hero small{font:600 13px/1.3 system-ui;letter-spacing:.1em;color:#a6dbcb}
+h1,h2,h3{line-height:1.4;text-wrap:pretty}
+h1{font-size:clamp(32px,3.3vw,50px);margin:14px 0 21px;font-weight:760;letter-spacing:-.035em}
+h1 span{color:#ffcd7b}
+.hero p{margin:10px 0 0;font-size:16px;line-height:1.85;color:#e5f2ee}
+.hero strong{color:#fff}
+.quick{display:grid;grid-template-columns:1fr 1fr;align-content:center;column-gap:16px}
+.quick b{grid-column:1/-1;color:#afdbd2;margin-bottom:5px;font-weight:550;font-size:14px}
+.quick a{display:flex;align-items:center;justify-content:space-between;gap:4px;color:white;font-size:14px;border-bottom:1px solid #437065;padding:11px 0}
+.quick a:hover,.quick small{color:#ffcd7b}
+.quick small{white-space:nowrap;font-size:12px;letter-spacing:0}
+.layout{display:grid;grid-template-columns:194px minmax(0,1fr);gap:34px;align-items:start;margin-top:30px}
+nav{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;display:grid;gap:3px;font-size:15px;padding:6px 0}
+nav a{display:block;border-radius:6px;padding:6px 13px;color:var(--sub);font-weight:500}
+nav a:first-child,nav a:last-child{font-weight:700;color:var(--ink)}
+nav small{font:13px monospace;color:#618278;margin-right:7px}
+nav a[aria-current],nav a:hover{background:#dceee6;color:#004e44}
+main{min-width:0}
+article{background:white;border:1px solid var(--line);border-radius:12px;padding:35px clamp(22px,4vw,60px);margin-bottom:28px;overflow-wrap:anywhere}
+h2{font-size:clamp(24px,2.35vw,33px);letter-spacing:-.025em;margin:0 0 22px}
+h3{font-size:21px;margin:36px 0 12px}
+p{margin:17px 0}
+code{font: .89em/1.6 "SFMono-Regular",Consolas,monospace;color:#075e60;background:#ecf5f2;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#122f36;color:#e8fff6;border-radius:8px;padding:19px 23px;font-size:15px;line-height:1.7}
+pre code{color:inherit;background:transparent;padding:0;font-size:inherit}
+.gridbox{max-width:100%;overflow:auto;margin:22px 0;border:1px solid var(--line);border-radius:8px}
+table{border-spacing:0;table-layout:fixed;width:100%;font-size:15px;line-height:1.7}
+td,th{text-align:left;vertical-align:top;padding:13px 15px}
+th{background:#e7f2ed;color:#12483e;font-weight:650}
+td{border-top:1px solid #e0e8e3}
+td:first-child{font-weight:600}
+tr:nth-child(even){background:#fafbf9}
+figure{text-align:center;margin:26px 0 16px}
+img{max-width:100%;height:auto;max-height:460px;object-fit:contain}
+.caption{text-align:center;font-size:14px;color:var(--sub);margin:7px auto}
+.tree{position:relative;margin:30px auto;background:#f7f9f5;border-radius:10px;padding:23px 16px;text-align:center;font-size:15px;line-height:1.5}
+.root{display:inline-block;padding:9px 23px;background:#124846;color:white;border-radius:7px;font-weight:bold;position:relative}
+.arms{display:flex;margin-top:30px}
+.branch{flex:1;position:relative;padding:0 7px;--arm:#036c61;--fill:#d9eee7}
+.branch:nth-child(2){--arm:#805511;--fill:#fbebc6}
+.branch:nth-child(3){--arm:#2c5794;--fill:#e2ebfa}
+.branch:nth-child(4){--arm:#87463d;--fill:#f6e3dd}
+.branch b{display:block;padding:8px 3px;color:var(--arm);background:var(--fill);border-radius:5px}
+.root:after,.branch:before,.branch:after{content:"";position:absolute;left:50%;height:15px;border-left:1px solid #8caaa2;top:100%}
+.branch:before{top:-15px}
+.branch:after{height:0;top:-15px;left:0;right:0;border-top:1px solid #8caaa2}
+.branch:first-child:after{left:50%}
+.branch:last-child:after{right:50%}
+.tips{position:relative;border-left:1px solid var(--arm);margin-left:6px;text-align:left}
+.tip{position:relative;padding:13px 0 0 13px}
+.tip:before{content:"";position:absolute;top:24px;left:0;width:9px;border-top:1px solid var(--arm)}
+.tip:last-child:after{content:"";position:absolute;top:25px;bottom:0;left:-1px;border-left:1px solid #f7f9f5}
+.tip span{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+.tip a{display:block;text-decoration:none}
+.tip strong{color:var(--arm)}
+.tip a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.lab{border-radius:8px;padding:22px 25px;background:#f8f3e6;border-left:4px solid #cc892f;margin:28px 0 18px}
+.lab h3{font-size:19px;margin:0}
+.lab p{font-size:16px;margin:8px 0}
+.lab label{display:block;font-size:15px}
+.lab b{font-size:24px;color:#965507;font-variant-numeric:tabular-nums}
+input{display:block;accent-color:#00655a;width:100%;margin:9px auto 18px}
+.options{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+button{background:white;color:#244b47;border:1px solid #8ea69f;border-radius:6px;font-weight:600;line-height:1.6;font-family:inherit;font-size:15px;padding:9px 17px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:#135652}
+output:not(:empty){display:block;margin-top:16px;border-top:1px solid #d2cabc;padding:12px 0 0;font-size:16px;font-weight:620}
+.next,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;font-weight:600}
+footer{padding:8px 0 38px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr;gap:20px}.quick{grid-template-columns:repeat(4,1fr);gap:0 22px}.layout{grid-template-columns:150px minmax(0,1fr);gap:17px}article{padding:26px}.tree{padding:18px 8px}.branch{padding:0 4px}}
+@media(max-width:850px){.layout{display:block;margin-top:10px}nav{position:static;display:flex;overflow:auto;white-space:nowrap;margin-bottom:5px;font-size:14px}nav a{padding:5px 8px}.quick{grid-template-columns:repeat(2,1fr)}.hero{padding:28px}header span{display:none}}
+@media(max-width:660px){body{font-size:16px}.wrap{width:95%}header{font-size:13px;gap:9px}header b{font-size:16px}header div{gap:13px}.hero{padding:21px 17px}.hero p{font-size:15px}h1{font-size:30px}.hero small{font-size:12px}.quick{gap:0 12px}.quick a{font-size:13px}.quick small{font-size:11px}article{padding:23px 15px}h2{font-size:24px}h3{font-size:19px}.tree{padding:16px 11px;text-align:left}.arms{display:block;margin:0 0 0 10px;padding:12px 0 0 15px;border-left:1px solid #9bad9e}.root:after,.branch:after{display:none}.branch{padding:0 0 12px}.branch:before{top:17px;left:-15px;width:15px;height:0;border-top:1px solid #9bad9e}.branch b{padding:6px 11px}.tips{display:flex;margin:0;border:none;gap:12px}.tip{flex:1;padding:8px 1px}.tip:before,.tip:after{display:none}.gridbox{border:none}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}td{padding:9px 12px}td:first-child{background:#e7f2ed;border-top:none}td[data-label]:not(:first-child):before{content:attr(data-label);display:block;color:#527572;font-size:12px;font-weight:600;margin-bottom:2px}pre{font-size:13px;padding:14px}.lab{padding:17px}}
+@media print{.layout{display:block}.hero{color:var(--ink);display:block;padding:0}.hero *{color:inherit!important}nav,.quick,.next,.options,input{display:none}article{padding:0;border:none}table,figure,.tree,.lab{break-inside:avoid}}
+.zoom{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.zoom button{font-size:14px;padding:7px 16px}.picture{overflow:auto;max-height:76vh;overscroll-behavior:contain}
+.picture img{display:block;cursor:zoom-in;margin:auto}.picture.open img{cursor:zoom-out;max-width:1800px;max-height:none}
+.lab .scale{font-size:14px;font-weight:600;line-height:1.6;color:var(--sub);margin-top:18px}
+.pair{display:grid;grid-template-columns:7em 1fr 3em;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.pair strong{text-align:right}.pair meter{width:100%;height:22px;min-width:0;accent-color:#00665e}
+.pair meter::-webkit-meter-optimum-value{background:#00665e}.pair:last-child meter::-webkit-meter-optimum-value{background:#a45b20}
+@media(max-width:660px){.pair{font-size:13px;grid-template-columns:6em 1fr 2.5em}.tips{flex-wrap:wrap}.tip{flex:1 1 40%}.lab button{padding:10px 14px}}
+[hidden]{display:none!important}
+:root{--ink:#132e3c;--paper:#f5f6f2;--sea:#04655e;--line:#d5e2de;--pf:#167b71;--dc:#5165ad;--wt:#e8b861;--rp:#ba5143}
+.hero{background:#102e3b;grid-template-columns:1.22fr 1fr;padding:clamp(22px,3.5vw,44px);gap:clamp(24px,3.2vw,42px);align-items:center}
+.hero h1{font-size:clamp(27px,3.06vw,44px);line-height:1.35}.hero p{line-height:1.78}
+.jump,.cap,.key,.metrics,.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.jump{margin-top:24px;gap:16px}.jump a{font-size:15px;color:#e4f8f6}.jump a:first-child{color:#102e3b;background:#ffcf80;font-weight:700;text-decoration:none;padding:8px 16px;border-radius:6px}
+.demo{padding:22px 24px 16px;border:1px solid #466371;background:#183d4d;border-radius:12px;min-width:0;--pf:#5bd0b3;--dc:#8facee;--wt:#ffcc79;--rp:#ff896e}
+.cap{justify-content:space-between;gap:6px}.cap span{font-size:13px;color:#c3dbdf}.demo p{font-size:14px;color:#cee6e7}
+.demo button{color:#c2f2e6;border-color:#7fb5b3;background:transparent;padding:8px 12px;font-size:14px}.demo button:hover{background:#daf9ef;color:#103a37}
+#mini-score{font-size:23px;font-weight:700;color:#ffda9d}
+nav a{padding-block:4px}.zoom{margin-top:24px}.picture img{width:auto;max-height:520px}.picture.open img{max-width:none}
+.lab{border:1px solid #cadfd9;background:#eff6f3;border-top:4px solid var(--sea);padding:21px 23px;border-radius:10px;scroll-margin-top:15px}
+.lab small{font-size:13px;letter-spacing:.1em;color:#176759;font-weight:700}.lab h3{font-size:22px;margin-top:4px}
+.lab button,.quiz button{padding:7px 13px}.lab button[aria-pressed=true]{background:#135852;color:white}.lab .options{margin:12px 0;gap:7px}
+.lab output{border-color:#b6d1c8}.work{margin-top:16px;font-variant-numeric:tabular-nums;line-height:1.6;min-width:0}
+.work label{font-weight:600;margin:12px 0 0}.work label span{float:right;color:#006657}.work input{min-height:23px;margin:3px 0 8px}
+.quiz{margin:25px 0 28px;padding-bottom:21px;border-bottom:1px solid var(--line)}.quiz h3{font-size:19px;margin:0}.quiz p{padding:12px 16px;background:#fff2dc;font-size:16px}
+.quiz p.good{background:#e2f4ea}.quiz strong{display:block}
+.work .note,.work .hint{font-size:14px;color:#36575b;margin:10px 0;line-height:1.7}
+.work .hint{background:#fff8e9;border-left:3px solid #d59a32;padding:10px 12px;color:#69411b}
+.key{font-size:13px;gap:4px 16px;margin:12px 0}.key span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--tone);margin-right:5px}
+.pf{--tone:var(--pf)}.dc{--tone:var(--dc)}.wt{--tone:var(--wt)}.rp{--tone:var(--rp)}
+.tape{border-radius:8px;margin:14px 0;padding:14px;background:white;border:1px solid var(--line)}
+.trackrow{display:grid;align-items:center;grid-template-columns:2.6em minmax(0,1fr) 3.6em;gap:8px;font-size:13px;margin:6px 0}
+.trackrow>span:last-child{text-align:right}.rail{height:18px;position:relative;border-radius:3px;background:repeating-linear-gradient(90deg,#78979924 0 1px,transparent 1px 25%),#edf2f1}
+.rail i,.rail em,.rail u{display:block;position:absolute;top:0;bottom:0}
+.rail i{background:var(--tone);box-shadow:inset 1px 0 #ffffff66}.rail em{z-index:2;background:#edf2f1bd;right:0;transition:left .26s}.rail u{z-index:3;top:-4px;bottom:-4px;width:2px;background:#112f3e;transition:left .26s}
+.demo .rail{background:#315363;height:19px}.demo .trackrow{margin:8px 0;grid-template-columns:1.7em minmax(0,1fr) 2.4em}.demo .key{color:#d6eeed}
+#glance{margin:16px 0 18px}.ticks{display:flex;justify-content:space-between;font-size:11px}.fail{color:#a23f29;font-weight:650}.demo .fail{color:#ffbe9f}.ok{color:var(--sea);font-weight:650}.demo .ok{color:#92efce}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
+.metrics>div{padding:9px 11px;background:#fff;border:1px solid #dbe8e3;border-radius:6px}.metrics span{display:block;font-size:13px;color:#4d6366}.metrics strong{font-size:22px;line-height:1.5;color:#0e504b}
+.controlset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+.work details{margin:14px 0;border-top:1px solid #cadbd7;padding-top:12px}.work summary{cursor:pointer;font-size:15px;font-weight:650}
+.work .matrix{display:grid;gap:5px;grid-template-columns:repeat(8,minmax(0,1fr));margin:16px 0}
+.work .matrix>*{font-size:14px;text-align:center;padding:7px 1px;background:white;border:1px solid #c2d8d3;border-radius:5px;transition:background .26s}
+.work .matrix .filled{background:#12685d;color:#fff}.work .matrix .pending{background:#ffdfac;color:#483011}
+.work .matrix button[aria-pressed=true]{outline:3px solid #2c4765;outline-offset:1px}
+.work .matrix button:hover{color:#112e3b;background:#ceedec}
+.work .strip08{display:flex;overflow:hidden;white-space:nowrap;background:#dce6e5;height:20px;border-radius:4px;margin:7px 0}
+.strip08>span{display:block;height:100%;background:var(--tone);transition:width .22s}
+.work .ledger{background:#fff;font-size:14px;line-height:1.75;border:1px solid #cbdfd9;border-radius:8px;overflow:hidden;margin-top:12px}
+.ledger>div{display:grid;grid-template-columns:6em 1fr;gap:10px;padding:6px 11px;border-bottom:1px solid #e0ebe6}
+.ledger>div:last-child{border-bottom:none}.ledger>div:first-child{background:#1e4c54;color:white}.ledger strong{font-size:14px}
+.work .report{font-size:14px;overflow:hidden;margin:10px 0;background:white;border:1px solid var(--line);border-radius:6px}
+.report>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;text-align:center;padding:6px 3px;border-bottom:1px solid #e4ebe9}
+.report>div:first-child{background:#daeae5;font-weight:650}.report>div:last-child{border:0}
+#lab-8 .tape .rail{cursor:crosshair}.copy{margin-bottom:6px}
+@media(max-width:1080px){.hero{grid-template-columns:1fr}.demo{padding:16px 21px}}
+@media(max-width:660px){header div{gap:10px}header a:first-child{display:none}.hero{padding:20px 15px;gap:21px}.hero h1{font-size:clamp(23px,6.85vw,30px)}.hero p{font-size:15px}.jump{gap:10px}.jump a{font-size:14px}.demo{padding:14px}.hero .demo p{font-size:13px}.demo .cap span{font-size:12px}#mini-score{font-size:19px}.demo button{font-size:13px;padding:7px}.lab{padding:16px 11px}.lab h3{font-size:19px}.lab .options{gap:5px}.work button,.quiz button{font-size:14px;padding:7px 9px}.metrics span{font-size:12px}.metrics strong{font-size:17px}.metrics>div{padding:6px}.work label{font-size:14px}.controlset{column-gap:12px}.controlset label span{float:none;margin-left:5px}.tape{padding:10px 6px}.trackrow{grid-template-columns:2.2em minmax(0,1fr) 2.6em;gap:3px;font-size:12px}.key{gap:5px 10px;font-size:12px}.ledger>div{grid-template-columns:4.5em 1fr;font-size:13px;gap:5px;padding:6px}.ledger strong{font-size:13px}.work .report{font-size:12px}.work .matrix{gap:3px}.work .matrix>*{font-size:12px}.tips .tip a span{display:inline;margin-left:8px}.ticks{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.rail u,.rail em,.strip08>span,.work .matrix>*{transition:none}}
+@media print{.demo,.work,.copy,.hero a,.zoom{display:none}.quiz p[hidden]{display:block}pre{white-space:pre-wrap}}
+.slots{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:9px 0 15px}
+.slots i{height:32px;display:grid;place-items:center;background:#5bd0b3;color:#142e3b;border-radius:4px;font-style:normal;font-size:13px}
+.slots .train{background:#ffce87}.slots .lost{background:#496574;color:#cfdbdf}
+.demo .rack{margin-top:12px;font-size:14px}.demo #headline{font-size:20px;color:#ffda9d}
+.work .pair{display:grid;grid-template-columns:6em 1fr 6em;align-items:center;font-size:14px;gap:8px}
+.work meter{width:100%;min-width:0;height:23px}.work .pair strong{text-align:right}
+.case{background:white;border:1px solid var(--line);padding:16px;border-radius:8px;margin-top:14px}
+.case h4{font-size:20px;margin:0 0 12px}.case time{font-size:26px;color:#03645e;font-weight:700}
+.case select{max-width:100%;font:inherit;padding:6px}.case button:disabled{opacity:.5;cursor:default}
+.work .rubric{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.case a{display:block;margin:6px 0}
+@media(max-width:660px){.tips{flex-wrap:wrap}.tip{min-width:105px}.demo{padding:14px}.hero h1{font-size:28px}.work .pair{grid-template-columns:5em 1fr 5em;font-size:13px}.case{padding:12px}}
+@media(prefers-reduced-motion:no-preference){.slots i{transition:background-color .3s}.case .hint{animation:show .3s ease-out}@keyframes show{from{opacity:.3;transform:translateY(4px)}}}
+</style></head>
+<body id="top"><div class="wrap">
+<header><b>AI Infra<span>专题学习　/　10</span></b><div><a href="02-知识点/专题学习/10-从岗位JD准备AI-Infra面试.md">专题原稿</a><a href="AI-Infra全课程.html">全课程</a><a href="AI-Infra从零转岗学习指南.html">转岗指南</a></div></header>
+<section class="hero"><div><small>专题 10　 /　 12 课　·　7 天　·　进阶选修</small>
+<h1>从岗位JD出发<br><span>准备AI Infra面试</span></h1><p>面试官给你一台8卡A100和一台8卡H200。A机正在跑训练，H机接在线问答。今晚要给新模型放5%的流量。刚说完，他又加了一句，“如果H机掉了，你还能保证什么？”</p><p>先别急着承诺。拿一张纸，写出每台机器剩几张卡、旧版还能接多少人、正在输出的回答怎么办。这三行字能把架构、调度、发布、网关和值班串起来。下面用同一组假设反复追问，最后做一场限时面试。</p>
+<div class="jump"><a href="#route">查看7天计划　→</a><a href="#lab-12">模拟面试</a><a href="#lab-9">灰度算题</a></div></div>
+<div class="demo"><div class="cap"><strong>面试白板</strong><span>合成场景 · 每两卡一份副本</span></div>
+<div class="rack">A100 × 8</div><div class="slots" id="rack-a"></div>
+<div class="rack">H200 × 8</div><div class="slots" id="rack-h"></div>
+<div class="cap"><strong id="headline" aria-live="polite"></strong><button id="failure" aria-pressed="false">模拟H机掉线</button></div>
+<p id="impact"></p></div></section>
+<div class="layout"><nav aria-label="专题阅读顺序"><a href="#route">总图与读法</a><a href="#step-01"><small>01</small>开场</a><a href="#step-02"><small>02</small>架构白板</a><a href="#step-03"><small>03</small>训练恢复</a><a href="#step-04"><small>04</small>GPU调度</a><a href="#step-05"><small>05</small>达标成本</a><a href="#step-06"><small>06</small>控制面</a><a href="#step-07"><small>07</small>节点维护</a><a href="#step-08"><small>08</small>推理优化</a><a href="#step-09"><small>09</small>灰度发布</a><a href="#step-10"><small>10</small>网关结算</a><a href="#step-11"><small>11</small>值班处置</a><a href="#step-12"><small>12</small>模拟面试</a><a href="#review">复盘与面试</a></nav><main><article id="route"><h2>先做一次闭卷自测</h2>
+<div class="tree" role="group" aria-label="两台八卡怎样撑住一次发布"><div class="root">两台八卡怎样撑住一次发布</div><div class="arms"><div class="branch"><b>先画清系统</b><div class="tips"><div class="tip"><a href="#step-01"><strong>01 需求</strong><span>一分钟讲清承诺和缺口</span></a></div><div class="tip"><a href="#step-02"><strong>02 架构</strong><span>训练产物如何变成可回退的服务</span></a></div><div class="tip"><a href="#step-03"><strong>03 训练</strong><span>哪一步可以中断后重来</span></a></div></div></div><div class="branch"><b>再算能接多少</b><div class="tips"><div class="tip"><a href="#step-04"><strong>04 调度</strong><span>为什么空四张卡也放不下</span></a></div><div class="tip"><a href="#step-05"><strong>05 监控与成本</strong><span>每千条达标请求花多少钱</span></a></div><div class="tip"><a href="#step-06"><strong>06 高可用</strong><span>分开算控制面和业务容灾</span></a></div></div></div><div class="branch"><b>让新版本接流量</b><div class="tips"><div class="tip"><a href="#step-07"><strong>07 节点交付</strong><span>从新机验收到安全维护</span></a></div><div class="tip"><a href="#step-08"><strong>08 推理优化</strong><span>确认慢在排队还是执行</span></a></div><div class="tip"><a href="#step-09"><strong>09 灰度与回滚</strong><span>为什么只放百分之五也会出事</span></a></div></div></div><div class="branch"><b>出事时谁做什么</b><div class="tips"><div class="tip"><a href="#step-10"><strong>10 网关</strong><span>选副本、管预算、处理半条流</span></a></div><div class="tip"><a href="#step-11"><strong>11 值班</strong><span>从第一条告警写到复盘行动</span></a></div><div class="tip"><a href="#step-12"><strong>12 模拟面试</strong><span>用项目证据回答连续追问</span></a></div></div></div></div></div>
+<p>这份岗位要你同时交付算力和服务。先把下表第三列遮住，每行试讲90秒。能说出做法、举证和失败后的动作才算过一轮。这里的权重取舍、演练题和时间安排均为备考建议，面试轮次与企业评分方式以招聘方为准。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 岗位职责 </th><th> 面试官可能怎么问 </th><th> 你该带进面试的证据 </th></tr></thead><tbody><tr><td data-label=" 岗位职责 "> 训练与推理基础设施 </td><td data-label=" 面试官可能怎么问 "> 一次训练产物如何安全上线 </td><td data-label=" 你该带进面试的证据 "> 第01至03课，一张架构图、一份训练恢复记录 </td></tr><tr><td data-label=" 岗位职责 "> GPU集群与成本 </td><td data-label=" 面试官可能怎么问 "> 训练要卡、线上要扩容，先给谁 </td><td data-label=" 你该带进面试的证据 "> 第04至05课，资源表和达标成本账 </td></tr><tr><td data-label=" 岗位职责 "> 生产K8s </td><td data-label=" 面试官可能怎么问 "> 两台机器能不能承诺高可用 </td><td data-label=" 你该带进面试的证据 "> 第06至07课，故障域图和节点验收单 </td></tr><tr><td data-label=" 岗位职责 "> 推理优化与版本发布 </td><td data-label=" 面试官可能怎么问 "> 吞吐上升为什么还要回滚 </td><td data-label=" 你该带进面试的证据 "> 第08至09课，分桶压测表和版本清单 </td></tr><tr><td data-label=" 岗位职责 "> 智能网关 </td><td data-label=" 面试官可能怎么问 "> 客户端断流后还扣多少Token </td><td data-label=" 你该带进面试的证据 "> 第10课，选路计算和重复结算用例 </td></tr><tr><td data-label=" 岗位职责 "> 自动化与on-call </td><td data-label=" 面试官可能怎么问 "> 凌晨收到报警，几分钟内能做什么 </td><td data-label=" 你该带进面试的证据 "> 第11至12课，值班时间线和带验收条件的复盘 </td></tr></tbody></table></div>
+<p><strong>学习安排。</strong> 进阶选修，7天共10小时30分钟，包含口答和纸笔练习。先修是能读懂一次HTTP请求，知道Pod、副本、显存和首词元。缺一项就先读<a href="02-知识点/第一课-为什么首字慢.md">首字慢</a>、<a href="02-知识点/K07.md">K07预填充与解码</a>和<a href="07-容器与云原生基础设施/07-工作负载与配置.md">从工作负载到Pod</a>。下面列的补课链接按薄弱点打开，通读原课另计时间。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 每天90分钟 </th><th> 必做 </th><th> 交卷要求 </th></tr></thead><tbody><tr><td data-label=" 每天90分钟 "> 第1天，01、02各45分钟 </td><td data-label=" 必做 "> 口答和白板 </td><td data-label=" 交卷要求 "> 同一张图能说明数据流、控制流和回退路径 </td></tr><tr><td data-label=" 每天90分钟 "> 第2天，03、04各45分钟 </td><td data-label=" 必做 "> 训练与排队 </td><td data-label=" 交卷要求 "> 算全局批量，分别解释没建Pod和没绑节点 </td></tr><tr><td data-label=" 每天90分钟 "> 第3天，05、06各45分钟 </td><td data-label=" 必做 "> 容量与容灾 </td><td data-label=" 交卷要求 "> 手算单机损失，讲出两个独立故障域为何不够 </td></tr><tr><td data-label=" 每天90分钟 "> 第4天，07、08各45分钟 </td><td data-label=" 必做 "> 运维与性能 </td><td data-label=" 交卷要求 "> 写一张节点交付单，把延迟拆成可测的区间 </td></tr><tr><td data-label=" 每天90分钟 "> 第5天，09、10各45分钟 </td><td data-label=" 必做 "> 灰度和流式网关 </td><td data-label=" 交卷要求 "> 给出停止条件，算出重复回调后的余额 </td></tr><tr><td data-label=" 每天90分钟 "> 第6天，第11课90分钟 </td><td data-label=" 必做 "> 值班演练 </td><td data-label=" 交卷要求 "> 前30分钟口述处置，后60分钟写复盘和自动化测试 </td></tr><tr><td data-label=" 每天90分钟 "> 第7天，第12课90分钟 </td><td data-label=" 必做 "> 45分钟模拟面试，30分钟复盘，15分钟重答 </td><td data-label=" 交卷要求 "> 每项职责至少答一道追问，留下最弱两项 </td></tr></tbody></table></div>
+<p><strong>只剩两个晚上。</strong> 第一个晚上用15分钟看01、30分钟算05、20分钟讲06、25分钟推09。第二个晚上用25分钟练10、20分钟练11、45分钟做12。若面试明确强调训练，再从延伸阅读中优先补03和04。</p>
+<div class="next"><a href="#top">回到开头</a><a href="#step-01">下一步 · 开场 →</a></div></article>
+<article id="step-01"><h2>01 开场，先把“服务不能挂”说具体</h2>
+<p>面试官说“要支撑训练和推理”。我会先问四件事。什么模型和精度，一次请求通常读写多少词元？高峰每秒多少请求，多少是不能排队的交互请求？哪类训练能暂停，恢复要等多久？单机故障时，必须保全量，还是只保核心客户？如果答复暂缺，给一组能被纠正的假设，再往下算。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 本专题统一使用的合成条件 </th><th> 约定 </th></tr></thead><tbody><tr><td data-label=" 本专题统一使用的合成条件 "> 模型与副本 </td><td data-label=" 约定 "> 同一模型的稳定版在两种卡上均已通过双卡TP2验收。每份副本占同机两卡。每台按互不重叠的卡组放置，算例假定组间可线性叠加 </td></tr><tr><td data-label=" 本专题统一使用的合成条件 "> 业务与门槛 </td><td data-label=" 约定 "> 高峰每秒30条，其中核心10条。一次达标要同时满足首个可见内容不超过800毫秒、相邻内容最大间隔不超过120毫秒、回答正常结束。对每类流量分别看达标率，拒绝和断流都计失败 </td></tr><tr><td data-label=" 本专题统一使用的合成条件 "> 单副本容量 </td><td data-label=" 约定 "> 假设相同请求分布下，满足99%达标率的最大稳定输入为A机每秒4条、H机每秒8条。规划时只用上限的75%，得到3和6。这个余量可根据突发与恢复实测调整 </td></tr><tr><td data-label=" 本专题统一使用的合成条件 "> 常态分工 </td><td data-label=" 约定 "> A机4卡训练、4卡两份稳定版。H机8卡四份稳定版。训练能在完整检查点后让卡，连同加载、预热到可接流合计至少8分钟 </td></tr><tr><td data-label=" 本专题统一使用的合成条件 "> 故障约定 </td><td data-label=" 约定 "> 先算存活的热副本能接多少新请求。突然消失的机器上，正在输出的流可能已经中断。容量计算无法证明这些流都能续写 </td></tr></tbody></table></div>
+<p><strong>一段可以练习的开场。</strong> “在这个假设下，A机两份能接6条，H机四份能接24条，正常刚好够30。H机掉线的头8分钟只剩6条，核心流量都有4条缺口。我会先问客户能接受多少降级。如果要求随时保10条，就得让A机常驻四份，另外找训练窗口，或者再准备独立的热容量。灰度前我还要单算旧版本能否接回全部流量。”</p>
+<p>面试时替换成自己做过的系统。做过后端网关，就讲清你亲手处理过的超时、幂等和回压，再把GPU排队当作这次演练新增的变量。没有线上数据时说明将采什么、什么结果会改变选择。</p>
+<p><strong>追问。</strong> “两台都是八卡，为什么不各分一半请求？”按同样的30条，均分给A机15条，超过规划容量9条。若长请求集中到A机，按请求计数的比例还要重算。<a href="02-知识点/K11.md">补课，K11如何测量服务</a></p>
+<aside class="lab" id="lab-1"><small>动手实验　/　01</small><h3>核心流量保得住吗</h3><p>调节A机训练卡数，再模拟H机离线。每份双卡副本按规划接3或6条每秒。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · H机突然离线，常态热容量能否承接每秒10条核心请求？</h3><div class="options"><button>够用</button><button>还差4条</button></div><p hidden role="status"><strong></strong>A机剩两份热副本，每份按3条规划。</p></aside>
+<div class="next"><a href="#route">← 总图与读法</a><a href="#step-02">下一步 · 架构白板 →</a></div></article>
+<article id="step-02"><h2>02 白板题，训练平台如何把模型交给推理平台</h2>
+<p>先画两条线。上面从样本走到可上线的模型，下面从用户走到一条完整回答。把两条线接在“版本清单”上。面试官沿着这条线追问时，你能说清哪一步失败会影响存量用户。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://raw.githubusercontent.com/ai-dynamo/dynamo/main/docs/fern/assets/img/architecture.png" alt="NVIDIA Dynamo中的请求处理、控制以及存储与事件" width="2000" height="2000" loading="lazy"></div></figure>
+<p class="caption">图1 · 看NVIDIA原图中的请求和控制路径。用手遮住控制组件，想想已经加载的实例还能做什么。再在自己的白板上补训练、评估和发布审批。<a href="https://github.com/ai-dynamo/dynamo">图源</a></p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 白板上画的路径 </th><th> 每个交接点要留下什么 </th><th> 失败时做什么 </th></tr></thead><tbody><tr><td data-label=" 白板上画的路径 "> 数据快照 → 训练队列 → 分布式作业 → 检查点 </td><td data-label=" 每个交接点要留下什么 "> 数据版本、代码和镜像、并行配置、步数、分片清单 </td><td data-label=" 失败时做什么 "> 隔离写到一半的目录，从最后一次完整提交续训 </td></tr><tr><td data-label=" 白板上画的路径 "> 训练导出 → 独立评测 → 模型注册 → 发布控制器 </td><td data-label=" 每个交接点要留下什么 "> 权重摘要、分词器、模板、质量报告、运行时和回退版本 </td><td data-label=" 失败时做什么 "> 质量未过就停在注册阶段，线上别名继续指向旧版 </td></tr><tr><td data-label=" 白板上画的路径 "> 用户 → 网关 → 可用端点 → 推理引擎 → 流式返回 </td><td data-label=" 每个交接点要留下什么 "> 请求编号、租户、版本、首段和结束事件、用量 </td><td data-label=" 失败时做什么 "> 未交付时按预算换副本，已交付时按协议报告中断 </td></tr><tr><td data-label=" 白板上画的路径 "> 指标与事件 → 告警 → 值班 → 发布记录 </td><td data-label=" 每个交接点要留下什么 "> 用户受损范围、节点和变更时间、操作与验证结果 </td><td data-label=" 失败时做什么 "> 控制面失联时停止变更，核实已有端点是否还可用 </td></tr></tbody></table></div>
+<p>控制器持续比较“期望四份”和“可用三份”，促成缺的那份被创建。网关每次只从当前满足版本、健康和容量条件的副本里选。把注册表查询放在每次请求的必经路径上，一次注册表超时就可能拖住所有请求。可以缓存带版本和有效期的路由快照，更新失败时沿用仍有效的旧配置，对已撤销模型执行独立的禁用策略。</p>
+<p><strong>追问。</strong> “训练写完权重，为什么还要导出？”训练检查点可能按进程切片、带优化器状态。推理侧要确认参数命名、张量布局、词表、精度和引擎兼容性。用一组固定输入核对分词、输出形状和质量，保存可复现的加载配置。选做题是给出同一个模型从注册到接流的状态图。<a href="14-大模型推理平台架构/01-从单个引擎到统一平台.md">平台架构</a> · <a href="05-面试题收集/大模型推理平台架构追问.md">面试追问</a></p>
+<aside class="lab" id="lab-2"><small>动手实验　/　02</small><h3>遮住一个组件</h3><p>先口述哪些请求会受影响，再选择故障点核对。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 模型注册表短时不可用，路由快照仍有效且无撤销，优先怎么做？</h3><div class="options"><button>沿用有效快照并暂停变更</button><button>重建全部副本</button></div><p hidden role="status"><strong></strong>让存量服务和发布操作分开处理。</p></aside>
+<div class="next"><a href="#step-01">← 开场</a><a href="#step-03">下一步 · 训练恢复 →</a></div></article>
+<article id="step-03"><h2>03 训练要让卡，刚算完的半步能留下吗</h2>
+<p>A机四个进程做纯数据并行，每个进程每个微批读2条不同样本，累积8次再更新一次参数。一次完整更新吃进4×2×8＝64条。DDP让各进程在同步时合并梯度。只要有一个进程在读下一批时卡住，先到的进程就可能等在集合通信里。看到NCCL等待很长，先查所有进程进入同一次通信的时间，找最晚到达的那个。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 面试官改变条件 </th><th> 怎么回答 </th></tr></thead><tbody><tr><td data-label=" 面试官改变条件 "> 只能留两卡训练 </td><td data-label=" 怎么回答 "> 同样每卡2条，累积16次维持64条。先核对训练框架能否改进程数、状态如何重分片、样本如何重排。相同批量仍可能有舍入和随机顺序差异 </td></tr><tr><td data-label=" 面试官改变条件 "> 第101步只写完三个分片 </td><td data-label=" 怎么回答 "> 先查清单要求几个分片。若要求四个，选择已校验且提交完成的第100步，不能拿旧分片补空缺 </td></tr><tr><td data-label=" 面试官改变条件 "> 第101步已经反传四次，尚未更新 </td><td data-label=" 怎么回答 "> 如只支持完整更新边界保存，回到100步，从对应数据游标重放。想精确恢复半步还要保留累积梯度和微步位置 </td></tr><tr><td data-label=" 面试官改变条件 "> 已恢复，损失看起来正常 </td><td data-label=" 怎么回答 "> 核对学习率、优化器矩、随机状态、样本序列和首个更新量。拿一条不中断的短跑作对照 </td></tr></tbody></table></div>
+<p>模型太大时，先算是哪一类状态挤满显存。DDP通常每张卡保留完整模型。ZeRO逐级分摊优化器状态、梯度和参数。全分片FSDP还要考虑计算前聚集参数时的峰值和通信开销。答“换成分片”后，面试官通常还会问，网络慢时怎样确认收益。固定有效批量和训练质量，比较每秒有效训练词元、每步最慢进程、峰值显存和保存恢复耗时。</p>
+<p><strong>动手与追问。</strong> 如果第100步提交于10:00，10:04故障，10:12首次成功完成新一步，恢复耗时8分钟，可能要重做约4分钟的工作。把它与第01课的推理让卡时间分别记录。闭卷答K13-P02与K15-P01。<a href="02-知识点/K13.md">K13分布式训练</a> · <a href="11-机器学习与深度学习基础/分布式训练检查点与故障恢复实战/README.md">检查点恢复</a> · <a href="05-面试题收集/训练与集群题目.md">训练与集群题卷</a></p>
+<aside class="lab" id="lab-3"><small>动手实验　/　03</small><h3>卡减半，批量怎么保</h3><p>每个进程每个微批2条。调整进程数与累积次数，目标是64条。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 要四个分片，只写了三个，能拿上一步同名文件补齐吗？</h3><div class="options"><button>可以</button><button>回到完整提交</button></div><p hidden role="status"><strong></strong>跨步拼接可能混用不同参数和优化器状态。</p></aside>
+<div class="next"><a href="#step-02">← 架构白板</a><a href="#step-04">下一步 · GPU调度 →</a></div></article>
+<article id="step-04"><h2>04 GPU空了四张，一个四卡Pod为什么还在等</h2>
+<p>先确认“空”指什么。GPU利用率是采样窗口里的忙碌程度。已经分配的卡可能正在等数据、拉权重或者等别的进程。调度时要看节点可分配资源、已经请求的数量、机型和放置约束。把两台机器各空两张记在白板上，单个四卡Pod仍然找不到节点。</p>
+<div class="tree" role="group" aria-label="作业没跑起来"><div class="root">作业没跑起来</div><div class="arms"><div class="branch"><b>没有Pod</b><div class="tips"><div class="tip"><strong>先问谁负责创建</strong><span>查队列准入、配额、控制器事件</span></div></div></div><div class="branch"><b>有Pod没有节点</b><div class="tips"><div class="tip"><strong>再问能放到哪里</strong><span>查卡型、整组余量、亲和性和污点</span></div></div></div><div class="branch"><b>已经绑定节点</b><div class="tips"><div class="tip"><strong>最后问卡能不能用</strong><span>查卷、容器运行时、设备分配与模型加载</span></div></div></div></div></div>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 合成现场 </th><th> 先看什么 </th><th> 能推翻什么猜想 </th></tr></thead><tbody><tr><td data-label=" 合成现场 "> 队列显示已准入，Job还没建出Pod </td><td data-label=" 先看什么 "> Job事件、命名空间配额、准入策略 </td><td data-label=" 能推翻什么猜想 "> 提交许可和Pod创建可能受不同约束 </td></tr><tr><td data-label=" 合成现场 "> 节点名为空，事件提示GPU不足 </td><td data-label=" 先看什么 "> 每台机器的可分配卡、已请求卡、节点选择和拓扑条件 </td><td data-label=" 能推翻什么猜想 "> 两台余量相加不能证明一个Pod放得下 </td></tr><tr><td data-label=" 合成现场 "> 已绑定，容器等镜像 </td><td data-label=" 先看什么 "> 镜像事件、卷挂载、运行时和设备插件分配记录 </td><td data-label=" 能推翻什么猜想 "> 加大队列配额通常无法缩短下载 </td></tr></tbody></table></div>
+<p>Kueue可以按队列、配额和资源类型控制作业何时准入。需要协同启动的一组进程，还要有对应的成组调度约束，例如用Volcano给作业设置最少成员数。具体选哪套要看作业控制器和调度器如何衔接。若切成两个双卡Pod，训练程序要能跨机建立进程组，存储得共享，通信带宽和任一成员失败后的处理也要重测。</p>
+<p><strong>实战追问。</strong> “线上优先级高，直接抢占训练行不行？”先算等待训练存盘、退出、重新分配、加载和预热的总时间。若容忍中断只有30秒，8分钟后释放出的副本救不了眼前的请求。优先为核心业务留热副本，再决定可借给训练多少。<a href="02-知识点/K16.md">K16算力调度</a> · <a href="07-容器与云原生基础设施/GPU集群调度与资源管理/05-Kueue与配额借用.md">配额借用</a> · <a href="07-容器与云原生基础设施/GPU集群调度与资源管理/06-Volcano与成组调度.md">成组调度</a> · <a href="05-面试题收集/GPU集群调度与故障恢复追问.md">调度追问</a></p>
+<aside class="lab" id="lab-4"><small>动手实验　/　04</small><h3>给单个四卡Pod找位置</h3><p>假定设备类型和拓扑都符合要求，试试把四张空卡分在两个节点。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 已绑定节点但拉取镜像失败，先查哪里？</h3><div class="options"><button>容器事件</button><button>队列权重</button></div><p hidden role="status"><strong></strong>先确定等待发生在哪一层。</p></aside>
+<div class="next"><a href="#step-03">← 训练恢复</a><a href="#step-05">下一步 · 达标成本 →</a></div></article>
+<article id="step-05"><h2>05 利用率涨了，怎么证明钱花得更值</h2>
+<p>先把监控连到一个用户能感受到的指标上。从网关记录每条逻辑请求，检查是否正常结束、第一次看到内容的时间、回答途中最长停顿。再按模型版本和输入长度分组，查引擎排队、活跃请求、缓存使用和抢占。最后把异常副本映射回Pod、节点和设备。DCGM采集设备状态，Exporter提供指标，Prometheus抓取时间序列，Grafana用同一时间轴画出对照。请求编号留给日志或追踪，放进每条指标标签会造成基数膨胀。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 现象 </th><th> 两种可能 </th><th> 下一份证据 </th></tr></thead><tbody><tr><td data-label=" 现象 "> GPU很忙，达标数下降 </td><td data-label=" 两种可能 "> 长输入占用计算，或抢占重算变多 </td><td data-label=" 下一份证据 "> 对齐输入长度、预填充时间、抢占数和输出词元 </td></tr><tr><td data-label=" 现象 "> GPU不忙，排队却变长 </td><td data-label=" 两种可能 "> 网关没有把请求发出去，或引擎受KV页数限制 </td><td data-label=" 下一份证据 "> 对齐派发、引擎入队、可用页数和开始执行时刻 </td></tr><tr><td data-label=" 现象 "> 训练卡利用率周期性下降 </td><td data-label=" 两种可能 "> 等存储，或某个进程迟到 </td><td data-label=" 下一份证据 "> 逐进程比较取数耗时和同轮归并开始时间 </td></tr><tr><td data-label=" 现象 "> 设备曲线整段消失 </td><td data-label=" 两种可能 "> 采集器失联，或节点及设备故障 </td><td data-label=" 下一份证据 "> 比较采集目标健康、节点心跳和其他服务信号。缺测不能填成零 </td></tr></tbody></table></div>
+<p><strong>现场算账。</strong> 假定整机每小时A机48元、H机96元，按占用卡时比例给业务分摊。常态推理分摊24＋96＝120元，训练24元。若一小时持续每秒30条，完成且满足两个延迟门槛的占99%，达标条数为106,920，每千条达标成本约1.12元。整个平台为两台机器付了144元。如果训练临时停掉、机器仍包时，现金支出仍为144元。要说明仓储、网络和人力是否另计。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 同一小时的合成对照 </th><th> 进入系统 </th><th> 达标 </th><th> 推理分摊 </th><th> 每千条达标成本 </th></tr></thead><tbody><tr><td data-label=" 同一小时的合成对照 "> 旧配置 </td><td data-label=" 进入系统 "> 108,000 </td><td data-label=" 达标 "> 106,920 </td><td data-label=" 推理分摊 "> 120元 </td><td data-label=" 每千条达标成本 "> 1.12元 </td></tr><tr><td data-label=" 同一小时的合成对照 "> 更激进的批处理 </td><td data-label=" 进入系统 "> 108,000 </td><td data-label=" 达标 "> 97,200 </td><td data-label=" 推理分摊 "> 120元 </td><td data-label=" 每千条达标成本 "> 1.23元 </td></tr></tbody></table></div>
+<p>第二行即便生成了更多词元，仍只有90%的请求达标。若要把多出来的词元当收益，先确认回答质量和长度是否真是用户需要的。面试时说出分母、时间窗、被拒绝的请求和失败重试算在哪。达标条数为零时成本比值无定义。</p>
+<p><strong>练习。</strong> 切换到整机全额归给推理的假设，第一行变成约1.35元。再问训练同事，每小时多完成多少有效训练词元、多少算力用来重跑失败步骤。用两张账表解释是否值得让卡。<a href="02-知识点/K15.md">K15集群管理</a> · <a href="07-容器与云原生基础设施/GPU集群可观测性与生产排障/09-监控看板与告警规则.md">监控看板与告警</a> · <a href="05-面试题收集/AI-Infra-Benchmark与性能评测实战追问.md">性能评测追问</a></p>
+<aside class="lab" id="lab-5"><small>动手实验　/　05</small><h3>同一小时，换一个成本口径</h3><p>每小时收到108,000条。调低达标率，试算每千条达标请求要花多少。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 零条达标时，每千条达标成本是多少？</h3><div class="options"><button>0元</button><button>无定义</button></div><p hidden role="status"><strong></strong>分母为零，另报支出与失败数。</p></aside>
+<div class="next"><a href="#step-04">← GPU调度</a><a href="#step-06">下一步 · 控制面 →</a></div></article>
+<article id="step-06"><h2>06 生产Kubernetes，先问哪一层要高可用</h2>
+<p>如果两台GPU机是全部物理资源，把三个etcd投票成员放成两台加一台，丢掉放两个成员的机器就只剩一个。三个成员提交写入需要两个投票。两成员集群也需要两票。多开几个虚拟机可以练部署流程，仍然共用宿主机、电源和网络。要满足任一宿主故障后控制面仍可写，需要额外独立故障域或合适的托管控制面。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 白板上分开画 </th><th> 设计和验证方法 </th><th> 仍会失败的地方 </th></tr></thead><tbody><tr><td data-label=" 白板上分开画 "> API入口 </td><td data-label=" 设计和验证方法 "> 用冗余负载均衡和稳定域名连接多个API Server，核对证书、健康检查和故障切换 </td><td data-label=" 仍会失败的地方 "> 单一负载均衡、共用交换机或证书过期会使多个实例同时失效 </td></tr><tr><td data-label=" 白板上分开画 "> 集群状态 </td><td data-label=" 设计和验证方法 "> 练习用三个独立故障域，各放一个控制面节点和一个本地etcd成员。外置etcd可单独运维，增加节点与证书管理量 </td><td data-label=" 仍会失败的地方 "> 三成员失去两票，普通状态变更无法正常提交 </td></tr><tr><td data-label=" 白板上分开画 "> 调度和控制器 </td><td data-label=" 设计和验证方法 "> 多实例配合选主，验证主实例退出后是否能继续创建和绑定测试Pod </td><td data-label=" 仍会失败的地方 "> 控制面不可用时，存量容器可能继续运行，新副本补建和端点更新受阻 </td></tr><tr><td data-label=" 白板上分开画 "> 业务 </td><td data-label=" 设计和验证方法 "> 权重、路由和热副本跨故障域布置，用外部合成流验证首段、间隔和结束 </td><td data-label=" 仍会失败的地方 "> 控制面健康仍可能没有可接单的GPU </td></tr></tbody></table></div>
+<p><strong>如果坏的是H机。</strong> 在常态分工下，A机热容量每秒6条。故障时优先保核心10条仍缺4条。即使把规划余量全部用掉，A机两份的测试上限合计也只有8条。最快8分钟后训练退让、A机四份都热了，规划容量回到12，足以保10条核心，离30条仍差18条。反过来，A机坏了，H机能保24条，训练需另行恢复。</p>
+<p><strong>恢复题。</strong> 先确认故障是入口不可达、某台API Server异常，还是etcd已经失去多数。仍有多数时按成员故障处理，保留健康集群。失去多数且原成员无法恢复时，按预案隔离旧集群，核验离线快照、证书、加密配置与版本，在隔离环境恢复并验证读写和控制器收敛。Kubernetes的监听缓存还需考虑恢复到旧修订造成的影响，按所用etcd版本检查修订号处理。单独验收持久卷、模型对象和训练分片，etcd快照覆盖的是集群状态。</p>
+<p>假设快照每15分钟一次，10:14故障，最近可读快照是10:00，10:34才恢复服务。数据可能回退14分钟，服务中断20分钟。把这两个实际值和业务允许的最大数据损失时间RPO、目标恢复时间RTO分别对照。备份验收要包含一次能在目标时间内完成的恢复演练。<a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/ha-topology/">控制面拓扑</a> · <a href="https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/">etcd备份与恢复</a> · <a href="07-容器与云原生基础设施/Kubernetes与八卡推理服务/02-etcd与状态变更.md">原课中的状态变更</a></p>
+<aside class="lab" id="lab-6"><small>动手实验　/　06</small><h3>拿掉一台宿主机</h3><p>三个有投票权的etcd成员，试试两种放置方式。假设其余成员互通。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 三个投票成员只剩一个可用，常规写入还能提交吗？</h3><div class="options"><button>可以</button><button>不能</button></div><p hidden role="status"><strong></strong>至少两个成员能形成多数。</p></aside>
+<div class="next"><a href="#step-05">← 达标成本</a><a href="#step-07">下一步 · 节点维护 →</a></div></article>
+<article id="step-07"><h2>07 怎样把一台新GPU服务器交付给业务</h2>
+<p>面试官问部署顺序时，先说验收对象。节点显示Ready只能说明部分节点条件正常。希望最终看见的是一份按指定机型申请的双卡Pod，能读取受控的测试模型、执行计算、按时返回完整结果，退出后两张卡能再次申请。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/_images/nvidia-gpu-operator-image.jpg" alt="NVIDIA GPU Operator与节点基础软件的分工" width="1260" height="709" loading="lazy"></div></figure>
+<p class="caption">图2 · 对着NVIDIA原图找驱动、容器工具、设备插件和监控组件。假设镜像已启动却看不到设备，按从宿主机到容器的顺序找证据。<a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/">图源</a></p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 交付顺序 </th><th> 检查内容 </th><th> 可以留下的证据 </th></tr></thead><tbody><tr><td data-label=" 交付顺序 "> 规划与引导 </td><td data-label=" 检查内容 "> 核对控制面入口、网段重叠、DNS、授时、证书、版本和容器运行时。以kubeadm为例，初始化首个控制面，安装匹配的CNI，加入其余控制面与工作节点 </td><td data-label=" 可以留下的证据 "> 节点状态、跨节点Pod连通、DNS和Service测试、API入口切换 </td></tr><tr><td data-label=" 交付顺序 "> 节点交付 </td><td data-label=" 检查内容 "> 核对固件和驱动，按机型确认互连、需要时检查Fabric Manager。预装驱动与Operator确定唯一维护方 </td><td data-label=" 可以留下的证据 "> 主机可见卡、互连拓扑、设备插件上报量、测试容器实际可见量 </td></tr><tr><td data-label=" 交付顺序 "> 工作负载 </td><td data-label=" 检查内容 "> 配置节点标签、专用污点、租户权限、资源上限、模型卷和探针。普通应用使用最少权限 </td><td data-label=" 可以留下的证据 "> 拉取与加载分段时间、一次双卡运行、一次完整流、一次取消回收 </td></tr><tr><td data-label=" 交付顺序 "> 运维 </td><td data-label=" 检查内容 "> 先在一台非关键节点验证升级、备份恢复、证书续期和回退，再按故障域分批 </td><td data-label=" 可以留下的证据 "> 变更记录、停机条件、恢复时间和旧配置可用证明 </td></tr></tbody></table></div>
+<p><strong>现场题。</strong> “维护A机，已经执行cordon，怎么还有请求过来？”cordon针对后续常规调度，原Pod仍可接流。先算H机只能保24条，少6条。决定低优先级流量怎么处理，再从路由层停止派发新流，给存量流排空时间，训练保存完整检查点，然后按预算驱逐。</p>
+<p>假定六份健康推理副本由同一份PDB覆盖，要求至少五份可用。第一次自愿驱逐后只剩五份，替代副本因H机没有空卡而起不来，第二次驱逐会被预算挡住。先补容量或改维护窗口。PDB约束走驱逐接口的自愿中断，机器突然掉电仍会造成损失，应用自身的滚动更新还要看工作负载策略。<a href="https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/">节点维护</a> · <a href="https://kubernetes.io/docs/concepts/workloads/pods/disruptions/">中断预算</a></p>
+<p><strong>只读练习。</strong> 以下命令供已获授权的测试集群核对。没集群时直接用上一段的六份副本手算。看到允许驱逐数为零，先指出缺的是什么资源，再给下一步。</p>
+<pre tabindex="0"><code>kubectl get nodes -o wide
+kubectl describe node &quot;$GPU_NODE&quot;
+kubectl get pods -n &quot;$WORKLOAD_NS&quot; -o wide
+kubectl get pdb -n &quot;$WORKLOAD_NS&quot;
+kubectl get events -n &quot;$WORKLOAD_NS&quot; --sort-by=.metadata.creationTimestamp</code></pre>
+<p><a href="07-容器与云原生基础设施/GPU集群调度与资源管理/01-GPU-Operator与节点交付.md">补课，GPU节点交付</a> · <a href="05-面试题收集/从kubectl-apply到首段回答的追问.md">部署与启动追问</a></p>
+<aside class="lab" id="lab-7"><small>动手实验　/　07</small><h3>第二次驱逐可以进行吗</h3><p>六份推理副本，预算要求至少五份可用。先驱逐，再尝试让新副本就绪。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · cordon之后原Pod还能收到流量吗？</h3><div class="options"><button>可能</button><button>不会</button></div><p hidden role="status"><strong></strong>还需要更新服务路由并排空。</p></aside>
+<div class="next"><a href="#step-06">← 控制面</a><a href="#step-08">下一步 · 推理优化 →</a></div></article>
+<article id="step-08"><h2>08 用户说慢，怎么让调优结论站得住</h2>
+<p>先找一条确实慢的请求。客户端开始发送记为0。为方便手算，下表已对齐时钟，采用相邻事件的时间差。生产里客户端和服务端往往有时钟偏差，优先在同一进程量区间，再用追踪编号串起来。跨机器无法对齐的部分单列。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 事件 </th><th> 距起点 </th><th> 怎么读 </th></tr></thead><tbody><tr><td data-label=" 事件 "> 网关收到 </td><td data-label=" 距起点 "> 20毫秒 </td><td data-label=" 怎么读 "> 前20毫秒在入口之前 </td></tr><tr><td data-label=" 事件 "> 引擎入队 </td><td data-label=" 距起点 "> 80毫秒 </td><td data-label=" 怎么读 "> 中间60毫秒含鉴权、路由和传输 </td></tr><tr><td data-label=" 事件 "> 第一次调度 </td><td data-label=" 距起点 "> 580毫秒 </td><td data-label=" 怎么读 "> 等了500毫秒才轮到 </td></tr><tr><td data-label=" 事件 "> 引擎产生首词元 </td><td data-label=" 距起点 "> 760毫秒 </td><td data-label=" 怎么读 "> 这段180毫秒含首次计算和引擎内部开销 </td></tr><tr><td data-label=" 事件 "> 客户端看到首段 </td><td data-label=" 距起点 "> 850毫秒 </td><td data-label=" 怎么读 "> 末段90毫秒还要查序列化、代理缓冲和网络 </td></tr></tbody></table></div>
+<p>先提出一个可推翻的假设。若只把500毫秒等待减到400毫秒，其他项完全不变，用户750毫秒能看见首段。若引擎在760毫秒发出，代理一直攒到1200毫秒才刷出，就要另外查流式缓冲。首个响应头、首个空事件、首个词元和首个可见内容要在埋点中分别记录。</p>
+<p><strong>怎么做对照。</strong> 固定同一机型、模型修订、引擎版本、并行度、采样方式和到达时间，按短问答与长文档分别回放。先量冷启动和预热后的基线。连续批处理允许旧请求退出后让新请求加入。把长输入切块能缩短某些解码请求被挡住的时间，切得过小也会增加轮次。先只改每轮Token预算，观察首段、回答间隔、抢占、峰值显存和每秒达标数。再单独开关前缀缓存，记录实际复用词元，防止第二遍恰好更热。</p>
+<p><strong>追问。</strong> “换H200后快一倍，可以说是换了推理框架的功劳吗？”同机交替跑两个引擎，再换另一种卡重复。A100与H200按各自支持的精度和后端分组。若模型无法用同一精度加载，明确是在比较两套部署方案。先看这条850毫秒的分段，再决定是否需要进入算子分析。<a href="02-知识点/专题学习/05-从一次完整的模型压测学习Benchmark.md">压测方法</a> · <a href="02-知识点/专题学习/08-从一次推理服务排队优化学习连续批处理与调度.md">连续批处理</a> · <a href="07-容器与云原生基础设施/GPU集群可观测性与生产排障/04-vLLM推理延迟.md">推理延迟排查</a></p>
+<aside class="lab" id="lab-8"><small>动手实验　/　08</small><h3>首段超时，先省哪一段</h3><p>固定其他区间，改排队和回传耗时。让客户端在800毫秒内看见内容。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 首段850毫秒，仅排队减少100毫秒，其他不变，首段达标吗？</h3><div class="options"><button>达标</button><button>不达标</button></div><p hidden role="status"><strong></strong>首段750毫秒，整条请求仍要看间隔与结束。</p></aside>
+<div class="next"><a href="#step-07">← 节点维护</a><a href="#step-09">下一步 · 灰度发布 →</a></div></article>
+<article id="step-09"><h2>09 新版只放5%，为什么旧版已经扛不住</h2>
+<p>一份副本要两张卡。两台机器都已分完。如果拿H机的一份稳定版换成新版，稳定版容量从30降到24。切5%后新版每秒收到1.5条，旧版还得接28.5条，超出4.5条。现在即使把流量权重一键改回0，旧版也只能按规划接24条。回滚按钮改的是流量去向，权重加载和缓存预热仍得花时间。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 可选方案 </th><th> 5%时旧版需求与容量 </th><th> 回退时的限制 </th></tr></thead><tbody><tr><td data-label=" 可选方案 "> 30条高峰直接替换一份H </td><td data-label=" 5%时旧版需求与容量 "> 28.5对24 </td><td data-label=" 回退时的限制 "> 全退要30，缺6。暂缓 </td></tr><tr><td data-label=" 可选方案 "> 低峰20条，替换一份H </td><td data-label=" 5%时旧版需求与容量 "> 19对24 </td><td data-label=" 回退时的限制 "> 全退要20，保留4条余量。先核实低峰可持续多久 </td></tr><tr><td data-label=" 可选方案 "> 提前结束训练，在A机空出的卡上启新版 </td><td data-label=" 5%时旧版需求与容量 "> 28.5对30，假设新版已在A机独立验收且可接1.5条 </td><td data-label=" 回退时的限制 "> 全退刚好30。仍要把训练延期和单机失效列为代价 </td></tr></tbody></table></div>
+<p><strong>一份发布清单。</strong> 给稳定版和新版分别固定模型修订、权重摘要、分词器及聊天模板、推理镜像、并行度、缓存和量化配置。路由日志记录实际命中的版本和端点。先离线测质量、工具调用与停止条件，再用合成请求预热。对租户或会话稳定分桶，核对实际请求占比和Token占比。灰度时持续比较同机型、同长度桶的旧版对照。长请求集中到新版时，5%请求可能占掉远超5%的计算。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 低峰演练，按启动窗口归属且已等到全部终态 </th><th> 旧版 </th><th> 新版 </th></tr></thead><tbody><tr><td data-label=" 低峰演练，按启动窗口归属且已等到全部终态 "> 同一1000秒内共20,000条 </td><td data-label=" 旧版 "> 19,000条 </td><td data-label=" 新版 "> 1,000条 </td></tr><tr><td data-label=" 低峰演练，按启动窗口归属且已等到全部终态 "> 同时满足完整和两个时限 </td><td data-label=" 旧版 "> 18,905条，99.5% </td><td data-label=" 新版 "> 970条，97% </td></tr><tr><td data-label=" 低峰演练，按启动窗口归属且已等到全部终态 "> 结论 </td><td data-label=" 旧版 "> 达到99%门槛 </td><td data-label=" 新版 "> 少20条才到99%，暂停扩大且退回旧版 </td></tr></tbody></table></div>
+<p><strong>怎样退。</strong> 阻止继续放量，确认旧版已预热且有容量。将新请求切回，保留新版执行中的流直到结束或到达明确的排空上限。涉及错误内容时按风险提前中止。核对实际版本分布、活跃流、首段、最大间隔、质量和结算。再回收新版本。仅执行Deployment回滚可能遗漏外部模型别名、配置和网关权重。</p>
+<p><strong>追问。</strong> 新版只有20条且全部达标能直接全量吗？样本太少，覆盖不了稀有长输入和工具调用。预先约定各桶最小样本、观察时间、不可接受的质量错误和中止条件。这里1000条是练习数据，生产门槛另按风险设计。<a href="14-大模型推理平台架构/02-模型注册与版本清单.md">模型注册</a> · <a href="14-大模型推理平台架构/09-双机发布与故障回退.md">双机发布与故障回退</a></p>
+<aside class="lab" id="lab-9"><small>动手实验　/　09</small><h3>一键回退还有多少余量</h3><p>已替换一份H副本，旧版每秒24条，新版假设6条。先降低流量，再尝试改变灰度比例。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 旧版只能接24条，30条中切5%给新版，旧版缺多少？</h3><div class="options"><button>1.5条</button><button>4.5条</button></div><p hidden role="status"><strong></strong>28.5减24等于4.5。</p></aside>
+<div class="next"><a href="#step-08">← 推理优化</a><a href="#step-10">下一步 · 网关结算 →</a></div></article>
+<article id="step-10"><h2>10 网关题，客户端只看到半句，Token该怎么扣</h2>
+<p>先讲一次请求。网关验证身份，按租户和模型检查预算，选择允许的版本，再挑健康且能放下上下文的副本。推理引擎负责决定这个副本内下一轮算哪些词元。两层各有队列，追踪时要同时记录网关收到、派发和引擎入队的时间。</p>
+<figure><div class="zoom"><button aria-expanded="false" type="button">放大原图</button><span hidden>可滑动查看细节</span></div><div class="picture" tabindex="0"><img src="https://gateway-api-inference-extension.sigs.k8s.io/images/request-flow.png" alt="网关先选模型池，再选具体副本" width="802" height="751" loading="lazy"></div></figure>
+<p class="caption">图3 · 在推理网关项目的原图中找到端点选择的位置。把版本过滤放在打分前，再问一次，缓存最热的实例如果属于已停发的版本，还能接这个请求吗？<a href="https://gateway-api-inference-extension.sigs.k8s.io/">图源</a></p>
+<p><strong>第一问，选谁。</strong> A副本命中长前缀，预测还要等440毫秒，剩余预填充60毫秒。H副本未命中，排队80毫秒，预填充280毫秒。其他开销相同，H预计360毫秒，早于A的500毫秒。若A排队降到300毫秒，两者打平。生产中要检查预测偏差、指标时效和新派发但尚未反映在队列里的请求，防止所有网关同时挤向同一台。可在过滤后从少量可用副本中择优，限制每个副本在途量，指标过期时退回有界的简单策略。</p>
+<p><strong>第二问，怎样让长请求也受限。</strong> 每分钟100个请求，可能是100条短句，也可能是100份长文档。先控制请求频率和并发，再给输入输出设置Token预算。下面用一个租户在固定窗口内的共享额度练算术，期间没有补充。假设按引擎确认的输入和已生成输出记账，输出受硬上限约束。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 事件 </th><th> 还可用 </th><th> 预留中 </th><th> 已消费 </th></tr></thead><tbody><tr><td data-label=" 事件 "> 初始 </td><td data-label=" 还可用 "> 10,000 </td><td data-label=" 预留中 "> 0 </td><td data-label=" 已消费 "> 0 </td></tr><tr><td data-label=" 事件 "> 甲输入1,200，最多输出800，原子预留2,000 </td><td data-label=" 还可用 "> 8,000 </td><td data-label=" 预留中 "> 2,000 </td><td data-label=" 已消费 "> 0 </td></tr><tr><td data-label=" 事件 "> 乙申请8,500，暂缓并返回可重试信号 </td><td data-label=" 还可用 "> 8,000 </td><td data-label=" 预留中 "> 2,000 </td><td data-label=" 已消费 "> 0 </td></tr><tr><td data-label=" 事件 "> 甲断开，引擎确认只生成300，实际共1,500 </td><td data-label=" 还可用 "> 8,500 </td><td data-label=" 预留中 "> 0 </td><td data-label=" 已消费 "> 1,500 </td></tr><tr><td data-label=" 事件 "> 相同终态重复到达 </td><td data-label=" 还可用 "> 8,500 </td><td data-label=" 预留中 "> 0 </td><td data-label=" 已消费 "> 1,500 </td></tr></tbody></table></div>
+<p>面试官追问“网关有三个副本，会不会扣三次？”给逻辑请求一个租户内唯一编号。一次原子操作完成查重、查额度、预留和记账。终态只允许把同一笔预留从待结算变成已结算一次。网络重试保留逻辑编号，每次引擎尝试另记成本。取消已发出、引擎还没确认时，先保留待核记录，超时由对账任务核实。若采用持续补充的令牌桶，补充按经过时间乘速率并受桶上限约束，还得解决跨窗口退款和多副本原子性。</p>
+<p><strong>第三问，流断了怎么办。</strong> 以SSE为例，代理按完整事件转发，关闭不必要的缓冲，分别设置建连、首段、空闲和总时限。慢客户端拖住写出时，设置有界缓冲并向上游传递回压。超过上限取消引擎请求，跟踪活跃序列和KV引用释放。尚未交付内容且操作可安全重试时，在总时限和次数内重试。已交付部分内容时，缺少可验证的续传游标和去重协议就明确报告中断。含外部工具调用的请求还要处理副作用。</p>
+<p><strong>手写题。</strong> 给系统输入“预留、重复预留、断线、确认用量、重复确认”五个事件。每一步检查可用、预留、已消费三栏之和。再用两个并发请求各申请6,000，断言最多一个获准。把“额度已扣又没返回”的情况加入重试测试。<a href="13-AI推理网关与流量治理/02-多租户准入与词元预算.md">词元准入</a> · <a href="13-AI推理网关与流量治理/05-流式背压与取消回收.md">流式背压</a> · <a href="05-面试题收集/AI推理网关与流量治理追问.md">网关追问</a></p>
+<aside class="lab" id="lab-10"><small>动手实验　/　10</small><h3>重放一次客户端断流</h3><p>甲预留2,000，最终使用1,500。试试重复预留、取消与重复确认。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 引擎用量未确认，客户端取消时立即退全部预算吗？</h3><div class="options"><button>先待核</button><button>全退</button></div><p hidden role="status"><strong></strong>核实实际用量后只结算一次。</p></aside>
+<div class="next"><a href="#step-09">← 灰度发布</a><a href="#step-11">下一步 · 值班处置 →</a></div></article>
+<article id="step-11"><h2>11 凌晨接到告警，先发哪条消息</h2>
+<p>现在回到第09课的低峰演练。网关每秒20条，新版占5%。整批请求里旧版有95条失败，新版有30条失败。合计达标率99.375%，总盘仍在99%以上，新版只有97%。如果看板只有全局曲线，值班同事可能根本接不到这次告警。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 时间 </th><th> 先做的动作 </th><th> 给下一位同事的依据 </th></tr></thead><tbody><tr><td data-label=" 时间 "> 02:00 </td><td data-label=" 先做的动作 "> 确认告警，检查监控采集是否正常，按区域、版本、输入长度和断流分组 </td><td data-label=" 给下一位同事的依据 "> 用户受影响的范围，最近变更，是否还有可用旧版 </td></tr><tr><td data-label=" 时间 "> 02:03 </td><td data-label=" 先做的动作 "> 指定事件负责人、操作人和沟通人，冻结并行变更。旧版可接24条，核实当前20条 </td><td data-label=" 给下一位同事的依据 "> 记录所有者、操作时间、回退容量和下一次通报时间 </td></tr><tr><td data-label=" 时间 "> 02:05 </td><td data-label=" 先做的动作 "> 停止给新版发新请求，保留在途流和少量诊断证据 </td><td data-label=" 给下一位同事的依据 "> 查看实际新建流的版本、在途流数量、取消确认和账本 </td></tr><tr><td data-label=" 时间 "> 02:15 </td><td data-label=" 先做的动作 "> 用固定长短请求验证，比较连续观察窗的首段、间隔、正常结束和服务质量 </td><td data-label=" 给下一位同事的依据 "> 明确已恢复的范围。样本不足或仍有长流时继续观察 </td></tr><tr><td data-label=" 时间 "> 交班前 </td><td data-label=" 先做的动作 "> 记录未解问题、负责人、期限和升级联系人 </td><td data-label=" 给下一位同事的依据 "> 下一班能从最后一次有效验证接着做 </td></tr></tbody></table></div>
+<p><strong>第一次通报示例。</strong> “02:00发现新版回答达标率降至97%，最近一批1000条中30条超时或未完整结束。暂时集中在新版，原因在查。已暂停扩大流量，准备将新请求退到旧版，02:10更新。值班负责人负责协调，平台同事确认旧版余量。”如果主值在约定时间内没有确认，按排班联系备值并升级。下游同时报错时按同一事件聚合，保留各自的影响证据。</p>
+<p><strong>追问根因。</strong> 新版换了模板，还改了批处理参数。退回旧版后恢复，只能说明变更组合值得调查。取同一批合成长短输入，固定硬件、引擎、预热、到达轨迹，交叉跑旧模板旧参数、新模板旧参数、旧模板新参数和两者都新。查看分词后的长度、排队和单轮耗时。若只换模板就复现，进一步固定实际输入词元数，查影响是否来自长度变化。若只在两者同时变化时复现，记录交互影响。</p>
+<div class="tree" role="group" aria-label="一次回退怎样自动化"><div class="root">一次回退怎样自动化</div><div class="arms"><div class="branch"><b>决定能否执行</b><div class="tips"><div class="tip"><strong>版本和样本</strong><span>核对发布批次、有效样本和信号时效</span></div><div class="tip"><strong>剩余能力</strong><span>旧版不足时限制新流并升级给值班人</span></div></div></div><div class="branch"><b>避免重复执行</b><div class="tips"><div class="tip"><strong>同一事件</strong><span>用事件号和发布代次去重</span></div><div class="tip"><strong>过期任务</strong><span>比对期望版本再写入</span></div></div></div><div class="branch"><b>交付结果</b><div class="tips"><div class="tip"><strong>恢复验证</strong><span>查真实路由、业务指标和未结束的流</span></div><div class="tip"><strong>复盘</strong><span>留下负责人、截止日期和回归用例</span></div></div></div></div></div>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 自动化测试输入 </th><th> 预期动作 </th></tr></thead><tbody><tr><td data-label=" 自动化测试输入 "> 告警重复两次 </td><td data-label=" 预期动作 "> 同一发布代次只发一次切流命令，第二次读取实际状态 </td></tr><tr><td data-label=" 自动化测试输入 "> 执行超时，远端可能已切完 </td><td data-label=" 预期动作 "> 查流量权重和实际版本分布，再决定是否补操作 </td></tr><tr><td data-label=" 自动化测试输入 "> 监控缺测、旧版容量不明，或另一位同事已发布下一版 </td><td data-label=" 预期动作 "> 停止自动写入，告知值班人缺哪项信息 </td></tr><tr><td data-label=" 自动化测试输入 "> 旧版已经接回，错误仍扩大 </td><td data-label=" 预期动作 "> 停止反复切换，升级为持续故障，查共享依赖和节点 </td></tr></tbody></table></div>
+<p>把自动化按只读诊断、给出建议、限定范围自动处置依次上线。配置走版本管理和审查，先预览差异，再小批执行。运行身份只拿需要的权限，记录前后值。设置并发上限、冷却时间、人工停止开关和最终状态验证。自动重启所有Pod会同时清空诊断现场和热容量。</p>
+<p><strong>复盘交付样例。</strong> “本次有125条未达标，其中新版30条。现有证据支持新版风险较高，仍需区分模板和批处理参数。平台负责人在两个工作日内补分版本告警，用同一批20,000条回放，要求全局达标且新版不达标时触发一次。发布负责人在下一次放量前补旧版容量校验，用24对30的反例验证自动阻断。”把触发条件、放大因素、漏检原因、恢复方式与未证实猜想分栏记录。<a href="07-容器与云原生基础设施/GPU集群可观测性与生产排障/10-故障处理手册.md">故障处理手册</a> · <a href="https://sre.google/sre-book/managing-incidents/">Google事件管理</a> · <a href="https://sre.google/sre-book/postmortem-culture/">复盘实践</a></p>
+<aside class="lab" id="lab-11"><small>动手实验　/　11</small><h3>回滚命令没有响应</h3><p>逐步查看事件证据。每次先说下一步要查什么，再显示下一条。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="1"><h3>随堂题 · 回滚后服务恢复，能否证明模板是唯一根因？</h3><div class="options"><button>可以</button><button>还需分离变量</button></div><p hidden role="status"><strong></strong>同次修改的批处理参数也可能影响结果。</p></aside>
+<div class="next"><a href="#step-10">← 网关结算</a><a href="#step-12">下一步 · 模拟面试 →</a></div></article>
+<article id="step-12"><h2>12 关掉参考答案，做一次45分钟模拟面试</h2>
+<p>请同伴按下表提问。独自练习时打开本课的模拟面试，每一轮先口述，再看追问，最后按证据打分。每一轮都允许先问清条件。若你没有做过同规模生产系统，把实际负责过的部分和这次纸面演练分别讲清楚。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 用时 </th><th> 主问题 </th><th> 面试官中途追加的条件 </th></tr></thead><tbody><tr><td data-label=" 用时 "> 5分钟 </td><td data-label=" 主问题 "> 选一个你做过的后端系统，说明它怎样迁移到训练推理平台 </td><td data-label=" 面试官中途追加的条件 "> 讲一次你亲手做的取舍，哪条数据可能推翻它 </td></tr><tr><td data-label=" 用时 "> 8分钟 </td><td data-label=" 主问题 "> 一台训练、两台提供推理，如何安排GPU并验证成本 </td><td data-label=" 面试官中途追加的条件 "> H机掉线，训练还要8分钟才能让出热容量 </td></tr><tr><td data-label=" 用时 "> 8分钟 </td><td data-label=" 主问题 "> 给这套系统设计生产K8s，怎么做维护 </td><td data-label=" 面试官中途追加的条件 "> 只有两台物理机，同一次维护里允许驱逐数变成零 </td></tr><tr><td data-label=" 用时 "> 8分钟 </td><td data-label=" 主问题 "> 新模型吞吐提高，怎样灰度上线 </td><td data-label=" 面试官中途追加的条件 "> 改用5%流量，只有旧版24条的规划容量 </td></tr><tr><td data-label=" 用时 "> 8分钟 </td><td data-label=" 主问题 "> 网关如何选择副本、限制Token和处理流式输出 </td><td data-label=" 面试官中途追加的条件 "> 已发半句，客户端取消，计费回调又到了两次 </td></tr><tr><td data-label=" 用时 "> 8分钟 </td><td data-label=" 主问题 "> 告警响了，你怎么值班并推进自动化 </td><td data-label=" 面试官中途追加的条件 "> 自动回滚命令超时，另一名同事正在准备新版 </td></tr></tbody></table></div>
+<p><strong>项目讲述模板。</strong> 开头20秒讲谁遇到什么问题、你负责哪一段。再用40秒讲你用了哪两份证据排除了哪种猜测。最后30秒说一次取舍、验证方法和没解决的风险。真实项目可以用脱敏比例，但要保留指标定义、样本窗口、对照条件和自己的操作范围。</p>
+<p><strong>一段示范口答。</strong> “我会把5%灰度分成两个检查。先算退得回去吗。两台八卡按题设每秒能接30条，换掉一份H机副本后旧版只剩24条，高峰不能放。我选20条的低峰再测。第二步看分版本的流，旧版99.5%，新版97%，即使整体超过99%也暂停。先让新请求退回旧版，处理完在途流，核对实际命中版本和账本。模板和批处理参数都改过，我还需要做四组交叉回放，才能说明原因。”这是答设计题的推演。说自己的项目时用真实经历替换每个数字和动作。</p>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 每轮按0至3分自评 </th><th> 评分依据 </th></tr></thead><tbody><tr><td data-label=" 每轮按0至3分自评 "> 0分 </td><td data-label=" 评分依据 "> 没能说出下一步动作 </td></tr><tr><td data-label=" 每轮按0至3分自评 "> 1分 </td><td data-label=" 评分依据 "> 能说出做法或组件，缺少具体验证 </td></tr><tr><td data-label=" 每轮按0至3分自评 "> 2分 </td><td data-label=" 评分依据 "> 给出能复算的证据，并说明选择和代价 </td></tr><tr><td data-label=" 每轮按0至3分自评 "> 3分 </td><td data-label=" 评分依据 "> 追加条件变化后能调整方案，明确失败时怎么退和怎样确认恢复 </td></tr></tbody></table></div>
+<p><strong>复习顺序。</strong> 六轮满分18，分数只用于自己排练。先补0至1分的轮次。六轮都到2分后，请同伴把请求长度翻倍、取消一台机器或删掉一个监控信号，再重答最低两轮。每次只记“漏了什么条件、下一次用什么证据、哪项仍待验证”。</p>
+<aside class="lab" id="lab-12"><small>动手实验　/　12</small><h3>六轮限时口答</h3><p>开始后先回答主问题，再揭开追问。按证据自评，完成后回看薄弱课。计时和分数只在当前页面有效。</p><div class="work"></div><output aria-live="polite"></output></aside>
+<aside class="quiz" data-correct="0"><h3>随堂题 · 岗位追问真机收益，手上只有纸面计算，怎么回答？</h3><div class="options"><button>讲假设和复测计划</button><button>报成线上收益</button></div><p hidden role="status"><strong></strong>区分亲手执行、团队结果和待验证的设计。</p></aside>
+<div class="next"><a href="#step-11">← 值班处置</a><a href="#review">下一步 · 复盘与面试 →</a></div></article>
+<article id="review"><h2>复盘与面试</h2>
+<div class="gridbox" tabindex="0"><table><thead><tr><th> 容易卡住的追问 </th><th> 下一篇读什么 </th><th> 再做一道 </th></tr></thead><tbody><tr><td data-label=" 容易卡住的追问 "> 说不清训练怎样恢复 </td><td data-label=" 下一篇读什么 "> <a href="02-知识点/K13.md">K13</a> </td><td data-label=" 再做一道 "> <a href="05-面试题收集/训练与集群题目.md">训练卷K13-P02</a> </td></tr><tr><td data-label=" 容易卡住的追问 "> 只会讲GPU利用率 </td><td data-label=" 下一篇读什么 "> <a href="07-容器与云原生基础设施/GPU集群可观测性与生产排障/02-GPU性能指标.md">GPU性能指标</a> </td><td data-label=" 再做一道 "> <a href="05-面试题收集/训练与集群题目.md">集群卷K15-D02</a> </td></tr><tr><td data-label=" 容易卡住的追问 "> Pod起不来时只会重启 </td><td data-label=" 下一篇读什么 "> <a href="07-容器与云原生基础设施/10-调度器如何选节点.md">调度器如何选节点</a> </td><td data-label=" 再做一道 "> <a href="05-面试题收集/训练与集群题目.md">集群卷K16-P01</a> </td></tr><tr><td data-label=" 容易卡住的追问 "> 回滚时忽略旧版容量 </td><td data-label=" 下一篇读什么 "> <a href="14-大模型推理平台架构/09-双机发布与故障回退.md">双机发布</a> </td><td data-label=" 再做一道 "> <a href="05-面试题收集/大模型推理平台架构追问.md">平台追问</a> </td></tr><tr><td data-label=" 容易卡住的追问 "> 流式重试容易重复扣款 </td><td data-label=" 下一篇读什么 "> <a href="13-AI推理网关与流量治理/06-超时重试与幂等结算.md">超时与幂等结算</a> </td><td data-label=" 再做一道 "> <a href="05-面试题收集/AI推理网关与流量治理追问.md">网关追问</a> </td></tr><tr><td data-label=" 容易卡住的追问 "> 复盘只能说加强监控 </td><td data-label=" 下一篇读什么 "> <a href="07-容器与云原生基础设施/GPU集群可观测性与生产排障/09-监控看板与告警规则.md">告警规则</a> </td><td data-label=" 再做一道 "> <a href="05-面试题收集/GPU集群可观测性与生产排障追问.md">排障追问</a> </td></tr></tbody></table></div>
+<p>最后准备三个反问。训练和推理的容量冲突由谁决定？模型退回后用哪些用户指标验收？最近一次值班复盘产生的行动，团队怎样验证它生效了？对方的回答能帮你判断岗位实际更偏平台研发、集群运维还是服务治理。</p>
+<p><a href="05-面试题收集/训练与集群参考答案.md">核对训练与集群参考答案</a> · <a href="02-知识点/转岗指南/README.md">回到转岗指南</a></p>
+<div class="next"><a href="#step-12">← 模拟面试</a><a href="#route">回总图 ↑</a></div></article></main></div>
+<footer><a href="#top">回到开头 ↑</a><a href="AI-Infra从零转岗学习指南.html">转岗指南 →</a></footer></div>
+<script>
+'use strict';
+for(const figure of document.querySelectorAll('figure')){
+  const button=figure.querySelector('button'),picture=figure.querySelector('.picture'),hint=figure.querySelector('span');
+  function toggle(){
+    const open=picture.classList.toggle('open');
+    button.setAttribute('aria-expanded',String(open));
+    button.textContent=open?'收起原图':'放大原图';
+    hint.hidden=!open;
+    picture.scrollLeft=picture.scrollTop=0;
+  }
+  button.addEventListener('click',toggle);
+  picture.querySelector('img').addEventListener('click',toggle);
+}
+
+function add(parent,tag,txt,cls){
+  const node=document.createElement(tag);
+  if(txt)node.textContent=txt;
+  if(cls)node.className=cls;
+  parent.append(node);
+  return node;
+}
+const work=lab=>lab.querySelector('.work'), out=lab=>lab.querySelector('output');
+const view=lab=>add(work(lab),'div');
+function range(lab,label,min,max,value,step,unit){
+  const parent=add(work(lab),'label',label);
+  const num=add(parent,'span');
+  const r=add(parent,'input');
+  Object.assign(r,{type:'range',min,max,step,value});
+  r.setAttribute('aria-label',label);
+  function update(){
+    num.textContent=r.value+unit;
+    r.setAttribute('aria-valuetext',num.textContent);
+  }
+  r.addEventListener('input',update);
+  update();
+  return r;
+}
+function choices(lab,entries,initial,onSelect){
+  const group=add(work(lab),'div','','options');
+  const select=key=>Array.from(group.children).forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.key===key)));
+  for(const [key,title] of entries){
+    const btn=add(group,'button',title);
+    btn.dataset.key=key;
+    btn.onclick=()=>{select(key);onSelect(key)};
+  }
+  select(initial);
+}
+function bars(box,rows,max){
+  box.replaceChildren();
+  for(const [name,value,label] of rows){
+    const row=add(box,'div','','pair');
+    add(row,'span',name);
+    const scale=add(row,'meter');
+    scale.max=max;scale.value=value;scale.setAttribute('aria-label',name+label);
+    add(row,'strong',String(label));
+  }
+}
+function player(lab,control,delay,increment){
+  const controls=add(work(lab),'div','','options');
+  const play=add(controls,'button','播放');
+  let clock;
+  function move(v){
+    control.value=v;
+    control.dispatchEvent(new Event('input'));
+  }
+  function stop(){
+    clearInterval(clock);clock=null;play.textContent='播放';
+  }
+  function tick(){
+    move(+control.value+increment);
+    if(+control.value>=+control.max)stop();
+  }
+  play.onclick=()=>{
+    if(clock){stop();return}
+    if(+control.value>=+control.max)move(+control.min);
+    play.textContent='暂停';
+    clock=setInterval(tick,delay);
+  };
+  add(controls,'button','前进一步').onclick=()=>{stop();tick()};
+  add(controls,'button','回到起点').onclick=()=>{stop();move(+control.min)};
+  document.addEventListener('visibilitychange',stop);
+  window.addEventListener('hashchange',stop);
+  control.addEventListener('pointerdown',stop);
+  return stop;
+}
+
+
+const element = id => document.getElementById(id);
+const exercise = number => element('lab-' + number);
+const perSecond = n => Number(n.toFixed(2)) + '条/秒';
+
+function rack(id, training) {
+  const rack = element(id);
+  for (let i = 0; i < 8; i++) {
+    add(rack, 'i', i < training ? '训' : '推', i < training ? 'train' : '');
+  }
+}
+rack('rack-a', 4);
+rack('rack-h', 0);
+function showFailure(failed) {
+  const button = element('failure');
+  button.textContent = failed ? '恢复H机' : '模拟H机掉线';
+  button.setAttribute('aria-pressed', String(failed));
+  for (const card of element('rack-h').children) {
+    card.classList.toggle('lost', failed);
+    card.textContent = failed ? '×' : '推';
+  }
+  element('headline').textContent = failed ? '可接6条/秒' : '可接30条/秒';
+  element('impact').textContent = failed
+    ? 'A机还有4张卡在训练。核心每秒10条，眼前缺4条。怎样补上？'
+    : '高峰每秒30条，其中10条必须优先保障。试着关掉H机，再讲你的应急方案。';
+}
+element('failure').onclick = e => showFailure(e.currentTarget.getAttribute('aria-pressed') !== 'true');
+showFailure(false);
+
+function sliders(number, specs, calculate) {
+  const lab = exercise(number);
+  const controls = specs.map(spec => range(lab, ...spec));
+  const graph = view(lab);
+  function update() {
+    const [message, rows] = calculate(...controls.map(control => Number(control.value)));
+    out(lab).textContent = message;
+    if (rows) bars(graph, rows, Math.max(1, ...rows.map(row => row[1])));
+  }
+  controls.forEach(control => control.addEventListener('input', update));
+  update();
+}
+function scenario(number, options) {
+  const lab = exercise(number);
+  choices(lab, options.map(([label], i) => [String(i), label]), '', key => {
+    out(lab).textContent = options[Number(key)][1];
+  });
+}
+sliders(1, [['A机训练卡数',0,8,4,2,'张'], ['H机在线副本',0,4,4,1,'份']], (cards, h) => {
+  const total = (8 - cards) / 2 * 3 + h * 6;
+  return ['可接' + perSecond(total) + '，核心缺口' + perSecond(Math.max(0,10-total)) +
+    '，全部流量缺口' + perSecond(Math.max(0,30-total)) + '。这里假定其余卡均已有热副本。',
+    [['规划容量',total,perSecond(total)],['核心流量',10,'10条/秒'],['全部流量',30,'30条/秒']]];
+});
+scenario(2, [
+  ['注册表超时','先看存量路由快照的有效期和撤销信息。暂停晋级新版本，验证旧版实际接流。'],
+  ['训练存储写满','停止提交残缺检查点，核对上次完整提交。若同时提供推理模型卷，检查新增实例的加载。'],
+  ['端点信息过期','比较网关缓存与实际就绪副本。隔离失效地址，确认剩余容量，限制重试。']
+]);
+sliders(3, [['数据并行进程',1,8,4,1,'个'],['累积次数',1,32,8,1,'次']], (r, a) => {
+  const count = r * 2 * a;
+  const target = 64 / (2*r);
+  return ['每次更新' + count + '条。' + (count === 64 ? '已达到目标，继续核对样本是否重复。' :
+    Number.isInteger(target) ? '每个进程需要累积' + target + '次。' : '按固定微批和相同累积次数，无法刚好得到64条。')];
+});
+sliders(4, [['A机可用',0,8,2,1,'张'],['H机可用',0,8,2,1,'张']], (a,h) => {
+  const nodes = [a>=4?'A机':'',h>=4?'H机':''].filter(Boolean);
+  return ['共' + (a+h) + '张。' + (nodes.length ? '可以选择' + nodes.join('或') + '。' :
+    '没有一台能单独满足四卡申请。')];
+});
+sliders(5, [['达标率',0,100,99,1,'%'],['分摊到推理的小时成本',120,144,120,24,'元']], (rate,cost) => {
+  const passed = rate * 1080;
+  return [passed ? '达标' + passed + '条，每千条' + (cost*1000/passed).toFixed(2) + '元。' :
+    '本小时仍支出' + cost + '元。没有达标请求，比值无定义。'];
+});
+scenario(6, [
+  ['两台宿主，失去两票','只剩1票，无法提交写入。先确认其余成员是否可恢复。'],
+  ['两台宿主，失去一票','剩2票，可继续提交。两台机器上的故障影响不对称。'],
+  ['三台宿主各一票，失去一台','剩2票，仍有多数。另查API入口和业务容量。']
+]);
+{
+  const lab = exercise(7);
+  let healthy = 6;
+  const buttons = add(work(lab),'div','','options');
+  function report(action) {
+    out(lab).textContent = action + ' 健康' + healthy + '份，预算允许再驱逐' + Math.max(0,healthy-5) + '份。';
+  }
+  add(buttons,'button','驱逐一份').onclick = () => {
+    if (healthy <= 5) return report('预算阻止了驱逐，先查替代副本。');
+    healthy--;
+    report('已驱逐一份。');
+  };
+  add(buttons,'button','补足容量并就绪').onclick = () => {
+    if (healthy === 6) return report('六份已齐。');
+    healthy++;
+    report('假设额外卡组已交付，替代副本已就绪。');
+  };
+  report('初始状态。');
+}
+sliders(8, [['排队',0,1000,500,10,'毫秒'],['回传',0,500,90,10,'毫秒']], (queue,back) => {
+  const total = 260 + queue + back;
+  return ['首段' + total + '毫秒，' + (total<=800?'达到首段目标。':'超出目标' + (total-800) + '毫秒。'),
+    [['固定区间',260,'260毫秒'],['排队',queue,queue+'毫秒'],['回传',back,back+'毫秒']]];
+});
+sliders(9, [['总流量',1,40,30,1,'条/秒'],['新版比例',0,100,5,5,'%']], (total,percent) => {
+  const next = total * percent / 100;
+  const old = total - next;
+  const risk = [];
+  if (old>24) risk.push('旧版缺' + perSecond(old-24));
+  if (next>6) risk.push('新版缺' + perSecond(next-6));
+  if (total>24) risk.push('全退时缺' + perSecond(total-24));
+  return [risk.length ? risk.join('，')+'。' : '当前分配和全退的容量都够。还要核对质量与实际Token分布。',
+    [['旧版需求',old,perSecond(old)],['旧版可接',24,'24条/秒'],['新版需求',next,perSecond(next)],['新版可接',6,'6条/秒']]];
+});
+{
+  const lab = exercise(10);
+  const buttons = add(work(lab),'div','','options');
+  const graph = view(lab);
+  let state;
+  function show(message) {
+    const held = state === 'held' || state === 'pending' ? 2000 : 0;
+    const used = state === 'settled' ? 1500 : 0;
+    const left = 10000-held-used;
+    bars(graph,[['可用',left,left],['预留',held,held],['已消费',used,used]],10000);
+    out(lab).textContent = message + (left>=8500?' 乙的8,500额度足够。':' 乙还需要等待。');
+  }
+  function reset(){state='new';show('甲尚未申请。')}
+  add(buttons,'button','预留').onclick = () => {
+    if (state!=='new') return show('同一请求已登记，跳过重复预留。');
+    state='held';show('已预留2,000。');
+  };
+  add(buttons,'button','取消').onclick = () => {
+    if (state!=='held') return show('没有新的取消动作。');
+    state='pending';show('等待引擎用量，保留预留。');
+  };
+  add(buttons,'button','确认用量').onclick = () => {
+    if (state==='new') return show('未找到预留，先对账。');
+    if (state==='settled') return show('已结算，跳过重复确认。');
+    state='settled';show('已消费1,500，退回500。');
+  };
+  add(buttons,'button','重新演练').onclick=reset;
+  reset();
+}
+{
+  const lab = exercise(11);
+  const events = [
+    '02:05　切流命令超时。先查发布代次、期望权重和新流实际去向。',
+    '02:06　配置显示新版0%，仍有一个网关给新版发新请求。核对快照版本、刷新和网关健康。',
+    '02:08　新请求均已切回，还有三条旧流未结束。按排空上限跟踪终态和结算。',
+    '02:10　首段恢复，但两条请求仍无用量终态。通报恢复范围，保留对账任务和负责人。'
+  ];
+  const action = add(work(lab),'button','查看下一条');
+  let position = 0;
+  action.onclick = () => {
+    position = (position+1) % events.length;
+    out(lab).textContent = events[position];
+    action.textContent = position===events.length-1?'从头演练':'查看下一条';
+  };
+  out(lab).textContent=events[0];
+}
+
+{
+  const lab = exercise(12);
+  const rows = [...element('step-12').querySelectorAll('table:first-of-type tbody tr')].slice(0,6);
+  const rounds = rows.map(row => [...row.cells].map(cell => cell.textContent.trim()));
+  const review = [
+    [2,'版本清单、存量服务、本人负责的变更和验证'],
+    [5,'6条热容量、核心缺4条、8分钟后仍缺18条、成本分母'],
+    [6,'etcd多数、共享故障域、驱逐预算和维护条件'],
+    [9,'28.5对24、旧版余量、分版本达标率和排空'],
+    [10,'过滤后预测等待、取消确认、余额8,500和幂等'],
+    [11,'先查实际状态、比对代次、交班和复盘验收']
+  ];
+  const panel = add(work(lab),'div','','case');
+  const scores = [];
+  let timer;
+  function summary() {
+    panel.replaceChildren();
+    const total = scores.reduce((sum, score) => sum + score, 0);
+    add(panel,'h4','本轮自评　' + total + ' / 18');
+    const ranking = scores.map((score,index)=>({score,index})).sort((a,b)=>a.score-b.score);
+    add(panel,'p','按得分从低到高复习。先重答前两题，换条件再试。');
+    for (const {index,score} of ranking) {
+      const [step,tip] = review[index];
+      add(panel,'a','第'+(index+1)+'轮 · '+score+'分　'+tip).href='#step-'+String(step).padStart(2,'0');
+    }
+    add(panel,'button','再练一遍').onclick = () => { scores.length=0;begin(); };
+  }
+  function begin() {
+    panel.replaceChildren();
+    const index = scores.length;
+    const [minutes,question,follow] = rounds[index];
+    let remaining = parseInt(minutes,10) * 60000;
+    let deadline;
+    const top = add(panel,'div','','cap');
+    add(top,'strong','第'+(index+1)+'轮 / 6');
+    const time = add(top,'time');
+    add(panel,'h4',question);
+    const controls = add(panel,'div','','options');
+    const pause = add(controls,'button','暂停');
+    function tick() {
+      remaining=Math.max(0,deadline-Date.now());
+      const seconds = Math.ceil(remaining/1000);
+      time.textContent=[Math.floor(seconds/60), seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+      if (!remaining) {
+        clearInterval(timer);
+        pause.textContent='时间到，请自评';
+        pause.disabled=true;
+      }
+    }
+    function start() {
+      deadline=Date.now()+remaining;
+      tick();
+      timer=setInterval(tick,250);
+      pause.textContent='暂停';
+    }
+    pause.onclick=()=>{
+      if (pause.textContent==='继续') return start();
+      clearInterval(timer);
+      tick();
+      if(remaining) pause.textContent='继续';
+    };
+    start();
+    const reveal=add(controls,'button','显示追问');
+    reveal.onclick=()=>{
+      reveal.remove();
+      add(panel,'p',follow,'hint');
+      const answer=add(panel,'button','核对答题要点');
+      answer.onclick=()=>{
+        clearInterval(timer);
+        pause.remove();
+        answer.remove();
+        add(panel,'p','听一听自己的回答有没有涉及这些内容。'+review[index][1]+'。','rubric');
+        const options=add(panel,'div','','options');
+        ['0 没答出','1 有做法','2 有证据','3 能应变'].forEach((label,score)=>{
+          add(options,'button',label).onclick=()=>{
+            scores.push(score);
+            if(scores.length===rounds.length) summary();
+            else begin();
+          };
+        });
+      };
+    };
+  }
+  add(panel,'p','首轮5分钟，其余每轮8分钟。时间到后仍可完成自评。');
+  add(panel,'button','开始45分钟模拟面试').onclick=begin;
+}
+
+for(const quiz of document.querySelectorAll('.quiz')){
+  const buttons=quiz.querySelectorAll('button'),msg=quiz.querySelector('p');
+  buttons.forEach((button,i)=>button.onclick=()=>{
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===button)));
+    const ok=i===Number(quiz.dataset.correct);
+    msg.classList.toggle('good',ok);
+    msg.querySelector('strong').textContent=ok?'答对了。':'再想一步。';
+    msg.hidden=false;
+  });
+}
+for(const pre of document.querySelectorAll('pre')){
+  const btn=document.createElement('button');
+  btn.textContent='复制代码';btn.className='copy';pre.before(btn);
+  btn.onclick=async()=>{
+    try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='已复制'}
+    catch{
+      const range=document.createRange();range.selectNodeContents(pre);
+      const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+      btn.textContent='已选中，请按系统快捷键复制';
+    }
+  };
+}
+const chapters=[...document.querySelectorAll('article')],links=[...document.querySelectorAll('nav a')];
+function mark(){
+  const n=Math.max(0,chapters.filter(el=>el.getBoundingClientRect().top<=window.innerHeight*.27).length-1);
+  links.forEach((a,i)=>{
+    if(i===n&&!a.hasAttribute('aria-current')){
+      a.setAttribute('aria-current','location');
+      const nav=a.parentNode;
+      if(nav.scrollHeight>nav.clientHeight)nav.scrollTop=Math.max(0,a.offsetTop-nav.clientHeight/2);
+      if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,a.offsetLeft-nav.clientWidth/2);
+    }
+    if(i!==n)a.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('resize',mark);
+mark();
+
+</script></body></html>
